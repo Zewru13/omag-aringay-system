@@ -5,6 +5,7 @@ import {
   useCallback,
   useMemo,
 } from "react";
+import { nextToastId } from "../utils/toastId.js";
 
 const ToastContext = createContext(null);
 
@@ -12,7 +13,7 @@ export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
 
   const showToast = useCallback((message, type = "info") => {
-    const id = Date.now();
+    const id = nextToastId();
     const newToast = { id, message, type };
 
     setToasts((prev) => [...prev, newToast]);
