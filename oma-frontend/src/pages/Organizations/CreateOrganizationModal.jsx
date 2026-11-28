@@ -1,22 +1,29 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftState from '../../hooks/useDraftState.js'
-import { Building2, Copy, KeyRound } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Building2, Copy, KeyRound } from 'lucide-react'
 import api from '../../api/axiosInstance.js'
 import { useToast } from '../../context/ToastContext.jsx'
-import ConfirmDialog from '../../components/UI/ConfirmDialog.jsx'
 import ModalShell from '../../components/UI/ModalShell.jsx'
 import Button from '../../components/UI/Button.jsx'
 import { FormSection } from '../../components/UI/FormTable.jsx'
 import OrganizationFormSections from './OrganizationFormSections.jsx'
-import { EMPTY_ORGANIZATION, changeOrganization, organizationBody, organizationProblems } from './organizationForm.js'
+import { EMPTY_ORGANIZATION, changeOrganization, organizationBody } from './organizationForm.js'
 import { localToday } from '../../utils/inputGuards.js'
 import { agencyOptionsFor } from './agencyOptions.js'
 import EquipmentLinesEditor from './EquipmentLinesEditor.jsx'
-import { equipmentLinePayload, equipmentLinesProblem } from './registrationEquipment.js'
+import { equipmentLinePayload } from './registrationEquipment.js'
 import MembersEditor from './MembersEditor.jsx'
 import ImportFileAttach from './ImportFileAttach.jsx'
-import { memberLinesProblem, memberOutcome, memberPayload, memberRefusal } from './registrationMembers.js'
+import { memberOutcome, memberPayload, memberRefusal } from './registrationMembers.js'
+import StepIndicator from '../../components/UI/StepIndicator.jsx'
+import CooperativeReviewStep from './CooperativeReviewStep.jsx'
+import { CREATE_STEPS, firstStepProblem, serverRefusal, stepProblem } from './organizationWizard.js'
+
+// Add Cooperative, in four steps: 1. Details. 2. Equipment (optional). 3. Members (optional). 4. Review and Save. Nothing is saved
+// before the last step.
+// A second click that lands on Add Cooperative this soon after the review appears is the tail of a double click on Next.
+const DOUBLE_CLICK_MS = 600
 
 export default function CreateOrganizationModal({ type: assocType = 'farmers', onClose, onSuccess }) {
   const { showToast } = useToast()
@@ -32,7 +39,14 @@ export default function CreateOrganizationModal({ type: assocType = 'farmers', o
   const [error,        setError]        = useState('')
   const [formErrors,   setFormErrors]   = useState({})
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [showConfirm,  setShowConfirm]  = useState(false)
+  const [step,         setStep]         = useState('details')
+  const reviewShownAt = useRef(0)
+  const bodyRef = useRef(null)
+  // A new step starts at its top. (The window's scrolling area is the box around this content.) The review notes when it appeared.
+  useEffect(() => {
+    bodyRef.current?.parentElement?.scrollTo({ top: 0 })
+    if (step === 'review') reviewShownAt.current = Date.now()
+  }, [step])
   const [handover,     setHandover]     = useState(null)
 
   const typeLabel = assocType === 'farmers' ? "Farmers' Cooperative" : 'Fisherfolk Cooperative'
@@ -42,35 +56,40 @@ export default function CreateOrganizationModal({ type: assocType = 'farmers', o
     setFormErrors((e) => { const n = { ...e }; delete n[field]; if (field === 'date_organized') delete n.date_registered; return n })
   }
 
-  const validate = () => {
-    const errs = organizationProblems(form)
-    if (Object.keys(errs).length > 0) {
-      setFormErrors(errs)
-      setError('Please fill in all required fields.')
-      return false
-    }
-    const equipmentProblem = equipmentLinesProblem(equipment, localToday())
-    if (equipmentProblem) {
-      setError(equipmentProblem)
-      return false
-    }
-    const memberProblem = memberLinesProblem(members, form.date_registered, localToday())
-    if (memberProblem) {
-      setError(memberProblem)
-      return false
-    }
-    return true
-  }
-
-  const handleSubmitClick = (e) => {
-    e.preventDefault()
+  const stepIndex = CREATE_STEPS.findIndex((s) => s.key === step)
+  const goTo = (next) => {
     setError('')
-    if (!validate()) return
-    setShowConfirm(true)
+    setStep(next)
+  }
+  const showProblem = (at, problem) => {
+    setStep(at)
+    setError(problem.message)
+    if (problem.fields) setFormErrors(problem.fields)
   }
 
-  const handleConfirmed = async () => {
-    setShowConfirm(false)
+  // "Next" (and Enter in a box) only ever goes forward; saving is the review's own button.
+  const handleNext = (e) => {
+    e.preventDefault()
+    if (step === 'review') return
+    const problem = stepProblem(step, work, localToday())
+    if (problem) showProblem(step, problem)
+    else goTo(CREATE_STEPS[stepIndex + 1].key)
+  }
+
+  // "Discard draft": a blank form again, from step 1.
+  const startOver = () => {
+    draft.discard()
+    setImportFile(null)
+    setEquipmentFile(null)
+    setFormErrors({})
+    goTo('details')
+  }
+
+  const handleSave = async () => {
+    if (isSubmitting || Date.now() - reviewShownAt.current < DOUBLE_CLICK_MS) return
+    const found = firstStepProblem(work, localToday())
+    if (found) { showProblem(found.step, found); return }
+    setError('')
     setIsSubmitting(true)
     try {
       const { data: created } = await api.post(`/organizations/${assocType}/`, {
@@ -103,10 +122,8 @@ export default function CreateOrganizationModal({ type: assocType = 'farmers', o
         done()
       }
     } catch (err) {
-      const data = err.response?.data
-      const first = data && typeof data === 'object' ? Object.values(data).flat()[0] : null
-      setError(data?.detail || data?.name?.[0] || (typeof first === 'string' ? first : '') || 'Unable to create cooperative.')
-      if (data?.date_registered?.[0]) setFormErrors(e => ({ ...e, date_registered: data.date_registered[0] }))
+      const refusal = serverRefusal(err.response?.data)
+      showProblem(refusal.step, refusal)
     } finally {
       setIsSubmitting(false)
     }
@@ -145,71 +162,80 @@ export default function CreateOrganizationModal({ type: assocType = 'farmers', o
     )
   }
 
+  const back = (to) => (
+    <Button key="back" type="button" variant="outline" disabled={isSubmitting} onClick={() => goTo(to)}>
+      <ArrowLeft size={14} aria-hidden="true" /> Back
+    </Button>
+  )
+  const nextButton = (key, label) => (
+    <Button key={key} type="submit" form="create-organization-form">{label} <ArrowRight size={14} aria-hidden="true" /></Button>
+  )
+  const footer = (
+    <div className="flex w-full flex-wrap items-center justify-between gap-2">
+      {step === 'details' ? <Button key="cancel" onClick={onClose} type="button" variant="outline">Cancel</Button> : back(CREATE_STEPS[stepIndex - 1].key)}
+      {step === 'details' && nextButton('next-details', 'Next: Equipment')}
+      {step === 'equipment' && nextButton('next-equipment', 'Next: Members')}
+      {step === 'members' && nextButton('next-members', 'Next: Review and Save')}
+      {step === 'review' && (
+        <Button key="save" type="button" isLoading={isSubmitting} disabled={isSubmitting} onClick={handleSave}>Add Cooperative</Button>
+      )}
+    </div>
+  )
+
   return (
-    <>
-      <ModalShell
-        title="Add New Cooperative"
-        subtitle={`Create a new ${assocType === 'farmers' ? "farmers' cooperative" : 'fisherfolk cooperative'} in Aringay.`}
-        icon={Building2}
-        onClose={onClose}
-        maxWidth="max-w-4xl"
-        footer={
-          <>
-            <Button onClick={onClose} type="button" variant="outline">Cancel</Button>
-            <Button isLoading={isSubmitting} type="submit" form="create-organization-form">Add Cooperative</Button>
-          </>
-        }
-      >
-        <form id="create-organization-form" className="space-y-3" onSubmit={handleSubmitClick}>
-          <DraftBanner draft={draft} />
-          <OrganizationFormSections form={form} onChange={set} errors={formErrors} agencyOptions={agencyOptionsFor(assocType)} />
-
-          {/* Equipment the organization has: saved with the organization */}
-          <FormSection title="Equipment">
-            <div className="space-y-3 p-3">
-            <p className="text-[12px] text-[#7A8E7A]">Optional. The equipment the cooperative has now; it can also be added later from the cooperative's page.</p>
-            <EquipmentLinesEditor type={assocType} lines={equipment} onChange={setEquipment} />
-            <div className="mt-3 rounded-xl border border-[#E2E8E2] bg-[#F9FAF9] p-3">
-              <p className="mb-1 text-[12px] font-semibold text-[#1A2B1A]">Import equipment from a file</p>
-              <p className="mb-2 text-[12px] text-[#7A8E7A]">Attach the equipment file. Once the cooperative is saved, the Import Equipment window opens with the file so you can check it before it is imported.</p>
-              <ImportFileAttach chooseLabel="Import equipment" templateUrl={`/organizations/${assocType}/equipment/import/template/`}
-                templateFilename={`${assocType}_cooperative_equipment_import_template.xlsx`} file={equipmentFile} onFile={setEquipmentFile} />
-            </div>
-            </div>
-          </FormSection>
-
-          {/* Members: registered farmers / fisherfolk added once the organization is saved, or a members file imported */}
-          <FormSection title="Members">
-            <div className="space-y-3 p-3">
-            <p className="text-[12px] text-[#7A8E7A]">Optional. Pick registered {assocType === 'farmers' ? 'farmers' : 'fisherfolk'} or import a members file. They are added when the cooperative is saved; more can be added later from its page.</p>
-            <MembersEditor type={assocType} lines={members} onChange={setMembers} registered={form.date_registered}
-              importFile={importFile} onImportFile={setImportFile} />
-            </div>
-          </FormSection>
-
-          <p className="rounded-lg bg-slate-50 border border-slate-200 px-3 py-2.5 text-[12px] text-[#7A8E7A]">
-            Officers can be assigned after this cooperative is created and has members —
-            from the cooperative's detail page.
+    <ModalShell
+      title="Add New Cooperative"
+      subtitle={`Create a new ${assocType === 'farmers' ? "farmers' cooperative" : 'fisherfolk cooperative'} in Aringay.`}
+      icon={Building2}
+      onClose={() => { if (!isSubmitting) onClose() }}
+      maxWidth="max-w-4xl"
+      footer={footer}
+    >
+      <div ref={bodyRef} className="space-y-3" data-testid="add-cooperative-window">
+        <StepIndicator steps={CREATE_STEPS} currentIndex={stepIndex} />
+        <DraftBanner draft={{ ...draft, discard: startOver }} />
+        {error && (
+          <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-[13px] font-medium text-rose-700">
+            {error}
           </p>
+        )}
 
-          {error && (
-            <p className="rounded-lg bg-rose-50 px-3 py-2 text-[13px] font-medium text-rose-700">
-              {error}
-            </p>
+        <form id="create-organization-form" className="space-y-3" onSubmit={handleNext}>
+          {step === 'details' && <OrganizationFormSections form={form} onChange={set} errors={formErrors} agencyOptions={agencyOptionsFor(assocType)} />}
+
+          {/* Equipment the cooperative has: saved with it */}
+          {step === 'equipment' && (
+            <FormSection title="Equipment">
+              <div className="space-y-3 p-3">
+                <p className="text-[12px] text-[#7A8E7A]">Optional. The equipment the cooperative has now; it can also be added later from the cooperative's page.</p>
+                <EquipmentLinesEditor type={assocType} lines={equipment} onChange={setEquipment} />
+                <div className="mt-3 rounded-xl border border-[#E2E8E2] bg-[#F9FAF9] p-3">
+                  <p className="mb-1 text-[12px] font-semibold text-[#1A2B1A]">Import equipment from a file</p>
+                  <p className="mb-2 text-[12px] text-[#7A8E7A]">Attach the equipment file. Once the cooperative is saved, the Import Equipment window opens with the file so you can check it before it is imported.</p>
+                  <ImportFileAttach chooseLabel="Import equipment" templateUrl={`/organizations/${assocType}/equipment/import/template/`}
+                    templateFilename={`${assocType}_cooperative_equipment_import_template.xlsx`} file={equipmentFile} onFile={setEquipmentFile} />
+                </div>
+              </div>
+            </FormSection>
           )}
 
-        </form>
-      </ModalShell>
+          {/* Members: registered farmers / fisherfolk added once the cooperative is saved, or a members file imported */}
+          {step === 'members' && (
+            <FormSection title="Members">
+              <div className="space-y-3 p-3">
+                <p className="text-[12px] text-[#7A8E7A]">Optional. Pick registered {assocType === 'farmers' ? 'farmers' : 'fisherfolk'} or import a members file. They are added when the cooperative is saved; more can be added later from its page.</p>
+                <MembersEditor type={assocType} lines={members} onChange={setMembers} registered={form.date_registered}
+                  importFile={importFile} onImportFile={setImportFile} />
+              </div>
+            </FormSection>
+          )}
 
-      {showConfirm && (
-        <ConfirmDialog variant="primary"
-          title="Confirm Action"
-          message={`Add new ${typeLabel} "${form.name}"?`}
-          confirmLabel="Confirm"
-          onConfirm={handleConfirmed}
-          onCancel={() => setShowConfirm(false)}
-        />
-      )}
-    </>
+          {step === 'review' && (
+            <CooperativeReviewStep form={form} agencyOptions={agencyOptionsFor(assocType)} equipment={equipment} members={members}
+              equipmentFile={equipmentFile} membersFile={importFile} today={localToday()} />
+          )}
+        </form>
+      </div>
+    </ModalShell>
   )
 }

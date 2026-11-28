@@ -55,8 +55,10 @@ const edit = read('src/pages/Organizations/EditOrganizationModal.jsx')
 for (const [name, src] of [['Add New Cooperative', create], ['Edit Cooperative', edit]]) {
   ok(src.includes('<OrganizationFormSections'), `${name} draws the shared form`)
   ok(!/labelCls|<BarangaySelect/.test(src), `${name} has no fields of its own`)
-  ok(src.includes('organizationProblems') && src.includes('organizationBody'), `${name} uses the shared rules`)
+  ok(src.includes('organizationBody'), `${name} sends the shared fields`)
 }
+// Add checks its steps with the wizard's rules, which check the details with the same rules as Edit
+ok(create.includes('stepProblem') && read('src/pages/Organizations/organizationWizard.js').includes('organizationProblems(') && edit.includes('organizationProblems'), 'both use the shared rules')
 ok(create.includes('EquipmentLinesEditor') && create.includes('MembersEditor'), 'Add keeps its equipment and members steps')
 ok(edit.includes('MembersEditor'), 'Edit keeps its members step')
 
