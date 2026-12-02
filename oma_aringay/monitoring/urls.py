@@ -2,6 +2,7 @@ from django.urls import path
 
 from fisheries.views import DisasterEligibilityView, GeneralDisasterReportDetailView, GeneralDisasterReportListCreateView
 
+from .bulk_cycles import AquacultureBulkStartView
 from .bulk_logs import AquacultureBulkFeedingView, AquacultureBulkHealthView, MemberCycleListView
 from .views import (
     AquacultureFeedingLogDeleteView,
@@ -25,6 +26,8 @@ urlpatterns = [
     # Aquaculture Production Cycle — RESTORED from commit 4da000a0 (same paths the frontend already calls)
     path('aquaculture-cycles/', AquacultureProductionCycleListCreateView.as_view(), name='aquaculture-cycle-list'),
     path('aquaculture-cycles/estimate-harvest/', EstimateHarvestView.as_view(), name='aquaculture-cycle-estimate-harvest'),
+    # Start Production Cycle for several fisherfolk at once, all or nothing (monitoring/bulk_cycles.py)
+    path('aquaculture-cycles/bulk-start/', AquacultureBulkStartView.as_view(), name='aquaculture-bulk-start'),
     path('aquaculture-cycles/<int:pk>/', AquacultureProductionCycleDetailView.as_view(), name='aquaculture-cycle-detail'),
     path('aquaculture-units/<int:pk>/', AquacultureUnitDetailView.as_view(), name='aquaculture-unit-detail'),
     path('aquaculture-units/<int:pk>/pcic-form/', AquacultureUnitPcicFormView.as_view(), name='aquaculture-unit-pcic-form'),
