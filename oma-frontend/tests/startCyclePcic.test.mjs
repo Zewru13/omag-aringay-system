@@ -17,7 +17,9 @@ eq(pcicError({ insured: true, files: [file], photos: [], removed: [] }), '', 'in
 
 // ── the Start Production Cycle form
 const form = fs.readFileSync(new URL('../src/pages/Monitoring/StartProductionCycleModal.jsx', import.meta.url), 'utf8')
-eq(form.includes("pcic_insured") || form.includes('cyclePcicPayload'), true, 'the cycle checkbox is sent with the cycle')
+const batchSource = fs.readFileSync(new URL('../src/pages/Monitoring/cycleBatch.js', import.meta.url), 'utf8')
+eq(batchSource.includes('cyclePcicPayload(entry.pcic)'), true, 'each fisherfolk\'s own cycle checkbox is sent with their cycle')
+eq(form.includes('created[i].stocking_record_id, entries[i].pcic'), true, 'and each fisherfolk\'s document goes to their own cycle, never another\'s')
 eq(form.includes("uploadPcicForm(api, 'stocking'"), true, 'the document goes to the cycle\'s stocking record')
 eq(/uploadPcicForm\(api, 'unit'/.test(form), false, 'no document is uploaded for an individual pond/cage')
 eq(/setUnitField\(i, 'pcic'/.test(form), false, 'a pond/cage row has no PCIC box of its own')

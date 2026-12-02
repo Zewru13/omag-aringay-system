@@ -31,7 +31,11 @@ const form = fs.readFileSync(new URL('../src/pages/Monitoring/StartProductionCyc
 eq(form.includes("/organizations/fisherfolk/"), true, 'the fisherfolk\'s own cooperatives are read from the existing endpoint')
 eq(form.includes('organizationChoice('), true, 'the single cooperative is filled in')
 eq(form.includes('organizationHint('), true, 'several memberships get the choose-one note')
-eq(form.includes('organization: form.organization ? Number(form.organization) : null'), true, 'the chosen cooperative is sent with the cycle')
-eq(form.includes('keepOrganization'), true, 'a restored draft keeps its own cooperative')
+const batch = fs.readFileSync(new URL('../src/pages/Monitoring/cycleBatch.js', import.meta.url), 'utf8')
+eq(batch.includes('organization: f.organization ? Number(f.organization) : null'), true, 'the chosen cooperative is sent with the cycle (each fisherfolk\'s own)')
+// several fisherfolk: the cooperatives are read once per fisherfolk and filled in once per form, so a restored draft (orgInit already true) keeps its own choice
+eq(form.includes('orgInit') && batch.includes('orgInit'), true, 'the cooperative is filled in once per fisherfolk\'s form')
+eq(form.includes('organization: e.form.organization || organizationChoice('), true, 'a cooperative already chosen is never overwritten')
+eq(form.includes('orgs[current.ff?.id]'), true, 'the options shown are the open fisherfolk\'s own')
 
 console.log(`ok - ${n} assertions`)
