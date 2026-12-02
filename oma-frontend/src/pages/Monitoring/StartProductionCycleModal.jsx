@@ -13,6 +13,8 @@ import { EMPTY_PCIC, uploadPcicForm } from '../../utils/pcic.js'
 import { EMPTY_OWNERSHIP, OWNERSHIP_OPTIONS, chooseOwnership, needsOwnerDetails } from '../../utils/ownership.js'
 import { CycleField, CycleRow, CycleRows, CycleSection } from './CycleFormTable.jsx'
 import CycleFisherfolkPicker from './CycleFisherfolkPicker.jsx'
+import { AddFingerlingSourceModal, AddSpeciesModal } from './AddCycleOptionModals.jsx'
+import { ADD_SOURCE, ADD_SPECIES, canAddOptions, withSource, withSpecies } from './cycleAddOptions.js'
 import { organizationChoice, organizationHint, organizationPlaceholder } from './cycleOrganization.js'
 import {
   BATCH_MAX, CULTURE_PHASE_OPTIONS, CULTURE_SYSTEMS, EMPTY_FORM, EMPTY_UNIT, MAX_UNITS, addFisherfolk, batchProblems, buildCyclePayload,
@@ -43,6 +45,10 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
   // Oyster is not offered when starting a production cycle (Admin and fisherfolk accounts). Only this form's
   // list is filtered: the Oyster SpeciesOption, the shared species API and existing records are untouched.
   const hideOyster = isFisherfolk || user?.role === 'ADMIN'
+  // Admin and Focal Person can add a species or a fingerling source from the dropdowns (never a fisherfolk account): the choice at the end of
+  // each list opens a small window that saves to Fisheries Settings, then selects the new one in the form that was open.
+  const canAdd = canAddOptions(user?.role) && !isFisherfolk
+  const [adding, setAdding] = useState(null)   // { kind: 'species' | 'source', key }: the window open, and the fisherfolk's form it was opened from
   // What is typed is a draft: still here when the form is opened again (see hooks/useDraftForm.js). The whole batch is the draft.
   const draft = useDraftForm(`start-production-cycle:${prefilledFf?.id ?? 'any'}`)
   const [batch, setBatch] = useDraftField(draft, 'batch', () => ({ entries: prefilledFf ? [newEntry(prefilledFf)] : [], step: 0 }))
@@ -175,6 +181,30 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
   }
   const handleStockingDateChange = (value) => {
     patch(e => ({ ...e, form: { ...e.form, stocking_date: value, ...(e.targetTouched ? {} : { target_harvest_date: autoTarget(selectedSpecies, value) }) } }))
+  }
+  // The choice at the end of the list opens its window and leaves the box as it was; any other choice is picked as before.
+  const selectSpecies = (value) => {
+    if (value === ADD_SPECIES) { setAdding({ kind: 'species', key: current.key }); return }
+    handleSpeciesChange(value)
+  }
+  const selectSource = (value) => {
+    if (value === ADD_SOURCE) { setAdding({ kind: 'source', key: current.key }); return }
+    set('fingerling_source', value)
+  }
+  // The new species joins the list and is selected in the form the window was opened from (and only there: the other fisherfolk's forms keep
+  // what they have and can pick it themselves); the target harvest date follows its culture duration unless one was typed.
+  const speciesAdded = (added) => {
+    setSpeciesList(list => withSpecies(list, added))
+    setBatch(b => updateEntry(b, adding.key, (e) => ({
+      ...e, problem: '',
+      form: { ...e.form, species_option: String(added.id), ...(e.targetTouched ? {} : { target_harvest_date: autoTarget(added, e.form.stocking_date) }) },
+    })))
+    setAdding(null)
+  }
+  const sourceAdded = (added) => {
+    setSourceOptions(names => withSource(names, added.name))
+    setBatch(b => updateEntry(b, adding.key, (e) => ({ ...e, problem: '', form: { ...e.form, fingerling_source: added.name } })))
+    setAdding(null)
   }
   const handleTargetChange = (value) => patch(e => ({ ...e, targetTouched: true, form: { ...e.form, target_harvest_date: value } }))
   const resumeAutoTarget = () => patch(e => ({ ...e, targetTouched: false, form: { ...e.form, target_harvest_date: autoTarget(selectedSpecies, e.form.stocking_date) } }))
@@ -413,12 +443,13 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
                       required
                       value={form.species_option}
                       aria-label="Species Farmed"
-                      onChange={e => handleSpeciesChange(e.target.value)}
+                      onChange={e => selectSpecies(e.target.value)}
                     >
                       <option value="">{isLoadingSpecies ? 'Loading species…' : 'Select Species'}</option>
                       {speciesList
                         .filter(sp => !hideOyster || (sp.species_name || '').trim().toLowerCase() !== 'oyster')
                         .map(sp => <option key={sp.id} value={sp.id}>{sp.species_name}</option>)}
+                      {canAdd && <option value={ADD_SPECIES}>+ Add Species</option>}
                     </select>
                   </CycleField>
                 </CycleRow>
@@ -454,9 +485,10 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
                 </CycleRow>
                 <CycleRow>
                   <CycleField label="Fingerling Source" required>
-                    <select className={baseInputClasses} required value={form.fingerling_source} aria-label="Fingerling Source" onChange={e => set('fingerling_source', e.target.value)}>
+                    <select className={baseInputClasses} required value={form.fingerling_source} aria-label="Fingerling Source" onChange={e => selectSource(e.target.value)}>
                       <option value="" disabled>Select Fingerling Source</option>
                       {sourceOptions.map(o => <option key={o} value={o}>{o}</option>)}
+                      {canAdd && <option value={ADD_SOURCE}>+ Add Fingerling Source</option>}
                     </select>
                   </CycleField>
                   <CycleField label="Pond Location" required>
@@ -657,6 +689,13 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
                 : <Button type="submit" isLoading={isSubmitting}>{submitLabel(total)}</Button>}
             </div>
           </form>
+        )}
+        {/* Outside the production-cycle form: their Save buttons can never submit it. */}
+        {adding?.kind === 'species' && (
+          <AddSpeciesModal existing={speciesList} onClose={() => setAdding(null)} onSaved={speciesAdded} />
+        )}
+        {adding?.kind === 'source' && (
+          <AddFingerlingSourceModal existing={sourceOptions} onClose={() => setAdding(null)} onSaved={sourceAdded} />
         )}
       </div>
     </ModalShell>

@@ -484,12 +484,19 @@ class SpeciesOptionSerializer(serializers.ModelSerializer):
         extra_kwargs = {'species_name': {'validators': []}}
 
     def validate_species_name(self, value):
-        name = value.strip()
-        qs = SpeciesOption.objects.filter(species_name__iexact=name)
+        # The saved name has its spaces tidied (one space between words). A name is a repeat of another when it differs only by capitals or
+        # extra spaces; any other difference (a hyphen, a bracket, another word order) makes a different species. A species can always keep
+        # (or re-capitalize) its own name, even when an older near-duplicate already exists.
+        name = ' '.join(value.split())
+        key = name.casefold()
+        if self.instance and ' '.join(self.instance.species_name.split()).casefold() == key:
+            return name
+        others = SpeciesOption.objects.values_list('species_name', flat=True)
         if self.instance:
-            qs = qs.exclude(pk=self.instance.pk)
-        if qs.exists():
-            raise serializers.ValidationError(f"A species named '{name}' already exists.")
+            others = others.exclude(pk=self.instance.pk)
+        for existing in others:
+            if ' '.join(existing.split()).casefold() == key:
+                raise serializers.ValidationError(f"A species named '{existing}' already exists.")
         return name
 
     def validate(self, data):
