@@ -5,7 +5,12 @@ import api from "../../api/axiosInstance.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 import logo from "../../assets/LOGO OMAg-small.png";
 import LoginArt from "./LoginArt.jsx";
+import LoginScene from "./LoginScene.jsx";
+import { splitSystemTitle } from "./loginTitle.js";
 import { OFFICE_SIGN_IN_EMAIL, SYSTEM_TITLE_READABLE } from "../../constants/appInfo.js";
+
+// The system's name is shown in two tiers: the system itself (on two even lines), then whose it is ("for the Office of ...").
+const { rest: TITLE_REST, lines: TITLE_LINES } = splitSystemTitle(SYSTEM_TITLE_READABLE);
 
 const FIELD =
   "w-full h-12 rounded-[var(--radius-sm)] border border-border-strong bg-surface pl-11 pr-3.5 text-[16px] split:text-[15px] text-text-primary placeholder:text-text-muted transition-[border-color,box-shadow] duration-150 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:bg-surface-2";
@@ -91,17 +96,35 @@ function LoginPage() {
   return (
     <div className="min-h-dvh bg-bg split:grid split:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
       {/* ── Brand panel (desktop) ───────────────────────────────────────── */}
-      <aside className="relative hidden overflow-hidden split:block">
-        <LoginArt className="absolute inset-0 h-full w-full" />
-        <div className="relative z-10 flex h-full min-h-dvh flex-col px-10 py-12">
-          {/* Seal and title are one centred group: same centre line, one text width, balanced line breaks. pb nudges the
-              group slightly above the middle so the title is not cut by the shoreline. */}
-          <div className="mx-auto my-auto flex w-full max-w-[26rem] flex-col items-center pb-10 text-center lg:max-w-[30rem]">
-            <img src={logo} alt="OMAg Aringay seal" className="login-rise h-32 w-32 object-contain lg:h-36 lg:w-36" style={{ "--i": 0 }} />
-            <p className="login-rise mt-7 text-balance text-[26px] font-bold leading-[1.25] tracking-tight text-white lg:mt-8 lg:text-[28px] lg:leading-[1.22] xl:text-[32px]" style={{ "--i": 1 }}>
-              {SYSTEM_TITLE_READABLE}
+      <aside className="relative hidden overflow-hidden bg-[linear-gradient(180deg,#163318_0%,#1B4D2E_100%)] split:block">
+        {/* a soft light behind the seal, so it sits in the page rather than on it */}
+        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_60%_38%_at_50%_16%,rgba(207,230,210,0.16),transparent)]" />
+        <LoginScene className="absolute inset-x-0 bottom-0 h-[54%] w-full" />
+        {/* Seal and title: one centred group at the top. Sizes follow the screen's height, so a short laptop screen
+            keeps the group clear of the picture below it. */}
+        <div className="relative z-10 mx-auto flex w-full max-w-[42rem] flex-col items-center px-6 pt-[clamp(1.5rem,6vh,4rem)] text-center">
+          <img
+            src={logo}
+            alt="OMAg Aringay seal"
+            className="login-rise h-[clamp(5.5rem,15vh,8.6rem)] w-[clamp(5.5rem,15vh,8.6rem)] object-contain drop-shadow-[0_6px_18px_rgba(0,0,0,0.28)]"
+            style={{ "--i": 0 }}
+          />
+          <p
+            className="login-rise mt-[clamp(1rem,3vh,1.75rem)] text-balance font-brand text-[clamp(1.5rem,min(4.3vh,3.5vw),2.25rem)] font-normal leading-[1.12] tracking-[-0.01em] text-white"
+            style={{ "--i": 1 }}
+          >
+            {TITLE_LINES.map((line) => (
+              <span key={line} className="block">{line}</span>
+            ))}
+          </p>
+          {TITLE_REST && (
+            <p
+              className="login-rise mt-[clamp(0.6rem,1.8vh,1.1rem)] max-w-[22rem] text-balance text-[clamp(0.9rem,2vh,1.0625rem)] font-medium leading-snug tracking-[0.01em] text-white/80"
+              style={{ "--i": 2 }}
+            >
+              {TITLE_REST}
             </p>
-          </div>
+          )}
         </div>
       </aside>
 
@@ -109,12 +132,17 @@ function LoginPage() {
       <main className="flex min-h-dvh flex-col split:min-h-0 split:justify-center split:bg-surface">
         {/* Phone: the picture becomes a short banner with the seal and name */}
         <header className="relative flex-none overflow-hidden split:hidden">
-          <LoginArt variant="banner" className="absolute inset-0 h-full w-full" />
-          <div className="relative z-10 flex flex-col items-center px-6 pb-14 pt-[max(1.5rem,env(safe-area-inset-top))] text-center short:flex-row short:gap-3 short:pb-10 short:text-left">
-            <img src={logo} alt="OMAg Aringay seal" className="h-24 w-24 flex-none object-contain short:h-14 short:w-14" />
-            <p className="mt-3 max-w-[22rem] text-balance text-[17px] font-bold leading-snug text-white short:mt-0 short:max-w-none short:text-[13px]">
-              {SYSTEM_TITLE_READABLE}
-            </p>
+          <LoginArt className="absolute inset-0 h-full w-full" />
+          <div className="relative z-10 flex flex-col items-center px-6 pb-[6.5rem] pt-[max(1.5rem,env(safe-area-inset-top))] text-center short:flex-row short:gap-3 short:pb-10 short:text-left">
+            <img src={logo} alt="OMAg Aringay seal" className="h-20 w-20 flex-none object-contain short:h-14 short:w-14" />
+            <div className="mt-3 max-w-[22rem] text-balance short:mt-0 short:max-w-none">
+              <p className="font-brand text-[clamp(1.0625rem,5.2vw,1.3rem)] font-normal leading-[1.15] text-white short:text-[15px]">
+                {TITLE_LINES.map((line) => (
+                  <span key={line} className="block short:inline">{line}{" "}</span>
+                ))}
+              </p>
+              {TITLE_REST && <p className="mt-1.5 text-[12.5px] font-medium leading-snug text-white/80 short:mt-0.5 short:text-[11px]">{TITLE_REST}</p>}
+            </div>
           </div>
         </header>
 

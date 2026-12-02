@@ -20,6 +20,9 @@
      means "different typeface". Fraunces is no longer downloaded at all. */
   --font-display: 'Public Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-sans: 'Public Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* The sign-in page's system title only (the one place the app uses a second family). Young Serif has a single
+     weight, so it is always set at 400. */
+  --font-brand: 'Young Serif', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
 
   /* Brand — "Field" (Admin/Evaluator/Farmer/Farmer Association). Part of
      the Field & Tide system: one hue per domain at several tonal steps,
