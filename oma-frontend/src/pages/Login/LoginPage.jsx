@@ -99,7 +99,7 @@ function LoginPage() {
       <aside className="relative hidden overflow-hidden bg-[linear-gradient(180deg,#163318_0%,#1B4D2E_100%)] split:block">
         {/* a soft light behind the seal, so it sits in the page rather than on it */}
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_60%_38%_at_50%_16%,rgba(207,230,210,0.16),transparent)]" />
-        <LoginScene className="absolute inset-x-0 bottom-0 h-[54%] w-full" />
+        <LoginScene className="absolute inset-x-0 bottom-0 h-[56%] w-full" />
         {/* Seal and title: one centred group at the top. Sizes follow the screen's height, so a short laptop screen
             keeps the group clear of the picture below it. */}
         <div className="relative z-10 mx-auto flex w-full max-w-[42rem] flex-col items-center px-6 pt-[clamp(1.5rem,6vh,4rem)] text-center">

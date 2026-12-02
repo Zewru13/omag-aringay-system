@@ -601,6 +601,31 @@ body {
   animation-delay: calc(var(--i, 0) * 80ms);
 }
 
+/* The slow movement in the sign-in picture's water: eelgrass sways, fish bob, the surface lines drift side to side,
+   light shifts, bubbles rise. Ambient and very small; reduced motion stops all of it (global rule below). */
+@keyframes loginSway { from { transform: rotate(-3deg); } to { transform: rotate(3.5deg); } }
+.login-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: loginSway var(--t, 5s) ease-in-out var(--d, 0s) infinite alternate;
+}
+
+@keyframes loginBob { from { transform: translateY(-2.5px); } to { transform: translateY(2.5px); } }
+.login-bob { animation: loginBob var(--t, 7s) ease-in-out var(--d, 0s) infinite alternate; }
+
+@keyframes loginDrift { from { transform: translateX(calc(var(--dir, 1) * -9px)); } to { transform: translateX(calc(var(--dir, 1) * 9px)); } }
+.login-drift { animation: loginDrift var(--t, 9s) ease-in-out var(--d, 0s) infinite alternate; }
+
+@keyframes loginRays { from { opacity: 0.55; } to { opacity: 1; } }
+.login-rays { animation: loginRays 7s ease-in-out infinite alternate; }
+
+@keyframes loginBubble {
+  0%   { transform: translateY(0); opacity: 0; }
+  15%  { opacity: 1; }
+  100% { transform: translateY(-34px); opacity: 0; }
+}
+.login-bubble { animation: loginBubble var(--t, 7s) ease-in var(--d, 0s) infinite; }
+
 @keyframes loginShake {
   0%, 100% { transform: translateX(0); }
   20% { transform: translateX(-6px); }
