@@ -11,13 +11,14 @@ import zipfile
 from datetime import date, timedelta
 from unittest import mock
 
+from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
-from django.db import connection, connections
+from django.db import connection, connections, models
 from django.test import TransactionTestCase, override_settings
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
@@ -38,6 +39,17 @@ URL = '/api/backups/'
 
 def open_zip_text(test, record, name):
     return test.open_zip(record).read(name).decode('utf-8')
+
+
+def one_spelling_per_moment(rows):
+    """The dump writes 49 s and 500 µs as `...:49.000Z`, and as `...:49Z` once a restore has dropped the 500 µs (the file keeps milliseconds only).
+    Rewrites the first as the second, in date-and-time fields only."""
+    for row in rows:
+        for field in apps.get_model(row['model'])._meta.fields:
+            value = row['fields'].get(field.name)
+            if isinstance(field, models.DateTimeField) and value:
+                row['fields'][field.name] = value.replace('.000Z', 'Z')
+    return rows
 
 
 @override_settings(STORAGES=STORAGES, MEDIA_ROOT=_MEDIA)
@@ -346,9 +358,11 @@ class BackupTests(TransactionTestCase):
     def test_restore_gives_back_exactly_what_was_backed_up(self):
         # every record, its dates, its many-to-many links - and nothing more. The Audit Log is the exception: a restore keeps it and adds to it.
         self.admin.groups.add(Group.objects.create(name='bk-group'))
+        # under a millisecond: the file keeps milliseconds only, so this comes back as .000. Pinned here, not left to the clock.
+        get_user_model().objects.filter(pk=self.admin.pk).update(date_joined=self.admin.date_joined.replace(microsecond=500))
 
         def restored():
-            return [row for row in self.dump() if row['model'] != 'auditlog.auditlogentry']
+            return one_spelling_per_moment([row for row in self.dump() if row['model'] != 'auditlog.auditlogentry'])
 
         before = restored()
         record = self.make()

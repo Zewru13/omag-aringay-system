@@ -93,10 +93,12 @@ function LoginPage() {
       {/* ── Brand panel (desktop) ───────────────────────────────────────── */}
       <aside className="relative hidden overflow-hidden split:block">
         <LoginArt className="absolute inset-0 h-full w-full" />
-        <div className="relative z-10 flex h-full min-h-dvh flex-col px-12 py-12 lg:px-16">
-          <div className="my-auto max-w-lg">
+        <div className="relative z-10 flex h-full min-h-dvh flex-col px-10 py-12">
+          {/* Seal and title are one centred group: same centre line, one text width, balanced line breaks. pb nudges the
+              group slightly above the middle so the title is not cut by the shoreline. */}
+          <div className="mx-auto my-auto flex w-full max-w-[26rem] flex-col items-center pb-10 text-center lg:max-w-[30rem]">
             <img src={logo} alt="OMAg Aringay seal" className="login-rise h-32 w-32 object-contain lg:h-36 lg:w-36" style={{ "--i": 0 }} />
-            <p className="login-rise mt-8 text-balance text-[30px] font-bold leading-[1.18] tracking-tight text-white lg:text-[38px]" style={{ "--i": 1 }}>
+            <p className="login-rise mt-7 text-balance text-[26px] font-bold leading-[1.25] tracking-tight text-white lg:mt-8 lg:text-[28px] lg:leading-[1.22] xl:text-[32px]" style={{ "--i": 1 }}>
               {SYSTEM_TITLE_READABLE}
             </p>
           </div>
