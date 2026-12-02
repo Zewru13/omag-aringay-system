@@ -33,11 +33,10 @@ const ripples = Array.from({ length: 6 }, (_, i) => ({
 
 const shoreline = wave(W, 556, 10, 0.4)
 
-export default function LoginArt({ className = '', variant = 'panel' }) {
-  // `panel` fills the desktop side panel; `banner` is the short strip above the phone form.
-  const view = variant === 'banner' ? '0 392 640 230' : '0 0 640 800'
-  // Unique gradient ids: the panel and the phone banner are both in the page, and a gradient defined inside a
-  // display:none copy does not resolve for the other one.
+export default function LoginArt({ className = '' }) {
+  // The short strip above the phone form: the lower part of the drawing (the terraces meeting the water). The desktop
+  // panel has its own picture, LoginScene.
+  const view = '0 392 640 230'
   const uid = useId().replace(/:/g, '')
   const fieldId = `login-field-${uid}`
   const tideId = `login-tide-${uid}`
@@ -45,7 +44,7 @@ export default function LoginArt({ className = '', variant = 'panel' }) {
     <svg
       className={className}
       viewBox={view}
-      preserveAspectRatio={variant === 'banner' ? 'xMidYMid slice' : 'xMidYMax slice'}
+      preserveAspectRatio="xMidYMid slice"
       fill="none"
       aria-hidden="true"
       focusable="false"
