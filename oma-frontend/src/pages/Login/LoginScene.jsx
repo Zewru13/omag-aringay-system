@@ -1,199 +1,260 @@
 import { useId } from 'react'
 
-// The picture along the bottom of the login page's brand panel: Aringay's two livelihoods in one view. A farmer
-// stands in the terraced rice paddies on the left; a fisherman casts his net from a bangka (the outrigger boat of the
-// Philippine coast) on the right; the shoreline and the water run between them. It is drawn from the colours the
-// login page already uses (Field green, Tide blue, the sage contour lines) plus one warm note, harvest gold, which is
-// only ever rice, straw and bamboo.
+// The picture along the bottom of the login page's brand panel: the two sectors the Office serves, one above the
+// other. On the green side, layered rice terraces climb away from the shore, planted in rows and fading into the
+// hills; on the blue side, fish of several kinds swim in clear water among bubbles and eelgrass. No people.
+// It is drawn from the colours the login page already uses (Field green, Tide blue, the sage contour lines) plus one
+// warm note, harvest gold, which is only ever a ripening rice head or the gold fish.
 //
-// Layout: one SVG pinned to the bottom of the panel, as tall as 54% of it, scaled to fit (`meet`) and anchored bottom
-// centre. Everything that must reach the panel's edges (the water, the terrace lines) is drawn far past the viewBox
-// and the SVG does not clip it, so a wide panel shows more water and paddy rather than a bigger farmer.
-// The contour lines draw themselves once (.login-draw); nothing loops.
+// Layout: one SVG pinned to the bottom of the panel, as tall as 56% of it, scaled to fit (`meet`) and anchored bottom
+// centre. Everything that must reach the panel's edges (the terraces, the water) is drawn far past the viewBox and the
+// SVG does not clip it, so a wide panel shows more field and more water rather than bigger fish.
+// The contour lines draw themselves once (.login-draw). The slow movement under the surface (sway, bobbing, drift,
+// rising bubbles; see index.css) stops under reduced motion.
 
 const W = 640
 const H = 420
-const SHORE_Y = 264
+const SHORE_Y = 238
+const EDGE = 960 // how far past the viewBox the land and the water are drawn
 
-// A wavy horizontal line from x0 to x1, centred on y, as an SVG path. Deterministic, so the picture never changes
+// ───────────────────────────────────────────────────────────────────────────────────────────── wavy lines
+// A wavy horizontal line from x0 to x1, centred on y, as a list of points. Deterministic, so the picture never changes
 // between renders.
-const wave = (x0, x1, y, amp, phase, step = 80) => {
-  const points = []
-  for (let x = x0; x <= x1 + step; x += step) points.push([x, y + Math.sin((x / step) * 1.15 + phase) * amp])
-  return points.reduce((d, [x, py], i) => {
-    if (i === 0) return `M${x} ${py.toFixed(1)}`
-    const [px, ppy] = points[i - 1]
+const points = (x0, x1, y, amp, phase, step = 80) => {
+  const out = []
+  for (let x = x0; x <= x1 + step; x += step) out.push([x, y + Math.sin((x / step) * 1.15 + phase) * amp])
+  return out
+}
+// The smooth line through the points, as SVG path segments (each piece leaves and arrives flat).
+const curve = (pts) =>
+  pts.slice(1).reduce((d, [x, py], i) => {
+    const [px, ppy] = pts[i]
     const mx = (px + x) / 2
     return `${d} C${mx.toFixed(1)} ${ppy.toFixed(1)} ${mx.toFixed(1)} ${py.toFixed(1)} ${x} ${py.toFixed(1)}`
   }, '')
+const line = (pts) => `M${pts[0][0]} ${pts[0][1].toFixed(1)}${curve(pts)}`
+// The strip between two lines, as one closed shape.
+const strip = (top, bottom) => {
+  const back = [...bottom].reverse()
+  return `${line(top)} L${back[0][0]} ${back[0][1].toFixed(1)}${curve(back)} Z`
+}
+// Where the drawn curve is at `x` (so that plants stand exactly on a line). Each piece of the curve is a cubic whose
+// x and y both ease from one point to the next; solve for the position along it.
+const heightAt = (pts, x) => {
+  let i = pts.findIndex((p, n) => n < pts.length - 1 && x >= p[0] && x <= pts[n + 1][0])
+  if (i < 0) i = 0
+  const [x0, y0] = pts[i]
+  const [x1, y1] = pts[i + 1]
+  let lo = 0
+  let hi = 1
+  for (let n = 0; n < 24; n++) {
+    const t = (lo + hi) / 2
+    if (1.5 * t - 1.5 * t * t + t * t * t < (x - x0) / (x1 - x0)) lo = t
+    else hi = t
+  }
+  const t = (lo + hi) / 2
+  return y0 + (y1 - y0) * (3 * t * t - 2 * t * t * t)
 }
 
-const EDGE = 960 // how far past the viewBox the land and the water are drawn
+// ─────────────────────────────────────────────────────────────────────────────────────────────────── the land
+// Seven terraces, far to near. Their top edges are y = 74 ... 212, and the shoreline is the last edge.
+const EDGE_YS = [74, 92, 112, 134, 158, 184, 212]
+const edges = [
+  ...EDGE_YS.map((y, i) => points(-EDGE, W + EDGE, y, 4 + i * 1.1, i * 0.7 + 0.3)),
+  points(-EDGE, W + EDGE, SHORE_Y, 8, 0.4),
+]
+const BAND_FILLS = ['#1C4A2E', '#1E4F31', '#205435', '#225A38', '#255F3C', '#286642', '#2B6C46']
+// Rows of rice drawn as a texture on the far terraces (small to large with distance), real plants on the near ones.
+const BAND_TEXTURE = ['s', 's', 'm', 'm', 'l', 'l', null]
 
-// Paddy terraces: contour lines from the upper land down to the shoreline.
-const terraces = Array.from({ length: 8 }, (_, i) => ({
-  d: wave(-EDGE, W + EDGE, 52 + i * 26, 7 + i * 1.4, i * 0.7),
-  opacity: 0.1 + i * 0.045,
-}))
+// Two ridges of low hills behind the first terrace.
+const hills = [
+  { top: points(-EDGE, W + EDGE, 56, 15, 1.0, 160), fill: '#2C6B47', opacity: 0.24 },
+  { top: points(-EDGE, W + EDGE, 66, 11, 2.4, 120), fill: '#27613F', opacity: 0.4 },
+]
+const hillBase = points(-EDGE, W + EDGE, 96, 0, 0, 160)
 
-// Ripples below the shoreline.
-const ripples = Array.from({ length: 5 }, (_, i) => ({
-  d: wave(-EDGE, W + EDGE, 304 + i * 26, 3 + i * 0.7, i * 1.3, 64),
-  opacity: 0.34 - i * 0.04,
-}))
+// A row of rice plants standing on one of the lines, from `from` to `to`.
+const row = (pts, { from = -160, to = 800, gap, scale, lift = 0, gold = 0, seed = 0 }) => {
+  const plants = []
+  for (let x = from, i = 0; x <= to; x += gap, i++) {
+    const jitter = Math.sin((i + seed) * 12.9898)
+    plants.push({
+      x: x + jitter * gap * 0.22,
+      y: heightAt(pts, Math.min(Math.max(x, pts[0][0]), pts[pts.length - 1][0])) + lift,
+      s: scale * (1 + jitter * 0.14),
+      golden: gold > 0 && (i + seed) % gold === 0,
+    })
+  }
+  return plants
+}
+const nearRows = [
+  row(edges[5], { gap: 11, scale: 0.42, lift: 26, seed: 1 }),
+  row(edges[6], { gap: 15, scale: 0.62, lift: 22, seed: 2 }),
+  row(edges[7], { gap: 19, scale: 0.86, lift: -10, gold: 6, seed: 3 }),
+]
+const bank = row(edges[7], { gap: 24, scale: 1.24, lift: 3, gold: 3, seed: 5 })
 
-const shoreline = wave(-EDGE, W + EDGE, SHORE_Y, 9, 0.4)
+// ─────────────────────────────────────────────────────────────────────────────────────────────────── the water
+const SHORE = line(edges[7])
+const ripples = [
+  { pts: points(-EDGE, W + EDGE, 256, 3, 0.3, 64), opacity: 0.34, shift: -1 },
+  { pts: points(-EDGE, W + EDGE, 280, 3.6, 1.6, 64), opacity: 0.26, shift: 1 },
+  { pts: points(-EDGE, W + EDGE, 308, 4.4, 2.9, 64), opacity: 0.2, shift: -1 },
+  { pts: points(-EDGE, W + EDGE, 340, 5, 4.2, 64), opacity: 0.14, shift: 1 },
+]
+const bed = line(points(-EDGE, W + EDGE, 410, 4, 0.8, 100))
 
 const GOLD = '#E6CF84'
-const CREAM = '#F1E9CE'
-const SKIN = '#C98F5B'
-const SAGE = '#A9D18E'
-const WOOD = '#C98B4B'
+const LEAF = '#9BD08A'
+const SEAGRASS = ['#3E9C84', '#2C7D6B', '#4DAE8E']
 
-// One tuft of rice: arching leaves and a drooping, grain-bearing panicle. Drawn at the origin, about 30 units tall.
-function RiceTuft({ id }) {
+// One tuft of rice: arching leaves, and (when ripening) a drooping, grain-bearing panicle. Drawn at the origin, about
+// 34 units tall.
+function RiceTuft({ id, golden }) {
   return (
     <g id={id} fill="none" strokeLinecap="round">
-      <g stroke={SAGE} strokeWidth="1.5">
-        <path d="M0 0 C-1 -10 -4 -18 -12 -24" />
-        <path d="M0 0 C0 -12 1 -22 -1 -30" />
-        <path d="M0 0 C2 -10 6 -18 13 -22" />
-        <path d="M0 0 C-1 -8 -7 -12 -16 -13" />
-        <path d="M0 0 C1 -8 8 -12 17 -12" />
+      <g stroke={LEAF} strokeWidth="1.6">
+        <path d="M0 0 C-1 -10 -4 -19 -13 -26" />
+        <path d="M0 0 C0 -13 -1 -23 -4 -32" />
+        <path d="M0 0 C1 -13 2 -24 1 -34" />
+        <path d="M0 0 C2 -11 6 -20 14 -25" />
+        <path d="M0 0 C-1 -8 -8 -13 -18 -14" />
+        <path d="M0 0 C1 -8 9 -12 19 -12" />
+        <path d="M0 0 C0 -9 3 -16 8 -21" />
       </g>
-      <path d="M-1 -30 C6 -33 10 -27 9 -18" stroke={GOLD} strokeWidth="2.6" strokeDasharray="1.7 1.5" />
-    </g>
-  )
-}
-
-// The farmer: a Filipino rice farmer in a salakot (the wide straw hat), rolled-up trousers and a long-sleeved shirt,
-// holding a bundle of cut rice in one arm and a sickle in the other. Origin at the feet; faces right; about 124 tall.
-function Farmer() {
-  return (
-    <g strokeLinecap="round" strokeLinejoin="round">
-      {/* legs: rolled-up trousers, bare calves in the paddy water */}
-      <path d="M-6 -56 L-8 -32" stroke={CREAM} strokeWidth="12" />
-      <path d="M-8 -32 L-11 -3" stroke={SKIN} strokeWidth="6.5" />
-      <path d="M7 -56 L10 -32" stroke={CREAM} strokeWidth="12" />
-      <path d="M10 -32 L8 -3" stroke={SKIN} strokeWidth="6.5" />
-      {/* the arm behind, with the sickle */}
-      <path d="M-3 -94 L-17 -78 L-20 -62" stroke={CREAM} strokeWidth="8" opacity="0.8" />
-      <path d="M-20 -62 C-30 -66 -33 -76 -27 -84" stroke="#DCE6E0" strokeWidth="2.6" fill="none" />
-      <circle cx="-20" cy="-61" r="4" fill={SKIN} />
-      {/* shirt */}
-      <path d="M-12 -56 L13 -56 L16 -94 Q4 -104 -9 -95 Z" fill={CREAM} stroke={CREAM} strokeWidth="3" />
-      {/* the bundle of rice, held across the body */}
-      <g stroke={GOLD} strokeLinecap="round">
-        <path d="M22 -68 C28 -88 36 -100 46 -108" strokeWidth="2.2" />
-        <path d="M23 -68 C32 -86 44 -94 54 -98" strokeWidth="2.2" />
-        <path d="M23 -68 C36 -80 50 -84 60 -84" strokeWidth="2.2" />
-        <path d="M22 -68 C24 -88 28 -102 32 -114" strokeWidth="2.2" />
-      </g>
-      <g stroke={GOLD} strokeWidth="3.2" strokeDasharray="2 1.6" fill="none">
-        <path d="M46 -108 C52 -106 55 -100 54 -94" />
-        <path d="M54 -98 C60 -96 63 -90 62 -84" />
-        <path d="M60 -84 C65 -83 68 -78 67 -72" />
-        <path d="M32 -114 C38 -113 41 -107 40 -101" />
-      </g>
-      {/* the arm in front */}
-      <path d="M10 -92 L21 -77 L24 -66" stroke={CREAM} strokeWidth="8" />
-      <circle cx="23.5" cy="-65" r="4.2" fill={SKIN} />
-      {/* head and salakot */}
-      <path d="M5 -97 L7 -103" stroke={SKIN} strokeWidth="7" />
-      <circle cx="9" cy="-108" r="8.5" fill={SKIN} />
-      <path d="M-18 -113 Q9 -146 36 -113 Z" fill={GOLD} stroke={GOLD} strokeWidth="2" />
-      <path d="M-18 -113 Q9 -122 36 -113" fill="none" stroke="#B59A4C" strokeWidth="1.6" />
-      <ellipse cx="9" cy="-113" rx="30" ry="5.5" fill={GOLD} />
-      <path d="M-14 -115 Q9 -108 32 -115" fill="none" stroke="#B59A4C" strokeWidth="1.2" />
-    </g>
-  )
-}
-
-// The bangka with its fisherman, casting a net. The boat and its outrigger are at the origin (its waterline); the
-// fisherman faces left, towards the open water. About 215 across.
-function FishermanOnBangka() {
-  return (
-    <g strokeLinecap="round" strokeLinejoin="round">
-      {/* the net, thrown open: a mesh with lead weights along its lower edge */}
-      <g>
-        <path
-          d="M-38 -104 C-86 -150 -150 -132 -166 -86 C-172 -64 -136 -46 -100 -54 C-74 -60 -54 -62 -42 -70 Z"
-          fill="#EAF4F7" fillOpacity="0.14" stroke="#EAF4F7" strokeOpacity="0.85" strokeWidth="1.4"
-        />
-        <g fill="none" stroke="#EAF4F7" strokeOpacity="0.5" strokeWidth="0.9">
-          <path d="M-38 -104 C-80 -100 -130 -88 -166 -86" />
-          <path d="M-40 -96 C-84 -86 -128 -76 -160 -66" />
-          <path d="M-42 -84 C-84 -76 -116 -68 -138 -52" />
-          <path d="M-42 -70 C-66 -72 -90 -66 -104 -54" />
-          <path d="M-62 -122 C-76 -98 -88 -78 -96 -56" />
-          <path d="M-92 -134 C-102 -108 -108 -80 -102 -54" />
-          <path d="M-124 -134 C-130 -108 -128 -84 -120 -56" />
-          <path d="M-150 -120 C-150 -100 -146 -80 -138 -62" />
+      {golden && (
+        <g stroke={GOLD}>
+          <path d="M1 -34 C7 -37 12 -31 11 -21" strokeWidth="1" />
+          {/* the grains, as a row of dots along the drooping stem */}
+          <path d="M3 -35 C8 -36 12 -31 11.4 -21" strokeWidth="3.4" strokeDasharray="0.01 3.1" />
         </g>
-        <g fill="#EAF4F7">
-          <circle cx="-166" cy="-86" r="2.2" />
-          <circle cx="-158" cy="-68" r="2.2" />
-          <circle cx="-142" cy="-54" r="2.2" />
-          <circle cx="-120" cy="-49" r="2.2" />
-          <circle cx="-100" cy="-54" r="2.2" />
-          <circle cx="-76" cy="-59" r="2.2" />
-          <circle cx="-56" cy="-64" r="2.2" />
+      )}
+    </g>
+  )
+}
+
+// A little rice-row texture for the far terraces: two sprigs per cell, the second set half a row up and half a cell
+// across, so the rows read as planted rather than as a grid.
+function Sprig({ id, w, h, width }) {
+  const sprig = (bx, by) => {
+    const up = h * 0.5
+    const lean = w * 0.2
+    return (
+      `M${bx} ${by} Q${bx - lean * 0.3} ${by - up * 0.5} ${bx - lean} ${by - up * 0.9} ` +
+      `M${bx} ${by} Q${bx + lean * 0.12} ${by - up * 0.55} ${bx - lean * 0.1} ${by - up} ` +
+      `M${bx} ${by} Q${bx + lean * 0.3} ${by - up * 0.5} ${bx + lean} ${by - up * 0.85}`
+    )
+  }
+  return (
+    <pattern id={id} width={w} height={h} patternUnits="userSpaceOnUse">
+      <path d={`${sprig(w * 0.25, h * 0.96)} ${sprig(w * 0.75, h * 0.46)}`} stroke={LEAF} strokeWidth={width} strokeLinecap="round" fill="none" />
+    </pattern>
+  )
+}
+
+// ──────────────────────────────────────────────────────────────────────────────────────────────────────── fish
+// Each fish is drawn nose-left at the origin; `flip` turns it to swim right. Sizes are about 130 (milkfish), 120 (tilapia)
+// and 34 (sardine) long at scale 1.
+const KINDS = {
+  bangus: {
+    // milkfish: slender, silver, with a deeply forked tail
+    body: 'M0 0 C8 -9 30 -16 58 -14 C80 -12 96 -6 106 -2 L106 2 C96 6 80 12 58 14 C30 16 8 9 0 0 Z',
+    tail: 'M103 0 L128 -18 L120 0 L128 18 Z',
+    fins: ['M44 -14 C50 -27 58 -29 68 -12 Z', 'M48 13 C54 23 60 25 68 14 Z'],
+    belly: 'M3 2 C20 10 44 13 70 10 C88 8 99 3 105 0 C97 6 80 12 58 14 C30 16 8 9 0 0 Z',
+    pectoral: 'M22 3 C30 12 38 14 46 10 C38 7 30 5 22 3 Z',
+    eye: [11, -3], gill: 'M21 -9 C25 -3 25 3 21 9', lateral: 'M16 0 C40 -1 72 -1 100 0',
+  },
+  tilapia: {
+    // tilapia: deep-bodied, with a long spiny back fin
+    body: 'M0 2 C6 -12 26 -24 54 -22 C76 -21 92 -12 98 -3 L98 5 C92 15 76 23 54 23 C28 23 8 15 0 2 Z',
+    tail: 'M96 0 C104 -9 112 -14 120 -11 C115 -4 115 6 120 12 C112 14 104 9 96 3 Z',
+    fins: ['M26 -21 L31 -31 L38 -25 L45 -34 L52 -26 L60 -33 L67 -25 L75 -19 Z', 'M60 22 C66 30 74 31 82 20 Z'],
+    belly: 'M4 4 C20 14 44 22 70 19 C86 17 94 10 98 5 C92 15 76 23 54 23 C28 23 8 15 0 2 Z',
+    pectoral: 'M26 6 C34 15 42 17 50 13 C42 10 34 8 26 6 Z',
+    eye: [12, -3], gill: 'M24 -12 C29 -4 29 6 24 14', lateral: 'M18 0 C44 -3 72 -3 94 0',
+    stripes: ['M42 -19 C39 -6 39 8 43 20', 'M58 -20 C55 -6 55 9 59 21'],
+  },
+}
+
+function Fish({ kind, x, y, scale = 1, flip = false, rotate = 0, fill, opacity = 1, bob }) {
+  const k = KINDS[kind]
+  const ink = '#0E3C56'
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rotate}) scale(${flip ? -scale : scale} ${scale})`} opacity={opacity}>
+      <g className={bob ? 'login-bob' : undefined} style={bob ? { '--t': `${bob[0]}s`, '--d': `${bob[1]}s` } : undefined}>
+        <g fill={fill} stroke={ink} strokeOpacity="0.22" strokeWidth="0.8" strokeLinejoin="round">
+          <path d={k.tail} />
+          {k.fins.map((d) => <path key={d} d={d} opacity="0.78" />)}
+          <path d={k.body} />
         </g>
-      </g>
-
-      {/* the outrigger: bamboo struts and the float, in front of the hull */}
-      <g stroke="#D9BE72" strokeWidth="3.2" fill="none">
-        <path d="M-50 -17 C-52 -6 -56 2 -60 9" />
-        <path d="M46 -17 C48 -6 52 2 56 9" />
-      </g>
-      <path d="M-112 -1 C-108 8 -96 13 -80 13 L84 13 C100 13 112 8 116 -2 C108 5 98 8 84 8 L-80 8 C-96 8 -106 5 -112 -1 Z" fill={GOLD} />
-
-      {/* the hull */}
-      <path
-        d="M-108 -36 C-102 -12 -72 0 -40 2 L52 2 C84 0 102 -14 112 -40 C88 -22 62 -17 40 -17 L-52 -17 C-76 -17 -94 -25 -108 -36 Z"
-        fill={WOOD}
-      />
-      <path d="M-100 -32 C-86 -22 -70 -17 -50 -17 L40 -17 C62 -17 86 -21 106 -35" fill="none" stroke="#F0D9A0" strokeWidth="2" />
-
-      {/* the fisherman */}
-      <g transform="translate(0 -16)">
-        <path d="M-5 -52 L-14 -2" stroke={CREAM} strokeWidth="12" />
-        <path d="M6 -52 L13 -2" stroke={CREAM} strokeWidth="12" />
-        <path d="M-14 -2 L-14 0 M13 -2 L13 0" stroke={SKIN} strokeWidth="6" />
-        {/* the arm behind and the arm in front, both stretched to the net */}
-        <path d="M5 -92 L-18 -84 L-40 -70" stroke={CREAM} strokeWidth="8" opacity="0.85" />
-        <circle cx="-41" cy="-69" r="4.2" fill={SKIN} />
-        <path d="M-1 -56 L8 -56 L10 -92 Q2 -100 -8 -94 Z" fill={CREAM} stroke={CREAM} strokeWidth="3" />
-        <path d="M-12 -56 L14 -56 L12 -94 Q-2 -102 -10 -93 Z" fill={CREAM} stroke={CREAM} strokeWidth="3" />
-        <path d="M-5 -94 L-20 -102 L-37 -104" stroke={CREAM} strokeWidth="8" />
-        <circle cx="-38" cy="-104" r="4.2" fill={SKIN} />
-        <path d="M0 -97 L-1 -103" stroke={SKIN} strokeWidth="7" />
-        <circle cx="-3" cy="-108" r="8.5" fill={SKIN} />
-        <path d="M-30 -113 Q-3 -146 24 -113 Z" fill={GOLD} stroke={GOLD} strokeWidth="2" />
-        <ellipse cx="-3" cy="-113" rx="30" ry="5.5" fill={GOLD} />
-        <path d="M-26 -115 Q-3 -108 20 -115" fill="none" stroke="#B59A4C" strokeWidth="1.2" />
+        <path d={k.belly} fill="#FFFFFF" opacity="0.26" />
+        {k.stripes && (
+          <g fill="none" stroke={ink} strokeOpacity="0.1" strokeWidth="1.3" strokeLinecap="round">
+            {k.stripes.map((d) => <path key={d} d={d} />)}
+          </g>
+        )}
+        <path d={k.lateral} fill="none" stroke={ink} strokeOpacity="0.16" strokeWidth="0.9" strokeLinecap="round" />
+        <path d={k.gill} fill="none" stroke={ink} strokeOpacity="0.3" strokeWidth="1" strokeLinecap="round" />
+        <path d={k.pectoral} fill={fill} stroke={ink} strokeOpacity="0.22" strokeWidth="0.7" opacity="0.9" />
+        <circle cx={k.eye[0]} cy={k.eye[1]} r="3.1" fill="#F4FAFB" />
+        <circle cx={k.eye[0] - 0.3} cy={k.eye[1]} r="1.9" fill={ink} />
+        <circle cx={k.eye[0] - 1} cy={k.eye[1] - 0.9} r="0.6" fill="#FFFFFF" />
       </g>
     </g>
   )
 }
 
-// A small fish, nose to the left, about 30 long.
-function Fish({ x, y, scale = 1, flip = false, opacity = 0.5, fill = '#9BC1CF' }) {
+// A small fish of a school: no fins to speak of, just a body, a tail and an eye.
+function Sardine({ x, y, scale, fill, rotate = 0, opacity = 1 }) {
   return (
-    <path
-      transform={`translate(${x} ${y}) scale(${flip ? -scale : scale} ${scale})`}
-      d="M0 0 C7 -7 18 -7 25 0 C18 7 7 7 0 0 Z M24 0 L33 -6 L31 0 L33 6 Z"
-      fill={fill}
-      opacity={opacity}
-    />
+    <g transform={`translate(${x} ${y}) rotate(${rotate}) scale(${scale})`} opacity={opacity}>
+      <path d="M0 0 C4 -4 12 -6 22 -3 L31 -8 L29 0 L31 8 L22 3 C12 6 4 4 0 0 Z" fill={fill} stroke="#0E3C56" strokeOpacity="0.2" strokeWidth="0.8" />
+      <path d="M3 1 C10 4 18 4 24 1.5 C18 5 8 5 3 1 Z" fill="#FFFFFF" opacity="0.3" />
+      <circle cx="5" cy="-1" r="1.1" fill="#0E3C56" />
+    </g>
   )
 }
+
+// A clump of eelgrass: blades that grow from the sandy bed and sway slowly.
+function Eelgrass({ x, blades, height, seed = 0 }) {
+  return (
+    <g>
+      {Array.from({ length: blades }, (_, i) => {
+        const j = Math.sin((i + seed) * 7.31)
+        const bx = x + (i - (blades - 1) / 2) * 6.5 + j * 2
+        const h = height * (0.62 + 0.38 * Math.abs(Math.sin((i + seed) * 2.1)))
+        const lean = (i % 2 ? 1 : -1) * (6 + 5 * Math.abs(j))
+        return (
+          <path
+            key={i}
+            className="login-sway"
+            style={{ '--t': `${4.2 + (i % 3) * 0.9}s`, '--d': `${-i * 0.7}s` }}
+            d={`M${bx} ${H + 8} C${bx - lean} ${H - h * 0.35} ${bx + lean} ${H - h * 0.7} ${bx + lean * 0.6} ${H - h}`}
+            stroke={SEAGRASS[(i + seed) % 3]} strokeWidth={3.4 - (i % 3) * 0.5} strokeLinecap="round" fill="none" opacity="0.85"
+          />
+        )
+      })}
+    </g>
+  )
+}
+
+// [x, y, radius, seconds, delay]: bubbles rising from the fish's mouths and the grass.
+const BUBBLES = [
+  [292, 292, 2.6, 7, 0], [287, 278, 1.8, 7, 1.4], [296, 266, 3.1, 7, 2.8],
+  [243, 333, 2.2, 8, 0.6], [248, 321, 1.6, 8, 2.1],
+  [34, 392, 2.4, 9, 0.3], [49, 378, 1.7, 9, 3.2], [606, 394, 2.6, 9, 1.1], [622, 380, 1.8, 9, 4.2],
+  [160, 372, 1.5, 8, 5.0], [470, 368, 2.0, 8, 2.4], [372, 380, 1.6, 8, 3.7],
+]
 
 export default function LoginScene({ className = '' }) {
   const uid = useId().replace(/:/g, '')
-  const tideId = `scene-tide-${uid}`
-  const sheenId = `scene-sheen-${uid}`
-  const tuft = `scene-tuft-${uid}`
+  const id = (name) => `scene-${name}-${uid}`
+  const tuft = id('tuft')
+  const tuftGold = id('tuft-gold')
+  const texture = { s: id('sprig-s'), m: id('sprig-m'), l: id('sprig-l') }
+
   return (
     <svg
       className={className}
@@ -205,65 +266,127 @@ export default function LoginScene({ className = '' }) {
       focusable="false"
     >
       <defs>
-        <linearGradient id={tideId} x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={id('tide')} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#155E82" />
           <stop offset="1" stopColor="#0E3C56" />
         </linearGradient>
-        <radialGradient id={sheenId}>
-          <stop offset="0" stopColor="#CFE6D2" stopOpacity="0.34" />
+        <linearGradient id={id('ray')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#E6F4F8" stopOpacity="0.22" />
+          <stop offset="1" stopColor="#E6F4F8" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id={id('step')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#0B2412" stopOpacity="0.28" />
+          <stop offset="0.5" stopColor="#0B2412" stopOpacity="0" />
+          <stop offset="1" stopColor="#CFE6D2" stopOpacity="0.1" />
+        </linearGradient>
+        <radialGradient id={id('haze')}>
+          <stop offset="0" stopColor="#CFE6D2" stopOpacity="0.16" />
           <stop offset="1" stopColor="#CFE6D2" stopOpacity="0" />
         </radialGradient>
+        <linearGradient id={id('silver')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#8FB9CB" />
+          <stop offset="0.55" stopColor="#CFE6EE" />
+          <stop offset="1" stopColor="#F0F8FA" />
+        </linearGradient>
+        <linearGradient id={id('gold')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#C9A24A" />
+          <stop offset="0.55" stopColor="#E6CF84" />
+          <stop offset="1" stopColor="#F7EBC0" />
+        </linearGradient>
+        <linearGradient id={id('teal')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#3E8FA8" />
+          <stop offset="0.6" stopColor="#7FBBCB" />
+          <stop offset="1" stopColor="#C9E4EA" />
+        </linearGradient>
         <RiceTuft id={tuft} />
+        <RiceTuft id={tuftGold} golden />
+        <Sprig id={texture.s} w={5} h={4} width={0.6} />
+        <Sprig id={texture.m} w={8} h={6} width={0.8} />
+        <Sprig id={texture.l} w={13} h={9} width={1} />
       </defs>
 
-      {terraces.map((t, i) => (
-        <path
-          key={i} d={t.d} pathLength="1" className="login-draw" style={{ '--i': i }}
-          stroke="#9FC2A4" strokeOpacity={t.opacity} strokeWidth="1.5" strokeLinecap="round"
-        />
+      {/* ── the green side: hills, then terraces from far to near ───────────────────────────────────────────── */}
+      <ellipse cx="470" cy="80" rx="300" ry="64" fill={`url(#${id('haze')})`} />
+      {hills.map((h, i) => (
+        <path key={i} d={strip(h.top, hillBase)} fill={h.fill} opacity={h.opacity} />
+      ))}
+      {EDGE_YS.map((_, k) => (
+        <g key={k}>
+          <path d={strip(edges[k], edges[k + 1])} fill={BAND_FILLS[k]} />
+          {BAND_TEXTURE[k] && (
+            <path d={strip(edges[k], edges[k + 1])} fill={`url(#${texture[BAND_TEXTURE[k]]})`} opacity={0.34 + k * 0.06} />
+          )}
+          {/* each terrace is a little darker where it steps down from the one above, and catches light at its foot */}
+          <path d={strip(edges[k], edges[k + 1])} fill={`url(#${id('step')})`} />
+          {/* the still water of the paddy, catching the light along the terrace's top edge */}
+          <path
+            d={line(edges[k])} pathLength="1" className="login-draw" style={{ '--i': k }}
+            stroke="#B7D8B9" strokeOpacity={0.2 + k * 0.05} strokeWidth="1.5" strokeLinecap="round"
+          />
+          {k >= 4 && k <= 5 &&
+            nearRows[k - 4].map((p, n) => (
+              <use key={n} href={`#${tuft}`} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${p.s.toFixed(2)})`} opacity={0.5 + p.s * 0.4} />
+            ))}
+        </g>
       ))}
 
-      {/* the water: everything below the shoreline, and well past the picture's sides */}
-      <path d={`${shoreline} L${W + EDGE + 80} ${H + 400} L${-EDGE} ${H + 400} Z`} fill={`url(#${tideId})`} />
-      <path d={shoreline} pathLength="1" className="login-draw" style={{ '--i': 8 }} stroke="#9BC1CF" strokeOpacity="0.8" strokeWidth="2" strokeLinecap="round" />
+      {/* ── the blue side: the water, its light and its surface ───────────────────────────────────────────────── */}
+      <path d={`${SHORE} L${W + EDGE + 80} ${H + 400} L${-EDGE} ${H + 400} Z`} fill={`url(#${id('tide')})`} />
+      <g className="login-rays" fill={`url(#${id('ray')})`}>
+        <path d="M70 244 L150 244 L70 420 L-30 420 Z" />
+        <path d="M250 244 L318 244 L262 420 L170 420 Z" />
+        <path d="M430 244 L520 244 L500 420 L398 420 Z" />
+      </g>
       {ripples.map((r, i) => (
-        <path
-          key={i} d={r.d} pathLength="1" className="login-draw" style={{ '--i': 9 + i }}
-          stroke="#9BC1CF" strokeOpacity={r.opacity} strokeWidth="1.5" strokeLinecap="round"
-        />
+        <g key={i} className="login-drift" style={{ '--t': `${9 + i * 1.7}s`, '--d': `${-i * 2}s`, '--dir': r.shift }}>
+          <path
+            d={line(r.pts)} pathLength="1" className="login-draw" style={{ '--i': 8 + i }}
+            stroke="#9BC1CF" strokeOpacity={r.opacity} strokeWidth="1.5" strokeLinecap="round"
+          />
+        </g>
+      ))}
+      <path d={SHORE} pathLength="1" className="login-draw" style={{ '--i': 7 }} stroke="#9BC1CF" strokeOpacity="0.8" strokeWidth="2" strokeLinecap="round" />
+
+      {/* the nearest terrace and the bank, standing in front of the water's edge */}
+      {nearRows[2].map((p, n) => (
+        <use key={n} href={`#${p.golden ? tuftGold : tuft}`} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${p.s.toFixed(2)})`} opacity={0.55 + p.s * 0.3} />
+      ))}
+      {bank.map((p, n) => (
+        <use key={n} href={`#${p.golden ? tuftGold : tuft}`} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${p.s.toFixed(2)})`} opacity={0.92} />
       ))}
 
-      {/* fish under the surface */}
-      <Fish x={236} y={340} scale={0.9} opacity={0.34} />
-      <Fish x={262} y={362} scale={0.65} opacity={0.26} />
-      <Fish x={160} y={378} scale={0.8} flip opacity={0.28} />
-      <Fish x={604} y={384} scale={0.7} flip opacity={0.26} />
+      {/* ── underwater ──────────────────────────────────────────────────────────────────────────────────────── */}
+      <path d={`${bed} L${W + EDGE + 80} ${H + 400} L${-EDGE} ${H + 400} Z`} fill="#0B3550" opacity="0.7" />
+      <Eelgrass x={36} blades={7} height={70} seed={0} />
+      <Eelgrass x={612} blades={6} height={58} seed={3} />
+      <Eelgrass x={352} blades={4} height={34} seed={6} />
 
-      {/* the farmer's paddy: a still sheet of water, with his reflection of sky in it */}
-      <ellipse cx="126" cy="244" rx="112" ry="13" fill={`url(#${sheenId})`} />
-      <g transform="translate(126 242)">
-        <Farmer />
-      </g>
-      {/* rice in front of and around him, in rows that get smaller up the terraces */}
-      <g>
-        {[
-          [26, 250, 1.05], [58, 255, 1.15], [92, 252, 1.1], [168, 253, 1.12], [204, 250, 1.05], [238, 255, 1.1],
-          [14, 232, 0.8], [196, 232, 0.8], [230, 228, 0.72], [266, 244, 0.9], [284, 232, 0.7],
-          [52, 214, 0.55], [212, 210, 0.5], [250, 214, 0.55],
-        ].map(([x, y, s], i) => (
-          <use key={i} href={`#${tuft}`} transform={`translate(${x} ${y}) scale(${s})`} opacity={0.5 + Math.min(s, 1) * 0.5} />
-        ))}
-      </g>
+      {/* far, small, and a little faded: they sit deeper in the water */}
+      <Fish kind="bangus" x={118} y={276} scale={0.48} flip rotate={3} fill={`url(#${id('teal')})`} opacity={0.72} bob={[8, -1]} />
+      <Fish kind="tilapia" x={380} y={388} scale={0.5} rotate={-3} fill={`url(#${id('teal')})`} opacity={0.8} bob={[9, -3]} />
+      <Fish kind="bangus" x={270} y={262} scale={0.3} rotate={-2} fill={`url(#${id('teal')})`} opacity={0.5} />
+      <Fish kind="bangus" x={170} y={396} scale={0.32} flip rotate={-3} fill={`url(#${id('teal')})`} opacity={0.5} />
 
-      {/* the fisherman's bangka */}
-      <g transform="translate(494 336)">
-        <FishermanOnBangka />
-      </g>
-      <g stroke="#CFE6EE" strokeLinecap="round" fill="none" opacity="0.55">
-        <path d="M382 343 Q494 351 608 342" strokeWidth="1.4" />
-        <path d="M410 354 Q494 360 580 353" strokeWidth="1.2" />
-      </g>
-      <Fish x={348} y={274} scale={0.9} opacity={0.95} fill={GOLD} />
+      {/* a school of sardines, turning together */}
+      {[
+        [508, 330, 0.62, -4, 1], [538, 340, 0.56, -2, 0.92], [566, 332, 0.5, -5, 0.85], [524, 358, 0.6, -1, 1],
+        [556, 362, 0.52, -3, 0.9], [582, 352, 0.46, -4, 0.8], [498, 374, 0.5, 0, 0.8], [534, 384, 0.44, -2, 0.75],
+      ].map(([x, y, s, r, o], i) => (
+        <g key={i} className="login-bob" style={{ '--t': `${6 + (i % 4)}s`, '--d': `${-i * 0.9}s` }}>
+          <Sardine x={x} y={y} scale={s} rotate={r} opacity={o} fill={`url(#${id('silver')})`} />
+        </g>
+      ))}
+
+      {/* the two near fish: the milkfish (bangus) La Union is known for, and a golden tilapia */}
+      <Fish kind="bangus" x={300} y={296} scale={0.95} rotate={-3} fill={`url(#${id('silver')})`} bob={[7, 0]} />
+      <Fish kind="tilapia" x={236} y={342} scale={0.78} flip rotate={4} fill={`url(#${id('gold')})`} bob={[8, -2]} />
+
+      {BUBBLES.map(([x, y, r, t, d], i) => (
+        <g key={i} className="login-bubble" style={{ '--t': `${t}s`, '--d': `${d}s` }}>
+          <circle cx={x} cy={y} r={r} fill="#FFFFFF" fillOpacity="0.1" stroke="#DDF0F5" strokeOpacity="0.7" strokeWidth="0.9" />
+          <circle cx={x - r * 0.35} cy={y - r * 0.35} r={Math.max(0.5, r * 0.22)} fill="#FFFFFF" fillOpacity="0.85" />
+        </g>
+      ))}
     </svg>
   )
 }
