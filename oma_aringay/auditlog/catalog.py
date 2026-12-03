@@ -243,6 +243,7 @@ ROUTES = {
     'monitoring/aquaculture-cycles/<int:pk>/': thing('a production cycle'),
     'monitoring/aquaculture-units/<int:pk>/': does(UPDATE, "Updated a pond or cage's insurance"),
     'monitoring/aquaculture-units/<int:pk>/pcic-form/': photo('a PCIC insurance form photo'),
+    'monitoring/aquaculture-cycles/bulk-start/': does(CREATE, 'Started production cycles for several fisherfolk'),
     'monitoring/aquaculture-cycles/bulk-feeding/': does(CREATE, 'Logged feeding on several cycles'),
     'monitoring/aquaculture-cycles/bulk-health/': does(CREATE, 'Logged health on several ponds or cages'),
     'monitoring/aquaculture-cycles/<int:cycle_id>/feeding/': does(CREATE, 'Logged a feeding'),
