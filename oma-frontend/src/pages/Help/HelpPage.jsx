@@ -18,6 +18,7 @@ export default function HelpPage() {
   const topic = findTopic(groups, params.get('topic'))
   const picture = pictureIndex(params.get('picture'), topic.screens?.length || 0)
   const [listOpen, setListOpen] = useState(false)       // on a phone
+  const [query, setQuery] = useState('')                 // what was typed in Search help: the list filters by it and the topic shows where it was found
 
   const address = (key, index) => (index > 0 ? { topic: key, picture: String(index + 1) } : { topic: key })
   const openTopic = (key, index = 0) => {
@@ -42,11 +43,11 @@ export default function HelpPage() {
 
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_270px]">
           <div className={`min-w-0 ${listOpen ? 'hidden lg:block' : ''}`}>
-            <HelpTopicView topic={topic} picture={picture} onPicture={showPicture} />
+            <HelpTopicView topic={topic} picture={picture} onPicture={showPicture} query={query} />
           </div>
           <aside className={`min-w-0 ${listOpen ? '' : 'hidden lg:block'}`}>
             <div className="lg:sticky lg:top-20">
-              <HelpTopicList groups={groups} current={topic.key} onPick={openTopic} />
+              <HelpTopicList groups={groups} current={topic.key} onPick={openTopic} query={query} onQuery={setQuery} />
             </div>
           </aside>
         </div>

@@ -4,7 +4,7 @@
 //   a topic:  { id, title, about, screens: [picture ids], tip }   or { id, title, about, kind: 'questions' | 'about' }
 //   a group of the menu that opens:  { id, title, topics: [topic] }
 import SCREENS from '../Manual/manualScreens.js'
-import { ABOUT_WORDS, questionsFor } from '../Manual/manualFaq.js'
+import { ABOUT_WORDS, faqTarget, questionsFor } from '../Manual/manualFaq.js'
 import { matchesSearch, searchWords } from '../../utils/searchMatch.js'
 
 export const GROUPS = [
@@ -216,18 +216,60 @@ export function countLine(groups) {
 
 const screenWords = (screen) => [screen.title, screen.purpose, ...(screen.legend || []).flatMap((row) => [row.label, row.desc])].join(' ')
 
-// Search help: the topics that hold every word typed (in any order, as every search of the system), each with the picture to open:
-// the first one if the topic's own words match, else the first picture whose title or numbered explanations do.
+// The questions of an account's Common questions that hold every word typed, as the ids the page gives them (the ones to open).
+export function matchedQuestions(group, query) {
+  const found = new Set()
+  if (!searchWords(query).length) return found
+  questionsFor(group).forEach((section, s) => section.items.forEach((faq, i) => { if (matchesSearch(`${faq.q} ${faq.a}`, query)) found.add(faqTarget(s, i)) }))
+  return found
+}
+
+// The numbered rows of a picture that hold every word typed (the ones to mark).
+export const matchedLegend = (screen, query) => new Set(
+  searchWords(query).length ? (screen?.legend || []).filter((row) => matchesSearch(`${row.label} ${row.desc}`, query)).map((row) => row.n) : [],
+)
+
+// How close a match is: the topic's own title, its one line or tip, a picture's title, a numbered row's name, a row's explanation or a question,
+// an answer or About This System.
+const RANK = { title: 0, about: 1, picture: 2, label: 3, row: 4, question: 4, answer: 5 }
+
+// Search help: the topics that hold every word typed (in any order, as every search of the system), the closest matches first and the menu's
+// order inside a rank. Each says where the words were found (`hint`, empty for a title or a topic's own line) and the picture to open: the
+// first one if the topic's own words match, else the first picture whose title or numbered explanations do.
 export function searchTopics(groups, query) {
   if (!searchWords(query).length) return []
-  return flatTopics(groups).flatMap((t) => {
-    if (matchesSearch(`${t.title} ${t.about} ${t.tip || ''}`, query)) return [{ key: t.key, picture: 0 }]
-    if (t.kind === 'questions') {
-      const asked = questionsFor(t.group).some((section) => section.items.some((faq) => matchesSearch(`${faq.q} ${faq.a}`, query)))
-      return asked ? [{ key: t.key, picture: 0 }] : []
+  const found = flatTopics(groups).flatMap((t, order) => {
+    const hit = (rank, hint = '', picture = 0) => [{ key: t.key, picture, rank, hint, order }]
+    if (matchesSearch(t.title, query)) return hit(RANK.title)
+    if (matchesSearch(`${t.title} ${t.about} ${t.tip || ''}`, query)) {
+      // The topic's own words match: open the picture that has them too when there is one, else the first.
+      const own = t.screens ? t.screens.findIndex((id) => matchesSearch(`${SCREENS[id].title} ${SCREENS[id].purpose}`, query) || SCREENS[id].legend.some((r) => matchesSearch(`${r.label} ${r.desc}`, query))) : -1
+      return hit(RANK.about, '', Math.max(own, 0))
     }
-    if (t.kind === 'about') return matchesSearch(`${t.title} ${ABOUT_WORDS}`, query) ? [{ key: t.key, picture: 0 }] : []
-    const picture = t.screens.findIndex((id) => matchesSearch(screenWords(SCREENS[id]), query))
-    return picture < 0 ? [] : [{ key: t.key, picture }]
+    if (t.kind === 'questions') {
+      const asked = questionsFor(t.group).flatMap((section) => section.items.filter((faq) => matchesSearch(`${faq.q} ${faq.a}`, query)))
+      if (!asked.length) return []
+      const named = asked.find((faq) => matchesSearch(faq.q, query))
+      const first = named || asked[0]
+      return hit(named ? RANK.question : RANK.answer, `${first.q}${asked.length > 1 ? ` (and ${asked.length - 1} more)` : ''}`)
+    }
+    if (t.kind === 'about') return matchesSearch(`${t.title} ${ABOUT_WORDS}`, query) ? hit(RANK.answer) : []
+    const named = t.screens.findIndex((id) => matchesSearch(`${SCREENS[id].title} ${SCREENS[id].purpose}`, query))
+    if (named >= 0) return hit(RANK.picture, SCREENS[t.screens[named]].title, named)
+    // The name of a numbered row that holds every word beats a row whose explanation does, and either beats a picture whose rows only hold them
+    // between them.
+    const byLabel = t.screens.findIndex((id) => SCREENS[id].legend.some((r) => matchesSearch(r.label, query)))
+    if (byLabel >= 0) {
+      const screen = SCREENS[t.screens[byLabel]]
+      return hit(RANK.label, `${screen.title}: ${screen.legend.find((r) => matchesSearch(r.label, query)).label}`, byLabel)
+    }
+    const inRow = t.screens.findIndex((id) => SCREENS[id].legend.some((r) => matchesSearch(`${r.label} ${r.desc}`, query)))
+    if (inRow >= 0) {
+      const screen = SCREENS[t.screens[inRow]]
+      return hit(RANK.row, `${screen.title}: ${screen.legend.find((r) => matchesSearch(`${r.label} ${r.desc}`, query)).label}`, inRow)
+    }
+    const spread = t.screens.findIndex((id) => matchesSearch(screenWords(SCREENS[id]), query))
+    return spread < 0 ? [] : hit(RANK.answer, SCREENS[t.screens[spread]].title, spread)
   })
+  return found.sort((x, y) => x.rank - y.rank || x.order - y.order).map((h) => ({ key: h.key, picture: h.picture, rank: h.rank, hint: h.hint }))
 }
