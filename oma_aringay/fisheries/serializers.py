@@ -1052,10 +1052,26 @@ class PondSerializer(PcicPhotoListMixin, serializers.ModelSerializer):
 
 
 class FeedTypeSerializer(UniqueNameMixin, serializers.ModelSerializer):
+    # Whole numbers only (DRF refuses 12.5 rather than cutting it). Null clears them.
+    duration_days = serializers.IntegerField(required=False, allow_null=True, min_value=1, max_value=3650)
+    stage_order = serializers.IntegerField(required=False, allow_null=True, min_value=1, max_value=32000)
+
     class Meta:
         model = FeedType
-        fields = ['id', 'name', 'description', 'species_options', 'growth_stage']
+        fields = ['id', 'name', 'description', 'species_options', 'growth_stage', 'duration_days', 'stage_order']
         read_only_fields = ['id']
+
+    def validate_stage_order(self, value):
+        # Two feeds in the same place would make the feeding order ambiguous.
+        if value is None:
+            return value
+        clash = FeedType.objects.filter(stage_order=value)
+        if self.instance:
+            clash = clash.exclude(pk=self.instance.pk)
+        other = clash.first()
+        if other:
+            raise serializers.ValidationError(f"Feeding order {value} is already used by '{other.name}'. Pick another number.")
+        return value
 
 
 class DiseaseTypeSerializer(UniqueNameMixin, serializers.ModelSerializer):

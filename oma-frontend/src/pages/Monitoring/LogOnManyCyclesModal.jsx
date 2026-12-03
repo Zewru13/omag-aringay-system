@@ -14,8 +14,9 @@ import {
   activeCycles, buildFeedingPayload, buildHealthPayload, cycleTickState, doneMessage, feedTotal, feedingProblem, fillAll, filterCycles, healthProblem,
   pickedUnits, saveLabel, serverProblem, toggleCycleUnits, unitName,
 } from './bulkCycleLog.js'
+import { feedChoices, feedLabel } from './feedStages.js'
 import {
-  FEED_TYPE_CHOICES, HEALTH_OBSERVATION_OPTIONS, HEALTH_RECOMMENDED_TREATMENT, HEALTH_TREATMENT_OPTIONS, LOG_ACTIVITY_OPTIONS, OTHER_FEED_OPTIONS, isForceObservation,
+  HEALTH_OBSERVATION_OPTIONS, HEALTH_RECOMMENDED_TREATMENT, HEALTH_TREATMENT_OPTIONS, LOG_ACTIVITY_OPTIONS, OTHER_FEED_OPTIONS, isForceObservation,
 } from './cycleLogForms.js'
 import { MEMBER_CYCLES_URL, WHO_APPEARS, asMemberCycles, nothingToLogText } from './memberLogging.js'
 
@@ -48,6 +49,16 @@ export default function LogOnManyCyclesModal({ onClose, onDone, forMembers = fal
   const [picked, setPicked] = useDraftField(draft, 'picked', {})     // health: { [unitId]: true }
   const [deaths, setDeaths] = useDraftField(draft, 'deaths', {})     // health: { [unitId]: 'count' }
   const [fillValue, setFillValue] = useState('')
+  // The Feed Types of Fisheries Settings, each shown with its duration. One feed is logged for several cycles of different ages, so nothing is
+  // disabled by age here.
+  const [feedTypes, setFeedTypes] = useState([])
+  useEffect(() => {
+    let alive = true
+    api.get('/fisheries/feed-types/')
+      .then((r) => { if (alive) setFeedTypes(listOf(r.data)) })
+      .catch(() => { if (alive) setFeedTypes([]) })
+    return () => { alive = false }
+  }, [])
 
   const [cycles, setCycles] = useState(null)         // null while loading, false when it failed
   const [memberCount, setMemberCount] = useState(0)   // for a cooperative: how many members it may log for
@@ -156,7 +167,7 @@ export default function LogOnManyCyclesModal({ onClose, onDone, forMembers = fal
                   <select className={baseInputClasses} aria-label="Feed Type" value={feedForm.feedType}
                     onChange={(e) => setFeedForm((f) => ({ ...f, feedType: e.target.value, feedOther: '', feedCustom: '' }))}>
                     <option value="" disabled>Select Feed Type</option>
-                    {FEED_TYPE_CHOICES.map((o) => <option key={o} value={o}>{o}</option>)}
+                    {feedChoices(feedTypes).map((o) => <option key={o.value} value={o.value}>{feedLabel(o)}</option>)}
                   </select>
                 </FormCell>
               </FormRow>
