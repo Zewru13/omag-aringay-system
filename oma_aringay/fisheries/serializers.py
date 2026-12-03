@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from django.db import transaction
 from django.db.models import Q, Sum, prefetch_related_objects
 from rest_framework import serializers
+from rest_framework.exceptions import PermissionDenied
 from accounts.login_email import validate_record_email
 from core.pcic import PcicPhotoListMixin, photo_list
 
@@ -1060,6 +1061,16 @@ class FeedTypeSerializer(UniqueNameMixin, serializers.ModelSerializer):
         model = FeedType
         fields = ['id', 'name', 'description', 'species_options', 'growth_stage', 'duration_days', 'stage_order']
         read_only_fields = ['id']
+
+    def validate(self, attrs):
+        # Only Admin sets the Duration (days) and Feeding Order (the Settings screen is Admin-only; this makes the server refuse anyone
+        # else too). Sending a value that is already stored is not a change, so other staff can still save the rest of a feed.
+        user = getattr(self.context.get('request'), 'user', None)
+        if getattr(user, 'role', None) != 'ADMIN':
+            for field in ('duration_days', 'stage_order'):
+                if field in attrs and attrs[field] != getattr(self.instance, field, None):
+                    raise PermissionDenied("Only an Admin can set a feed's Duration (days) or Feeding Order.")
+        return super().validate(attrs)
 
     def validate_stage_order(self, value):
         # Two feeds in the same place would make the feeding order ambiguous.
