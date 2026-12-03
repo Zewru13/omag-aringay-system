@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
+import RoleAvatar from '../Avatar/RoleAvatar.jsx'
+import { avatarKeyForUser } from '../Avatar/avatarArt.js'
 import { ChevronDown, CircleHelp, History, LogOut, Menu } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
@@ -35,7 +37,6 @@ function Navbar({ onToggleSidebar, isCollapsed }) {
     navigate('/login', { replace: true })
   }
 
-  const userInitial = (user?.full_name || user?.email || 'U').charAt(0).toUpperCase()
 
   return (
     <>
@@ -70,12 +71,8 @@ function Navbar({ onToggleSidebar, isCollapsed }) {
             to={profilePath}
             className="flex items-center gap-2 pl-3 pr-1.5 py-1.5 rounded-l-lg hover:bg-surface-2 transition-colors"
           >
-            {/* Avatar circle with initial */}
-            <div className="w-7 h-7 rounded-full bg-primary-light flex items-center justify-center flex-shrink-0">
-              <span className="text-[13px] font-semibold text-primary leading-none">
-                {userInitial}
-              </span>
-            </div>
+            {/* The default avatar of the account's kind */}
+            <RoleAvatar avatarKey={avatarKeyForUser(user)} size={30} decorative />
             <div className="hidden sm:block text-left">
               <p className="text-[13px] font-medium text-text-primary leading-tight">
                 {user?.full_name || user?.email || 'User'}
@@ -97,11 +94,7 @@ function Navbar({ onToggleSidebar, isCollapsed }) {
             <div className="stagger-item absolute right-0 top-full mt-1.5 z-50 bg-surface border border-border rounded-[var(--radius-md)] shadow-[var(--shadow-lg)] p-1 min-w-[190px]">
               {/* Profile header */}
               <div className="flex items-center gap-2.5 px-3 py-2.5 mb-1 border-b border-border">
-                <div className="w-8 h-8 rounded-full bg-primary-light flex items-center justify-center flex-shrink-0">
-                  <span className="text-[12px] font-semibold text-primary">
-                    {userInitial}
-                  </span>
-                </div>
+                <RoleAvatar avatarKey={avatarKeyForUser(user)} size={34} decorative />
                 <div className="min-w-0">
                   <p className="text-[13px] font-medium text-text-primary leading-tight truncate">{user?.full_name || user?.email}</p>
                   <p className="text-[11px] text-text-muted leading-tight">{roleLabel}</p>

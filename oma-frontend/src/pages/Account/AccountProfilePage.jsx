@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Camera, ChevronRight, KeyRound, LogOut } from 'lucide-react'
+import { ChevronRight, KeyRound, LogOut } from 'lucide-react'
 import api from '../../api/axiosInstance.js'
+import RoleAvatar from '../../components/Avatar/RoleAvatar.jsx'
+import { avatarKeyForUser } from '../../components/Avatar/avatarArt.js'
 import Button from '../../components/UI/Button.jsx'
 import ConfirmDialog from '../../components/UI/ConfirmDialog.jsx'
 import EmailInput from '../../components/UI/EmailInput.jsx'
@@ -51,7 +53,6 @@ export default function AccountProfilePage() {
   const kind = accountKind(auth)
   const isOrg = kind === 'orgFarm' || kind === 'orgFish'
   const record = user?.linked_record
-  const fileRef = useRef(null)
 
   const [requests, setRequests] = useState([])
   const [error, setError] = useState('')
@@ -60,7 +61,6 @@ export default function AccountProfilePage() {
   const [draft, setDraft] = useState({})
   const [password, setPassword] = useState({ current: '', next: '', confirm: '' })
   const [passwordError, setPasswordError] = useState('')
-  const [imageBroken, setImageBroken] = useState(false)
 
   const loadRequests = useCallback(() => {
     api.get('/profile/change-requests/')
@@ -75,30 +75,8 @@ export default function AccountProfilePage() {
   const pending = useMemo(() => pendingByField(requests), [requests])
   const sections = profileSections(kind, record, pending)
   const header = profileHeader(kind, record)
-  const imageUrl = isOrg ? record?.logo_url : record?.profile_picture_url
-  const initials = header.name.split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
   const isMember = !isOrg && (record?.organization_names?.length || 0) > 0
   const close = () => { setOpen(null); setError('') }
-
-  const changeImage = async (event) => {
-    const file = event.target.files?.[0]
-    event.target.value = ''
-    if (!file) return
-    setBusy(true)
-    setError('')
-    try {
-      const body = new FormData()
-      body.append('image', file)
-      await api.post('/profile/image/', body, { headers: { 'Content-Type': 'multipart/form-data' } })
-      setImageBroken(false)
-      showToast(isOrg ? 'Logo changed.' : 'Photo changed.', 'success')
-      await refreshUser()
-    } catch (err) {
-      setError(firstError(err, isOrg ? 'The logo could not be uploaded. Try again.' : 'The photo could not be uploaded. Try again.'))
-    } finally {
-      setBusy(false)
-    }
-  }
 
   const openContact = () => { setDraft({ contact: tidyPhone(record?.contact_number || '') }); setOpen({ kind: 'contact' }) }
   const saveContact = async () => {
@@ -181,22 +159,13 @@ export default function AccountProfilePage() {
 
         <section className={`${CARD} flex flex-col gap-4 p-4 sm:flex-row sm:items-center`}>
           <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary-light text-[20px] font-bold text-primary">
-              {imageUrl && !imageBroken
-                ? <img src={imageUrl} alt="" className="h-full w-full object-cover" onError={() => setImageBroken(true)} />
-                : initials}
-            </div>
+            {/* The default avatar of the account's kind (no photo or logo is uploaded) */}
+            <RoleAvatar avatarKey={avatarKeyForUser(user)} size={64} />
             <div className="min-w-0">
               <h2 className="break-words text-[18px] font-bold leading-tight text-text-primary">{header.name}</h2>
               <p className="mt-0.5 text-[14px] text-text-secondary">{header.kind}</p>
               {header.id && <p className="text-[13px] text-text-muted">{header.id}</p>}
             </div>
-          </div>
-          <div className="sm:ml-auto">
-            <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={changeImage} />
-            <Button variant="outline" icon={Camera} isLoading={busy && !open} className="w-full min-h-[44px] sm:w-auto" onClick={() => fileRef.current?.click()}>
-              {isOrg ? 'Change logo' : 'Change photo'}
-            </Button>
           </div>
         </section>
 

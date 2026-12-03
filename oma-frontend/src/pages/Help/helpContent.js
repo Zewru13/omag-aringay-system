@@ -248,6 +248,10 @@ export const SECTIONS = [
         a: 'No. Every form that you type into (registering, adding, editing, logging a catch, feeding or health entry, starting a production cycle, reporting a disaster, distributing assistance, the settings forms and the rest) keeps what you typed in this browser. Open the form again and it is back, with a yellow note and a Discard draft button to start over; a new row in a settings table comes back open with its text. A draft is cleared when you save it, discard it or sign out. A chosen photo is not kept, so choose it again. Sign-in and password boxes, search boxes and file imports are never kept.',
       },
       {
+        q: 'Why can I not upload a profile photo?',
+        a: 'Photos are no longer uploaded. Every account shows the picture of its kind: Admin, Focal Person, farmer, fisherfolk, or a farmers or fisherfolk cooperative. A farmer or fisherfolk gets the man or the woman picture from the Sex on their record. For an Admin or Focal Person account, the Admin sets the Sex in User Management (Edit User); until it is set, the man picture is shown.',
+      },
+      {
         q: 'What can a Focal Person do compared with an Admin?',
         a: 'Both register and manage farmers, fisherfolk, cooperatives, crop records, monitoring, disasters, assistance and reports. Only an Admin manages the lists under Admin (Crop Settings, Fisheries Settings, Activity Settings, Assistance Settings, Classification Settings, Harvest Unit Settings), Signatories, User Management and the Audit Log and Backup & Restore, and only an Admin deletes crop records.',
       },

@@ -1,6 +1,7 @@
 import { Building2, CalendarDays, Info, MapPin, Sprout } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { AvatarBox, ProfileHero as KitHero, initialsOf, withChipIcons } from '../../components/Profile/ProfileKit.jsx'
+import { AvatarBox, ProfileHero as KitHero, withChipIcons } from '../../components/Profile/ProfileKit.jsx'
+import { avatarKeyFor } from '../../components/Avatar/avatarArt.js'
 import StatusPill from '../../components/UI/StatusPill.jsx'
 import { STATUS_LEGEND } from './farmerProfile.js'
 
@@ -14,7 +15,7 @@ export function ProfileHero({ farmer, chips, actions, place, registered }) {
       label="Farmer Profile"
       labelIcon={Sprout}
       ariaLabel="Farmer profile"
-      avatar={<AvatarBox initials={initialsOf(farmer.full_name)} />}
+      avatar={<AvatarBox avatarKey={avatarKeyFor({ linkedRecordType: 'FARMER', sex: farmer.gender })} />}
       name={farmer.full_name}
       idLabel="RSBSA No."
       idValue={farmer.rsbsa_number}

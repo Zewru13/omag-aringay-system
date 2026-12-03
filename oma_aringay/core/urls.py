@@ -15,14 +15,12 @@ from .views import (
 from core.profile_self_service import (
     ContactNumberUpdateView,
     MyProfileChangeRequestView,
-    ProfileImageUploadView,
     StaffChangeRequestDecisionView,
     StaffChangeRequestListView,
 )
 
 urlpatterns = [
     # ── Batch: citizen profile self-service ──
-    path('profile/image/', ProfileImageUploadView.as_view(), name='profile-image'),
     path('profile/contact-number/', ContactNumberUpdateView.as_view(), name='profile-contact-number'),
     path('profile/change-requests/', MyProfileChangeRequestView.as_view(), name='profile-change-requests'),
     path('staff/change-requests/', StaffChangeRequestListView.as_view(), name='staff-change-requests'),

@@ -24,7 +24,7 @@ const TODO = { find: { text: 'To do today', tag: 'h2', closest: 'section' }, lab
 const SUMMARY = { find: { text: 'Summary', tag: 'h2', closest: 'section' }, label: 'Summary', desc: 'Three figures. A dash means that figure could not be read; Try again at the top reloads it.' }
 
 const PROFILE = (who) => [
-  { find: { css: 'main section', nth: 0 }, label: 'Your name and picture', desc: `${who}. Change photo (or Change logo) replaces the picture at once.` },
+  { find: { css: 'main section', nth: 0 }, label: 'Your name and picture', desc: `${who}, with the picture of your kind of account (a man or a woman for a farmer or fisherfolk, a group for a cooperative). It is set by the system and cannot be changed.` },
   { find: { css: 'main section', nth: 1 }, label: 'Details you can change', desc: 'Edit saves at once. Request change sends the new value to the office, and the row shows Waiting for approval until it is decided.' },
   { find: { css: 'main section', nth: 2 }, label: 'Fixed details', desc: 'The padlock means only the office can correct it.' },
   { find: { text: 'Your change requests', tag: 'h2', closest: 'section' }, label: 'Your change requests', desc: 'Everything you asked to change: what it was, what you asked for, and whether it was approved or rejected (with the reason).' },
@@ -212,6 +212,6 @@ export const CITIZEN = [
       { find: WINDOW, label: 'One member or all members', desc: 'Give to one member: pick the members by name. Give to all members: every current member gets the same. Both then ask what is given, by which agency, and the date, time and place to claim it.' },
     ] }),
   O({ id: 'org-profile', file: 'org/profile.png', url: '/my-profile', wait: 6000, height: 1400, title: 'Cooperative profile', purpose: 'Your cooperative\'s details and account.',
-    callouts: PROFILE('The cooperative\'s name and logo, and its registration number') }),
+    callouts: PROFILE('The cooperative\'s name and its registration number') }),
 ]
 

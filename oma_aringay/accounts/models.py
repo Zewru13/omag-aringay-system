@@ -44,6 +44,13 @@ class User(AbstractUser):
     # rebuild against the reference mockup, which draws a real photo-upload
     # affordance for this account type too.
     profile_picture = models.ImageField(upload_to='profile_pictures/staff/', null=True, blank=True)
+    # No picture is uploaded any more: every account shows the default avatar of its kind. A staff account's Sex (set by the
+    # Admin in User Management) picks the man's or the woman's Admin / Focal Person avatar; blank shows the man's.
+    class Sex(models.TextChoices):
+        MALE = 'Male', 'Male'
+        FEMALE = 'Female', 'Female'
+
+    sex = models.CharField(max_length=10, choices=Sex.choices, blank=True, default='')
     must_change_password = models.BooleanField(
         default=False,
         help_text='Forces the user to a change-password screen on next login.',
