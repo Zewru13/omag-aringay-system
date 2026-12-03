@@ -601,6 +601,14 @@ body {
   animation-delay: calc(var(--i, 0) * 80ms);
 }
 
+/* The current along the login page's curved edge (LoginEdge): short dashes drifting slowly along the bank, starting once
+   the edge lines have drawn. Ambient; reduced motion stops it (global rule below). */
+@keyframes loginFlow { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -1; } }
+.login-flow {
+  stroke-dasharray: 0.012 0.05;
+  animation: loginFlow 40s linear 1.6s infinite;
+}
+
 /* The slow movement in the sign-in picture's water: eelgrass sways, fish bob, the surface lines drift side to side,
    light shifts, bubbles rise. Ambient and very small; reduced motion stops all of it (global rule below). */
 @keyframes loginSway { from { transform: rotate(-3deg); } to { transform: rotate(3.5deg); } }
@@ -615,6 +623,27 @@ body {
 
 @keyframes loginDrift { from { transform: translateX(calc(var(--dir, 1) * -9px)); } to { transform: translateX(calc(var(--dir, 1) * 9px)); } }
 .login-drift { animation: loginDrift var(--t, 9s) ease-in-out var(--d, 0s) infinite alternate; }
+
+/* The two people of the sign-in picture (LoginPeople): a slow lean into the work, the farmer's sickle swinging from the
+   shoulder, and the fisherfolk's rod tip dipping. */
+@keyframes loginLean { from { transform: rotate(-1.6deg); } to { transform: rotate(2deg); } }
+.login-lean {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: loginLean var(--t, 3.4s) ease-in-out var(--d, 0s) infinite alternate;
+}
+@keyframes loginReap { from { transform: rotate(-16deg); } to { transform: rotate(14deg); } }
+.login-reap {
+  transform-box: fill-box;
+  transform-origin: 0% 0%;
+  animation: loginReap var(--t, 2.6s) ease-in-out var(--d, 0s) infinite alternate;
+}
+@keyframes loginTug { 0%, 70% { transform: rotate(0deg); } 82% { transform: rotate(2.6deg); } 100% { transform: rotate(-0.6deg); } }
+.login-tug {
+  transform-box: fill-box;
+  transform-origin: 0% 30%;
+  animation: loginTug var(--t, 3.2s) ease-in-out var(--d, 0s) infinite alternate;
+}
 
 @keyframes loginRays { from { opacity: 0.55; } to { opacity: 1; } }
 .login-rays { animation: loginRays 7s ease-in-out infinite alternate; }

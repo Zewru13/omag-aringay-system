@@ -1,8 +1,10 @@
 import { useId } from 'react'
+import { Farmer, Fisherfolk } from './LoginPeople.jsx'
 
 // The picture along the bottom of the login page's brand panel: the two sectors the Office serves, one above the
 // other. On the green side, layered rice terraces climb away from the shore, planted in rows and fading into the
-// hills; on the blue side, fish of several kinds swim in clear water among bubbles and eelgrass. No people.
+// hills; on the blue side, fish of several kinds swim in clear water among bubbles and eelgrass. One person for each sector
+// (LoginPeople): a farmer harvesting on the near terrace, and a fisherfolk fishing from a bangka above the sardines.
 // It is drawn from the colours the login page already uses (Field green, Tide blue, the sage contour lines) plus one
 // warm note, harvest gold, which is only ever a ripening rice head or the gold fish.
 //
@@ -106,6 +108,13 @@ const ripples = [
 const bed = line(points(-EDGE, W + EDGE, 410, 4, 0.8, 100))
 
 const GOLD = '#E6CF84'
+
+// Where the two people stand: the farmer in the paddy just behind the bank (its rice hides his feet), the bangka on the water
+// above the school of sardines, its line reaching down to them.
+const FARMER_X = 104
+const FARMER_Y = heightAt(edges[7], FARMER_X) - 2
+const BOAT_X = 418
+const BOAT_Y = heightAt(edges[7], BOAT_X) + 1
 const LEAF = '#9BD08A'
 const SEAGRASS = ['#3E9C84', '#2C7D6B', '#4DAE8E']
 
@@ -347,6 +356,8 @@ export default function LoginScene({ className = '' }) {
       ))}
       <path d={SHORE} pathLength="1" className="login-draw" style={{ '--i': 7 }} stroke="#9BC1CF" strokeOpacity="0.8" strokeWidth="2" strokeLinecap="round" />
 
+      <Farmer x={FARMER_X} y={FARMER_Y} scale={1.62} />
+
       {/* the nearest terrace and the bank, standing in front of the water's edge */}
       {nearRows[2].map((p, n) => (
         <use key={n} href={`#${p.golden ? tuftGold : tuft}`} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${p.s.toFixed(2)})`} opacity={0.55 + p.s * 0.3} />
@@ -354,6 +365,8 @@ export default function LoginScene({ className = '' }) {
       {bank.map((p, n) => (
         <use key={n} href={`#${p.golden ? tuftGold : tuft}`} transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) scale(${p.s.toFixed(2)})`} opacity={0.92} />
       ))}
+
+      <Fisherfolk x={BOAT_X} y={BOAT_Y} scale={1.42} lineDepth={82} />
 
       {/* ── underwater ──────────────────────────────────────────────────────────────────────────────────────── */}
       <path d={`${bed} L${W + EDGE + 80} ${H + 400} L${-EDGE} ${H + 400} Z`} fill="#0B3550" opacity="0.7" />
