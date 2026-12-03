@@ -86,7 +86,7 @@ class NameTests(TestCase):
         farmer = make_farmer('Nena')
         crop = CropMonitoringRecord.objects.create(
             farmer=farmer, crop_type=CropType.objects.create(name='Named Rice', days_to_harvest=100), season='Wet', year=2026,
-            farm_location_barangay='Alaska', land_status='Owner', area_planted_ha='1.00', status='Planted', date_planted=date.today(), variety_used='')
+            farm_location_barangay='Alaska', land_status='Owner', area_planted_ha='1.00', status='Planted', date_planted=date(2026, 7, 15), variety_used='')   # a fixed Wet-season date: today's date must not decide the label
         self.assertEqual(capture.label_of(crop), 'Nena Consent: Named Rice (Wet 2026)')
 
 
