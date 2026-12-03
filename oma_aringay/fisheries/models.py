@@ -413,6 +413,17 @@ class FeedType(models.Model):
         max_length=15, choices=GROWTH_STAGE_CHOICES, blank=True,
         help_text='Growth stage this feed is recommended for. Blank = suitable for any stage.',
     )
+    # The Feeding Log's feed stages. A feed with a Feeding Order and a Duration is one stage of a cycle's feeding: the cycle is on the
+    # first stage for its first `duration_days` days from the stocking date, then the next, and so on. A feed with no order (natural
+    # pond food, a commercial pellet feed ...) is open at any age. Both are blank until the office sets them: nothing is invented.
+    duration_days = models.PositiveIntegerField(
+        null=True, blank=True,
+        help_text='How many days a cycle is fed this feed. Shown beside the feed in the Feeding Log. Blank = not set.',
+    )
+    stage_order = models.PositiveSmallIntegerField(
+        null=True, blank=True,
+        help_text='Position of this feed in the feeding order (1 = first). Blank = not one of the stages; the feed stays open at any age.',
+    )
 
     class Meta:
         ordering = ['name']

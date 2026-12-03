@@ -24,8 +24,9 @@ import { ForcedHarvestedStatus } from '../FisheriesRecords/ForcedHarvestDetails.
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 import { LogCell, LogHead, LogRow, LogTable, LogTh } from './LogFormTable.jsx'
+import { choiceStates, daysRunning, feedChoices, stageSuggestion } from './feedStages.js'
 import {
-  FEED_TYPE_CHOICES, HEALTH_OBSERVATION_OPTIONS, HEALTH_RECOMMENDED_TREATMENT, HEALTH_TREATMENT_OPTIONS, OTHER_FEED_OPTIONS, isForceObservation, unitEntryNeeds,
+  HEALTH_OBSERVATION_OPTIONS, HEALTH_RECOMMENDED_TREATMENT, HEALTH_TREATMENT_OPTIONS, OTHER_FEED_OPTIONS, isForceObservation, unitEntryNeeds,
   unitLabel, validateUnitEntry,
 } from './cycleLogForms.js'
 
@@ -226,17 +227,36 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
   }, [])
   const speciesName = cycle?.species_farmed || ''
   const matchedSpecies = speciesList.find(s => (s.species_name || '').trim().toLowerCase() === speciesName.trim().toLowerCase())
-  const suggestion = suggestFeedType({
+
+  // The feeds are the Feed Types of Fisheries Settings, each with the Duration (days) and Feeding Order set there. This cycle's age on the
+  // feeding date (stocking date to feeding date) says which feed it is on and which it has outgrown: the finished ones are disabled.
+  // Hito keeps its own crumble/pellet rule, so nothing is disabled for it. Until the durations are set the earlier suggestion applies.
+  const [feedTypes, setFeedTypes] = useState([])
+  useEffect(() => {
+    api.get('/fisheries/feed-types/')
+      .then(r => setFeedTypes(Array.isArray(r.data) ? r.data : (r.data.results || [])))
+      .catch(() => setFeedTypes([]))
+  }, [])
+  const feedingDate = form.feeding_date || todayISOLocal()
+  const isHito = speciesName.trim().toLowerCase() === 'hito'
+  const cycleAge = isHito ? null : daysRunning(cycle?.stocking_date, feedingDate)
+  const baseChoices = feedChoices(feedTypes)
+  const suggestion = (isHito ? null : stageSuggestion(baseChoices, cycleAge)) || suggestFeedType({
     speciesName,
     stockingDate: cycle?.stocking_date,
     targetDate: cycle?.target_harvest_date,
     durationDays: matchedSpecies?.culture_duration_days,
-    feedingDate: form.feeding_date || todayISOLocal(),
+    feedingDate,
   })
-  // Suggestion until the user chooses; after that their choice is kept.
-  const feedType = feedTouched ? form.feed_type : (suggestion?.value || '')
-  const feedTypeChoices = suggestion && !FEED_TYPE_CHOICES.includes(suggestion.value) ? [suggestion.value, ...FEED_TYPE_CHOICES] : FEED_TYPE_CHOICES
-  const showUseSuggested = Boolean(suggestion) && feedTouched && form.feed_type !== suggestion.value
+  const feedTypeChoices = choiceStates(baseChoices, cycleAge)
+  if (suggestion && !feedTypeChoices.some(o => o.value === suggestion.value)) {
+    feedTypeChoices.unshift({ value: suggestion.value, name: suggestion.value, label: suggestion.value, completed: false, current: false })
+  }
+  // Suggestion until the user chooses; after that their choice is kept, unless the date they then chose makes it a feed the cycle has outgrown.
+  const touchedChoice = feedTypeChoices.find(o => o.value === form.feed_type)
+  const choiceOutgrown = feedTouched && Boolean(form.feed_type) && Boolean(touchedChoice?.completed)
+  const feedType = feedTouched && !choiceOutgrown ? form.feed_type : (suggestion?.value || '')
+  const showUseSuggested = Boolean(suggestion) && feedType !== suggestion.value
 
   const fetch = async () => {
     setIsLoading(true)
@@ -351,7 +371,7 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
                     onChange={e => { setFeedTouched(true); setForm(f => ({ ...f, feed_type: e.target.value, feed_type_other: '', feed_custom: '' })) }}
                   >
                     <option value="" disabled>Select Feed Type</option>
-                    {feedTypeChoices.map(o => <option key={o} value={o}>{o}</option>)}
+                    {feedTypeChoices.map(o => <option key={o.value} value={o.value} disabled={o.completed}>{o.label}</option>)}
                   </select>
                 </LogCell>
                 {feedType === 'Others' && (
@@ -378,6 +398,7 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
           {suggestion ? (
             <p className="px-1 text-xs text-[#4A5E4A]" data-testid="feed-suggestion-note">
               Suggested feed type: <span className="font-medium">{suggestion.value}</span>. {suggestion.note} You can change it based on your farm practice, fish size and available feed.
+              {choiceOutgrown && <> {form.feed_type} is a stage this cycle has already finished on the chosen date, so the suggested feed is selected.</>}
               {showUseSuggested && (
                 <> <button type="button" className="font-medium text-[#1E4620] underline" data-testid="use-suggested-feed"
                   onClick={() => { setFeedTouched(false); setForm(f => ({ ...f, feed_type: '', feed_type_other: '', feed_custom: '' })) }}>Use Suggested Feed</button></>
