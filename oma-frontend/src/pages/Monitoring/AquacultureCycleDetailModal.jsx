@@ -25,6 +25,9 @@ import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 import { LogCell, LogHead, LogRow, LogTable, LogTh } from './LogFormTable.jsx'
 import { choiceStates, daysRunning, feedChoices, stageSuggestion } from './feedStages.js'
+import AddFeedTypeModal from './AddFeedTypeModal.jsx'
+import { ADD_FEED_TYPE, canAddFeedType, withFeedType } from './feedTypeAdd.js'
+import { useAuth } from '../../context/AuthContext.jsx'
 import {
   HEALTH_OBSERVATION_OPTIONS, HEALTH_RECOMMENDED_TREATMENT, HEALTH_TREATMENT_OPTIONS, OTHER_FEED_OPTIONS, isForceObservation, unitEntryNeeds,
   unitLabel, validateUnitEntry,
@@ -200,6 +203,10 @@ function CycleInfoTab({ cycle }) {
 // formOnly: the Log Activity window - just the form (open at once, today's date), no history list; onSaved() after a save, onCancel() on Cancel.
 export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, onSaved, onCancel }) {
   const { showToast } = useToast()
+  const { user } = useAuth()
+  // + Add Feed Type (the last choice of the Feed Type box) is for the Admin only.
+  const canAddFeed = canAddFeedType(user?.role)
+  const [addingFeed, setAddingFeed] = useState(false)
   const [logs, setLogs] = useState([])
   const [isLoading, setIsLoading] = useState(true)
   // What is typed in the form is a draft: still here when the cycle is opened again (see hooks/useDraftForm.js); it opens the form.
@@ -237,6 +244,17 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
       .then(r => setFeedTypes(Array.isArray(r.data) ? r.data : (r.data.results || [])))
       .catch(() => setFeedTypes([]))
   }, [])
+  // The new feed joins the list at once and is selected in this form; the rest of the form is left exactly as it was. It is a Fisheries Settings
+  // record, so every later Feeding Log (and the stages) reads it from the list. The list is then read again so it matches the server.
+  const feedTypeAdded = (added) => {
+    setFeedTypes(list => withFeedType(list, added))
+    setFeedTouched(true)
+    setForm(f => ({ ...f, feed_type: added.name, feed_type_other: '', feed_custom: '' }))
+    setAddingFeed(false)
+    api.get('/fisheries/feed-types/')
+      .then(r => { const rows = Array.isArray(r.data) ? r.data : (r.data.results || []); if (rows.some(row => row.id === added.id)) setFeedTypes(rows) })
+      .catch(() => {})
+  }
   const feedingDate = form.feeding_date || todayISOLocal()
   const isHito = speciesName.trim().toLowerCase() === 'hito'
   const cycleAge = isHito ? null : daysRunning(cycle?.stocking_date, feedingDate)
@@ -368,10 +386,15 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
                 <LogCell label="Feed Type *">
                   <select
                     className={baseInputClasses} required value={feedType} data-testid="feed-type-select" aria-label="Feed Type"
-                    onChange={e => { setFeedTouched(true); setForm(f => ({ ...f, feed_type: e.target.value, feed_type_other: '', feed_custom: '' })) }}
+                    onChange={e => {
+                      // The last choice opens its window and leaves the box as it was; any other choice is picked as before.
+                      if (e.target.value === ADD_FEED_TYPE) { setAddingFeed(true); return }
+                      setFeedTouched(true); setForm(f => ({ ...f, feed_type: e.target.value, feed_type_other: '', feed_custom: '' }))
+                    }}
                   >
                     <option value="" disabled>Select Feed Type</option>
                     {feedTypeChoices.map(o => <option key={o.value} value={o.value} disabled={o.completed}>{o.label}</option>)}
+                    {canAddFeed && <option value={ADD_FEED_TYPE}>+ Add Feed Type</option>}
                   </select>
                 </LogCell>
                 {feedType === 'Others' && (
@@ -454,6 +477,9 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
           </div>
         </form>
       )}
+
+      {/* Its own window, outside the Feeding Log form: saving it never submits that form or changes what is typed in it. */}
+      {addingFeed && <AddFeedTypeModal existing={feedTypes} onClose={() => setAddingFeed(false)} onSaved={feedTypeAdded} />}
 
       {formOnly ? null : isLoading ? <LoadingSpinner /> : logs.length === 0 ? (
         <p className="py-3 text-center text-sm italic text-slate-400">No feeding logs.</p>
