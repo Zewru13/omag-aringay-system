@@ -2071,12 +2071,12 @@ export default {
   "purpose": "Starts a new production cycle for a fisherfolk.",
   "image": "/manual/admin/start-cycle.png",
   "width": 1280,
-  "height": 1500,
+  "height": 1900,
   "legend": [
    {
     "n": 1,
     "label": "Fisherfolk",
-    "desc": "Required. Search by name or registration number and choose the fisherfolk (Aquaculture type)."
+    "desc": "Required. The window opens with a search box: type a name or registration number and choose the fisherfolk (Aquaculture type). + Add Another Fisherfolk starts the same cycle for several fisherfolk: each one gets a cycle of their own and is filled in in turn."
    },
    {
     "n": 2,
@@ -2091,12 +2091,12 @@ export default {
    {
     "n": 4,
     "label": "Species and Culture System",
-    "desc": "Required. The species (the list is in Fisheries Settings) and Fishpond or Fishcage."
+    "desc": "Required. The species (the list is in Fisheries Settings) and Fishpond or Fishcage. A species that is not in the list can be added without leaving the form: choose + Add Species at the end of the list, fill in its name, category, culture environment, culture duration, survival rate and average body weight, and press Save Species (next pictures). It is saved to Fisheries Settings and selected here."
    },
    {
     "n": 5,
     "label": "Water and fingerling source",
-    "desc": "Required. River, spring, rain-fed, deep well or other; and where the fingerlings came from (BFAR, own production, private hatchery... from Fisheries Settings)."
+    "desc": "Required. River, spring, rain-fed, deep well or other; and where the fingerlings came from (BFAR, own production, private hatchery... from Fisheries Settings). A source that is not in the list is added with + Add Fingerling Source at the end of the list: type its name and press Save Fingerling Source. It is saved to Fisheries Settings and selected here."
    },
    {
     "n": 6,
@@ -2136,7 +2136,7 @@ export default {
    {
     "n": 2,
     "label": "Feed Type",
-    "desc": "Required. The system suggests a feed type from how far along the culture is; choose another if that is not what was used."
+    "desc": "Required. Each feed shows how many days it lasts, as set in Fisheries Settings > Feed Types, for example Grower Feed (60 days). The system counts the days from the cycle's Stocking Date to the Date above and suggests the feed for that age as soon as the form opens; the line under the box says how old the cycle is. A feed stage that is already over is marked completed and cannot be chosen; the stage the cycle is in and the later ones can, and so can the feeds with no feeding order (Natural Pond Food, Others). Change the Date and the suggestion follows. Hito keeps its own rule."
    },
    {
     "n": 3,
@@ -3236,7 +3236,7 @@ export default {
    {
     "n": 1,
     "label": "Tabs",
-    "desc": "Species, Categories, Feed Types (for the Feeding Log), Diseases (for the Health Log), Fingerling Sources (for Start Production Cycle), Equipment Types (the Equipment dropdown of fisherfolk cooperatives; it starts filled with the usual names) and Fishing Gear (for Log Catch)."
+    "desc": "Species, Categories, Feed Types (for the Feeding Log, with the feeding stages and their durations), Diseases (for the Health Log), Fingerling Sources (for Start Production Cycle), Equipment Types (the Equipment dropdown of fisherfolk cooperatives; it starts filled with the usual names) and Fishing Gear (for Log Catch)."
    },
    {
     "n": 2,
@@ -5198,6 +5198,86 @@ export default {
     "n": 4,
     "label": "Columns",
     "desc": "Ownership, cycle, species, fisherfolk, barangay, where the pond or cage is, culture type, cooperative, date stocked and whether it has PCIC insurance. Follow a cycle and record its harvest in Aquaculture Monitoring."
+   }
+  ]
+ },
+ "admin-add-species-option": {
+  "audience": "admin",
+  "title": "Start Production Cycle: + Add Species",
+  "purpose": "Adds a species that is not in the list, without leaving the form.",
+  "image": "/manual/admin/add-species-option.png",
+  "width": 1280,
+  "height": 1300,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Species Name",
+    "desc": "Required. The name of the new species. A name that is already in the list (whatever its capitals or extra spaces) is refused: pick it from the list instead."
+   },
+   {
+    "n": 2,
+    "label": "Category and Culture Environment",
+    "desc": "Required. The category (from Fisheries Settings > Categories) and the environment the species is cultured in."
+   },
+   {
+    "n": 3,
+    "label": "Culture and harvest",
+    "desc": "Required. The days the species normally takes to mature (they set the target harvest date), its survival rate in percent and its average weight in kg (used to estimate the harvest)."
+   },
+   {
+    "n": 4,
+    "label": "Save Species",
+    "desc": "Saves the species to Fisheries Settings > Species for everyone and selects it in the cycle you were filling in. Only an Admin or a Focal Person sees + Add Species."
+   }
+  ]
+ },
+ "admin-add-source-option": {
+  "audience": "admin",
+  "title": "Start Production Cycle: + Add Fingerling Source",
+  "purpose": "Adds a fingerling source that is not in the list, without leaving the form.",
+  "image": "/manual/admin/add-source-option.png",
+  "width": 1280,
+  "height": 1000,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Source Name",
+    "desc": "Required. Where the fingerlings came from, for example a hatchery. A name that is already in the list is refused: pick it from the list instead."
+   },
+   {
+    "n": 2,
+    "label": "Save Fingerling Source",
+    "desc": "Saves the source to Fisheries Settings > Fingerling Sources for everyone and selects it in the cycle you were filling in."
+   }
+  ]
+ },
+ "admin-feed-types-settings": {
+  "audience": "admin",
+  "title": "Admin > Fisheries Settings > Feed Types",
+  "purpose": "The feeds of the Feeding Log and the feeding stages: which feed a cycle uses at which age.",
+  "image": "/manual/admin/feed-types-settings.png",
+  "width": 1280,
+  "height": 800,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Feeding Order",
+    "desc": "The place of the feed in a cycle's feeding: 1 is used first, then 2, and so on. No two feeds can share a number. Blank means the feed is not a stage and can be chosen at any age."
+   },
+   {
+    "n": 2,
+    "label": "Duration (days)",
+    "desc": "How many days the feed is used from the point where the previous stage ended, counted from the cycle's Stocking Date. A whole number from 1 to 3650. It starts empty: the office types its own. Until it is set the stage is not used and nothing is disabled in the Feeding Log."
+   },
+   {
+    "n": 3,
+    "label": "Row menu",
+    "desc": "Edit (name, description, feeding order, duration) and Delete for the row. Only an Admin can open Fisheries Settings and change the feeding order and the duration."
+   },
+   {
+    "n": 4,
+    "label": "Add Feed Type",
+    "desc": "A new row opens at the top of the table: give the name, and the feeding order and duration if it is a stage, then press Save."
    }
   ]
  }

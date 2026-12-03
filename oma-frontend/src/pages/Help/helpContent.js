@@ -96,6 +96,14 @@ export const SECTIONS = [
         a: 'Open Filters and use the Occurred From and To dates together with the barangay, disaster type, status and year; either date can be left empty. The report of the disasters is made in Reports > Disaster. Each farmer or fisherfolk row has an Actions menu: View Report shows every disaster of that person (within the filters) with Print Report and Download Report inside, and Print and Download give the same PDF straight away. Open the row to see one disaster, with its own Print Disaster Log and Download Disaster Log.',
       },
       {
+        q: 'How does the Feeding Log choose the feed for a production cycle?',
+        a: 'By the age of the cycle. When you open Log Activity > Feeding Log, the system counts the days from the cycle\'s Stocking Date to the Feeding Log date and compares them with the feeding stages set in Fisheries Settings > Feed Types. The feed for that age is suggested as soon as the form opens, with a line saying how old the cycle is and which days that feed covers; change the date and the suggestion follows. Each feed in the Feed Type box shows its duration, for example "Grower Feed (60 days)". A stage that is already over is shown as completed (for example "Starter/Fingerling Feed (31 days) - completed") and cannot be chosen; the stage the cycle is in and the stages after it can. After the last stage the last feed stays available. Feeds with no feeding order (such as Natural Pond Food, Others or a commercial pellet feed) can be chosen at any age. Every cycle is worked out on its own, so two cycles of different ages show different choices. Hito keeps its own rule (Formulated Crumble first, then Formulated Pellet). Until the Admin has set the durations, nothing is disabled and the earlier suggestion is used. Log on many cycles shows the durations too but does not disable anything. A feeding log that was saved earlier is never changed.',
+      },
+      {
+        q: 'Can I add a species or a fingerling source while I start a production cycle?',
+        a: 'Yes, if you are an Admin or a Focal Person. In Start Production Cycle, open the Species Farmed or the Fingerling Source box and choose + Add Species or + Add Fingerling Source at the end of the list. A small window opens. For a species give the name, category, culture environment, culture duration (days), default survival rate and default average body weight; for a fingerling source give the name. Press Save: the new entry is added to Fisheries Settings (Species or Fingerling Sources) for everyone and is selected in the form you were filling in; the forms of the other fisherfolk keep what they had and can pick it from the list. A name that already exists, whatever its capitals or extra spaces, is refused and you are told to pick it from the list. Fisherfolk accounts do not see these choices.',
+      },
+      {
         q: 'How do Activity Suggestions work?',
         a: 'Activity Suggestions are set per crop in Crop Settings. When you open Log Activity on a crop, the form is already filled in from them: the activity that is due now (or the earliest overdue one), its recommendation and, for Fertilizer Application, the Type of Fertilizer from the list in Crop Settings (Input Types). Change anything you like. Land Preparation and Planting are never suggested or offered when you record an activity, because a crop is already planted when it is added to the system.',
       },
@@ -246,6 +254,11 @@ export const SECTIONS = [
       {
         q: 'Where do I add a crop or change its growth duration?',
         a: 'Admin > Crop Settings. Add the crop with its category, growth duration, yield per hectare and Planted As. A Focal Person can use the crops but cannot change them.',
+        roles: ADMIN,
+      },
+      {
+        q: 'How do I set the feeding stages and how many days each lasts?',
+        a: 'Admin > Fisheries Settings > Feed Types. Every feed has a Feeding Order and a Duration (days). The feeds that have both are the stages of a cycle\'s feeding: the feed with order 1 is used for its first days from the Stocking Date, then order 2, and so on (the Starter/Fingerling, Grower, Production and Finisher feeds start as orders 1 to 4). Press the row\'s menu and choose Edit, or fill them in when you add a feed. The durations start empty because the office decides them; type your own. No two feeds can share an order, a duration is a whole number of days from 1 to 3650, and a feed with no order stays available at any age. Only an Admin can set the order and the duration (the Focal Person and the fisherfolk see the result in the Feeding Log but cannot change it). Changing a duration changes only the suggestions and disabled stages of Feeding Logs you open afterwards; saved feeding logs are not changed.',
         roles: ADMIN,
       },
       {

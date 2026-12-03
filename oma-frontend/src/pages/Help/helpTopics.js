@@ -64,8 +64,8 @@ function staffTopics(focal) {
         'Record Harvest opens once half of the growing time has passed; point at the grayed button to see why it is closed.'),
     ]),
     folder('fisheries-management', 'Fisheries Management', [
-      topic('aquaculture-records', 'Aquaculture Records', 'Every production cycle, and where a new one is started.', ['admin-aquaculture-records', 'admin-start-cycle'],
-        'Choosing the fisherfolk fills in their cooperative when they belong to one.'),
+      topic('aquaculture-records', 'Aquaculture Records', 'Every production cycle, and where a new one is started.', ['admin-aquaculture-records', 'admin-start-cycle', 'admin-add-species-option', 'admin-add-source-option'],
+        'Choosing the fisherfolk fills in their cooperative when they belong to one. A species or fingerling source that is not in the list can be added from its box with + Add Species or + Add Fingerling Source.'),
       topic('aquaculture-monitoring', 'Aquaculture Monitoring', 'The production cycles of ponds and cages, from stocking to harvest.',
         ['admin-aquaculture', 'admin-aquaculture-filters', 'admin-aquaculture-menu', 'admin-cycle-details'],
         'A row can be harvested once at least half of the expected time has passed.'),
@@ -100,8 +100,8 @@ function staffTopics(focal) {
     ...(focal ? [] : [folder('admin', 'Admin', [
       topic('crop-settings', 'Crop Settings', 'The lists the crop forms use.', ['admin-crop-settings', 'admin-crop-settings-add', 'admin-crop-settings-edit'],
         'The suggested activities set here fill in Log Activity.'),
-      topic('fisheries-settings', 'Fisheries Settings', 'The lists the fisheries forms use.', ['admin-fisheries-settings'],
-        'Species set here carry their activity steps into every new cycle.'),
+      topic('fisheries-settings', 'Fisheries Settings', 'The lists the fisheries forms use.', ['admin-fisheries-settings', 'admin-feed-types-settings'],
+        'Species set here carry their activity steps into every new cycle. On the Feed Types tab only an Admin sets each feed\'s Feeding Order and Duration (days): the Feeding Log follows them.'),
       topic('activity-settings', 'Activity Settings', 'The kinds of crop and fisheries activities.', ['admin-activity-settings'],
         'These are the choices of the activity type boxes.'),
       topic('assistance-settings', 'Assistance Settings', 'Source agencies, assistance types and their units.', ['admin-assistance-settings'],

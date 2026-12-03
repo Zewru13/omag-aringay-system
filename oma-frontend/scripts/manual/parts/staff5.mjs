@@ -137,11 +137,18 @@ export const STAFF5 = [
     ] }),
   A({ id: 'admin-fisheries-settings', file: 'admin/fisheries-settings.png', url: '/fisheries-settings', title: 'Admin > Fisheries Settings', purpose: 'The lists the fisheries forms use.',
     callouts: [
-      { find: [{ text: 'Species', tag: 'button', exact: true }, { text: 'Categories', tag: 'button', exact: true }, { text: 'Feed Types', tag: 'button' }, { text: 'Diseases', tag: 'button' }, { text: 'Fingerling Sources', tag: 'button' }, { text: 'Equipment Types', tag: 'button' }, { text: 'Fishing Gear', tag: 'button' }], label: 'Tabs', desc: 'Species, Categories, Feed Types (for the Feeding Log), Diseases (for the Health Log), Fingerling Sources (for Start Production Cycle), Equipment Types (the Equipment dropdown of fisherfolk cooperatives; it starts filled with the usual names) and Fishing Gear (for Log Catch).' },
+      { find: [{ text: 'Species', tag: 'button', exact: true }, { text: 'Categories', tag: 'button', exact: true }, { text: 'Feed Types', tag: 'button' }, { text: 'Diseases', tag: 'button' }, { text: 'Fingerling Sources', tag: 'button' }, { text: 'Equipment Types', tag: 'button' }, { text: 'Fishing Gear', tag: 'button' }], label: 'Tabs', desc: 'Species, Categories, Feed Types (for the Feeding Log, with the feeding stages and their durations), Diseases (for the Health Log), Fingerling Sources (for Start Production Cycle), Equipment Types (the Equipment dropdown of fisherfolk cooperatives; it starts filled with the usual names) and Fishing Gear (for Log Catch).' },
       SEARCH_ROW('a species'),
       { find: COLS, label: 'Columns', desc: 'Species, category, environment, the culture duration in days (the target harvest), the survival rate in percent and the average weight in kg (used to estimate the harvest).' },
       { find: { css: 'tbody tr:first-child td:last-child button' }, label: 'Row menu', desc: 'Edit and Delete for the row.' },
       { find: { text: 'Add Species', tag: 'button', exact: true }, label: 'Add Species', desc: 'The button is named after what the tab holds. A new row opens at the top of the table: fill it and press Save.' },
+    ] }),
+  A({ id: 'admin-feed-types-settings', file: 'admin/feed-types-settings.png', url: '/fisheries-settings', js: `${click('Feed Types')}; ${wait(1500)}`, after: 1500, title: 'Admin > Fisheries Settings > Feed Types', purpose: 'The feeds of the Feeding Log and the feeding stages: which feed a cycle uses at which age.',
+    callouts: [
+      { find: { text: 'FEEDING ORDER', tag: 'th' }, label: 'Feeding Order', desc: 'The place of the feed in a cycle\'s feeding: 1 is used first, then 2, and so on. No two feeds can share a number. Blank means the feed is not a stage and can be chosen at any age.' },
+      { find: { text: 'DURATION (DAYS)', tag: 'th' }, label: 'Duration (days)', desc: 'How many days the feed is used from the point where the previous stage ended, counted from the cycle\'s Stocking Date. A whole number from 1 to 3650. It starts empty: the office types its own. Until it is set the stage is not used and nothing is disabled in the Feeding Log.' },
+      { find: { css: 'tbody tr:first-child td:last-child button' }, label: 'Row menu', desc: 'Edit (name, description, feeding order, duration) and Delete for the row. Only an Admin can open Fisheries Settings and change the feeding order and the duration.' },
+      { find: { text: 'Add Feed Type', tag: 'button', exact: true }, label: 'Add Feed Type', desc: 'A new row opens at the top of the table: give the name, and the feeding order and duration if it is a stage, then press Save.' },
     ] }),
   A({ id: 'admin-activity-settings', file: 'admin/activity-settings.png', url: '/activity-settings', height: 1250, title: 'Admin > Activity Settings', purpose: 'The activity types used in the crop and fisheries activity logs.',
     callouts: [
