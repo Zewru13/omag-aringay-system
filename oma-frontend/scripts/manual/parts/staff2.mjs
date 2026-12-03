@@ -15,6 +15,14 @@ const ORG_FORM_FIELDS = (kind) => [
   { find: { text: 'MEMBERS', tag: 'h3', up: 1 }, label: 'Members', desc: `Add Members opens a table of registered ${kind === 'farmers' ? 'farmers' : 'fisherfolk'} who are not members yet. Import members attaches a spreadsheet; when the cooperative is saved its Import Members window opens so you can check it first.` },
 ]
 
+// Add Cooperative is four steps (Details, Equipment, Members, Review and Save). These fill step 1 with sample values and press Next, so a picture
+// can start at any later step. Nothing is saved: the window is only looked at.
+const COOP_FILL = `const setv=(el,v)=>{ const p=el.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype; Object.getOwnPropertyDescriptor(p,'value').set.call(el,v); el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true})) }; const q=(l)=>document.querySelector('.modal-content [aria-label="'+l+'"]'); setv(q('Cooperative Name'),'Sample Farmers Cooperative'); const bg=q('Barangay'); setv(bg,[...bg.options].find(o=>o.value).value); setv(q('Date Organized'),'2020-01-15'); setv(q('Date Registered'),'2020-03-01'); setv(q('Registration Number'),'CN202026622'); const ag=q('Registration Agency'); setv(ag,[...ag.options].find(o=>o.value).value); setv(document.querySelector('.modal-content [placeholder^="e.g. cooperative"]'),'sample.coop@example.com'); setv(q('Contact Person Full Name'),'Juan Dela Cruz'); setv(document.querySelector('.modal-content [placeholder^="09"]'),'09171234567')`
+const COOP_NEXT = (label) => `{ ${wait(700)}; const nb=[...document.querySelectorAll('.modal-content button')].find(x=>x.offsetParent&&x.textContent.trim()===${JSON.stringify(label)}); if(nb) nb.click(); ${wait(1200)} }`
+const COOP_AT = (step) => `${click('Add Cooperative')}; ${wait(1500)}; ${COOP_FILL}; ${['Next: Equipment', 'Next: Members', 'Next: Review and Save'].slice(0, step).map(COOP_NEXT).join('; ')}`
+const COOP_STEPS = { find: { text: 'Review and Save', tag: 'span', exact: true, up: 3 }, label: 'Steps', desc: 'Add Cooperative is four steps: 1 Details, 2 Equipment, 3 Members, 4 Review and Save. The filled circles are the steps you have reached; nothing is saved until the last one.' }
+const COOP_BACK = { find: { text: 'Back', tag: 'button' }, label: 'Back', desc: 'Returns to the step before, with everything you typed still there.' }
+
 export const STAFF2 = [
   // ───────────────────────────── Fisherfolk ─────────────────────────────
   A({ id: 'admin-fisherfolk', file: 'admin/fisherfolk.png', url: '/fisherfolk?tab=registry', title: 'Registration > Fisherfolk', purpose: 'The list of every registered fisherfolk.',
@@ -83,12 +91,37 @@ export const STAFF2 = [
       { find: { text: 'View cooperative profile', tag: 'button' }, label: 'View cooperative profile', desc: 'Opens the cooperative\'s own page: members, equipment inventory, what it confirmed for members, and its officers.' },
       { find: { text: 'Add assistance', tag: 'button' }, label: 'Add assistance', desc: 'Opens the Assistance page with this cooperative already chosen, to distribute help to its members.' },
     ] }),
-  A({ id: 'admin-add-organization', file: 'admin/add-organization.png', url: '/farmers?tab=organizations', js: click('Add Cooperative'), after: 2000, height: 1850, title: 'Add New Cooperative form', purpose: 'Registers a cooperative together with its contact, equipment and members.',
+  A({ id: 'admin-add-organization', file: 'admin/add-organization.png', url: '/farmers?tab=organizations', js: click('Add Cooperative'), after: 2000, height: 1300, title: 'Add New Cooperative: step 1, Details', purpose: 'Registers a cooperative in four steps; the first asks for its details.',
     callouts: [
       { find: { text: 'Add New Cooperative', tag: 'h2' }, label: 'Form title and close button', desc: 'The X at the top right (or Cancel) closes the window without saving. Fields marked * are required.' },
-      ...ORG_FORM_FIELDS('farmers'),
-      { find: { text: 'Cancel', tag: 'button', exact: true, last: true }, label: 'Cancel', desc: 'Closes the form; nothing is saved.' },
-      { find: { text: 'Add Cooperative', tag: 'button', last: true }, label: 'Add Cooperative', desc: 'Saves the cooperative with the equipment and members you added.' },
+      COOP_STEPS,
+      ...ORG_FORM_FIELDS('farmers').slice(0, 5),
+      { find: { text: 'Cancel', tag: 'button', exact: true, last: true }, label: 'Cancel', desc: 'Closes the window; nothing is saved.' },
+      { find: { text: 'Next: Equipment', tag: 'button' }, label: 'Next: Equipment', desc: 'Checks the details and opens step 2. A field that needs fixing is marked and you stay on this step.' },
+    ] }),
+  A({ id: 'admin-add-organization-equipment', file: 'admin/add-organization-equipment.png', url: '/farmers?tab=organizations', js: COOP_AT(1), after: 1500, height: 1000, title: 'Add New Cooperative: step 2, Equipment', purpose: 'The equipment the cooperative has now (optional).',
+    callouts: [
+      COOP_STEPS,
+      ORG_FORM_FIELDS('farmers')[5],
+      { find: { text: 'Import equipment', tag: 'button' }, label: 'Import equipment', desc: 'Attaches a spreadsheet of equipment. Once the cooperative is saved, the Import Equipment window opens with the file so it can be checked before it is imported. Download template gives the file to fill in.' },
+      COOP_BACK,
+      { find: { text: 'Next: Members', tag: 'button' }, label: 'Next: Members', desc: 'Opens step 3. Equipment is optional: leave it empty to add it later from the cooperative\'s page.' },
+    ] }),
+  A({ id: 'admin-add-organization-members', file: 'admin/add-organization-members.png', url: '/farmers?tab=organizations', js: COOP_AT(2), after: 1500, height: 1000, title: 'Add New Cooperative: step 3, Members', purpose: 'The members the cooperative starts with (optional).',
+    callouts: [
+      COOP_STEPS,
+      ORG_FORM_FIELDS('farmers')[6],
+      { find: { text: 'Import members', tag: 'button' }, label: 'Import members', desc: 'Attaches a members file (RSBSA number, position, date joined). Once the cooperative is saved, the Import Members window opens with the file so it can be checked before it is imported.' },
+      COOP_BACK,
+      { find: { text: 'Next: Review and Save', tag: 'button' }, label: 'Next: Review and Save', desc: 'Checks the equipment and the members, then opens the last step.' },
+    ] }),
+  A({ id: 'admin-add-organization-review', file: 'admin/add-organization-review.png', url: '/farmers?tab=organizations', js: COOP_AT(3), after: 1500, height: 1200, title: 'Add New Cooperative: step 4, Review and Save', purpose: 'Everything in one place to check before the cooperative is saved.',
+    callouts: [
+      COOP_STEPS,
+      { find: { text: 'Details', tag: 'h3', up: 1 }, label: 'Details', desc: 'The details typed in step 1, as they will be saved.' },
+      { find: [{ css: '.modal-content section', nth: 1 }, { css: '.modal-content section', nth: 2 }], label: 'Equipment and Members', desc: 'The equipment lines and the members added, with how many of each (and the files attached for import). To change anything, press Back to that step.' },
+      COOP_BACK,
+      { find: { text: 'Add Cooperative', tag: 'button', last: true }, label: 'Add Cooperative', desc: 'Saves the cooperative with its equipment and members. Nothing is saved before this button.' },
     ] }),
   A({ id: 'admin-edit-organization', file: 'admin/edit-organization.png', url: '/farmers?tab=organizations', js: `${orgMenu}; ${clickIncl('Edit cooperative')}`, after: 2500, height: 1300, title: 'Edit Cooperative form', purpose: 'Changes a cooperative\'s details and adds more members.',
     callouts: [
@@ -96,7 +129,7 @@ export const STAFF2 = [
       ...ORG_FORM_FIELDS('farmers').filter((c) => !/Equipment/.test(c.label)),
       { find: { text: 'Update Cooperative', tag: 'button', exact: true }, label: 'Update Cooperative', desc: 'Saves the changes. Equipment is managed on the cooperative\'s page.' },
     ] }),
-  A({ id: 'admin-add-members', file: 'admin/add-members.png', url: '/farmers?tab=organizations', js: `${click('Add Cooperative')}; ${wait(1200)}; const m=[...document.querySelectorAll('button')].find(x=>x.offsetParent&&x.textContent.trim()==='Add Members'); m.scrollIntoView(); m.click()`, after: 2500, title: 'Add Members table', purpose: 'Chooses the registered farmers to add as members, with their positions.',
+  A({ id: 'admin-add-members', file: 'admin/add-members.png', url: '/farmers?tab=organizations', js: `${COOP_AT(2)}; const m=[...document.querySelectorAll('.modal-content button')].find(x=>x.offsetParent&&x.textContent.trim()==='Add Members'); if(m){ m.scrollIntoView(); m.click() }`, after: 2500, title: 'Add Members table', purpose: 'Chooses the registered farmers to add as members, with their positions.',
     callouts: [
       { find: { text: 'Add Members', tag: 'h2', exact: true }, label: 'Window title', desc: 'Lists only the registered farmers who are not members of this cooperative yet.' },
       { find: { css: 'input[type=search]', last: true }, label: 'Search box', desc: 'Find a farmer by name or RSBSA number.' },

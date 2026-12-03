@@ -837,11 +837,11 @@ export default {
  },
  "admin-add-organization": {
   "audience": "admin",
-  "title": "Add New Cooperative form",
-  "purpose": "Registers a cooperative together with its contact, equipment and members.",
+  "title": "Add New Cooperative: step 1, Details",
+  "purpose": "Registers a cooperative in four steps; the first asks for its details.",
   "image": "/manual/admin/add-organization.png",
   "width": 1280,
-  "height": 1850,
+  "height": 1300,
   "legend": [
    {
     "n": 1,
@@ -850,48 +850,43 @@ export default {
    },
    {
     "n": 2,
+    "label": "Steps",
+    "desc": "Add Cooperative is four steps: 1 Details, 2 Equipment, 3 Members, 4 Review and Save. The filled circles are the steps you have reached; nothing is saved until the last one."
+   },
+   {
+    "n": 3,
     "label": "Cooperative Name",
     "desc": "Required. The name as registered with the agency."
    },
    {
-    "n": 3,
+    "n": 4,
     "label": "Barangay and Street Address",
     "desc": "The barangay is required (choose from the list). The street address is optional (for example Purok 3, San Antonio St.)."
    },
    {
-    "n": 4,
+    "n": 5,
     "label": "Date Organized and Date Registered",
     "desc": "Both required: when the group was organized, and when it was registered with the agency. They cannot be in the future."
    },
    {
-    "n": 5,
+    "n": 6,
     "label": "Registration Number and Agency",
     "desc": "Required. The registration number in the agency's format (for example CN200626622: CN = prefix, 2006 = year, 26622 = unique number) and the agency that registered the group (SEC, CDA and the others in the list)."
    },
    {
-    "n": 6,
+    "n": 7,
     "label": "Email, contact person and number",
     "desc": "Required. The cooperative's email, then one box for the full name of the contact person and a mobile number (09XXXXXXXXX). The report papers use them."
    },
    {
-    "n": 7,
-    "label": "Equipment",
-    "desc": "Add equipment adds a line: choose the kind of farm equipment (or Other), how many units, and optionally the date acquired and remarks. Import equipment attaches a spreadsheet instead (Download template gives its columns). New equipment starts as Good. Leave it empty if there is none."
-   },
-   {
     "n": 8,
-    "label": "Members",
-    "desc": "Add Members opens a table of registered farmers who are not members yet. Import members attaches a spreadsheet; when the cooperative is saved its Import Members window opens so you can check it first."
+    "label": "Cancel",
+    "desc": "Closes the window; nothing is saved."
    },
    {
     "n": 9,
-    "label": "Cancel",
-    "desc": "Closes the form; nothing is saved."
-   },
-   {
-    "n": 10,
-    "label": "Add Cooperative",
-    "desc": "Saves the cooperative with the equipment and members you added."
+    "label": "Next: Equipment",
+    "desc": "Checks the details and opens step 2. A field that needs fixing is marked and you stay on this step."
    }
   ]
  },
@@ -1146,7 +1141,7 @@ export default {
   "purpose": "Every farm parcel, with the crops planted on it.",
   "image": "/manual/admin/crop-records.png",
   "width": 1280,
-  "height": 800,
+  "height": 1250,
   "legend": [
    {
     "n": 1,
@@ -1182,6 +1177,11 @@ export default {
     "n": 7,
     "label": "Actions menu",
     "desc": "The three dots of a parcel: Add crops, Force harvest, Print report and Edit parcel (next picture)."
+   },
+   {
+    "n": 8,
+    "label": "Page bar",
+    "desc": "How many rows match, and Previous page / Next page buttons to move through them. The list shows a page at a time."
    }
   ]
  },
@@ -1406,20 +1406,15 @@ export default {
    {
     "n": 4,
     "label": "Land ownership and land owner",
-    "desc": "Land ownership is required: Owner, Tenant or Lessee. It is also the status of every crop grown on the parcel. For a Tenant or Lessee parcel the land owner name is required and the owner RSBSA number is optional."
+    "desc": "Land ownership is required: Owner, Tenant or Lessee. It is also the status of every crop grown on the parcel. For a Tenant or Lessee parcel the land owner name is required, the owner RSBSA number is optional and there is no Tax Dec No. For an Owner parcel the optional Tax Dec No. (the tax declaration number) is asked instead."
    },
    {
     "n": 5,
-    "label": "Tax Dec No.",
-    "desc": "Optional. The tax declaration number."
-   },
-   {
-    "n": 6,
     "label": "Classifications",
     "desc": "Tick Agrarian Reform Beneficiary, Organic Farm and Within Ancestral Domain if they apply. The list is kept in Classification Settings."
    },
    {
-    "n": 7,
+    "n": 6,
     "label": "Save Changes",
     "desc": "Saves the parcel."
    }
@@ -1741,7 +1736,7 @@ export default {
    {
     "n": 1,
     "label": "Harvested date and reason",
-    "desc": "Both required. The day the crops were harvested, and why they are harvested early: an upcoming typhoon or super typhoon, El Niño, drought, flood, a pest outbreak or another reason."
+    "desc": "Both required. The day the crops were harvested, and why they are harvested early: an upcoming typhoon or super typhoon, El Ni\u00f1o, drought, flood, a pest outbreak or another reason."
    },
    {
     "n": 2,
@@ -4428,7 +4423,7 @@ export default {
   "purpose": "Group by gives each farmer, barangay or land ownership one row with its own columns. Click a row to open the parcels inside it.",
   "image": "/manual/admin/crop-records-grouped.png",
   "width": 1280,
-  "height": 800,
+  "height": 1250,
   "legend": [
    {
     "n": 1,
@@ -4444,6 +4439,11 @@ export default {
     "n": 3,
     "label": "A group row",
     "desc": "One farmer with the personal facts and the totals of their parcels. Click it to drop down the parcels, with the same three-dot menu as the ordinary list."
+   },
+   {
+    "n": 4,
+    "label": "Page bar",
+    "desc": "How many rows match, and Previous page / Next page buttons to move through them. The list shows a page at a time."
    }
   ]
  },
@@ -4453,7 +4453,7 @@ export default {
   "purpose": "Group by Crop or Farmer gives each one row with its own columns. Click a row to open the crops inside it.",
   "image": "/manual/admin/crop-monitoring-grouped.png",
   "width": 1280,
-  "height": 800,
+  "height": 1250,
   "legend": [
    {
     "n": 1,
@@ -4469,6 +4469,11 @@ export default {
     "n": 3,
     "label": "A group row",
     "desc": "One farmer with the personal facts and the totals of their crops. Click it to drop down the crops, with the same three-dot menu as the ordinary list."
+   },
+   {
+    "n": 4,
+    "label": "Page bar",
+    "desc": "How many rows match, and Previous page / Next page buttons to move through them. The list shows a page at a time."
    }
   ]
  },
@@ -4478,7 +4483,7 @@ export default {
   "purpose": "The assistance that was received, with a report you can print or download.",
   "image": "/manual/admin/assistance-history.png",
   "width": 1280,
-  "height": 800,
+  "height": 1250,
   "legend": [
    {
     "n": 1,
@@ -4509,6 +4514,11 @@ export default {
     "n": 6,
     "label": "Row menu",
     "desc": "The three dots of a distribution: Print Report and Download Report give a report of that one distribution, with the people who received it."
+   },
+   {
+    "n": 7,
+    "label": "Page bar",
+    "desc": "How many rows match, and Previous page / Next page buttons to move through them. The list shows a page at a time."
    }
   ]
  },
@@ -5308,6 +5318,111 @@ export default {
     "n": 4,
     "label": "Save Feed Type",
     "desc": "Saves the feed to Fisheries Settings > Feed Types, adds it to the Feed Type box and selects it. What is already typed in the Feeding Log stays as it was, and the feed is in every later Feeding Log."
+   }
+  ]
+ },
+ "admin-add-organization-equipment": {
+  "audience": "admin",
+  "title": "Add New Cooperative: step 2, Equipment",
+  "purpose": "The equipment the cooperative has now (optional).",
+  "image": "/manual/admin/add-organization-equipment.png",
+  "width": 1280,
+  "height": 1000,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Steps",
+    "desc": "Add Cooperative is four steps: 1 Details, 2 Equipment, 3 Members, 4 Review and Save. The filled circles are the steps you have reached; nothing is saved until the last one."
+   },
+   {
+    "n": 2,
+    "label": "Equipment",
+    "desc": "Add equipment adds a line: choose the kind of farm equipment (or Other), how many units, and optionally the date acquired and remarks. Import equipment attaches a spreadsheet instead (Download template gives its columns). New equipment starts as Good. Leave it empty if there is none."
+   },
+   {
+    "n": 3,
+    "label": "Import equipment",
+    "desc": "Attaches a spreadsheet of equipment. Once the cooperative is saved, the Import Equipment window opens with the file so it can be checked before it is imported. Download template gives the file to fill in."
+   },
+   {
+    "n": 4,
+    "label": "Back",
+    "desc": "Returns to the step before, with everything you typed still there."
+   },
+   {
+    "n": 5,
+    "label": "Next: Members",
+    "desc": "Opens step 3. Equipment is optional: leave it empty to add it later from the cooperative's page."
+   }
+  ]
+ },
+ "admin-add-organization-members": {
+  "audience": "admin",
+  "title": "Add New Cooperative: step 3, Members",
+  "purpose": "The members the cooperative starts with (optional).",
+  "image": "/manual/admin/add-organization-members.png",
+  "width": 1280,
+  "height": 1000,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Steps",
+    "desc": "Add Cooperative is four steps: 1 Details, 2 Equipment, 3 Members, 4 Review and Save. The filled circles are the steps you have reached; nothing is saved until the last one."
+   },
+   {
+    "n": 2,
+    "label": "Members",
+    "desc": "Add Members opens a table of registered farmers who are not members yet. Import members attaches a spreadsheet; when the cooperative is saved its Import Members window opens so you can check it first."
+   },
+   {
+    "n": 3,
+    "label": "Import members",
+    "desc": "Attaches a members file (RSBSA number, position, date joined). Once the cooperative is saved, the Import Members window opens with the file so it can be checked before it is imported."
+   },
+   {
+    "n": 4,
+    "label": "Back",
+    "desc": "Returns to the step before, with everything you typed still there."
+   },
+   {
+    "n": 5,
+    "label": "Next: Review and Save",
+    "desc": "Checks the equipment and the members, then opens the last step."
+   }
+  ]
+ },
+ "admin-add-organization-review": {
+  "audience": "admin",
+  "title": "Add New Cooperative: step 4, Review and Save",
+  "purpose": "Everything in one place to check before the cooperative is saved.",
+  "image": "/manual/admin/add-organization-review.png",
+  "width": 1280,
+  "height": 1200,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Steps",
+    "desc": "Add Cooperative is four steps: 1 Details, 2 Equipment, 3 Members, 4 Review and Save. The filled circles are the steps you have reached; nothing is saved until the last one."
+   },
+   {
+    "n": 2,
+    "label": "Details",
+    "desc": "The details typed in step 1, as they will be saved."
+   },
+   {
+    "n": 3,
+    "label": "Equipment and Members",
+    "desc": "The equipment lines and the members added, with how many of each (and the files attached for import). To change anything, press Back to that step."
+   },
+   {
+    "n": 4,
+    "label": "Back",
+    "desc": "Returns to the step before, with everything you typed still there."
+   },
+   {
+    "n": 5,
+    "label": "Add Cooperative",
+    "desc": "Saves the cooperative with its equipment and members. Nothing is saved before this button."
    }
   ]
  }

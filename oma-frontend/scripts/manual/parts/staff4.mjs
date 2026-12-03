@@ -166,7 +166,7 @@ export const STAFF4 = [
       { find: ROW1, label: 'A distribution row', desc: 'Click a row to drop down the members who benefited, with their barangay and status.' },
       { ...PAGER_ROW, find: PAGER },
     ] }),
-  A({ id: 'admin-assistance-history', file: 'admin/assistance-history.png', url: '/crop-assistance', js: click('History'), after: 2500, title: 'Assistance History', purpose: 'The assistance that was received, with a report you can print or download.',
+  A({ id: 'admin-assistance-history', file: 'admin/assistance-history.png', url: '/crop-assistance', js: click('History'), after: 2500, height: 1250, title: 'Assistance History', purpose: 'The assistance that was received, with a report you can print or download.',
     callouts: [
       ...ASSIST_TABS,
       { find: PRINT, label: 'Print Report', desc: 'Opens the History list as a report with the signature lines, ready to print. It follows the filters.' },
