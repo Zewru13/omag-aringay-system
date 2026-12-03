@@ -336,10 +336,10 @@ class FeedTypeListCreateView(generics.ListCreateAPIView):
         # CropActivitySuggestionsView's IsStaffOrOwnRecordCitizen widening
         # in Batch E, there's no ownership check to make here), needed so
         # a citizen's activity-log form can offer a species-scoped feed
-        # type picker. Write access (POST/PATCH/DELETE) stays staff-only.
+        # type picker. Adding a feed type is Admin-only (Fisheries Settings > Feed Types and the + Add Feed Type choice of the Feeding Log).
         if self.request.method == 'GET':
             return [IsAuthenticated()]
-        return [IsAuthenticated(), IsAdminOrEvaluator()]
+        return [IsAuthenticated(), IsAdmin()]
 
     def get_queryset(self):
         # Same species-scoping pattern as DiseaseTypeListCreateView (Batch C).

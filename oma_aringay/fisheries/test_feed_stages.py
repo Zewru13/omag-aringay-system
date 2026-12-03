@@ -82,8 +82,34 @@ class FeedStageTests(APITestCase):
         self.assertEqual(r.status_code, 200, r.content)
         feed.refresh_from_db()
         self.assertEqual((feed.description, feed.duration_days, feed.stage_order), ('edited', 30, 11))
-        r = self.client.post(FEEDS, {'name': 'ZZ Focal Plain Feed', 'description': ''}, format='json')
+
+    def test_only_an_admin_can_add_a_feed_type(self):
+        """+ Add Feed Type (Feeding Log) is Admin-only, and the server says so too, whatever the body."""
+        for who in (self.focal, self.fisher):
+            self.client.force_authenticate(who)
+            for body in ({'name': 'ZZ Plain Feed'}, {'name': 'ZZ Staged Feed', 'stage_order': 9, 'duration_days': 12, 'growth_stage': 'Fry'}):
+                r = self.client.post(FEEDS, body, format='json')
+                self.assertEqual(r.status_code, 403, (who.username, body, r.content))
+        self.assertFalse(FeedType.objects.filter(name__startswith='ZZ ').exists())
+        self.client.force_authenticate(self.admin)
+        r = self.client.post(FEEDS, {'name': 'ZZ Plain Feed', 'description': '', 'growth_stage': 'Juvenile', 'stage_order': 9, 'duration_days': 12}, format='json')
         self.assertEqual(r.status_code, 201, r.content)
+        self.assertEqual((r.json()['name'], r.json()['growth_stage'], r.json()['stage_order'], r.json()['duration_days']), ('ZZ Plain Feed', 'Juvenile', 9, 12))
+        self.assertEqual(FeedType.objects.filter(name='ZZ Plain Feed').count(), 1, 'one settings record, no copy')
+
+    def test_adding_a_feed_type_changes_no_existing_feed(self):
+        before = snapshot(FeedType)
+        r = self.client.post(FEEDS, {'name': 'ZZ Added From Log', 'stage_order': 9, 'duration_days': 15}, format='json')
+        self.assertEqual(r.status_code, 201, r.content)
+        after = snapshot(FeedType)
+        self.assertEqual({k: v for k, v in after.items() if k in before}, before)
+        self.assertEqual(len(after), len(before) + 1)
+
+    def test_a_repeated_feed_name_is_refused_in_any_spelling(self):
+        for again in ('Grower Feed', 'grower feed', '  GROWER   FEED ', 'Grower-Feed'):
+            r = self.client.post(FEEDS, {'name': again}, format='json')
+            self.assertEqual(r.status_code, 400, (again, r.content))
+            self.assertIn('Grower Feed', str(r.json()['name']))
 
     def test_a_new_feed_can_be_added_with_a_duration_and_an_order(self):
         r = self.client.post(FEEDS, {'name': 'ZZ Added Feed', 'description': '', 'growth_stage': '', 'duration_days': 20, 'stage_order': 9}, format='json')

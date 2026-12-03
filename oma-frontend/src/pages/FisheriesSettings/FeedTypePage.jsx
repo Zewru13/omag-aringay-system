@@ -17,8 +17,8 @@ import StatusPill from '../../components/UI/StatusPill.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
+import { GROWTH_STAGE_OPTIONS } from '../Monitoring/feedTypeAdd.js'
 
-const GROWTH_STAGE_OPTIONS = ['Fry', 'Fingerling', 'Juvenile', 'Adult']
 
 const COLUMNS = [
   { key: 'name',            label: 'FEED TYPE' },
