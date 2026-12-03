@@ -14,15 +14,14 @@ function Topic({ topicKey, title, note, current, onPick, indent }) {
       className={`${ROW} ${indent ? 'pl-6' : ''} ${open ? 'bg-[#EBF5EE] font-semibold text-[#1B4D2E]' : 'text-[#1A2B1A] hover:bg-[#F5F7F5]'}`}>
       <span className="min-w-0">
         {title}
-        {note && <span className="block text-[11px] font-normal text-[#7A8E7A]">{note}</span>}
+        {note && <span className="line-clamp-2 block text-[11px] font-normal text-[#7A8E7A]">{note}</span>}
       </span>
       <ChevronRight size={14} aria-hidden="true" className="flex-none text-[#A8BCA8]" />
     </button>
   )
 }
 
-export default function HelpTopicList({ groups, current, onPick }) {
-  const [query, setQuery] = useState('')
+export default function HelpTopicList({ groups, current, onPick, query, onQuery }) {
   const all = useMemo(() => flatTopics(groups), [groups])
   const results = useMemo(() => searchTopics(groups, query), [groups, query])
   const searching = query.trim().length > 0
@@ -35,7 +34,7 @@ export default function HelpTopicList({ groups, current, onPick }) {
     <div>
       <div className="flex items-center gap-2 rounded-lg border border-[#D8E2D8] bg-[#FBFCFB] px-2.5 focus-within:border-[#1B4D2E] focus-within:ring-2 focus-within:ring-[#1B4D2E]/15">
         <Search size={15} aria-hidden="true" className="flex-none text-[#7A8E7A]" />
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search help" aria-label="Search help"
+        <input type="search" value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Search help" aria-label="Search help"
           className="h-10 min-w-0 flex-1 bg-transparent text-[13.5px] text-[#1A2B1A] outline-none placeholder:text-[#A8BCA8]" />
       </div>
       <p className="sr-only" role="status">{searching ? `${results.length} topic${results.length === 1 ? '' : 's'} found` : ''}</p>
@@ -46,7 +45,8 @@ export default function HelpTopicList({ groups, current, onPick }) {
             <p className="px-2.5 py-4 text-[13px] text-[#7A8E7A]">No topic matches &ldquo;{query.trim()}&rdquo;. Try a shorter word, such as the name of a page or button.</p>
           ) : results.map((hit) => {
             const found = all.find((t) => t.key === hit.key)
-            return <Topic key={hit.key} topicKey={hit.key} title={found.title} note={groups.find((g) => g.id === found.group)?.label}
+            const where = groups.find((g) => g.id === found.group)?.label
+            return <Topic key={hit.key} topicKey={hit.key} title={found.title} note={hit.hint ? `${where} · ${hit.hint}` : where}
               current={current} onPick={(key) => onPick(key, hit.picture)} />
           })
         ) : groups.map((group) => {
