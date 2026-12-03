@@ -122,11 +122,11 @@ export const SECTIONS = [
       },
       {
         q: 'Can I add equipment when I register a cooperative?',
-        a: 'Yes. The Add New Cooperative form has an Equipment section: press Add equipment for each kind, then choose it, the number of units and optionally the date acquired and remarks. The equipment is saved together with the cooperative, in Good condition. Leave the section empty if there is none.',
+        a: 'Yes. Add New Cooperative has four steps (Details, Equipment, Members, Review and Save), and the Equipment section is step 2: press Add equipment for each kind, then choose it, the number of units and optionally the date acquired and remarks. The equipment is saved together with the cooperative, in Good condition. Leave the section empty if there is none.',
       },
       {
         q: 'Can I add members when I register a cooperative?',
-        a: 'Yes. The Add New Cooperative form has a Members section: press Add Members to open a table of the registered farmers (or fisherfolk) who are not members yet. Search by name or RSBSA number, tick the people to add and choose a position for each one (Member or an officer position), then press Add. They are listed in the form, where you can still change a position or the date joined (left blank, the date registered of the cooperative is used). To use a spreadsheet instead, press Import members, choose the file (Download template gives the columns); when the cooperative is saved the Import Members window opens with it so you can preview it. The same Members section is in the Edit Cooperative form. Anyone who cannot be added, for example a person already in other cooperatives with no main one, is listed after saving and can be added from the cooperative page.',
+        a: 'Yes. The Members section is step 3 of Add New Cooperative: press Add Members to open a table of the registered farmers (or fisherfolk) who are not members yet. Search by name or RSBSA number, tick the people to add and choose a position for each one (Member or an officer position), then press Add. They are listed in the form, where you can still change a position or the date joined (left blank, the date registered of the cooperative is used). To use a spreadsheet instead, press Import members, choose the file (Download template gives the columns); when the cooperative is saved the Import Members window opens with it so you can preview it. The same Members section is in the Edit Cooperative form. Anyone who cannot be added, for example a person already in other cooperatives with no main one, is listed after saving and can be added from the cooperative page.',
       },
       {
         q: 'How do I add equipment to a cooperative?',

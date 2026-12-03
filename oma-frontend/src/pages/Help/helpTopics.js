@@ -50,7 +50,7 @@ function staffTopics(focal) {
     ]),
     folder('cooperatives', 'Cooperatives', [
       topic('farmers-cooperatives', 'Farmers Cooperatives', 'Each farmers cooperative with its members, officers and equipment.',
-        ['admin-organizations', 'admin-org-menu', 'admin-add-organization', 'admin-add-members', 'admin-edit-organization', 'admin-org-detail', 'admin-org-members', 'admin-org-equipment', 'admin-org-confirmed', 'admin-org-officers', 'admin-assign-officer'],
+        ['admin-organizations', 'admin-org-menu', 'admin-add-organization', 'admin-add-organization-equipment', 'admin-add-organization-members', 'admin-add-organization-review', 'admin-add-members', 'admin-edit-organization', 'admin-org-detail', 'admin-org-members', 'admin-org-equipment', 'admin-org-confirmed', 'admin-org-officers', 'admin-assign-officer'],
         'A member can hold one officer position at a time: end that term before giving them another.'),
       topic('fisherfolk-cooperatives', 'Fisherfolk Cooperatives', 'The same for the cooperatives of fisherfolk.', ['admin-fisherfolk-orgs'],
         'They work like Farmers Cooperatives, with fisherfolk as members.'),
@@ -67,7 +67,7 @@ function staffTopics(focal) {
       topic('aquaculture-records', 'Aquaculture Records', 'Every production cycle, and where a new one is started.', ['admin-aquaculture-records', 'admin-start-cycle', 'admin-add-species-option', 'admin-add-source-option'],
         'Choosing the fisherfolk fills in their cooperative when they belong to one. A species or fingerling source that is not in the list can be added from its box with + Add Species or + Add Fingerling Source.'),
       topic('aquaculture-monitoring', 'Aquaculture Monitoring', 'The production cycles of ponds and cages, from stocking to harvest.',
-        ['admin-aquaculture', 'admin-aquaculture-filters', 'admin-aquaculture-menu', 'admin-cycle-details', 'admin-add-feed-type-option'],
+        ['admin-aquaculture', 'admin-aquaculture-filters', 'admin-aquaculture-menu', 'admin-cycle-details', ...(focal ? [] : ['admin-add-feed-type-option'])],
         'A row can be harvested once at least half of the expected time has passed.'),
       topic('capture-monitoring', 'Capture Monitoring', 'Fishing trips and their catch.', ['admin-capture', 'admin-capture-log', 'admin-capture-timeline'],
         'Log one trip with a line for each species caught.'),

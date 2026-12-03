@@ -7,7 +7,7 @@ const cropMenu = (item) => `const rows=[...document.querySelectorAll('tbody tr')
 const parcelMenu = (item) => `const r=document.querySelector('tbody tr'); const bs=r.querySelectorAll('button'); bs[bs.length-1].click(); ${wait(700)}; ${item ? `const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='${item}'); b&&b.click()` : ''}`
 
 export const STAFF3 = [
-  A({ id: 'admin-crop-records', file: 'admin/crop-records.png', url: '/crop-records', js: "const b=[...document.querySelectorAll('button')].find(x=>/Show the crops on/.test(x.getAttribute('aria-label')||'')&&x.offsetParent); b&&b.click()", after: 1500, title: 'Crop Management > Crop Records', purpose: 'Every farm parcel, with the crops planted on it.',
+  A({ id: 'admin-crop-records', file: 'admin/crop-records.png', url: '/crop-records', js: "const b=[...document.querySelectorAll('button')].find(x=>/Show the crops on/.test(x.getAttribute('aria-label')||'')&&x.offsetParent); b&&b.click()", after: 1500, height: 1250, title: 'Crop Management > Crop Records', purpose: 'Every farm parcel, with the crops planted on it.',
     callouts: [
       SEARCH_ROW('a parcel by farmer name, RSBSA number or parcel number'),
       { ...FILTERS_ROW, desc: 'Opens the filter row: Barangay, PCIC insurance, Planted From / To and Group by (Farmer, Land ownership or No grouping). A filter works as soon as you pick it; Reset Filters at the bottom of the row clears them all. Each group row has its own columns (next picture).' },
@@ -18,7 +18,7 @@ export const STAFF3 = [
       { find: { css: 'tbody tr:first-child td:last-child button', nth: 0 }, label: 'Actions menu', desc: 'The three dots of a parcel: Add crops, Force harvest, Print report and Edit parcel (next picture).' },
       { ...PAGER_ROW, find: PAGER },
     ] }),
-  A({ id: 'admin-crop-records-grouped', file: 'admin/crop-records-grouped.png', url: '/crop-records', js: groupBy('farmer'), after: 2500, title: 'Crop Records grouped by farmer', purpose: 'Group by gives each farmer, barangay or land ownership one row with its own columns. Click a row to open the parcels inside it.',
+  A({ id: 'admin-crop-records-grouped', file: 'admin/crop-records-grouped.png', url: '/crop-records', js: groupBy('farmer'), after: 2500, height: 1250, title: 'Crop Records grouped by farmer', purpose: 'Group by gives each farmer, barangay or land ownership one row with its own columns. Click a row to open the parcels inside it.',
     callouts: [
       { find: { css: 'select[aria-label="Group by"]' }, label: 'Group by', desc: 'Farmer, Barangay or Land ownership. Choose No grouping to go back to the list of parcels.' },
       { find: { css: '[data-testid="grouped-parcels-table"] > div:first-child' }, label: 'Column names', desc: 'For a farmer group: Farmer, RSBSA No., Barangay, Contact No., Parcels, Area (ha) and Crops. A barangay or land ownership group has Farmers (how many farmers it holds), Parcels, Area (ha) and Crops instead.' },
@@ -73,8 +73,7 @@ export const STAFF3 = [
       { find: field('Parcel Number', 'th'), label: 'Parcel number', desc: 'The 17-digit parcel number.' },
       { find: [field('Barangay', 'th'), field('Area (ha)', 'th')], label: 'Barangay and Area', desc: 'Required. The crops growing on the parcel together cannot be more than its area (harvested crops and total losses no longer count).' },
       { find: [field('Farm Type', 'th'), field('Cropping Schedule', 'th')], label: 'Farm type and Cropping schedule', desc: 'Optional here: Irrigated, Rainfed and the other farm types; Single, Double or Triple Cropping (more crop area is allowed on a double or triple cropping parcel).' },
-      { find: [field('Land Ownership', 'th'), field('Land Owner RSBSA Number', 'th')], label: 'Land ownership and land owner', desc: 'Land ownership is required: Owner, Tenant or Lessee. It is also the status of every crop grown on the parcel. For a Tenant or Lessee parcel the land owner name is required and the owner RSBSA number is optional.' },
-      { find: field('Tax Dec No.', 'th'), label: 'Tax Dec No.', desc: 'Optional. The tax declaration number.' },
+      { find: [field('Land Ownership', 'th'), field('Land Owner RSBSA Number', 'th')], label: 'Land ownership and land owner', desc: 'Land ownership is required: Owner, Tenant or Lessee. It is also the status of every crop grown on the parcel. For a Tenant or Lessee parcel the land owner name is required, the owner RSBSA number is optional and there is no Tax Dec No. For an Owner parcel the optional Tax Dec No. (the tax declaration number) is asked instead.' },
       { find: field('Classifications', 'th'), label: 'Classifications', desc: 'Tick Agrarian Reform Beneficiary, Organic Farm and Within Ancestral Domain if they apply. The list is kept in Classification Settings.' },
       { find: { text: 'Save Changes', tag: 'button' }, label: 'Save Changes', desc: 'Saves the parcel.' },
     ] }),
@@ -100,7 +99,7 @@ export const STAFF3 = [
       { find: { css: 'select', nth: 5 }, label: 'Year', desc: 'The year the crop was planted.' },
       { find: [{ text: 'Planted From', tag: 'label' }, { text: 'Planted To', tag: 'label' }], label: 'Planted From / To', desc: 'The first and last date planted. Either can be left empty.' },
     ] }),
-  A({ id: 'admin-crop-monitoring-grouped', file: 'admin/crop-monitoring-grouped.png', url: '/crop-monitoring', js: groupBy('farmer'), after: 2500, title: 'Crop Monitoring grouped by farmer', purpose: 'Group by Crop or Farmer gives each one row with its own columns. Click a row to open the crops inside it.',
+  A({ id: 'admin-crop-monitoring-grouped', file: 'admin/crop-monitoring-grouped.png', url: '/crop-monitoring', js: groupBy('farmer'), after: 2500, height: 1250, title: 'Crop Monitoring grouped by farmer', purpose: 'Group by Crop or Farmer gives each one row with its own columns. Click a row to open the crops inside it.',
     callouts: [
       { find: { css: 'select[aria-label="Group by"]' }, label: 'Group by', desc: 'Crop, Farmer or Farm Parcel. Choose No grouping to go back to the list of crops.' },
       { find: { css: '[data-testid="grouped-monitoring-table"] > div:first-child' }, label: 'Column names', desc: 'For a farmer group: Farmer, RSBSA No., Barangay, Contact No., Records, Area planted (ha) and Near harvest. A crop group has Farmers (how many farmers grow it), Records, Area planted (ha) and Near harvest.' },

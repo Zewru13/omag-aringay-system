@@ -56,6 +56,11 @@ ok(rows.size >= 1 && rows.has(settings.legend.find((r) => /Feeding Order/.test(r
 eq(help.matchedLegend(settings, 'zzzz-nothing').size, 0, 'none for no match')
 eq(help.matchedLegend(settings, '').size, 0, 'none when nothing is typed')
 
+// ── a Focal Person's Help has no picture of what only an Admin can do
+const focalScreens = help.flatTopics(help.groupsFor('focal')).flatMap((t) => t.screens || [])
+ok(!focalScreens.includes('admin-add-feed-type-option'), 'no Add Feed Type window picture for a Focal Person')
+ok(help.flatTopics(admin).flatMap((t) => t.screens || []).includes('admin-add-feed-type-option'), 'but the Admin has it')
+
 // ── the screens
 const page = read('src/pages/Help/HelpPage.jsx')
 const list = read('src/pages/Help/HelpTopicList.jsx')
