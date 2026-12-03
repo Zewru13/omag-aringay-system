@@ -6,6 +6,7 @@ import { useAuth } from "../../context/AuthContext.jsx";
 import logo from "../../assets/LOGO OMAg-small.png";
 import LoginArt from "./LoginArt.jsx";
 import LoginScene from "./LoginScene.jsx";
+import { LoginEdgeAcross, LoginEdgeDown } from "./LoginEdge.jsx";
 import { splitSystemTitle } from "./loginTitle.js";
 import { OFFICE_SIGN_IN_EMAIL, SYSTEM_TITLE_READABLE } from "../../constants/appInfo.js";
 
@@ -100,9 +101,11 @@ function LoginPage() {
         {/* a soft light behind the seal, so it sits in the page rather than on it */}
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_60%_38%_at_50%_16%,rgba(207,230,210,0.16),transparent)]" />
         <LoginScene className="absolute inset-x-0 bottom-0 h-[56%] w-full" />
+        {/* The curved bank where the picture meets the form (the form's white reaches into the picture) */}
+        <LoginEdgeDown className="absolute inset-y-0 right-0 z-20 h-full w-[clamp(6rem,10vw,10rem)]" />
         {/* Seal and title: one centred group at the top. Sizes follow the screen's height, so a short laptop screen
             keeps the group clear of the picture below it. */}
-        <div className="relative z-10 mx-auto flex w-full max-w-[42rem] flex-col items-center px-6 pt-[clamp(1.5rem,6vh,4rem)] text-center">
+        <div className="relative z-10 mx-auto flex w-full max-w-[42rem] flex-col items-center px-6 pt-[clamp(1.5rem,6vh,4rem)] text-center split:pr-[clamp(0rem,calc((1700px-100vw)/4),4rem)]">
           <img
             src={logo}
             alt="OMAg Aringay seal"
@@ -146,7 +149,9 @@ function LoginPage() {
           </div>
         </header>
 
-        <div className="relative z-10 -mt-7 flex-1 rounded-t-[28px] bg-surface px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 shadow-[0_-8px_24px_rgba(22,51,24,0.12)] split:mt-0 split:flex-none split:rounded-none split:px-14 split:py-14 split:shadow-none lg:px-20">
+        <div className="relative z-10 -mt-7 flex-1 bg-surface px-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-6 split:mt-0 split:flex-none split:rounded-none split:px-14 split:py-14 split:shadow-none lg:px-20">
+          {/* Phone: the same curved bank, across the top of the form */}
+          <LoginEdgeAcross className="pointer-events-none absolute inset-x-0 bottom-[calc(100%-1px)] h-16 w-full split:hidden" />
           <div className="mx-auto w-full max-w-[400px]">
             <h1 className="login-rise text-[28px] font-bold leading-tight tracking-tight text-text-primary split:text-[32px]" style={{ "--i": 0 }}>
               Sign in
