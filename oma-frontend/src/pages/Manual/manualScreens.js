@@ -2136,7 +2136,7 @@ export default {
    {
     "n": 2,
     "label": "Feed Type",
-    "desc": "Required. Each feed shows how many days it lasts, as set in Fisheries Settings > Feed Types, for example Grower Feed (60 days). The system counts the days from the cycle's Stocking Date to the Date above and suggests the feed for that age as soon as the form opens; the line under the box says how old the cycle is. A feed stage that is already over is marked completed and cannot be chosen; the stage the cycle is in and the later ones can, and so can the feeds with no feeding order (Natural Pond Food, Others). Change the Date and the suggestion follows. Hito keeps its own rule."
+    "desc": "Required. Each feed shows how many days it lasts, as set in Fisheries Settings > Feed Types, for example Grower Feed (60 days). The system counts the days from the cycle's Stocking Date to the Date above and suggests the feed for that age as soon as the form opens; the line under the box says how old the cycle is. A feed stage that is already over is marked completed and cannot be chosen; the stage the cycle is in and the later ones can, and so can the feeds with no feeding order (Natural Pond Food, Others). Change the Date and the suggestion follows. Hito keeps its own rule. An Admin also finds + Add Feed Type at the end of the list, to add a feed that is not there (next picture); a Focal Person does not."
    },
    {
     "n": 3,
@@ -5277,7 +5277,37 @@ export default {
    {
     "n": 4,
     "label": "Add Feed Type",
-    "desc": "A new row opens at the top of the table: give the name, and the feeding order and duration if it is a stage, then press Save."
+    "desc": "A new row opens at the top of the table: give the name, and the feeding order and duration if it is a stage, then press Save. An Admin can also add a feed from the Feeding Log with + Add Feed Type."
+   }
+  ]
+ },
+ "admin-add-feed-type-option": {
+  "audience": "admin",
+  "title": "Feeding Log: + Add Feed Type",
+  "purpose": "Adds a feed that is not in the list, without leaving the Feeding Log. Only an Admin sees it.",
+  "image": "/manual/admin/add-feed-type-option.png",
+  "width": 1280,
+  "height": 1100,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Feed Type Name",
+    "desc": "Required. The name of the new feed. A name that is already in the list (whatever its capitals, spaces or punctuation) is refused: pick it from the list instead."
+   },
+   {
+    "n": 2,
+    "label": "Growth Stage",
+    "desc": "Optional. The growth stage the feed is recommended for, from the same list as Fisheries Settings. Any stage means it suits all of them."
+   },
+   {
+    "n": 3,
+    "label": "Feeding Order and Duration",
+    "desc": "Give both, or leave both blank. 1 is used first, then 2, and so on; no two feeds share a number. The duration is the days a cycle is fed this feed, counted from the end of the stage before it. Both blank makes a feed that can be used at any age and is never completed."
+   },
+   {
+    "n": 4,
+    "label": "Save Feed Type",
+    "desc": "Saves the feed to Fisheries Settings > Feed Types, adds it to the Feed Type box and selects it. What is already typed in the Feeding Log stays as it was, and the feed is in every later Feeding Log."
    }
   ]
  }

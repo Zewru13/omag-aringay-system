@@ -148,7 +148,7 @@ export const STAFF5 = [
       { find: { text: 'FEEDING ORDER', tag: 'th' }, label: 'Feeding Order', desc: 'The place of the feed in a cycle\'s feeding: 1 is used first, then 2, and so on. No two feeds can share a number. Blank means the feed is not a stage and can be chosen at any age.' },
       { find: { text: 'DURATION (DAYS)', tag: 'th' }, label: 'Duration (days)', desc: 'How many days the feed is used from the point where the previous stage ended, counted from the cycle\'s Stocking Date. A whole number from 1 to 3650. It starts empty: the office types its own. Until it is set the stage is not used and nothing is disabled in the Feeding Log.' },
       { find: { css: 'tbody tr:first-child td:last-child button' }, label: 'Row menu', desc: 'Edit (name, description, feeding order, duration) and Delete for the row. Only an Admin can open Fisheries Settings and change the feeding order and the duration.' },
-      { find: { text: 'Add Feed Type', tag: 'button', exact: true }, label: 'Add Feed Type', desc: 'A new row opens at the top of the table: give the name, and the feeding order and duration if it is a stage, then press Save.' },
+      { find: { text: 'Add Feed Type', tag: 'button', exact: true }, label: 'Add Feed Type', desc: 'A new row opens at the top of the table: give the name, and the feeding order and duration if it is a stage, then press Save. An Admin can also add a feed from the Feeding Log with + Add Feed Type.' },
     ] }),
   A({ id: 'admin-activity-settings', file: 'admin/activity-settings.png', url: '/activity-settings', height: 1250, title: 'Admin > Activity Settings', purpose: 'The activity types used in the crop and fisheries activity logs.',
     callouts: [

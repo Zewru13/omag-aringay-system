@@ -67,7 +67,7 @@ function staffTopics(focal) {
       topic('aquaculture-records', 'Aquaculture Records', 'Every production cycle, and where a new one is started.', ['admin-aquaculture-records', 'admin-start-cycle', 'admin-add-species-option', 'admin-add-source-option'],
         'Choosing the fisherfolk fills in their cooperative when they belong to one. A species or fingerling source that is not in the list can be added from its box with + Add Species or + Add Fingerling Source.'),
       topic('aquaculture-monitoring', 'Aquaculture Monitoring', 'The production cycles of ponds and cages, from stocking to harvest.',
-        ['admin-aquaculture', 'admin-aquaculture-filters', 'admin-aquaculture-menu', 'admin-cycle-details'],
+        ['admin-aquaculture', 'admin-aquaculture-filters', 'admin-aquaculture-menu', 'admin-cycle-details', 'admin-add-feed-type-option'],
         'A row can be harvested once at least half of the expected time has passed.'),
       topic('capture-monitoring', 'Capture Monitoring', 'Fishing trips and their catch.', ['admin-capture', 'admin-capture-log', 'admin-capture-timeline'],
         'Log one trip with a line for each species caught.'),
