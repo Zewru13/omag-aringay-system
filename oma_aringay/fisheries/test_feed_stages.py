@@ -1,5 +1,5 @@
 """Feed Types carry a Duration (days) and a Feeding Order, which the Feeding Log reads to tell which feed a cycle has outgrown.
-Admin and Focal Person set them (Settings > Feed Types), a fisherfolk account only reads them, no two feeds share an order, and the
+Only Admin sets them (Settings > Feed Types; the server refuses anyone else), a fisherfolk account only reads them, no two feeds share an order, and the
 feeds the Feeding Log has always offered are seeded in order WITHOUT a duration: the durations are the office's to type in."""
 from datetime import date
 
@@ -52,17 +52,38 @@ class FeedStageTests(APITestCase):
             self.assertEqual((feed.stage_order, feed.duration_days), (None, None))
             self.assertGreater(feed.species_options.count(), 0, 'their species links stay')
 
-    # ── who may set them
-    def test_admin_and_focal_person_set_the_duration_and_the_order(self):
-        for who in (self.admin, self.focal):
-            with self.subTest(who.username):
-                self.client.force_authenticate(who)
-                feed = self.feed(f'ZZ {who.username} Feed')
-                r = self.client.patch(f'{FEEDS}{feed.pk}/', {'duration_days': 45, 'stage_order': 7 if who == self.admin else 8}, format='json')
-                self.assertEqual(r.status_code, 200, r.content)
-                feed.refresh_from_db()
-                self.assertEqual((feed.duration_days, feed.stage_order), (45, 7 if who == self.admin else 8))
-                self.assertEqual((r.json()['duration_days'], r.json()['stage_order']), (45, 7 if who == self.admin else 8))
+    # ── who may set them: Admin only (the Settings screen is Admin-only; the server enforces it too)
+    def test_admin_sets_the_duration_and_the_order(self):
+        feed = self.feed()
+        r = self.client.patch(f'{FEEDS}{feed.pk}/', {'duration_days': 45, 'stage_order': 7}, format='json')
+        self.assertEqual(r.status_code, 200, r.content)
+        feed.refresh_from_db()
+        self.assertEqual((feed.duration_days, feed.stage_order), (45, 7))
+        self.assertEqual((r.json()['duration_days'], r.json()['stage_order']), (45, 7))
+
+    def test_a_focal_person_cannot_set_or_clear_the_duration_or_the_order(self):
+        self.client.force_authenticate(self.focal)
+        feed = self.feed(duration_days=30, stage_order=11)
+        for body in ({'duration_days': 45}, {'stage_order': 8}, {'duration_days': None}, {'stage_order': None}, {'duration_days': 45, 'stage_order': 8}):
+            with self.subTest(body):
+                r = self.client.patch(f'{FEEDS}{feed.pk}/', body, format='json')
+                self.assertEqual(r.status_code, 403, r.content)
+        feed.refresh_from_db()
+        self.assertEqual((feed.duration_days, feed.stage_order), (30, 11))
+        # a new feed with either value is refused too, and nothing is created
+        r = self.client.post(FEEDS, {'name': 'ZZ Focal Feed', 'duration_days': 20}, format='json')
+        self.assertEqual(r.status_code, 403, r.content)
+        self.assertFalse(FeedType.objects.filter(name='ZZ Focal Feed').exists())
+
+    def test_a_focal_person_can_still_save_the_other_fields_with_the_values_unchanged(self):
+        self.client.force_authenticate(self.focal)
+        feed = self.feed(duration_days=30, stage_order=11)
+        r = self.client.patch(f'{FEEDS}{feed.pk}/', {'description': 'edited', 'duration_days': 30, 'stage_order': 11}, format='json')
+        self.assertEqual(r.status_code, 200, r.content)
+        feed.refresh_from_db()
+        self.assertEqual((feed.description, feed.duration_days, feed.stage_order), ('edited', 30, 11))
+        r = self.client.post(FEEDS, {'name': 'ZZ Focal Plain Feed', 'description': ''}, format='json')
+        self.assertEqual(r.status_code, 201, r.content)
 
     def test_a_new_feed_can_be_added_with_a_duration_and_an_order(self):
         r = self.client.post(FEEDS, {'name': 'ZZ Added Feed', 'description': '', 'growth_stage': '', 'duration_days': 20, 'stage_order': 9}, format='json')
