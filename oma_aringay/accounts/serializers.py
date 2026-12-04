@@ -23,7 +23,7 @@ class UserListSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             'id', 'email', 'username', 'full_name', 'suffix', 'contact_number', 'role',
-            'is_active', 'must_change_password', 'is_email_verified', 'date_joined', 'linked_record_type',
+            'is_active', 'must_change_password', 'is_email_verified', 'date_joined', 'linked_record_type', 'sex',
         ]
 
 
@@ -40,7 +40,6 @@ class UserSerializer(serializers.ModelSerializer):
     # Profile mockup parity: the reference draws Username as its own
     # read-only row (distinct from Email) on the Staff/Admin profile. The
     # field already exists on AbstractUser; it just was never exposed here.
-    profile_picture_url = serializers.SerializerMethodField()
     # Switchable-identity feature, Phase 4: every OTHER (inactive)
     # UserLinkedRecord this account has, besides the one linked_record_type
     # above already reflects. Empty list for every single-domain citizen —
@@ -55,11 +54,8 @@ class UserSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'email', 'username', 'full_name', 'suffix', 'contact_number', 'role',
             'is_active', 'must_change_password', 'is_email_verified', 'date_joined',
-            'linked_record_type', 'linked_record', 'other_linked_records', 'profile_picture_url',
+            'linked_record_type', 'linked_record', 'other_linked_records', 'sex',
         ]
-
-    def get_profile_picture_url(self, obj):
-        return obj.profile_picture.url if obj.profile_picture else None
 
     def get_other_linked_records(self, obj):
         return [
@@ -130,9 +126,8 @@ class UserSerializer(serializers.ModelSerializer):
             data['first_name'] = record.first_name
             data['middle_name'] = record.middle_name
             data['last_name'] = record.last_name
-            data['profile_picture_url'] = (
-                record.profile_picture.url if record.profile_picture else None
-            )
+            # The avatar: a man's or a woman's of the account's kind (no picture is uploaded).
+            data['gender'] = record.gender
             return data
         # FARMERS_ORG / FISHERFOLK_ORG
         return {
@@ -145,7 +140,6 @@ class UserSerializer(serializers.ModelSerializer):
             'street_address': record.street_address,
             'contact_number': record.contact_number,
             'contact_person': record.contact_person,
-            'logo_url': record.logo.url if record.logo else None,
             # Org parity batch: read-only registered details the
             # Impormasyon screen displays but this payload never carried —
             # dates/agency/email exist on both org models but had no
@@ -179,6 +173,7 @@ class UserCreateSerializer(serializers.ModelSerializer):
             'contact_number',
             'role',
             'is_active',
+            'sex',
         ]
         read_only_fields = ['id']
 
@@ -207,7 +202,7 @@ class UserCreateSerializer(serializers.ModelSerializer):
 class UserUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['email', 'full_name', 'suffix', 'contact_number', 'role', 'is_active']
+        fields = ['email', 'full_name', 'suffix', 'contact_number', 'role', 'is_active', 'sex']
         extra_kwargs = {
             'email': {'required': False},
             'full_name': {'required': False},

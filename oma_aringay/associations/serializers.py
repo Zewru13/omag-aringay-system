@@ -295,6 +295,8 @@ class FarmersOrganizationDetailSerializer(_RegistrationNumberLimit, serializers.
     class Meta:
         model  = FarmersOrganization
         fields = '__all__'
+        # No logo is uploaded any more (a cooperative shows the default cooperative avatar).
+        read_only_fields = ['logo']
 
     def create(self, validated_data):
         lines = validated_data.pop('new_equipment', [])
@@ -490,6 +492,8 @@ class FisherfolkOrganizationDetailSerializer(_RegistrationNumberLimit, serialize
     class Meta:
         model  = FisherfolkOrganization
         fields = '__all__'
+        # No logo is uploaded any more (a cooperative shows the default cooperative avatar).
+        read_only_fields = ['logo']
 
     def create(self, validated_data):
         lines = validated_data.pop('new_equipment', [])

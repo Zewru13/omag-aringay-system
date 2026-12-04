@@ -57,7 +57,7 @@ eq(profileHeader('orgFish', org), { name: 'Alaska Growers', kind: 'Fisherfolk co
 
 // ── the screen
 const page = read('../src/pages/Account/AccountProfilePage.jsx')
-for (const piece of ['/profile/image/', '/profile/contact-number/', '/profile/change-requests/', '/accounts/change-password/', '/accounts/me/', 'PasswordRequirementChecklist', 'Waiting for approval', 'Request a change', 'Log out', 'ProfileRow', 'Change password', 'shared cooperative account', 'Your change requests', 'Borrow equipment']) {
+for (const piece of ['/profile/contact-number/', '/profile/change-requests/', '/accounts/change-password/', '/accounts/me/', 'PasswordRequirementChecklist', 'Waiting for approval', 'Request a change', 'Log out', 'ProfileRow', 'Change password', 'shared cooperative account', 'Your change requests', 'Borrow equipment']) {
   ok(page.includes(piece), `the profile holds ${piece}`)
 }
 ok(!page.includes('EditLegend'), 'no colour key: each row says in words what its button does')
@@ -65,4 +65,5 @@ const row = read('../src/pages/Account/ProfileRow.jsx')
 ok(row.includes('min-h-[44px]') && row.includes('Fixed') && row.includes('Lock') && row.includes('Request change') && row.includes('>Edit<'), 'a row button is easy to tap; a fixed row shows a padlock and says so')
 ok(read('../src/pages/Citizen/OwnAccountPages.jsx').includes('<AccountProfilePage />'), '/my-profile shows the one profile for every account')
 ok(!/className="mx-auto max-w-3xl/.test(page) && page.includes('className="max-w-3xl space-y-4"'), 'the profile column starts under the page heading, not centred away from it')
+ok(!/\/profile\/image\//.test(page) && page.includes('avatarKeyForUser(user)'), 'no photo or logo upload: the avatar of the kind of account')
 console.log(`ok - ${n} assertions`)

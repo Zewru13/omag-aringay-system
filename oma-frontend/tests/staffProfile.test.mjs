@@ -25,7 +25,7 @@ ok(/title="Contact"/.test(page) && /title="Account Status"/.test(page) && /title
 ok(!/label="Full Name"|label="Email Address"|label="Username"|label="Role"|label="Date Joined"/.test(page.split('{isEditOpen')[0]), 'the name, e-mail, username, role and date joined are in the banner only, not repeated in a card')
 ok(!/<p className="text-\[13px\] font-medium text-\[#1A2B1A\]">\{roleLabel\}<\/p>/.test(page), 'the Role & Access card does not say the role again')
 ok(/aria-label="Edit profile"|>Edit profile</.test(page) || /iconOnly[^>]*>Edit Profile</.test(page), 'the edit icon stays')
-ok(/handlePickPhoto/.test(page) && /handlePhotoChange/.test(page), 'the photo upload still works')
+ok(!/handlePickPhoto|handlePhotoChange|\/accounts\/me\/photo\//.test(page) && /avatarKeyForUser\(profile\)/.test(page), 'no photo upload: the avatar of the kind of account')
 ok(!/<DetailTable/.test(page), 'the old single table is replaced')
 ok(/Edit Profile/.test(page) && /Change Password/.test(page), 'the edit window and its password section stay')
 

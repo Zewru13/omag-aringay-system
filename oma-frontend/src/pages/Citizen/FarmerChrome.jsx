@@ -1,8 +1,17 @@
 import { useEffect, useState } from 'react'
+import RoleAvatar from '../../components/Avatar/RoleAvatar.jsx'
+import { avatarKeyForUser } from '../../components/Avatar/avatarArt.js'
+import { useAuth } from '../../context/AuthContext.jsx'
 import { ArrowLeftRight, BookOpen, ChevronDown, ChevronLeft, Menu, User } from 'lucide-react'
 import NotificationBell from '../../components/Layout/NotificationBell.jsx'
 import omagLogo from '../../assets/LOGO OMAg-small.png'
 import { labels } from './labels.js'
+
+// The signed-in account's default avatar (no photo is uploaded any more).
+function HeaderAvatar({ size }) {
+  const { user } = useAuth()
+  return <RoleAvatar avatarKey={avatarKeyForUser(user)} size={size} decorative />
+}
 
 // Farmer-only chrome for the citizen redesign (UPDATED FARMER CITIZEN UI.docx):
 // phone header with an avatar menu, the five-tab bar, and the desktop sidebar
@@ -71,7 +80,7 @@ const CHROME_THEME = {
 }
 
 // `showMenu={false}`: only the notification bell (the account's phone shell: its profile, Help and Log out are on the More tab).
-export function FarmerHeader({ initials, onProfile, onManual, onLogout, theme = 'crop', menuLabels, showMenu = true }) {
+export function FarmerHeader({ onProfile, onManual, onLogout, theme = 'crop', menuLabels, showMenu = true }) {
   const [open, setOpen] = useMenuState()
   return (
     <header className={`sticky top-0 z-30 ${CHROME_THEME[theme].header}`}>
@@ -88,7 +97,7 @@ export function FarmerHeader({ initials, onProfile, onManual, onLogout, theme = 
               aria-label={labels.header.profileNav}
               className={`flex h-7 w-7 shrink-0 relative after:absolute after:-inset-2 after:content-[''] items-center justify-center rounded-full bg-white/[0.16] transition-shadow ${open ? 'ring-2 ring-white' : ''}`}
             >
-              <span className="text-[10px] font-bold text-white">{initials}</span>
+              <HeaderAvatar size={28} />
             </button>
           )}
         </div>
@@ -192,7 +201,7 @@ export function FarmerDesktopSidebar({ collapsed, activeKey, navItems }) {
   )
 }
 
-function AccountMenu({ initials, name, roleLabel, onProfile, onLogout }) {
+function AccountMenu({ name, roleLabel, onProfile, onLogout }) {
   const [open, setOpen] = useMenuState()
   return (
     <div className="relative">
@@ -203,9 +212,7 @@ function AccountMenu({ initials, name, roleLabel, onProfile, onLogout }) {
         aria-expanded={open}
         className="flex items-center gap-2.5 rounded-[10px] px-1.5 py-1 transition-colors hover:bg-cz-page"
       >
-        <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-cz-crop-pale">
-          <span className="text-[11px] font-bold text-cz-crop-deeper">{initials}</span>
-        </span>
+        <HeaderAvatar size={30} />
         <span className="min-w-0 text-left">
           <span className="block truncate text-[12.5px] font-semibold leading-[1.25] text-cz-text">{name}</span>
           <span className="block truncate text-[10px] leading-[1.25] text-cz-text-2">{roleLabel}</span>

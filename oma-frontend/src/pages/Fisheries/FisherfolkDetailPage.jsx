@@ -8,7 +8,8 @@ import ActivateCitizenAccountButton from '../../components/ActivateCitizenAccoun
 import PageLayout from '../../components/Layout/PageLayout.jsx'
 import Button from '../../components/UI/Button.jsx'
 import ConfirmDialog from '../../components/UI/ConfirmDialog.jsx'
-import { AvatarBox, FieldItem, InfoCard, ProfileHero, SectionTitle, initialsOf, withChipIcons } from '../../components/Profile/ProfileKit.jsx'
+import { AvatarBox, FieldItem, InfoCard, ProfileHero, SectionTitle, withChipIcons } from '../../components/Profile/ProfileKit.jsx'
+import { avatarKeyFor } from '../../components/Avatar/avatarArt.js'
 import ViewSection from '../../components/UI/ViewSection.jsx'
 import LoadingSpinner from '../../components/UI/LoadingSpinner.jsx'
 import RowActions from '../../components/UI/RowActions.jsx'
@@ -318,7 +319,7 @@ function FisherfolkDetailPage() {
               labelIcon={Fish}
               ariaLabel="Fisherfolk profile"
               accent="#155E82"
-              avatar={<AvatarBox initials={initialsOf(fisherfolk.full_name)} accent="#155E82" soft="#EAF1F5" />}
+              avatar={<AvatarBox avatarKey={avatarKeyFor({ linkedRecordType: 'FISHERFOLK', sex: fisherfolk.gender })} />}
               name={fisherfolk.full_name}
               idLabel="RSBSA No."
               idValue={fisherfolk.rsbsa_number}

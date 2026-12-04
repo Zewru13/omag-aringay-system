@@ -1,8 +1,8 @@
 """
 Citizen self-editing of their own registry record, split two ways:
 
-  INSTANT   profile picture / organization logo, contact number
-            — cosmetic or self-asserted, no registry consequence.
+  INSTANT   contact number
+            — self-asserted, no registry consequence. (No picture or logo is uploaded any more.)
   REVIEWED  name, barangay, organization name/street address
             — these identify the person or organization in a government
               registry, so they go through ProfileChangeRequest and a staff
@@ -20,7 +20,6 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers, status
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -30,7 +29,7 @@ from associations.models import FarmersOrganization, FisherfolkOrganization
 from core.constants import BARANGAY_CHOICES
 from core.models import ProfileChangeRequest
 from core.notifications import CHANGE_REQUEST_FILED, CHANGE_REQUEST_NEEDS_APPROVAL, fit, notify_staff, notify_user
-from core.validators import validate_contact_number, validate_uploaded_image
+from core.validators import validate_contact_number
 from farmers.models import Farmer
 from fisheries.models import Fisherfolk
 
@@ -39,15 +38,6 @@ RECORD_MODELS = {
     ProfileChangeRequest.RecordType.FISHERFOLK: Fisherfolk,
     ProfileChangeRequest.RecordType.FARMERS_ORG: FarmersOrganization,
     ProfileChangeRequest.RecordType.FISHERFOLK_ORG: FisherfolkOrganization,
-}
-
-# Which attribute holds the uploaded image on each record type. Farmer and
-# Fisherfolk call it profile_picture; organizations call it logo.
-IMAGE_FIELD = {
-    ProfileChangeRequest.RecordType.FARMER: 'profile_picture',
-    ProfileChangeRequest.RecordType.FISHERFOLK: 'profile_picture',
-    ProfileChangeRequest.RecordType.FARMERS_ORG: 'logo',
-    ProfileChangeRequest.RecordType.FISHERFOLK_ORG: 'logo',
 }
 
 VALID_BARANGAYS = {b[0] for b in BARANGAY_CHOICES}
@@ -96,58 +86,7 @@ class _OwnRecordMixin:
         return rtype, record, None
 
 
-# ─── Step 1: picture / logo, instant ──────────────────────────────────────
-
-class ProfileImageUploadView(_OwnRecordMixin, APIView):
-    """
-    POST multipart with `image`. Replaces the caller's OWN picture/logo.
-
-    There is no id parameter by design — see the module docstring. An
-    attacker cannot aim this at another record because the target is read
-    from their own token.
-    """
-    parser_classes = [MultiPartParser, FormParser]
-
-    def post(self, request):
-        rtype, record, err = self.resolve(request)
-        if err:
-            return err
-
-        upload = request.FILES.get('image')
-        if upload is None:
-            return Response({'image': ['No file was submitted.']},
-                            status=status.HTTP_400_BAD_REQUEST)
-        try:
-            validate_uploaded_image(upload)
-        except Exception as exc:
-            msgs = getattr(exc, 'messages', None) or [str(exc)]
-            return Response({'image': msgs}, status=status.HTTP_400_BAD_REQUEST)
-
-        field = IMAGE_FIELD[rtype]
-        old = getattr(record, field)
-        if old:
-            # Replacing, not accumulating — the previous file is orphaned
-            # otherwise, and these are user uploads on a dev box with no
-            # storage lifecycle behind them.
-            old.delete(save=False)
-        setattr(record, field, upload)
-        record.save(update_fields=[field])
-
-        img = getattr(record, field)
-        return Response({'image_url': img.url if img else None},
-                        status=status.HTTP_200_OK)
-
-    def delete(self, request):
-        rtype, record, err = self.resolve(request)
-        if err:
-            return err
-        field = IMAGE_FIELD[rtype]
-        current = getattr(record, field)
-        if current:
-            current.delete(save=False)
-            setattr(record, field, None)
-            record.save(update_fields=[field])
-        return Response(status=status.HTTP_204_NO_CONTENT)
+# Step 1 (the picture / logo upload) is gone: every account shows the default avatar of its kind.
 
 
 # ─── Step 2: contact number, instant ──────────────────────────────────────

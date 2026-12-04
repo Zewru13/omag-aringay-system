@@ -959,10 +959,6 @@ export function AddEquipmentModal({ type, organizationId, onClose, onSuccess }) 
 // 2026-09-07) to match --color-cz-fish-header's corrected value.
 const FISH_BLUE = "#155E82";
 
-function initialsOf(name) {
-  return (name || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((s) => s[0].toUpperCase()).join("") || "?";
-}
-
 // ─── Main page ────────────────────────────────────────────────────────────────
 
 function OrganizationDetailPage({ own = false }) {
@@ -1466,7 +1462,7 @@ function OrganizationDetailPage({ own = false }) {
                   labelIcon={Building2}
                   ariaLabel="Cooperative profile"
                   accent={themeColor}
-                  avatar={<AvatarBox initials={initialsOf(organization.name)} photoUrl={organization.logo} accent={themeColor} soft={themeBg} />}
+                  avatar={<AvatarBox avatarKey={type === "fisherfolk" ? "coop-fish" : "coop-farm"} />}
                   name={organization.name}
                   idLabel="Registration No."
                   idValue={organization.registration_number}

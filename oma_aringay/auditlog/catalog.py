@@ -63,7 +63,6 @@ def cooperative(kind, words):
 
 ROUTES = {
     # ── profiles, requests, locks, notices ──
-    'profile/image/': photo('a profile picture'),
     'profile/contact-number/': does(UPDATE, 'Updated a contact number'),
     'profile/change-requests/': does(CREATE, 'Asked for a profile change'),
     'staff/change-requests/<int:pk>/<str:action>/': does(UPDATE, 'Decided a profile change request'),
@@ -81,7 +80,6 @@ ROUTES = {
     'token/refresh/': None,
     'accounts/logout/': does(SIGN_OUT, 'Signed out'),
     'accounts/me/': does(UPDATE, 'Updated their own account'),
-    'accounts/me/photo/': photo('their own profile picture'),
     'accounts/change-password/': does(UPDATE, 'Changed their own password'),
     'accounts/verify-email/': None,
     'accounts/forgot-password/': None,

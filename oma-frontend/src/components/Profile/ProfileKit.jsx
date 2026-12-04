@@ -1,6 +1,7 @@
 import {
-  Accessibility, Camera, Feather, HandHeart, Hourglass, IdCard, Ship, TriangleAlert, Wrench,
+  Accessibility, Feather, HandHeart, Hourglass, IdCard, Ship, TriangleAlert, Wrench,
 } from 'lucide-react'
+import RoleAvatar from '../Avatar/RoleAvatar.jsx'
 
 // The pieces every profile screen is drawn with (the staff My Profile, the farmer, fisherfolk and organization profiles): a hero with the avatar, name, ID,
 // place and chips, a card with a green (or blue) header, a labelled field, and a section label. A fisheries page passes its blue as `accent` / `soft`.
@@ -34,28 +35,12 @@ export function SectionTitle({ icon: Icon, accent = '#1B4D2E', children }) {
   )
 }
 
-// The square avatar: the initials, a photo or a logo; with `onPick` a camera button on its corner to change the photo.
-export function AvatarBox({ initials, photoUrl, accent = '#1B4D2E', soft = '#EBF5EE', onPick, uploading = false }) {
+// The avatar of the profile's hero: the default avatar of the account's kind (see components/Avatar), in a white ring. No photo is
+// uploaded any more, so there is no camera button.
+export function AvatarBox({ avatarKey }) {
   return (
-    <div className="relative shrink-0">
-      <div
-        className="flex h-[72px] w-[72px] items-center justify-center overflow-hidden rounded-2xl border-4 border-white text-[24px] font-semibold shadow-[0_2px_6px_rgba(27,77,46,0.18)]"
-        style={{ backgroundColor: soft, color: accent }}
-      >
-        {photoUrl ? <img src={photoUrl} alt="" className="h-full w-full object-cover" /> : initials}
-      </div>
-      {onPick && (
-        <button
-          type="button"
-          onClick={onPick}
-          disabled={uploading}
-          className="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full text-white ring-2 ring-white transition-opacity hover:opacity-90 disabled:opacity-60"
-          style={{ backgroundColor: accent }}
-          aria-label="Upload a new photo"
-        >
-          <Camera size={13} aria-hidden="true" />
-        </button>
-      )}
+    <div className="shrink-0 rounded-full bg-white p-1 shadow-[0_2px_6px_rgba(27,77,46,0.18)]">
+      <RoleAvatar avatarKey={avatarKey} size={76} />
     </div>
   )
 }

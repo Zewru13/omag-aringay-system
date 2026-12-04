@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useState } from "react"
 import { CalendarDays, Edit, KeyRound, Mail, MailCheck, Phone, Shield, ShieldCheck } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import PageLayout from "../../components/Layout/PageLayout.jsx"
@@ -9,6 +9,7 @@ import PasswordRequirementChecklist from "../../components/UI/PasswordRequiremen
 import { passwordMeetsRules } from "../../utils/passwordRules.js"
 import StatusPill from "../../components/UI/StatusPill.jsx"
 import { AvatarBox, FieldItem, InfoCard, ProfileHero } from "../../components/Profile/ProfileKit.jsx"
+import { avatarKeyForUser } from "../../components/Avatar/avatarArt.js"
 import { accountStatus, roleLabel as staffRoleLabel, roleSummary } from "./staffProfile.js"
 import { baseInputClasses } from "../../components/UI/FormField.jsx"
 import { FormCell, FormRow, FormRows, FormSection } from "../../components/UI/FormTable.jsx"
@@ -41,11 +42,9 @@ function ProfilePage() {
   const { updateUser, logout } = useAuth()
   const { showToast } = useToast()
   const navigate = useNavigate()
-  const fileInputRef = useRef(null)
 
   const [profile, setProfile] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
-  const [uploadingPhoto, setUploadingPhoto] = useState(false)
 
   // Single edit modal — full name, email, username, and password, all
   // together, replacing the previous inline full-name pencil and the
@@ -72,31 +71,6 @@ function ProfilePage() {
   useEffect(() => { fetchProfile() }, [])
 
   const roleLabel = staffRoleLabel(profile?.role)
-  const initials = profile?.full_name
-    ? profile.full_name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((s) => s[0].toUpperCase()).join("")
-    : "?"
-
-  const handlePickPhoto = () => fileInputRef.current?.click()
-
-  const handlePhotoChange = async (e) => {
-    const file = e.target.files?.[0]
-    e.target.value = ""
-    if (!file) return
-    setUploadingPhoto(true)
-    try {
-      const formData = new FormData()
-      formData.append("image", file)
-      const res = await api.post("/accounts/me/photo/", formData, {
-        headers: { "Content-Type": "multipart/form-data" },
-      })
-      setProfile((p) => ({ ...p, profile_picture_url: res.data.image_url }))
-      showToast("Photo updated.", "success")
-    } catch (err) {
-      showToast(err.response?.data?.image?.[0] || "Unable to upload photo.", "error")
-    } finally {
-      setUploadingPhoto(false)
-    }
-  }
 
   const openEditModal = () => {
     setForm({
@@ -214,15 +188,13 @@ function ProfilePage() {
   return (
     <>
       <PageLayout title="My Profile" subtitle="View and update your account information">
-        <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handlePhotoChange} />
-
         <div className="space-y-5">
-          {/* The hero: photo, name, role, e-mail and date joined; the single edit entry point for the whole page is its icon. */}
+          {/* The hero: the avatar, name, role, e-mail and date joined; the single edit entry point for the whole page is its icon. */}
           <ProfileHero
             label={`${roleLabel} Profile`}
             labelIcon={Shield}
             ariaLabel="My profile"
-            avatar={<AvatarBox initials={initials} photoUrl={profile?.profile_picture_url} onPick={handlePickPhoto} uploading={uploadingPhoto} />}
+            avatar={<AvatarBox avatarKey={avatarKeyForUser(profile)} />}
             name={profile?.full_name || profile?.username || "—"}
             idLabel="Username"
             idValue={profile?.username}

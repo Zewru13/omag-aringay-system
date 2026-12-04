@@ -39,7 +39,7 @@ export const HELP = {
       { key: 'distribute', q: 'How do I record assistance we give?', a: 'Open Assistance and press Distribute assistance. Choose one member or all members, then say what is given and the date, time and place to claim it. Members with an account are told right away. It stays under Scheduled until that time, then moves to History.' },
       { key: 'unclaimed', q: 'What if a member did not claim their assistance?', a: 'On Assistance, click the row to see its members and press Remove from the list beside that person. Nobody has to answer anything: whoever stays on the list shows as Received after the date and time.' },
       { key: 'officers', q: 'How do I assign officers?', a: 'Open More, then Officers. Press Assign officer and pick an active member. End term early frees a position before you give it to someone else.' },
-      { key: 'profile', q: 'How do I change our cooperative details?', a: 'Open More, then Cooperative profile. The logo and contact number change at once. Press Request change for the rest; the Admin and the Focal Person both approve it.' },
+      { key: 'profile', q: 'How do I change our cooperative details?', a: 'Open More, then Cooperative profile. The contact number changes at once. Press Request change for the rest; the Admin and the Focal Person both approve it.' },
     ],
   },
 }
