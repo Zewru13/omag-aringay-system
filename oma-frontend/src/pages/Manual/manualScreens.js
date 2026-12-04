@@ -1736,7 +1736,7 @@ export default {
    {
     "n": 1,
     "label": "Harvested date and reason",
-    "desc": "Both required. The day the crops were harvested, and why they are harvested early: an upcoming typhoon or super typhoon, El Ni\u00f1o, drought, flood, a pest outbreak or another reason."
+    "desc": "Both required. The day the crops were harvested, and why they are harvested early: an upcoming typhoon or super typhoon, El Niño, drought, flood, a pest outbreak or another reason."
    },
    {
     "n": 2,
@@ -3551,30 +3551,25 @@ export default {
    {
     "n": 1,
     "label": "Profile header",
-    "desc": "Your photo, name, username, e-mail address and the date you joined. The tag at the top right and the chip below the name say whether you are an Admin or a Focal Person."
+    "desc": "Your avatar (the Admin or Focal Person picture, a man or a woman as set in User Management; it cannot be changed here), name, username, e-mail address and the date you joined. The tag at the top right and the chip below the name say whether you are an Admin or a Focal Person."
    },
    {
     "n": 2,
-    "label": "Upload a new photo",
-    "desc": "The camera button changes your profile photo (JPG, PNG or WEBP, up to 5 MB)."
-   },
-   {
-    "n": 3,
     "label": "Edit Profile",
     "desc": "Changes your name, e-mail address, username and password. Changing the e-mail, username or password asks for your current password."
    },
    {
-    "n": 4,
+    "n": 3,
     "label": "Contact",
     "desc": "Your contact number. Your name, username, e-mail address, role and the date you joined are in the profile header."
    },
    {
-    "n": 5,
+    "n": 4,
     "label": "Account Status",
     "desc": "Whether the account is active, whether the e-mail address is verified, and whether the password must be changed, each with what it means."
    },
    {
-    "n": 6,
+    "n": 5,
     "label": "Role & Access",
     "desc": "Your role and what it can do in the system."
    }
@@ -3641,7 +3636,7 @@ export default {
    {
     "n": 1,
     "label": "Your name and picture",
-    "desc": "Your name, Farmer, and your RSBSA number. Change photo (or Change logo) replaces the picture at once."
+    "desc": "Your name, Farmer, and your RSBSA number, with the picture of your kind of account (a man or a woman for a farmer or fisherfolk, a group for a cooperative). It is set by the system and cannot be changed."
    },
    {
     "n": 2,
@@ -3861,7 +3856,7 @@ export default {
    {
     "n": 1,
     "label": "Your name and picture",
-    "desc": "Your name, Fisherfolk, and your RSBSA number. Change photo (or Change logo) replaces the picture at once."
+    "desc": "Your name, Fisherfolk, and your RSBSA number, with the picture of your kind of account (a man or a woman for a farmer or fisherfolk, a group for a cooperative). It is set by the system and cannot be changed."
    },
    {
     "n": 2,
@@ -4086,7 +4081,7 @@ export default {
    {
     "n": 1,
     "label": "Your name and picture",
-    "desc": "The cooperative's name and logo, and its registration number. Change photo (or Change logo) replaces the picture at once."
+    "desc": "The cooperative's name and its registration number, with the picture of your kind of account (a man or a woman for a farmer or fisherfolk, a group for a cooperative). It is set by the system and cannot be changed."
    },
    {
     "n": 2,
