@@ -92,17 +92,16 @@ _WORDS = (
     'Pusit', 'Kuhol', 'Santol', 'Papaya', 'Atis', 'Durian', 'Gabi', 'Mani', 'Munggo', 'Camote',
     'Sayote', 'Lemon',
 )
-_SPECIALS = '#@!$%'
-
 
 def generate_default_password():
-    """A short, readable temporary password such as 'Bangus#48271536': a fish or crop word, one special
-    character and eight digits (about 34 bits, tried against a throttled login). It always satisfies the password policy (1 capital, 1 special character,
-    3 numbers, at least 8 characters), is easy to read aloud, and is only ever a temporary password: it
-    must be changed at first login and expires (see issue_temporary_password). Used for ADMIN/EVALUATOR
-    account creation, CITIZEN account activation and regeneration, and organization activation."""
-    digits = ''.join(secrets.choice('0123456789') for _ in range(8))
-    return f'{secrets.choice(_WORDS)}{secrets.choice(_SPECIALS)}{digits}'
+    """A short, simple temporary password such as 'Bangus48271': a fish or crop word and five digits (9 to 11
+    characters, about 21 bits, tried against a throttled login: 5 a minute, and it stops working after a few days).
+    Plain letters and numbers, so it is easy to read aloud and to type from an email. The password policy (a
+    special character and so on) is for the password a person chooses; this one is only ever temporary: it must be
+    changed at first login and expires (see issue_temporary_password). Used for ADMIN/EVALUATOR account creation,
+    CITIZEN account activation and regeneration, and organization activation."""
+    digits = ''.join(secrets.choice('0123456789') for _ in range(5))
+    return f'{secrets.choice(_WORDS)}{digits}'
 
 
 def issue_temporary_password(user):
@@ -404,13 +403,15 @@ def send_password_changed_email(user):
     return _send('OMAg Aringay: your password was changed', message, user.email)
 
 
-def send_account_ready_email(user):
-    """Tell a citizen which address they sign in with. It carries no password: that is handed over in person."""
+def send_account_ready_email(user, plain_password):
+    """Tell a citizen which address they sign in with and what their temporary password is (staff also read it to
+    them in person). Returns (success, reason) - see _send()."""
     message = (
         f'Hello {user.full_name or user.email},\n\n'
         f'Your account on the {SYSTEM_TITLE} is ready.\n\n'
         f'Sign in with this email: {user.email}\n'
-        f'The Office of the Municipal Agriculturist gives you your temporary password in person.\n'
+        f'Temporary password: {plain_password}\n\n'
+        f'You will be asked to choose your own password the first time you sign in. '
         f'{_verify_by(user.temp_password_expires_at)}\n'
         f'If you forget your password, choose "Forgot password?" on the sign-in page.\n\n'
         f'Your notifications will also be sent to this email.\n'

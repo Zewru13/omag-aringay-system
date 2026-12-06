@@ -186,7 +186,7 @@ export default function ActivateCitizenAccountButton({ citizenAccount, personLab
                     : `This generates a password for ${personLabel || 'the person'}'s account and activates it immediately.`}
                 </p>
                 <p className="mt-1.5 text-[12px] text-amber-800">
-                  Read the password aloud to them once it's shown — do not write it down or send it anywhere. It is never emailed.
+                  The password is also emailed to the address below, and shown here once. Read it aloud to them as well, in case the email does not arrive.
                 </p>
                 <p className="mt-1.5 text-[12px] text-amber-800">
                   They must sign in and set their own password within 3 days, or this setup is cancelled and has to be done again.
@@ -213,17 +213,17 @@ export default function ActivateCitizenAccountButton({ citizenAccount, personLab
               <div className="rounded-lg bg-emerald-50 border border-emerald-300 px-4 py-3">
                 <p className="text-[13px] font-medium text-emerald-900">
                   {recovered
-                    ? `This password is still waiting to be read aloud to ${personLabel || 'the person'} — recovered from where you left off.`
+                    ? `This password is still waiting to be read aloud to ${personLabel || 'the person'} — recovered from where you left off. It was also emailed.`
                     : isActive
-                      ? `Password regenerated. Read it aloud to ${personLabel || 'the person'} now — it won't be shown again.`
-                      : `Account is now active. Read this password aloud to ${personLabel || 'the person'} now — it won't be shown again.`}
+                      ? `Password regenerated and emailed. Read it aloud to ${personLabel || 'the person'} now — it won't be shown again here.`
+                      : `Account is now active and the password was emailed. Read it aloud to ${personLabel || 'the person'} now — it won't be shown again here.`}
                 </p>
               </div>
               {result.email && (
                 <p className="text-[13px] text-[#1A2B1A]">
                   They sign in with <span className="font-semibold break-all">{result.email}</span>.
-                  {result.email_sent === true && ' We emailed that address; ask them to open it now to confirm it is theirs.'}
-                  {result.email_sent === false && ' The confirmation email could not be sent, so read the address back to them.'}
+                  {result.email_sent === true && ' We emailed that address the password and the sign-in details; ask them to open it now to confirm it is theirs.'}
+                  {result.email_sent === false && ' The email could not be sent, so read the address and the password to them.'}
                 </p>
               )}
               <div>

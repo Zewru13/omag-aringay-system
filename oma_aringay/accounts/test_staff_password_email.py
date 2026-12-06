@@ -45,7 +45,7 @@ class ResendCarriesThePasswordTests(APITestCase):
         body = mail.outbox[0].body
         self.assertTrue(TOKEN_LINE.search(body))
         password = PASSWORD_LINE.search(body).group(1)
-        self.assertRegex(password, r'^[A-Z][a-z]{3,5}[#@!$%]\d{8}$')
+        self.assertRegex(password, r'^[A-Z][a-z]{3,5}\d{5}$')
 
     def test_the_old_password_stops_working_and_the_new_one_signs_in_after_verifying(self):
         self.resend()
@@ -68,7 +68,7 @@ class ResendCarriesThePasswordTests(APITestCase):
             admin_body = self.resend().json()
             visitor_body = self.resend(as_admin=False).json()
         self.assertIs(admin_body['email_sent'], False)
-        self.assertRegex(admin_body['temporary_password'], r'^[A-Z][a-z]{3,5}[#@!$%]\d{8}$')
+        self.assertRegex(admin_body['temporary_password'], r'^[A-Z][a-z]{3,5}\d{5}$')
         self.assertIn('verification_link', admin_body)
         self.assertEqual(set(visitor_body), {'detail'})
 
