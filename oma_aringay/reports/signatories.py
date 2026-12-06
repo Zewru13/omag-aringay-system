@@ -1,4 +1,5 @@
-"""The saved list of report signers: readable by the roles that can open the reports, editable by the Admin only."""
+"""The saved list of report signers: readable by the roles that can open the reports. The Admin and the Focal Person add to it (a signer typed under
+"Other" in the Reports Signatories window is saved here); only the Admin edits or deletes (Manage Signatories)."""
 from django.db.models import Case, IntegerField, Value, When
 from rest_framework import generics, serializers
 from rest_framework.permissions import IsAuthenticated
@@ -26,15 +27,12 @@ class SignatorySerializer(UniqueNameMixin, serializers.ModelSerializer):
 
 
 class SignatoryList(generics.ListCreateAPIView):
-    """GET: the active signers (Admin and Evaluator; Admin may add ?all=1 for inactive ones too). POST: Admin only."""
+    """GET: the active signers (Admin and Evaluator; Admin may add ?all=1 for inactive ones too). POST: Admin and Evaluator."""
 
     serializer_class = SignatorySerializer
     pagination_class = None
 
-    def get_permissions(self):
-        if self.request.method == 'POST':
-            return [IsAuthenticated(), IsAdmin()]
-        return [IsAuthenticated(), IsAdminOrEvaluator()]
+    permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def get_queryset(self):
         qs = Signatory.objects.annotate(role_order=ROLE_ORDER).order_by('role_order', 'name')
