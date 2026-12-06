@@ -277,7 +277,7 @@ export const SECTIONS = [
       },
       {
         q: 'How do I set up a login for a farmer, fisherfolk or cooperative, and what is the temporary password?',
-        a: 'Open their record and press Set Up Account (Regenerate Password if the account is already active). Enter the email they will sign in with and press Generate and Activate. The system makes a temporary password: a simple word and five numbers, such as Bangus48271. It is shown to you once on the screen and is also emailed to that address together with the sign-in details, so read it to the person as well in case the email is slow. They sign in with it, choose their own password, and must do so within 3 days or the setup is cancelled and has to be done again. If the email cannot be sent, the screen tells you and you read the password to them.',
+        a: 'Open their record and press Set Up Account (Regenerate Password if the account is already active). Enter the email they will sign in with and press Generate and Activate. The system makes a temporary password: a simple word and five numbers, such as Bangus48271. It is shown to you once on the screen and is also emailed to that address together with the sign-in details, so read it to the person as well in case the email is slow. The emails a citizen gets about their account (account ready, password reset, password changed) are written in Tagalog; staff accounts get them in English. They sign in with it, choose their own password, and must do so within 3 days or the setup is cancelled and has to be done again. If the email cannot be sent, the screen tells you and you read the password to them.',
       },
       {
         q: 'How do I give someone an account?',

@@ -376,14 +376,38 @@ def send_new_password_email(user, plain_password):
     return _send(subject, message, user.email)
 
 
-def _verify_by(expires_at):
+_TAGALOG_MONTHS = ('Enero', 'Pebrero', 'Marso', 'Abril', 'Mayo', 'Hunyo', 'Hulyo', 'Agosto', 'Setyembre', 'Oktubre', 'Nobyembre', 'Disyembre')
+
+
+def _tagalog_date(moment):
+    day = timezone.localtime(moment)
+    return f'{_TAGALOG_MONTHS[day.month - 1]} {day.day}, {day.year}'
+
+
+def _is_citizen(user):
+    return getattr(user, 'role', None) == 'CITIZEN'
+
+
+def _verify_by(expires_at, tagalog=False):
+    if tagalog:
+        return (f'Mag-sign in at itakda ang sarili mong password bago ang {_tagalog_date(expires_at)}. Kung hindi, makakansela ang setup na ito '
+                f'at kailangang itakda muli ito ng Office of the Municipal Agriculturist.')
     return (f'Sign in and set your own password by {timezone.localtime(expires_at).strftime("%B %d, %Y")}. If you do not, '
             f'this setup is cancelled and the Office of the Municipal Agriculturist has to set it up again.')
 
 
 def send_password_reset_email(user, link):
-    """E-mail the one-time link that sets a new password. Returns (success, reason)."""
+    """E-mail the one-time link that sets a new password (in Tagalog for a citizen). Returns (success, reason)."""
     minutes = settings.PASSWORD_RESET_TIMEOUT // 60
+    if _is_citizen(user):
+        message = (
+            f'Magandang araw, {user.full_name or user.email},\n\n'
+            f'May humiling na i-reset ang password ng iyong OMAg Aringay account. Buksan ang link na ito para magtakda ng bago:\n\n'
+            f'{link}\n\n'
+            f'Isang beses lang gagana ang link at tatagal ito ng {minutes} minuto.\n\n'
+            f'Kung hindi ikaw ang humiling nito, huwag pansinin ang email na ito. Hindi nagbago ang iyong password.\n'
+        )
+        return _send('OMAg Aringay: magtakda ng bagong password', message, user.email)
     message = (
         f'Hello {user.full_name or user.email},\n\n'
         f'Someone asked to reset the password of your OMAg Aringay account. Open this link to set a new one:\n\n'
@@ -395,6 +419,13 @@ def send_password_reset_email(user, link):
 
 
 def send_password_changed_email(user):
+    if _is_citizen(user):
+        message = (
+            f'Magandang araw, {user.full_name or user.email},\n\n'
+            f'Kababago lang ng password ng iyong OMAg Aringay account gamit ang reset link.\n\n'
+            f'Kung hindi ikaw ito, makipag-ugnayan agad sa Office of the Municipal Agriculturist, Aringay, La Union.\n'
+        )
+        return _send('OMAg Aringay: nabago ang iyong password', message, user.email)
     message = (
         f'Hello {user.full_name or user.email},\n\n'
         f'The password of your OMAg Aringay account was just changed using a reset link.\n\n'
@@ -404,34 +435,32 @@ def send_password_changed_email(user):
 
 
 def send_account_ready_email(user, plain_password):
-    """Tell a citizen which address they sign in with and what their temporary password is (staff also read it to
+    """Tell a citizen, in Tagalog, which address they sign in with and what their temporary password is (staff also read it to
     them in person). Returns (success, reason) - see _send()."""
     message = (
-        f'Hello {user.full_name or user.email},\n\n'
-        f'Your account on the {SYSTEM_TITLE} is ready.\n\n'
-        f'Sign in with this email: {user.email}\n'
-        f'Temporary password: {plain_password}\n\n'
-        f'You will be asked to choose your own password the first time you sign in. '
-        f'{_verify_by(user.temp_password_expires_at)}\n'
-        f'If you forget your password, choose "Forgot password?" on the sign-in page.\n\n'
-        f'Your notifications will also be sent to this email.\n'
+        f'Magandang araw, {user.full_name or user.email},\n\n'
+        f'Handa na ang iyong account sa {SYSTEM_TITLE}.\n\n'
+        f'Mag-sign in gamit ang email na ito: {user.email}\n'
+        f'Pansamantalang password: {plain_password}\n\n'
+        f'{_verify_by(user.temp_password_expires_at, tagalog=True)}\n'
+        f'Kung nakalimutan mo ang iyong password, piliin ang "Forgot password?" sa pahina ng sign-in.\n\n'
+        f'Ipapadala rin sa email na ito ang iyong mga abiso.\n'
     )
-    return _send('OMAg Aringay: your account is ready', message, user.email)
+    return _send('OMAg Aringay: handa na ang iyong account', message, user.email)
 
 
 def send_organization_credentials_email(org, plain_password, expires_at):
-    """Email an organization its login and temporary password. The password is IN the email, there is no
-    link. Returns (success, reason) — see _send()."""
-    subject = 'Your OMA Aringay account is ready'
+    """Email an organization (a citizen account) its login and temporary password, in Tagalog. The password is IN the email,
+    there is no link. Returns (success, reason) — see _send()."""
+    subject = 'Handa na ang iyong OMA Aringay account'
     message = (
-        f'Hello {org.contact_person or org.name},\n\n'
-        f'An account for {org.name} has been created on the {SYSTEM_TITLE}.\n\n'
-        f'Log in with:\n'
+        f'Magandang araw, {org.contact_person or org.name},\n\n'
+        f'Nagawa na ang account ng {org.name} sa {SYSTEM_TITLE}.\n\n'
+        f'Mag-log in gamit ang:\n'
         f'Email: {org.email_address.strip().lower()}\n'
-        f'Temporary password: {plain_password}\n\n'
-        f'You will be asked to choose your own password the first time you log in. '
-        f'{_verify_by(expires_at)}\n\n'
-        f'If you did not expect this account, please contact the Office of the Municipal Agriculturist, '
+        f'Pansamantalang password: {plain_password}\n\n'
+        f'{_verify_by(expires_at, tagalog=True)}\n\n'
+        f'Kung hindi mo inaasahan ang account na ito, makipag-ugnayan sa Office of the Municipal Agriculturist, '
         f'Aringay, La Union.\n'
     )
     return _send(subject, message, org.email_address)
