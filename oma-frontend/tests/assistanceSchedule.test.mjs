@@ -30,7 +30,7 @@ const filled = (over = {}) => ({
 eq([makeAssistanceForm(TODAY).distribution_time, makeAssistanceForm(TODAY).distribution_place], ['', ''], 'blank to start')
 eq(assistanceFormProblem(filled(), { today: TODAY }), '', 'a complete form')
 eq(assistanceFormProblem(filled({ distribution_time: '' }), { today: TODAY }), 'Enter the time of the distribution.', 'the time is required')
-eq(assistanceFormProblem(filled({ distribution_place: '   ' }), { today: TODAY }), 'Enter the place of the distribution.', 'the place is required')
+eq(assistanceFormProblem(filled({ distribution_place: '   ' }), { today: TODAY }), 'Choose the place of the distribution.', 'the place is required')
 eq(assistanceFormProblem({ ...filled(), distribution_time: undefined, distribution_place: undefined }, { today: TODAY }), 'Enter the time of the distribution.', 'an older draft has neither')
 const [, second] = assistanceLines(filled(), [{ ...makeAssistanceForm(TODAY), assistance_type: 'Training' }])
 eq([second.distribution_time, second.distribution_place], ['09:00', 'Barangay Hall'], 'one schedule for every assistance of a distribution')
@@ -82,7 +82,7 @@ const walk = (dir) => fs.readdirSync(at(dir), { withFileTypes: true }).flatMap((
 eq(walk('../src/').filter((f) => /\.(js|jsx)$/.test(f) && !f.includes('/Manual/') && !/help(Content|Answers)\.js$/.test(f) && GONE.test(read(f))), [], 'no screen calls a removed address')
 
 // ── every window that saves a distribution or edits one shows where and when
-eq(['Distribution Time', 'Distribution Place'].every((label) => read('../src/pages/AssistanceManagement/AssistanceDetailsFields.jsx').includes(`aria-label="${label}"`)), true, 'the Distribute window asks')
+eq(['Distribution Time', 'Distribution Place'].every((label) => read('../src/pages/AssistanceManagement/AssistanceDetailsFields.jsx').includes(`aria-label="${label}"`) || read('../src/pages/AssistanceManagement/AssistanceDetailsFields.jsx').includes(`ariaLabel="${label}"`)), true, 'the Distribute window asks')
 eq(['Distribution Time', 'Distribution Place'].every((label) => read('../src/pages/AssistanceManagement/AssistanceEditSections.jsx').includes(`aria-label="${label}"`)), true, 'so does Edit')
 eq(/assistance-removals/.test(read('../src/pages/AssistanceManagement/DistributionsTable.jsx')), true, 'staff can take an unclaimed person off')
 

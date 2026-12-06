@@ -7,6 +7,7 @@ import { assistanceMinDate, isCashType, isTrainingType, typesWithCustom, unitsFo
 import { MAX_ASSISTANCES, makeAssistanceForm, withAssistanceType } from './distributeFlow.js'
 import { SourceAgencyMultiSelect, TypeConditionalFields } from './sharedAssistanceFields.jsx'
 import useAssistanceChoices from './useAssistanceChoices.js'
+import useAssistancePlaces from './useAssistancePlaces.js'
 import useAssistanceTypeUnits from './useAssistanceTypeUnits.js'
 
 // The assistance details of the distribution windows as table forms, the same fields whoever the recipients are. One block for each
@@ -19,6 +20,10 @@ export default function AssistanceDetailsFields({ domain, form, setForm, more = 
   const setExtra = (index, next) => setMore((list) => list.map((line, i) => (i === index ? (typeof next === 'function' ? next(line) : next) : line)))
   const addAssistance = () => setMore((list) => [...list, { ...makeAssistanceForm(today), source_agencies: [...form.source_agencies] }])
   const removeAssistance = (index) => setMore((list) => list.filter((_, i) => i !== index))
+  // The place is a dropdown of the Distribution Places list ending with Other: choosing Other empties the box for a place typed by hand, which
+  // joins the list when the distribution is saved. The form keeps the place as plain text (`distribution_place`) and whether Other is chosen.
+  const places = useAssistancePlaces()
+  const placeNames = (places || []).map((p) => p.name)
 
   return (
     <>
@@ -48,8 +53,16 @@ export default function AssistanceDetailsFields({ domain, form, setForm, more = 
           <FormRow>
             <FormCell label="Distribution Place" required wide
               hint={<p className="mt-1 text-[11px] text-[#7A8E7A]">Recipients with an account are told this right away. It shows Scheduled until that date and time, then Received.</p>}>
-              <input className={baseInputClasses} aria-label="Distribution Place" maxLength={200} value={form.distribution_place || ''}
-                placeholder="e.g. Barangay Hall, Poblacion" onChange={(e) => set('distribution_place', e.target.value)} />
+              <ComboboxWithOther
+                options={placeNames}
+                value={form.place_other_on ? 'Other' : (form.distribution_place || '')}
+                otherValue={form.distribution_place || ''}
+                onChange={(v) => setForm((f) => (v === 'Other' ? { ...f, place_other_on: true, distribution_place: '' } : { ...f, place_other_on: false, distribution_place: v }))}
+                onOtherChange={(v) => set('distribution_place', v)}
+                placeholder="Select Distribution Place"
+                ariaLabel="Distribution Place"
+              />
+              {form.place_other_on && <p className="mt-1 text-[11px] text-[#7A8E7A]">The new place is added to Assistance Settings when you save the distribution, so it is in the list next time.</p>}
             </FormCell>
           </FormRow>
           <FormRow>

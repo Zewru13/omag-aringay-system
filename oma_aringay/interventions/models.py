@@ -21,6 +21,19 @@ class AssistanceAgency(models.Model):
         return self.name
 
 
+class AssistancePlace(models.Model):
+    """A place a distribution can be claimed at (Barangay Hall, Municipal Gym...), offered in the Distribution Place dropdown of the
+    distribution forms, for crop and fisheries assistance alike. A place typed under Other when a distribution is saved joins the list. Records
+    keep the place text they were saved with (their `distribution_place`), so renaming or deleting one here never changes past assistance."""
+    name = models.CharField(max_length=200, unique=True)   # a record's own place column holds 200 characters
+
+    class Meta:
+        ordering = ['name']
+
+    def __str__(self):
+        return self.name
+
+
 class AssistanceOption(models.Model):
     """A name in one of the lists behind the assistance forms' dropdowns, managed in Crop Settings / Fisheries Settings: the types of
     equipment and the units of both domains, and fishing gear for fisheries. Records keep the name they were saved with, so renaming or

@@ -46,6 +46,7 @@ function ComboboxWithOther({
   otherLabel = 'Other',
   placeholder = 'Select...',
   required = false,
+  ariaLabel,   // names the box for a screen reader when the form has no visible label tied to it
   error,
   disabled = false,
   className = '',
@@ -233,6 +234,7 @@ function ComboboxWithOther({
           aria-haspopup="listbox"
           aria-controls={listboxId}
           aria-required={required || undefined}
+          aria-label={ariaLabel}
           aria-invalid={error ? true : undefined}
           aria-activedescendant={isOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined}
           disabled={disabled}
@@ -259,6 +261,7 @@ function ComboboxWithOther({
             aria-haspopup="listbox"
             aria-controls={listboxId}
             aria-required={required || undefined}
+            aria-label={ariaLabel}
             aria-invalid={error ? true : undefined}
             aria-activedescendant={isOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined}
             disabled={disabled}

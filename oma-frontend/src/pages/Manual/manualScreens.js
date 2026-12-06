@@ -2576,7 +2576,7 @@ export default {
    {
     "n": 5,
     "label": "Date, time and place",
-    "desc": "All required. When and where it can be claimed. People with an account are told right away. It shows Scheduled until that date and time, then Received."
+    "desc": "All required. When and where it can be claimed. The place is a dropdown of the Distribution Places in Assistance Settings; choose Other to type a new one, which joins the list when the distribution is saved. People with an account are told right away. It shows Scheduled until that date and time, then Received."
    },
    {
     "n": 6,
@@ -3288,7 +3288,7 @@ export default {
  "admin-assistance-settings": {
   "audience": "admin",
   "title": "Admin > Assistance Settings",
-  "purpose": "The source agencies and the assistance choices.",
+  "purpose": "The source agencies, the distribution places and the assistance choices.",
   "image": "/manual/admin/assistance-settings.png",
   "width": 1280,
   "height": 800,
@@ -3296,7 +3296,7 @@ export default {
    {
     "n": 1,
     "label": "Source Agencies",
-    "desc": "The agencies that give assistance. They are the choices of the Source Agency box when assistance is distributed or imported."
+    "desc": "The agencies that give assistance. They are the choices of the Source Agency box when assistance is distributed or imported. Below it, Distribution Places is the list behind the Distribution Place box (Add Place and the row menu work the same way; a place typed under Other when a distribution is saved joins it)."
    },
    {
     "n": 2,

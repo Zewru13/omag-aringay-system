@@ -7,6 +7,7 @@ import {
 } from './assistanceFieldHelpers.js'
 
 export const MAX_RECIPIENTS = 300
+export const MAX_PLACE_NAME = 200   // a record's place column holds 200 characters
 
 export const makeAssistanceForm = (today) => ({
   assistance_type: '',
@@ -17,6 +18,7 @@ export const makeAssistanceForm = (today) => ({
   date_given: today,
   distribution_time: '',    // when and where it is claimed on that date
   distribution_place: '',
+  place_other_on: false,   // the Distribution Place box says Other: the place is typed by hand
   quantity_amount: '',   // the quantity per recipient is a number and a unit picked from the Units list
   quantity_unit: '',
   cash_amount: '',
@@ -66,7 +68,8 @@ export function assistanceFormProblem(form, { today }) {
   const dateProblem = assistanceDateProblem(form.date_given, { today })
   if (dateProblem) return dateProblem
   if (!form.distribution_time) return 'Enter the time of the distribution.'
-  if (!String(form.distribution_place || '').trim()) return 'Enter the place of the distribution.'
+  if (!String(form.distribution_place || '').trim()) return form.place_other_on ? 'Type the place of the distribution.' : 'Choose the place of the distribution.'
+  if (String(form.distribution_place).trim().length > MAX_PLACE_NAME) return `The place can be at most ${MAX_PLACE_NAME} characters.`
   if (isCashType(form.assistance_type) && !(Number(form.cash_amount) > 0)) return 'Enter the cash amount per member.'
   const amount = String(form.quantity_amount ?? '').trim()
   if (!isCashType(form.assistance_type) && !isTrainingType(form.assistance_type)) {
