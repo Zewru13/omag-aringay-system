@@ -172,6 +172,8 @@ ROUTES = {
     'interventions/assistance-types/<int:pk>/': thing('an assistance type'),
     'interventions/agencies/': thing('a source agency'),
     'interventions/agencies/<int:pk>/': thing('a source agency'),
+    'interventions/places/': thing('a distribution place'),
+    'interventions/places/<int:pk>/': thing('a distribution place'),
     'interventions/assistance-removals/': does(DELETE, 'Removed people from an assistance distribution'),
     'interventions/beneficiaries/<int:id>/detail/': does(UPDATE, 'Updated crop assistance'),
     'interventions/fisherfolk-beneficiaries/<int:id>/detail/': does(UPDATE, 'Updated fisheries assistance'),
