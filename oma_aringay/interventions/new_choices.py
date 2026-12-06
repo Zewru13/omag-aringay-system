@@ -1,4 +1,4 @@
-"""What a distribution adds to the Assistance Settings lists when it is saved: the assistance type typed under "Other" (an added type of that
+"""What a distribution adds to the Assistance Settings lists when it is saved: the distribution place typed under "Other", the assistance type typed under "Other" (an added type of that
 domain) and the type of item typed under "Other" (a name in the Seeds / Fertilizer / Equipment / Training / Feed / Fishing Gear / Fingerlings
 list). Only an Admin or Focal Person adds to the lists; an organization account's distribution is saved with the name it typed and the lists
 stay as they are. A name already in a list (ignoring capitals, spaces and punctuation) is never added twice."""
@@ -7,7 +7,7 @@ from rest_framework.exceptions import ValidationError
 
 from core.uniqueness import clashing_name, tidy_name
 
-from .models import AssistanceCustomType, AssistanceOption
+from .models import AssistanceCustomType, AssistanceOption, AssistancePlace
 from .serializers import canonical_type, is_new_type_request
 from .types import BUILT_IN, ITEM_FIELDS
 
@@ -18,6 +18,9 @@ def remember_new_choices(domain, user, data):
     """Add the new names of one saved distribution (`data`: the request or its validated data) to the lists of `domain`."""
     if getattr(user, 'role', None) not in STAFF_ROLES:
         return
+    place = tidy_name(data.get('distribution_place'))   # a place typed under Other (the dropdown only offers the listed ones)
+    if place and len(place) <= 200:
+        _add(AssistancePlace, AssistancePlace.objects.all(), place)
     typed = tidy_name(data.get('assistance_type'))
     if not typed:
         return

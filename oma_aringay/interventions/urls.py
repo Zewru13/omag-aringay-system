@@ -3,6 +3,8 @@ from django.urls import path
 from .views import (
     AssistanceAgencyDetailView,
     AssistanceAgencyListCreateView,
+    AssistancePlaceDetailView,
+    AssistancePlaceListCreateView,
     BeneficiaryAdHocDetailView,
     BeneficiaryAdHocListCreateView,
     AssistanceCustomTypeDetailView,
@@ -68,6 +70,8 @@ urlpatterns = [
     path('assistance-types/<int:pk>/', AssistanceCustomTypeDetailView.as_view(), name='assistance-custom-type-detail'),
     path('agencies/', AssistanceAgencyListCreateView.as_view(), name='assistance-agencies'),
     path('agencies/<int:pk>/', AssistanceAgencyDetailView.as_view(), name='assistance-agency-detail'),
+    path('places/', AssistancePlaceListCreateView.as_view(), name='assistance-places'),
+    path('places/<int:pk>/', AssistancePlaceDetailView.as_view(), name='assistance-place-detail'),
     path('assistance-removals/', AssistanceRemovalView.as_view(), name='assistance-removals'),
     path('my-org-distributions/', MyOrgDistributionsView.as_view(), name='my-org-distributions'),
     path('my-org-fisherfolk-distributions/', MyOrgFisherfolkDistributionsView.as_view(),

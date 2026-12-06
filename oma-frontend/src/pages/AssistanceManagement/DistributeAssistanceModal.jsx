@@ -17,6 +17,7 @@ import { printSpec } from '../Monitoring/disasterReportDocument.js'
 import AssistanceDetailsFields from './AssistanceDetailsFields.jsx'
 import RecipientTable from './RecipientTable.jsx'
 import { refreshAssistanceChoices } from './useAssistanceChoices.js'
+import { refreshAssistancePlaces } from './useAssistancePlaces.js'
 import { buildAssistanceReportSpec } from './assistanceReport.js'
 import { scheduleText } from './assistanceStatus.js'
 import {
@@ -176,7 +177,7 @@ export default function DistributeAssistanceModal({ domain, mode = 'organization
       }
       setOutcomes(done)
       const made = outcomeCreated(done)
-      if (made > 0) refreshAssistanceChoices()   // names typed under Other were added to the Assistance Settings lists
+      if (made > 0) { refreshAssistanceChoices(); refreshAssistancePlaces() }   // names typed under Other were added to the Assistance Settings lists
       showToast(`${made} assistance record${made === 1 ? '' : 's'} created.`, made > 0 ? 'success' : 'error')
       setStep('result')
       draft.clear()

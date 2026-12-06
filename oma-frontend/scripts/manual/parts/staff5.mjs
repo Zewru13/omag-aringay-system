@@ -157,9 +157,9 @@ export const STAFF5 = [
       { find: { css: 'tbody tr:first-child td:last-child button' }, label: 'Row menu', desc: 'Edit and Delete for the activity type.' },
       { find: { text: 'Add Activity Type', tag: 'button' }, label: 'Add Activity Type', desc: 'Opens a new row at the top: type the name and press Save.' },
     ] }),
-  A({ id: 'admin-assistance-settings', file: 'admin/assistance-settings.png', url: '/assistance-settings', title: 'Admin > Assistance Settings', purpose: 'The source agencies and the assistance choices.',
+  A({ id: 'admin-assistance-settings', file: 'admin/assistance-settings.png', url: '/assistance-settings', title: 'Admin > Assistance Settings', purpose: 'The source agencies, the distribution places and the assistance choices.',
     callouts: [
-      { find: { text: 'Source Agencies', tag: 'h2', closest: H }, label: 'Source Agencies', desc: 'The agencies that give assistance. They are the choices of the Source Agency box when assistance is distributed or imported.' },
+      { find: { text: 'Source Agencies', tag: 'h2', closest: H }, label: 'Source Agencies', desc: 'The agencies that give assistance. They are the choices of the Source Agency box when assistance is distributed or imported. Below it, Distribution Places is the list behind the Distribution Place box (Add Place and the row menu work the same way; a place typed under Other when a distribution is saved joins it).' },
       { find: { css: 'tbody tr:first-child td:last-child button' }, label: 'Row menu', desc: 'Edit and Delete for the agency.' },
       { find: { text: 'Add Agency', tag: 'button' }, label: 'Add Agency', desc: 'Opens a new row at the top: type the agency name and press Save.' },
       { find: { text: 'Assistance Types', tag: 'h2', closest: H }, label: 'Assistance Types', desc: 'Every type of assistance, crop and fisheries. A type with a quantity box shows the units its Unit box offers (Seeds: kg, sack, bag, bundle); Seeds, Fertilizer, Equipment, Feed, Fingerlings, Fishing Gear and Training also show how many names their list has and open it from the row menu (Edit Types of Seed and so on). Add Assistance, above the table, adds a type of your own for crop assistance, fisheries assistance or both; the types you added can be renamed, given other units or deleted. Cash Assistance has no unit.' },

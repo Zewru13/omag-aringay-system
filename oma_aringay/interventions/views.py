@@ -21,6 +21,7 @@ from .models import (
     AssistanceAgency,
     AssistanceCustomType,
     AssistanceOption,
+    AssistancePlace,
     AssistanceTypeUnits,
     BeneficiaryConfirmationRequest,
     BeneficiaryRecord,
@@ -38,6 +39,7 @@ from .serializers import (
     AssistanceCustomTypeCreateSerializer,
     AssistanceCustomTypeSerializer,
     AssistanceOptionSerializer,
+    AssistancePlaceSerializer,
     BeneficiaryConfirmationRequestSerializer,
     BeneficiaryRecordCreateSerializer,
     BeneficiaryRecordUpdateSerializer,
@@ -844,6 +846,28 @@ class AssistanceAgencyListCreateView(generics.ListCreateAPIView):
         if self.request.method == 'GET':
             return [IsAuthenticated()]
         return [IsAuthenticated(), IsAdminOrEvaluator()]
+
+
+class AssistancePlaceListCreateView(generics.ListCreateAPIView):
+    """The managed list of distribution places. Everyone signed in reads it (every distribution form uses it); only staff change it."""
+    serializer_class = AssistancePlaceSerializer
+    pagination_class = None
+
+    def get_queryset(self):
+        return sorted(AssistancePlace.objects.all(), key=lambda p: p.name.lower())
+
+    def get_permissions(self):
+        if self.request.method == 'GET':
+            return [IsAuthenticated()]
+        return [IsAuthenticated(), IsAdminOrEvaluator()]
+
+
+class AssistancePlaceDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """Rename or delete one place. Distributions already saved keep the place they were saved with."""
+    serializer_class = AssistancePlaceSerializer
+    permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
+    queryset = AssistancePlace.objects.all()
+    http_method_names = ['get', 'patch', 'delete']
 
 
 class AssistanceOptionListCreateView(generics.ListCreateAPIView):

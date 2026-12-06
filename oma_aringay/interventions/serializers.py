@@ -11,6 +11,7 @@ from production.naming import normalize_name
 from .models import (
     AssistanceAgency,
     AssistanceOption,
+    AssistancePlace,
     BeneficiaryConfirmationRequest,
     BeneficiaryRecord,
     FisherfolkBeneficiaryConfirmationRequest,
@@ -21,6 +22,13 @@ from .models import (
 class AssistanceAgencySerializer(UniqueNameMixin, serializers.ModelSerializer):
     class Meta:
         model = AssistanceAgency
+        fields = ['id', 'name']
+        read_only_fields = ['id']
+
+
+class AssistancePlaceSerializer(UniqueNameMixin, serializers.ModelSerializer):
+    class Meta:
+        model = AssistancePlace
         fields = ['id', 'name']
         read_only_fields = ['id']
 
