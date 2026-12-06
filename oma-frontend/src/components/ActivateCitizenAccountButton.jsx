@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Check, Copy, KeyRound, RotateCcw } from 'lucide-react'
 import api from '../api/axiosInstance.js'
-import { readPasswordReveal, storePasswordReveal } from '../utils/passwordReveal.js'
+import { clearPasswordReveal, readPasswordReveal, storePasswordReveal } from '../utils/passwordReveal.js'
 import Button from './UI/Button.jsx'
 import ModalShell from './UI/ModalShell.jsx'
 import EmailInput from './UI/EmailInput.jsx'
@@ -40,6 +40,9 @@ const labelCls = 'text-[13px] font-medium text-[#4A5E4A] mb-1.5 block'
 // with (Step 0 found the original bug was that leaving ANY account's page
 // destroyed ITS OWN reveal instantly, not that two accounts interfered with
 // each other).
+//
+// Update: the saved password no longer pops the window open by itself on a fresh mount (that made Done seem to do nothing).
+// It is shown when the key button is pressed, and it is kept until the account first signs in (or 3 days).
 export default function ActivateCitizenAccountButton({ citizenAccount, personLabel, onActivated, iconOnly = false }) {
   const [isOpen, setIsOpen] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -66,35 +69,34 @@ export default function ActivateCitizenAccountButton({ citizenAccount, personLab
 
   const accountId = citizenAccount?.id
 
-  // Recover a still-valid stored reveal the moment this mounts against a
-  // real account — covers navigate-away-and-back, a refresh, and (per Step
-  // 0) landing back on Account A's page after activating Account B in
-  // between, since this effect re-runs fresh for whichever account is
-  // current. readPasswordReveal itself clears anything expired or already
-  // superseded by a real login (citizenAccount.last_login), so finding
-  // nothing here and finding something-but-invalid look identical.
-  useEffect(() => {
-    if (!accountId) return
-    const stored = readPasswordReveal(accountId, citizenAccount.last_login)
-    if (stored) {
-      setResult({ generated_password: stored.password })
-      setRecovered(true)
-      setIsOpen(true)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accountId, citizenAccount?.last_login])
-
   if (!citizenAccount) return null
 
   const isActive = citizenAccount.is_active
 
   const openModal = () => {
-    setResult(null)
     setEmail(citizenAccount.email || '')
     setError('')
     setJustActivated(false)
-    setRecovered(false)
+    // A password that was generated but has not been used to sign in yet is shown again, the same one,
+    // instead of the form: closing the window without copying it loses nothing.
+    const stored = readPasswordReveal(accountId, citizenAccount.last_login)
+    if (stored) {
+      setResult({ generated_password: stored.password })
+      setRecovered(true)
+    } else {
+      setResult(null)
+      setRecovered(false)
+    }
     setIsOpen(true)
+  }
+
+  // From the saved-password view: set it aside and go to the form for a new one.
+  const makeNewPassword = () => {
+    clearPasswordReveal(accountId)
+    setResult(null)
+    setRecovered(false)
+    setCopied(false)
+    setError('')
   }
 
   const handleClose = () => {
@@ -174,7 +176,10 @@ export default function ActivateCitizenAccountButton({ citizenAccount, personLab
               </Button>
             </>
           ) : (
-            <Button type="button" variant="primary" onClick={handleClose}>Done</Button>
+            <>
+              {recovered && <Button type="button" variant="outline" onClick={makeNewPassword}>Make a new password</Button>}
+              <Button type="button" variant="primary" onClick={handleClose}>Done</Button>
+            </>
           )}
         >
           {!result ? (
@@ -184,9 +189,6 @@ export default function ActivateCitizenAccountButton({ citizenAccount, personLab
                   {isActive
                     ? `This generates a new password for ${personLabel || 'the person'}'s account, immediately invalidating the current one.`
                     : `This generates a password for ${personLabel || 'the person'}'s account and activates it immediately.`}
-                </p>
-                <p className="mt-1.5 text-[12px] text-amber-800">
-                  The password is also emailed to the address below, and shown here once. Read it aloud to them as well, in case the email does not arrive.
                 </p>
                 <p className="mt-1.5 text-[12px] text-amber-800">
                   They must sign in and set their own password within 3 days, or this setup is cancelled and has to be done again.
@@ -213,10 +215,10 @@ export default function ActivateCitizenAccountButton({ citizenAccount, personLab
               <div className="rounded-lg bg-emerald-50 border border-emerald-300 px-4 py-3">
                 <p className="text-[13px] font-medium text-emerald-900">
                   {recovered
-                    ? `This password is still waiting to be read aloud to ${personLabel || 'the person'} — recovered from where you left off. It was also emailed.`
+                    ? `This is the same password you generated for ${personLabel || 'the person'}. It stays here until they sign in with it.`
                     : isActive
-                      ? `Password regenerated and emailed. Read it aloud to ${personLabel || 'the person'} now — it won't be shown again here.`
-                      : `Account is now active and the password was emailed. Read it aloud to ${personLabel || 'the person'} now — it won't be shown again here.`}
+                      ? `Password regenerated and emailed to ${personLabel || 'the person'}.`
+                      : `Account is now active and the password was emailed to ${personLabel || 'the person'}.`}
                 </p>
               </div>
               {result.email && (
@@ -227,7 +229,7 @@ export default function ActivateCitizenAccountButton({ citizenAccount, personLab
                 </p>
               )}
               <div>
-                <label className={labelCls}>Password (shown once)</label>
+                <label className={labelCls}>Temporary password</label>
                 <div className="flex items-center gap-2">
                   <code className="flex-1 rounded-lg border border-[#E2E8E2] bg-[#F9FAF9] px-3 py-2 text-[14px] font-mono text-[#1A2B1A] break-all">
                     {result.generated_password}
@@ -242,7 +244,7 @@ export default function ActivateCitizenAccountButton({ citizenAccount, personLab
                   </button>
                 </div>
                 <p className="mt-1.5 text-[11px] text-[#7A8E7A]">
-                  This stays recoverable on this screen for 15 minutes, or until {personLabel || 'they'} first log in — whichever comes first.
+                  Open this window again any time to see it, until {personLabel ? `${personLabel} first signs in` : 'they first sign in'} or the 3 days run out.
                 </p>
               </div>
             </div>

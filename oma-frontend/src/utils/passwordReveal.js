@@ -14,7 +14,7 @@
 // or writes these keys, and nothing syncs sessionStorage to localStorage
 // anywhere in the app.
 
-const TTL_MS = 15 * 60 * 1000 // 15 minutes — long enough to walk to a printer, short enough not to linger.
+const TTL_MS = 3 * 24 * 60 * 60 * 1000 // 3 days — the same deadline the temporary password itself has; a first sign-in ends it sooner.
 
 function storageKey(accountId) {
   return `pw_reveal_${accountId}`
@@ -42,8 +42,8 @@ export function clearPasswordReveal(accountId) {
 //
 // `lastLogin` is the citizen account's own last_login (from the backend,
 // via citizen_account_info) — checked ahead of the time window because a
-// genuine login makes the reveal moot regardless of how much of the 15
-// minutes is left. This is the real signal the fix requires: last_login is
+// genuine login makes the reveal moot regardless of how much of the
+// 3 days is left. This is the real signal the fix requires: last_login is
 // only ever set by a successful LoginView POST, so a truthy value here
 // means the citizen has actually logged in since this reveal was stored,
 // not a frontend guess.
