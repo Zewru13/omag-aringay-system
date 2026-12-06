@@ -38,6 +38,8 @@ from .utils import (
     generate_verification_token,
     issue_temporary_password,
     send_account_ready_email,
+    resolve_frontend_base_url,
+    send_account_activated_email,
     send_new_password_email,
     send_welcome_email,
     temp_password_expired,
@@ -581,6 +583,9 @@ class UserReactivateView(APIView):
                 _deactivate_other_admins(exclude_user_id=user.id)
             user.is_active = True
             user.save(update_fields=['is_active'])
+        # Tell its owner. A failed send never undoes the reactivation (and _send writes the reason to the server log).
+        if user.email:
+            send_account_activated_email(user, f'{resolve_frontend_base_url(request)}/login', reactivated=True)
         return Response(UserSerializer(user).data)
 
 
@@ -720,6 +725,8 @@ class VerifyEmailView(APIView):
         user.is_active = True
         user.email_verification_token = None
         user.save(update_fields=['is_email_verified', 'is_active', 'email_verification_token'])
+        if user.email:
+            send_account_activated_email(user, f'{resolve_frontend_base_url(request)}/login')
 
         return Response({
             'detail': 'Email verified successfully. You can now log in with the temporary password from your email.',
