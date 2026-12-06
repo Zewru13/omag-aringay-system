@@ -24,7 +24,6 @@ export default function EditUserModal({ user, onClose, onSuccess }) {
     lastName:  originalLast,
     firstName: originalFirst,
     suffix:    user.suffix || '',
-    sex:       user.sex || '',
     contact:   tidyPhone(user.contact_number || ''),   // an older number with dashes opens in the plain format
     role:      user.role || 'EVALUATOR',
     isActive:  user.is_active,
@@ -36,7 +35,6 @@ export default function EditUserModal({ user, onClose, onSuccess }) {
   const [lastName,  setLastName]  = useDraftField(draft, 'lastName', originalData.lastName)
   const [firstName, setFirstName] = useDraftField(draft, 'firstName', originalData.firstName)
   const [suffix,    setSuffix]    = useDraftField(draft, 'suffix', originalData.suffix)
-  const [sex,       setSex]       = useDraftField(draft, 'sex', originalData.sex)
   const [contact,   setContact]   = useDraftField(draft, 'contact', originalData.contact)
   const [role,      setRole]      = useDraftField(draft, 'role', originalData.role)
   const [isActive,  setIsActive]  = useDraftField(draft, 'isActive', originalData.isActive)
@@ -45,10 +43,10 @@ export default function EditUserModal({ user, onClose, onSuccess }) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showConfirm,  setShowConfirm]  = useState(false)
 
-  const values = { email, lastName, firstName, suffix, sex, contact, role, isActive }
+  const values = { email, lastName, firstName, suffix, contact, role, isActive }
   const hasChanges = JSON.stringify(values) !== JSON.stringify(originalData)
 
-  const setters = { email: setEmail, lastName: setLastName, firstName: setFirstName, suffix: setSuffix, sex: setSex, contact: setContact, role: setRole, isActive: setIsActive }
+  const setters = { email: setEmail, lastName: setLastName, firstName: setFirstName, suffix: setSuffix, contact: setContact, role: setRole, isActive: setIsActive }
   const set = (field, value) => {
     setters[field](value)
     if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }))
@@ -73,7 +71,7 @@ export default function EditUserModal({ user, onClose, onSuccess }) {
         contact_number: contact,
         // Never send role or status for a citizen account — neither is editable
         // here, and the role must never be overwritten to ADMIN/EVALUATOR.
-        ...(isCitizen ? {} : { role, is_active: isActive, sex }),
+        ...(isCitizen ? {} : { role, is_active: isActive }),
       })
       draft.clear()
       onSuccess()

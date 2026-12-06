@@ -243,7 +243,7 @@ export const STAFF5 = [
     ] }),
   A({ id: 'admin-profile', file: 'admin/profile.png', url: '/profile', height: 900, title: 'My Profile (Admin and Focal Person)', purpose: 'Your own account.',
     callouts: [
-      { find: { css: 'section[aria-label="My profile"]' }, label: 'Profile header', desc: 'Your avatar (the Admin or Focal Person picture, a man or a woman as set in User Management; it cannot be changed here), name, username, e-mail address and the date you joined. The tag at the top right and the chip below the name say whether you are an Admin or a Focal Person.' },
+      { find: { css: 'section[aria-label="My profile"]' }, label: 'Profile header', desc: 'Your avatar (the one picture of the Admin or of the Focal Person; it cannot be changed here), name, username, e-mail address and the date you joined. The tag at the top right and the chip below the name say whether you are an Admin or a Focal Person.' },
       { find: { css: 'button[title="Edit Profile"]' }, label: 'Edit Profile', desc: 'Changes your name, e-mail address, username and password. Changing the e-mail, username or password asks for your current password.' },
       { find: { css: 'section[aria-label="Contact"]' }, label: 'Contact', desc: 'Your contact number. Your name, username, e-mail address, role and the date you joined are in the profile header.' },
       { find: { css: 'section[aria-label="Account Status"]' }, label: 'Account Status', desc: 'Whether the account is active, whether the e-mail address is verified, and whether the password must be changed, each with what it means.' },

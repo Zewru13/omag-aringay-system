@@ -24,7 +24,6 @@ export default function CreateUserModal({ onClose, onSuccess }) {
   const [lastName,  setLastName]  = useDraftField(draft, 'lastName', '')
   const [firstName, setFirstName] = useDraftField(draft, 'firstName', '')
   const [suffix,    setSuffix]    = useDraftField(draft, 'suffix', '')
-  const [sex,       setSex]       = useDraftField(draft, 'sex', '')
   const [email,     setEmail]     = useDraftField(draft, 'email', '')
   const [contact,   setContact]   = useDraftField(draft, 'contact', '')
   const [errors,        setErrors]        = useState({})
@@ -35,8 +34,8 @@ export default function CreateUserModal({ onClose, onSuccess }) {
   const [loadingAdmin,  setLoadingAdmin]  = useState(false)
   const [result,        setResult]        = useState(null)
 
-  const values = { role, lastName, firstName, suffix, sex, email, contact }
-  const setters = { role: setRole, lastName: setLastName, firstName: setFirstName, suffix: setSuffix, sex: setSex, email: setEmail, contact: setContact }
+  const values = { role, lastName, firstName, suffix, email, contact }
+  const setters = { role: setRole, lastName: setLastName, firstName: setFirstName, suffix: setSuffix, email: setEmail, contact: setContact }
   const set = (field, value) => {
     setters[field](value)
     if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }))
@@ -88,7 +87,6 @@ export default function CreateUserModal({ onClose, onSuccess }) {
         email,
         contact_number: contact,
         role,
-        sex,
       })
       draft.clear()   // the account exists: the typed details are no longer a draft
       if (r.data.email_sent) {
