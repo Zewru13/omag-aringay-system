@@ -83,8 +83,13 @@ export function signerRows(user, edits) {
 export const editSigner = (edits, role, field, value) => ({ ...edits, [role]: { ...(edits?.[role] || {}), [field]: value } })
 
 // The saved-signer dropdown of a row: '' empties the row, 'me' goes back to the default (the logged-in user for Prepared by), a saved row's
-// id fills the name and the position (both can still be edited). An id that is not in the list changes nothing.
+// id fills the name and the position (both can still be edited). An id that is not in the list changes nothing. 'other' empties the row to
+// be typed by hand and marks it: when the window is closed, that signer is saved to the list (see newSignersToSave).
+export const OTHER_SIGNER = 'other'
+export const isOtherSigner = (edits, role) => Boolean(edits?.[role]?.other)
+
 export function pickSavedSigner(edits, role, list, value) {
+  if (value === OTHER_SIGNER) return { ...edits, [role]: { ...EMPTY, other: true } }
   if (!value) return { ...edits, [role]: { ...EMPTY } }
   if (value === 'me') {
     const next = { ...edits }
@@ -102,6 +107,21 @@ export function savedChoiceOf(row, list, role, user) {
   if (role === 'prepared' && same(meSignatory(user))) return 'me'
   const found = signatoryOptions(list, role).find(same)
   return found ? String(found.id) : ''
+}
+
+// The same name whatever its capitals, spaces or punctuation (the rule every settings list has, and the server's).
+export const signerKey = (name) => String(name ?? '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+
+// The signers typed under Other that are not saved yet: one { role, name, position } per line marked Other with a name that the line's saved
+// list (active or not shown here) does not already hold, in signing order.
+export function newSignersToSave(edits, rows, list) {
+  return SIGNATORY_ROLES.flatMap(({ value: role }) => {
+    if (!isOtherSigner(edits, role)) return []
+    const name = String(rows?.[role]?.name || '').trim()
+    if (!name) return []
+    if ((list || []).some((s) => s.role === role && signerKey(s.name) === signerKey(name))) return []
+    return [{ role, name, position: String(rows[role].position || '').trim() }]
+  })
 }
 
 // "Name, position" for the line under the buttons; empty when nobody signs that line.

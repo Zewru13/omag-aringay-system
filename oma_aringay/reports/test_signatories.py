@@ -53,13 +53,19 @@ class SignatoryApiTests(APITestCase):
         self.client.force_authenticate(self.citizen)
         self.assertEqual(self.client.get(URL).status_code, 403)
 
-    def test_only_admin_can_create_edit_and_delete(self):
+    def test_admin_and_focal_person_can_add_but_only_admin_can_edit_and_delete(self):
+        # A Focal Person adds a signer through "Other" in the Reports Signatories window; Manage Signatories (edit, delete) stays Admin's.
         body = {'name': 'Ana Cruz', 'position': 'Municipal Agriculturist', 'role': 'noted'}
         self.client.force_authenticate(self.evaluator)
-        self.assertEqual(self.client.post(URL, body, format='json').status_code, 403)
+        added = self.client.post(URL, {'name': 'Focal Added', 'position': 'Technician', 'role': 'checked'}, format='json')
+        self.assertEqual(added.status_code, 201, added.content)
+        self.assertEqual((added.data['name'], added.data['role'], added.data['is_active']), ('Focal Added', 'checked', True))
+        self.assertEqual(self.client.post(URL, {'name': 'focal  added', 'role': 'checked'}, format='json').status_code, 400)   # the same signer on the same line
+        self.assertEqual(self.client.post(URL, {'name': 'Focal Added', 'role': 'noted'}, format='json').status_code, 201)   # another line
         row = self._make('Existing')
         self.assertEqual(self.client.put(_detail(row.pk), body, format='json').status_code, 403)
         self.assertEqual(self.client.delete(_detail(row.pk)).status_code, 403)
+        self.assertEqual(self.client.patch(_detail(added.data['id']), {'is_active': False}, format='json').status_code, 403)
 
         self.client.force_authenticate(self.admin)
         created = self.client.post(URL, body, format='json')

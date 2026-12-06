@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Download, PenLine, Printer } from 'lucide-react'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
-import { SIGNATORY_ROLES, meSignatory, savedChoiceOf, signatoryOptions, signerSummary } from '../../utils/signatories.js'
+import { OTHER_SIGNER, SIGNATORY_ROLES, meSignatory, savedChoiceOf, signatoryOptions, signerSummary } from '../../utils/signatories.js'
+import { useToast } from '../../context/ToastContext.jsx'
 import { EntryCell, EntryHead, EntryRow, EntryTable, EntryTh } from '../../components/UI/EntryTable.jsx'
 import ModalShell from '../../components/UI/ModalShell.jsx'
 import Button from '../../components/UI/Button.jsx'
@@ -39,16 +40,27 @@ export function SignatoriesPanel({ signatories }) {
 }
 
 function SignatoriesWindow({ signatories, onClose }) {
-  const { list, user, rows, setField, pickSaved } = signatories
+  const { list, user, rows, setField, pickSaved, isOther, commitOthers } = signatories
+  const { showToast } = useToast()
+  const [saving, setSaving] = useState(false)
   const me = meSignatory(user)
+  // Closing the window (Done or the X) saves the signers typed under Other, so they are in the dropdown next time.
+  const finish = async () => {
+    if (saving) return
+    setSaving(true)
+    const saved = await commitOthers()
+    setSaving(false)
+    if (saved) showToast(saved === 1 ? 'Signer saved for next time.' : `${saved} signers saved for next time.`, 'success')
+    onClose()
+  }
   return (
     <ModalShell
       title="Signatories"
-      subtitle="Who signs this report. Pick a saved signer or type a name; the position can be changed."
+      subtitle="Who signs this report. Pick a saved signer, or choose Other and type a name; the position can be changed."
       icon={PenLine}
-      onClose={onClose}
+      onClose={finish}
       maxWidth="max-w-4xl"
-      footer={<Button type="button" onClick={onClose}>Done</Button>}
+      footer={<Button type="button" isLoading={saving} onClick={finish}>Done</Button>}
     >
       <EntryTable label="Signatories" testId="signatories-window">
         <EntryHead>
@@ -65,14 +77,15 @@ function SignatoriesWindow({ signatories, onClose }) {
                 <select
                   aria-label={`${label}: saved signer`}
                   className={baseInputClasses}
-                  value={savedChoiceOf(rows[value], list, value, user)}
+                  value={isOther(value) ? OTHER_SIGNER : savedChoiceOf(rows[value], list, value, user)}
                   onChange={(e) => pickSaved(value, e.target.value)}
                 >
-                  <option value="">{savedChoiceOf(rows[value], list, value, user) === '' && rows[value].name ? 'Typed by hand' : '— None —'}</option>
+                  <option value="">{savedChoiceOf(rows[value], list, value, user) === '' && !isOther(value) && rows[value].name ? 'Typed by hand' : '— None —'}</option>
                   {value === 'prepared' && me && <option value="me">{me.name} (me)</option>}
                   {signatoryOptions(list, value).map((s) => (
                     <option key={s.id} value={String(s.id)}>{s.name}{s.position ? ` — ${s.position}` : ''}</option>
                   ))}
+                  <option value={OTHER_SIGNER}>Other (type the name)</option>
                 </select>
               </EntryCell>
               <EntryCell label="Name">
@@ -99,7 +112,7 @@ function SignatoriesWindow({ signatories, onClose }) {
           ))}
         </tbody>
       </EntryTable>
-      <p className="mt-3 text-[11.5px] text-[#7A8E7A]">A line with no name is left off the printout. Changes here apply to this printout only; saved signers are kept in Manage Signatories.</p>
+      <p className="mt-3 text-[11.5px] text-[#7A8E7A]">A line with no name is left off the printout. Changes here apply to this printout only. A signer typed under Other is saved for next time; saved signers are kept in Manage Signatories.</p>
     </ModalShell>
   )
 }
