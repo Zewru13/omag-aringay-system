@@ -166,6 +166,10 @@ export const SECTIONS = [
         a: 'An Admin opens Admin > Assistance Settings and presses Add Assistance above the Assistance Types table. Type the name, choose whether it applies to crop assistance, fisheries assistance or both, tick the units its quantity box should offer and press Add Assistance. The new type then appears in the Assistance Type box of every assistance form it applies to, before Other. Renaming or deleting it later never changes assistance that was already recorded.',
       },
       {
+        q: 'What does Other do in the assistance form?',
+        a: 'In Distribute Farmer / Fisherfolk Assistance and Distribute to Cooperatives, the Assistance Type box and the Type of Equipment / Seed / Fertilizer / Training / Feed / Fishing Gear / Fingerlings box each end with Other. Choose it and type the name (an assistance type can be at most 30 characters). The distribution is saved with that name, and when it is saved an Admin or Focal Person account also adds the name to the list in Assistance Settings, so it is in the dropdown next time. The review step only checks and never adds anything. A name that is already in the list (capitals, spaces and punctuation do not matter) is used as it is spelled there and not added twice. A cooperative account can type an Other name for its own distribution, but the lists stay as the staff keep them.',
+      },
+      {
         q: 'How do I give more than one assistance to the same people at once?',
         a: 'In either distribute window press Add Another Assistance under the first assistance (up to five in all). Every assistance has its own type, quantity and source agency; the date, time, place and description are filled in once for all of them. The review lists each assistance in its own section, so you can untick a person for one of them without changing the others, and the 30-day warnings are checked for each type. Confirm and Distribute saves every assistance as a distribution of its own. A type can be chosen once in a distribution; to give the same type again, start another distribution. Remove Assistance takes a block away.',
       },

@@ -7,6 +7,7 @@ from core.uniqueness import UniqueNameMixin, clashing_name
 from .models import AssistanceCustomType
 from .quantity import quantity_problem
 from .types import DOMAINS, built_in_clash, domain_of, valid_type_names
+from production.naming import normalize_name
 from .models import (
     AssistanceAgency,
     AssistanceOption,
@@ -145,15 +146,36 @@ class AssistanceCustomTypeCreateSerializer(serializers.Serializer):
         return data
 
 
+def is_new_type_request(data):
+    """True when a distribution form says its assistance type was typed under "Other" (`new_assistance_type`)."""
+    return str((data or {}).get('new_assistance_type', '')).strip().lower() in ('true', '1')
+
+
+def canonical_type(value, domain, allow_new=False):
+    """The assistance type `value` stands for: a built-in or added type (a different spelling of capitals, spaces or punctuation gives the
+    name that is already in the list), or, when `allow_new` (typed under Other), a tidy new name. Anything else is refused."""
+    names = valid_type_names(domain)
+    if value in names:
+        return value
+    name = ' '.join(str(value or '').split())
+    if allow_new and name:
+        for known in names:
+            if normalize_name(known) == normalize_name(name):
+                return known
+        return _custom_type_name(name, domain)
+    raise serializers.ValidationError(f'"{value}" is not an assistance type. Add it in Assistance Settings first.')
+
+
 class AssistanceTypeRuleMixin:
-    """The assistance type is one of the domain's built-in types or a type added in Assistance Settings. A record keeps the type it already
-    has, so an old record of a type that was later deleted can still be edited."""
+    """The assistance type is one of the domain's built-in types or a type added in Assistance Settings (or, from a distribution form, one typed
+    under Other: it is accepted here and added to the list when the distribution is saved). A record keeps the type it already has, so an old
+    record of a type that was later deleted can still be edited."""
     type_domain = 'crop'
 
     def validate_assistance_type(self, value):
         unchanged = self.instance is not None and getattr(self.instance, 'assistance_type', '') == value
-        if value and not unchanged and value not in valid_type_names(self.type_domain):
-            raise serializers.ValidationError(f'"{value}" is not an assistance type. Add it in Assistance Settings first.')
+        if value and not unchanged:
+            return canonical_type(value, self.type_domain, allow_new=is_new_type_request(self.initial_data))
         return value
 
 
@@ -379,12 +401,18 @@ class OrganizationDistributionRequestSerializer(NotInThePastMixin, QuantityRuleM
     # Which members receive it. Absent = every active member; the view checks the ids against the roster.
     member_ids = serializers.ListField(child=serializers.IntegerField(), required=False, allow_empty=True)
 
+    # True when the type was typed under Other in the form: a new name is then accepted (and added to Assistance Settings when it is saved).
+    new_assistance_type = serializers.BooleanField(required=False, default=False)
+
     def validate_assistance_type(self, value):
-        valid_choices = valid_type_names(domain_of(self.context['model']))
+        domain = domain_of(self.context['model'])
+        valid_choices = valid_type_names(domain)
         if value not in valid_choices:
-            raise serializers.ValidationError(
-                f'Invalid assistance type. Must be one of: {", ".join(valid_choices)}.'
-            )
+            if not is_new_type_request(self.initial_data):
+                raise serializers.ValidationError(
+                    f'Invalid assistance type. Must be one of: {", ".join(valid_choices)}.'
+                )
+            return canonical_type(value, domain, allow_new=True)
         return value
 
     # date_given no longer rejects future dates — see

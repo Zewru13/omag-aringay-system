@@ -2556,7 +2556,7 @@ export default {
    {
     "n": 1,
     "label": "Assistance Type",
-    "desc": "Required. Fertilizer, Seeds, Equipment, Cash Assistance, Training or Other (the list is in Assistance Settings). The fields below change with the type: cash asks for an amount, training for the days."
+    "desc": "Required. Fertilizer, Seeds, Equipment, Cash Assistance, Training or Other (the list is in Assistance Settings). Choose Other to type a new type; it is added to the list when the distribution is saved. The box for the kind of equipment, seed, fertilizer or training ends with Other too. The fields below change with the type: cash asks for an amount, training for the days."
    },
    {
     "n": 2,

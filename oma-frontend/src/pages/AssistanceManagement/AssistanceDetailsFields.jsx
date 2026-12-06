@@ -86,6 +86,9 @@ function AssistanceBlock({ domain, title, form, setForm, onRemove = null }) {
               onOtherChange={(v) => set('assistance_type_other', v)}
               placeholder="Select Assistance Type"
             />
+            {form.assistance_type === 'Other' && (
+              <p className="mt-1 text-[11px] text-[#7A8E7A]">The new type is added to Assistance Settings when you save the distribution, so it is in the list next time.</p>
+            )}
           </FormCell>
         </FormRow>
         <FormRow>
@@ -117,7 +120,7 @@ function AssistanceBlock({ domain, title, form, setForm, onRemove = null }) {
               </div>
             </FormCell>
           )}
-          <TypeConditionalFields assistanceType={form.assistance_type} form={form} set={set} allowSeedFertilizer={domain.allowSeedFertilizer} cell />
+          <TypeConditionalFields assistanceType={form.assistance_type} form={form} set={set} allowSeedFertilizer={domain.allowSeedFertilizer} cell allowOther />
         </FormRow>
       </FormRows>
       {onRemove && (
