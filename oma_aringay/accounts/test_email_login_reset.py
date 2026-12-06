@@ -110,7 +110,7 @@ class ActivationTests(APITestCase):
         user.refresh_from_db()
         self.assertFalse(user.is_active)
 
-    def test_set_up_saves_the_email_on_the_account_and_the_record_and_sends_no_password(self):
+    def test_set_up_saves_the_email_on_the_account_and_the_record_and_emails_the_password_too(self):
         farmer, user = make_citizen(active=False)
         response = self.set_up(user, {'email': ' Ana.New@X.test '})
         self.assertEqual(response.status_code, 200, response.data)
@@ -120,7 +120,7 @@ class ActivationTests(APITestCase):
         self.assertEqual(response.data['email'], 'ana.new@x.test')
         self.assertTrue(response.data['email_sent'])
         self.assertEqual([m.to for m in mail.outbox], [['ana.new@x.test']])
-        self.assertNotIn(response.data['generated_password'], mail.outbox[0].body)
+        self.assertIn(f"Temporary password: {response.data['generated_password']}", mail.outbox[0].body)
 
     def test_an_email_used_by_another_account_is_refused(self):
         make_citizen(email='taken@x.test')

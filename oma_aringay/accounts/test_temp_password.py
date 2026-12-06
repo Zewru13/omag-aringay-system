@@ -18,7 +18,7 @@ from accounts.utils import _WORDS, generate_default_password, issue_temporary_pa
 from accounts.validators import LOCAL_DENYLIST_TERMS
 from associations.models import FarmersOrganization
 
-FORMAT = re.compile(r'^[A-Z][a-z]{3,5}[#@!$%]\d{8}$')
+FORMAT = re.compile(r'^[A-Z][a-z]{3,5}\d{5}$')
 EXPIRED_DETAIL = ('This temporary password has expired. Choose "Forgot password?" to set a new one, or ask the Office of the '
                   'Municipal Agriculturist.')
 MAIL = dict(SMTP_CONFIGURED=True, EMAIL_BACKEND='django.core.mail.backends.locmem.EmailBackend')
@@ -43,14 +43,16 @@ def make_admin():
 
 
 class GeneratorTests(SimpleTestCase):
-    def test_generated_password_matches_format_and_policy(self):
+    def test_generated_password_is_a_simple_word_and_numbers_of_at_least_8_characters(self):
         seen = set()
-        for _ in range(200):
+        for _ in range(500):
             password = generate_default_password()
             self.assertRegex(password, FORMAT)
-            validate_password(password)
+            self.assertGreaterEqual(len(password), 8)
+            self.assertLessEqual(len(password), 11)
+            self.assertTrue(password.isalnum(), 'letters and numbers only')
             seen.add(password)
-        self.assertGreaterEqual(len(seen), 20)
+        self.assertGreaterEqual(len(seen), 100)
 
     def test_wordlist_avoids_local_denylist(self):
         self.assertGreaterEqual(len(_WORDS), 30)
@@ -136,16 +138,30 @@ class ReuseAndOldEndpointTests(APITestCase):
         cache.clear()
 
     def test_change_password_refuses_keeping_the_temporary_password(self):
+        # The temporary password is a simple word and numbers, so it is refused as a new password on its own strength
+        # (no special character) as well as for being the same one.
         _, user = make_org_account()
         temp = issue_temporary_password(user)
         self.client.force_authenticate(user)
         response = self.client.post('/api/accounts/change-password/', {
             'current_password': temp, 'new_password': temp, 'confirm_new_password': temp})
         self.assertEqual(response.status_code, 400)
-        self.assertIn('different', ' '.join(response.data['new_password']))
         user.refresh_from_db()
         self.assertTrue(user.must_change_password)
         self.assertIsNotNone(user.temp_password_expires_at)
+        self.assertTrue(user.check_password(temp))
+
+    def test_change_password_refuses_keeping_the_same_strong_password(self):
+        _, user = make_org_account()
+        strong = 'Valid#Pass123'
+        issue_temporary_password(user)
+        user.set_password(strong)
+        user.save()
+        self.client.force_authenticate(user)
+        response = self.client.post('/api/accounts/change-password/', {
+            'current_password': strong, 'new_password': strong, 'confirm_new_password': strong})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('different', ' '.join(response.data['new_password']))
 
     def test_unthrottled_token_endpoint_is_gone(self):
         _, user = make_org_account()

@@ -627,14 +627,14 @@ class SetCitizenPasswordView(APIView):
             login_email.apply_login_email(user, email)
             user.is_active = True
             generated_password = issue_temporary_password(user)
-        email_sent, _reason = send_account_ready_email(user)
+        email_sent, _reason = send_account_ready_email(user, generated_password)
 
         return Response({
             'user': UserSerializer(user).data,
             'email': email,
             'email_sent': email_sent,
             'generated_password': generated_password,
-            'detail': 'Account is now active. Read the password aloud to the person and relay it in person.',
+            'detail': 'Account is now active. The password was also emailed to the person; read it aloud to them as well.',
         })
 
 
@@ -665,7 +665,6 @@ class RegenerateCitizenPasswordView(APIView):
         except login_email.LoginEmailError as exc:
             return Response({'email': [str(exc)]}, status=status.HTTP_400_BAD_REQUEST)
 
-        email_changed = email != login_email.normalize(user.email)
         with transaction.atomic():
             login_email.apply_login_email(user, email)
             generated_password = issue_temporary_password(user)
@@ -676,14 +675,14 @@ class RegenerateCitizenPasswordView(APIView):
         except Exception:
             logger.exception('Token blacklist failed after password regeneration (non-fatal): user_id=%s', user.pk)
 
-        email_sent = send_account_ready_email(user)[0] if email_changed else None
+        email_sent = send_account_ready_email(user, generated_password)[0]
 
         return Response({
             'user': UserSerializer(user).data,
             'email': email,
             'email_sent': email_sent,
             'generated_password': generated_password,
-            'detail': 'Password regenerated. Read it aloud to the person and relay it in person.',
+            'detail': 'Password regenerated. It was also emailed to the person; read it aloud to them as well.',
         })
 
 
