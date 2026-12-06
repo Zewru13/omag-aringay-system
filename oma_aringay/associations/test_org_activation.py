@@ -86,7 +86,7 @@ class OrgActivationTests(APITestCase):
             message = mail.outbox[0]
             self.assertEqual(message.to, [body['email_address']])
             self.assertNotIn('http', message.body)
-            password = re.search(r'Temporary password: (\S+)', message.body).group(1)
+            password = re.search(r'Pansamantalang password: (\S+)', message.body).group(1)
             self.assertRegex(password, FORMAT)
             self.assertIn(f"Email: {body['email_address']}", message.body)
             activation = response.data['activation']

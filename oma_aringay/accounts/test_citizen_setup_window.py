@@ -13,7 +13,7 @@ from rest_framework.test import APITestCase
 
 from accounts.models import User
 from accounts.test_email_login_reset import MAIL, NEW, OLD, make_citizen, make_staff
-from accounts.utils import accountless_or_unactivated_ids, issue_temporary_password
+from accounts.utils import _tagalog_date, accountless_or_unactivated_ids, issue_temporary_password
 
 LOGIN = '/api/accounts/login/'
 USERS = '/api/accounts/users/'
@@ -134,9 +134,8 @@ class SetupWindowTests(APITestCase):
         self.client.force_authenticate(make_staff('admin@x.test'))
         self.client.post(f'{USERS}{user.id}/set-citizen-password/', {'email': 'ana@x.test'}, format='json')
         user.refresh_from_db()
-        deadline = timezone.localtime(user.temp_password_expires_at).strftime('%B %d, %Y')
-        self.assertIn(deadline, mail.outbox[0].body)
-        self.assertRegex(mail.outbox[0].body, re.compile('set your own password', re.I))
+        self.assertIn(_tagalog_date(user.temp_password_expires_at), mail.outbox[0].body)   # the email is in Tagalog
+        self.assertRegex(mail.outbox[0].body, re.compile('itakda ang sarili mong password', re.I))
 
 
 class StartWindowCommandTests(APITestCase):

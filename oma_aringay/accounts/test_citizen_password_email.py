@@ -32,8 +32,8 @@ class CitizenPasswordEmailTests(APITestCase):
         self.assertRegex(password, SIMPLE)
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].to, ['ana@x.test'])
-        self.assertIn(f'Temporary password: {password}', mail.outbox[0].body)
-        self.assertIn('Sign in with this email: ana@x.test', mail.outbox[0].body)
+        self.assertIn(f'Pansamantalang password: {password}', mail.outbox[0].body)
+        self.assertIn('Mag-sign in gamit ang email na ito: ana@x.test', mail.outbox[0].body)
         user.refresh_from_db()
         self.assertTrue(user.check_password(password))
         self.assertTrue(user.must_change_password)
@@ -44,7 +44,7 @@ class CitizenPasswordEmailTests(APITestCase):
         self.assertEqual(response.status_code, 200, response.data)
         self.assertTrue(response.data['email_sent'])
         self.assertEqual([m.to for m in mail.outbox], [['same@x.test']])
-        self.assertIn(f"Temporary password: {response.data['generated_password']}", mail.outbox[0].body)
+        self.assertIn(f"Pansamantalang password: {response.data['generated_password']}", mail.outbox[0].body)
 
     def test_an_email_that_cannot_be_sent_never_stops_the_set_up(self):
         _, user = make_citizen(active=False)
@@ -59,4 +59,4 @@ class CitizenPasswordEmailTests(APITestCase):
     def test_the_email_gives_the_deadline_to_set_their_own_password(self):
         _, user = make_citizen(active=False)
         self.post(user, 'set-citizen-password', 'ana@x.test')
-        self.assertIn('Sign in and set your own password by', mail.outbox[0].body)
+        self.assertIn('Mag-sign in at itakda ang sarili mong password bago ang', mail.outbox[0].body)

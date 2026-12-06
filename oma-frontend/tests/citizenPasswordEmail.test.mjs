@@ -16,6 +16,7 @@ ok(dialog.includes('Account is now active and the password was emailed') && dial
 const help = read('src/pages/Help/helpContent.js')
 ok(help.includes('How do I set up a login for a farmer, fisherfolk or cooperative, and what is the temporary password?'), 'Help answers how a login is set up')
 ok(help.includes('a simple word and five numbers') && help.includes('also emailed to that address'), 'and says what the password looks like and that it is emailed')
+ok(help.includes('are written in Tagalog; staff accounts get them in English'), 'Help says the citizen emails are in Tagalog')
 ok(!/Bangus#|\[#@!\$%\]/.test(help), 'no old-style password example')
 
 console.log(`citizenPasswordEmail: ${n} checks passed`)
