@@ -5,7 +5,7 @@ import PhoneInput from '../../components/UI/PhoneInput.jsx'
 import { ROLE_OPTIONS, SUFFIX_OPTIONS } from './userForm.js'
 
 // The fields of Add User and Edit User, as table-form sections.
-//   values: { role, lastName, firstName, suffix, sex, email, contact, isActive }   set(field, value)   errors: from validateUserForm
+//   values: { role, lastName, firstName, suffix, email, contact, isActive }   set(field, value)   errors: from validateUserForm
 //   mode 'edit' adds the Status row for staff; `accountType` (a text) marks a citizen account: its fixed type shows instead of
 //   the role choice, and it has no status (citizen accounts are never deactivated).
 export default function UserFormSections({ mode = 'create', values, set, errors = {}, accountType = '' }) {
@@ -52,21 +52,12 @@ export default function UserFormSections({ mode = 'create', values, set, errors 
             </FormCell>
           </FormRow>
           <FormRow>
-            <FormCell label="Suffix" wide={Boolean(accountType)}>
+            <FormCell label="Suffix" wide>
               <select className={baseInputClasses} value={values.suffix} onChange={(e) => set('suffix', e.target.value)}>
                 <option value="">None</option>
                 {SUFFIX_OPTIONS.map((suffix) => <option key={suffix} value={suffix}>{suffix}</option>)}
               </select>
             </FormCell>
-            {!accountType && (
-              <FormCell label="Sex" hint={<p className="mt-1 text-[11.5px] text-[#7A8E7A]">Picks the man's or the woman's avatar of the account.</p>}>
-                <select className={baseInputClasses} value={values.sex || ''} aria-label="Sex" onChange={(e) => set('sex', e.target.value)}>
-                  <option value="">Not set</option>
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                </select>
-              </FormCell>
-            )}
           </FormRow>
         </FormRows>
       </FormSection>

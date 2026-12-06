@@ -3551,7 +3551,7 @@ export default {
    {
     "n": 1,
     "label": "Profile header",
-    "desc": "Your avatar (the Admin or Focal Person picture, a man or a woman as set in User Management; it cannot be changed here), name, username, e-mail address and the date you joined. The tag at the top right and the chip below the name say whether you are an Admin or a Focal Person."
+    "desc": "Your avatar (the one picture of the Admin or of the Focal Person; it cannot be changed here), name, username, e-mail address and the date you joined. The tag at the top right and the chip below the name say whether you are an Admin or a Focal Person."
    },
    {
     "n": 2,

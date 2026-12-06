@@ -1,6 +1,6 @@
-"""Profile pictures are no longer uploaded: every account shows the default avatar of its kind (Admin, Focal Person, farmer,
-fisherfolk, farmers' or fisherfolk cooperative), a man's or a woman's for a person. So staff accounts carry a Sex (set in
-User Management), a farmer's or fisherfolk's own payload carries their gender, the upload addresses are gone, a cooperative's
+"""Profile pictures are no longer uploaded: every account shows the default avatar of its kind (one for the Admin, one for the Focal
+Person, a man's or a woman's for a farmer or fisherfolk by the gender on their record, a group for each cooperative). So a
+farmer's or fisherfolk's own payload carries their gender, staff accounts carry no Sex, the upload addresses are gone, a cooperative's
 logo cannot be set through its edit form, and the delete_profile_pictures command clears the pictures already stored."""
 import io
 import itertools
@@ -72,36 +72,22 @@ class RoleAvatarTests(APITestCase):
     def setUp(self):
         self.client.force_authenticate(self.admin)
 
-    # ── staff accounts: Sex, set in User Management ─────────────────────────────────────────────────────────────────────
-    def test_a_new_staff_account_starts_with_no_sex_and_can_be_given_one(self):
-        self.assertEqual(self.focal.sex, '')
+    # ── staff accounts have no Sex: one avatar for the Admin and one for the Focal Person
+    def test_a_staff_account_has_no_sex(self):
+        self.assertFalse(hasattr(self.admin, 'sex'))
+        self.assertNotIn('sex', self.client.get('/api/accounts/me/').json())
+        rows = self.client.get('/api/accounts/users/').json()
+        rows = rows.get('results', rows)
+        self.assertTrue(all('sex' not in row for row in rows))
+
+    def test_adding_or_editing_a_staff_account_ignores_a_sex(self):
         r = self.client.post('/api/accounts/users/create/', {'email': 'new-focal@x.test', 'full_name': 'Nora Focal',
                                                               'role': 'EVALUATOR', 'sex': 'Female'}, format='json')
         self.assertEqual(r.status_code, 201, r.content)
-        self.assertEqual(User.objects.get(email='new-focal@x.test').sex, 'Female')
-
-    def test_the_admin_sets_or_clears_a_staff_accounts_sex(self):
-        for value in ('Male', 'Female', ''):
-            with self.subTest(value):
-                r = self.client.patch(f'/api/accounts/users/{self.focal.id}/', {'sex': value}, format='json')
-                self.assertEqual(r.status_code, 200, r.content)
-                self.focal.refresh_from_db()
-                self.assertEqual(self.focal.sex, value)
-
-    def test_only_male_or_female_is_accepted(self):
-        r = self.client.patch(f'/api/accounts/users/{self.focal.id}/', {'sex': 'Other'}, format='json')
-        self.assertEqual(r.status_code, 400, r.content)
-        self.focal.refresh_from_db()
-        self.assertEqual(self.focal.sex, '')
-
-    def test_the_own_account_payload_and_the_user_list_say_the_sex(self):
-        User.objects.filter(pk=self.admin.pk).update(sex='Female')
-        self.admin.refresh_from_db()
-        self.client.force_authenticate(self.admin)
-        self.assertEqual(self.client.get('/api/accounts/me/').json()['sex'], 'Female')
-        rows = self.client.get('/api/accounts/users/').json()
-        rows = rows.get('results', rows)
-        self.assertEqual(next(u for u in rows if u['id'] == self.admin.id)['sex'], 'Female')
+        self.assertNotIn('sex', r.json()['user'])
+        r = self.client.patch(f'/api/accounts/users/{self.focal.id}/', {'sex': 'Female', 'contact_number': ''}, format='json')
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertNotIn('sex', r.json())
 
     def test_a_farmer_and_a_fisherfolk_see_their_own_gender(self):
         for rtype, record, gender in (('FARMER', make_farmer(gender='Female'), 'Female'), ('FISHERFOLK', make_fisherfolk(gender='Male'), 'Male')):

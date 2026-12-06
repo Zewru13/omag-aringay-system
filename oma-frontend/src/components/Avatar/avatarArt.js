@@ -1,5 +1,5 @@
 // The default avatars: every account shows the picture of its kind instead of an uploaded photo. A man's and a woman's for
-// the Admin, the Focal Person, the farmer and the fisherfolk; a mixed group for the farmers' and the fisherfolk cooperative.
+// the farmer and the fisherfolk, one each for the Admin and the Focal Person, and a mixed group for each cooperative type.
 // Drawn in the login picture's style and colours (salakot, terraces, the bangka, OMAg green). No screen and no network:
 // avatarMarkup() returns the inside of a 120 x 120 SVG as a string (RoleAvatar.jsx draws it), avatarKeyFor() says which one
 // an account gets.
@@ -21,14 +21,12 @@ ${f?'<path d="M55.4 68 Q57.8 66.6 60 67.4 Q62.2 66.6 64.6 68 Q60 72.6 55.4 68 Z"
 ${o.ear?'<circle cx="43.6" cy="64.4" r="1.3" fill="#E6CF84" stroke="#B08F4B" stroke-width="0.4"/><circle cx="76.4" cy="64.4" r="1.3" fill="#E6CF84" stroke="#B08F4B" stroke-width="0.4"/>':''}`}
 const hair={
  mShort:c=>`<path d="M43.6 58 C41.4 43 50 37.6 60.6 38 C71.6 38 79 45 76.4 58 C75 50.6 70.8 46.6 64.4 46 C58 48 51.4 47.4 46.6 51.6 Z" fill="${c}"/><path d="M50 43 C55 40.6 63 40.4 69 43" stroke="#5A4535" stroke-width="1" fill="none" opacity="0.7"/><path d="M64.4 46 C68 44.4 72 45.4 74 48" stroke="#5A4535" stroke-width="0.8" fill="none" opacity="0.6"/>`,
- fBack:c=>`<path d="M41.6 58 C39.6 42 49 36 60 36 C71 36 80.4 42 78.4 58 C79.6 71 82.8 82 88 94 C78 99 42 99 32 94 C37.2 82 40.4 71 41.6 58 Z" fill="${c}"/><path d="M38 90 C42 80 42 70 42.6 62" stroke="#4A382B" stroke-width="0.9" fill="none" opacity="0.7"/><path d="M82 90 C78 80 78 70 77.4 62" stroke="#4A382B" stroke-width="0.9" fill="none" opacity="0.7"/>`,
  fFront:c=>`<path d="M43.4 57 C42.6 44 50.6 38.6 60 38.6 C70 38.6 78 44 76.6 56 C73.6 47.6 66.4 44.6 57.4 46.4 C51.6 47.8 46.8 51.6 43.4 57 Z" fill="${c}"/><path d="M48 46 C53 41.6 62 40.6 70 43.4" stroke="#5A4535" stroke-width="1" fill="none" opacity="0.7"/>`,
  braid:c=>`<g fill="${c}" stroke="#4A382B" stroke-width="0.6">${[0,1,2,3,4].map(i=>`<ellipse cx="${41-i*0.6}" cy="${74+i*6}" rx="${4.2-i*0.3}" ry="3.6"/>`).join('')}</g><path d="M38.4 102 l-1.6 5 M38.4 102 l1 5 M38.4 102 l-0.2 5.4" stroke="${c}" stroke-width="1.2" stroke-linecap="round"/><circle cx="38.4" cy="101" r="1.6" fill="#C0503A"/>`,
  pony:c=>`<path d="M73 50 C86 51 91 64 85 80 C84 70 80 62 72 58 Z" fill="${c}" stroke="#4A382B" stroke-width="0.6"/><circle cx="76" cy="52.4" r="2" fill="#2B6C46"/>`,
 };
 const bodies={
  polo:`<path d="M16 124 C18 99 36 88 60 88 C84 88 102 99 104 124 Z" fill="#1B4D2E"/><path d="M16 124 C18 99 36 88 46 88.8 C40 97 37 110 38 124 Z" fill="#163F26"/><path d="M60 89 L60 108" stroke="#2B6C46" stroke-width="1"/><circle cx="60" cy="96" r="1" fill="#F4F1E8"/><circle cx="60" cy="102" r="1" fill="#F4F1E8"/><path d="M47 88 L58 99 L60 89 Z M73 88 L62 99 L60 89 Z" fill="#F4F1E8"/><path d="M85 108 l6 -2 l1 6 l-6 2 Z" fill="#2B6C46" stroke="#E6CF84" stroke-width="0.4"/>`,
- blazer:`<path d="M16 124 C18 99 36 88 60 88 C84 88 102 99 104 124 Z" fill="#1B4D2E"/><path d="M52 88 L60 104 L68 88 Z" fill="#F4F1E8"/><path d="M52 88 C54 94 57 99 60 104 L56 124 L44 124 L46 98 Z M68 88 C66 94 63 99 60 104 L64 124 L76 124 L74 98 Z" fill="#163F26"/><path d="M49 92 L54 101 L48 103 Z M71 92 L66 101 L72 103 Z" fill="#2B6C46"/><circle cx="60" cy="96" r="1.5" fill="#E6CF84"/>`,
  lanyard:`<path d="M52 88 L58 115 M68 88 L62 115" stroke="#E6CF84" stroke-width="2.2"/><rect x="52" y="104" width="16" height="13" rx="2" fill="#FFF" stroke="#C9D6C9" stroke-width="0.6"/><rect x="52" y="104" width="16" height="4" rx="1.5" fill="#2B6C46"/><rect x="54.5" y="109.5" width="5" height="5" rx="1" fill="#C9D6C9"/><path d="M61 110.6 H66 M61 113.4 H65" stroke="#9BB0A0" stroke-width="0.9"/>`,
  vest:`<path d="M16 124 C18 99 36 88 60 88 C84 88 102 99 104 124 Z" fill="#F4F1E8"/><path d="M50 88 L60 96 L70 88 L66 87 L60 92 L54 87 Z" fill="#E3DDCB"/><path d="M20 124 C22 100 34 91 49 89 L54 124 Z M100 124 C98 100 86 91 71 89 L66 124 Z" fill="#B79B6B"/><path d="M20 124 C22 100 34 91 49 89 L44 96 C38 104 36 114 36 124 Z" fill="#A2865A"/><rect x="29" y="104" width="11" height="9" rx="1.5" fill="#A2865A" stroke="#8C734B" stroke-width="0.5"/><rect x="80" y="104" width="11" height="9" rx="1.5" fill="#A2865A" stroke="#8C734B" stroke-width="0.5"/><path d="M29 106.6 H40 M80 106.6 H91" stroke="#8C734B" stroke-width="0.5"/>`,
  clip:`<g transform="rotate(-8 74 104)"><rect x="62" y="92" width="26" height="31" rx="2.5" fill="#8C6A3F"/><rect x="65" y="96" width="20" height="25" rx="1" fill="#FFF"/><rect x="70" y="90" width="10" height="5" rx="1.5" fill="#C9D3D8" stroke="#8E9EA6" stroke-width="0.5"/><path d="M67.5 101 l1.6 1.8 l3 -3.4 M67.5 107 l1.6 1.8 l3 -3.4 M67.5 113 l1.6 1.8 l3 -3.4" stroke="#2B6C46" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M74 101.6 H82 M74 107.6 H82 M74 113.6 H80" stroke="#B5C2B8" stroke-width="1.2"/></g><path d="M86 94 L94 86" stroke="#2E6FA3" stroke-width="2" stroke-linecap="round"/>`,
@@ -60,10 +58,8 @@ const cap=`<path d="M42 55 C42 41 50 35 60 35 C70 35 78 41 78 55 Z" fill="#2B6C4
 const bucket=`<path d="M41 53 C41 40 50 34.6 60 34.6 C70 34.6 79 40 79 53 Z" fill="#5C7A8A"/><path d="M41 53 C41 40 50 34.6 55 35 C50 40 47 46 46.4 53 Z" fill="#4A6574"/><path d="M34 53 C44 49.6 76 49.6 86 53 C80 57.6 40 57.6 34 53 Z" fill="#4A6574"/><path d="M42 47.6 C50 45.6 70 45.6 78 47.6" stroke="#7F9AA8" stroke-width="1.8" fill="none"/><path d="M40 52 C48 50 72 50 80 52" stroke="#3B5563" stroke-width="0.6" fill="none" stroke-dasharray="1.6 1.4"/>`;
 const scarf=`<path d="M41.4 57 C39.4 41 49.4 35 60 35 C70.6 35 80.6 41 78.6 57 C73 49 66 46.6 60 46.6 C54 46.6 47 49 41.4 57 Z" fill="#2E6FA3"/><g fill="#9CC4E0">${[[48,42],[56,39],[64,39],[72,42],[52,46],[68,46],[60,43]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.1"/>`).join('')}</g><path d="M77 52 C84 54 88 60 86 68 L82 66 C83 60 81 56 76 55 Z" fill="#245D8A"/><path d="M80 60 C86 62 89 68 87 74" stroke="#2E6FA3" stroke-width="3" fill="none" stroke-linecap="round"/>`;
 const AV={
- 'admin-m':[bg.admin+person({skin:'a',f:0,body:bodies.polo+bodies.lanyard,hf:hair.mShort(HAIR)}),'#1B4D2E','Admin, man'],
- 'admin-f':[bg.admin+person({skin:'d',f:1,ear:1,hb:hair.fBack(HAIR2),body:bodies.blazer+bodies.lanyard,hf:hair.fFront(HAIR2)}),'#1B4D2E','Admin, woman'],
- 'focal-m':[bg.focal+person({skin:'c',f:0,body:bodies.vest,hat:cap,front:bodies.clip+`<circle cx="62" cy="108" r="3.8" fill="${SK.c[0]}"/>`}),'#2B6C46','Focal Person, man'],
- 'focal-f':[bg.focal+person({skin:'a',f:1,ear:1,hb:hair.pony(HAIR2),body:bodies.vest,hf:hair.fFront(HAIR2),hat:cap,front:bodies.clip+`<circle cx="62" cy="108" r="3.8" fill="${SK.a[0]}"/>`}),'#2B6C46','Focal Person, woman'],
+ 'admin':[bg.admin+person({skin:'a',f:0,body:bodies.polo+bodies.lanyard,hf:hair.mShort(HAIR)}),'#1B4D2E','Admin'],
+ 'focal':[bg.focal+person({skin:'a',f:1,ear:1,hb:hair.pony(HAIR2),body:bodies.vest,hf:hair.fFront(HAIR2),hat:cap,front:bodies.clip+`<circle cx="62" cy="108" r="3.8" fill="${SK.a[0]}"/>`}),'#2B6C46','Focal Person'],
  'farmer-m':[bg.farmer+person({skin:'b',f:0,body:bodies.workM,hat:salakot(22,21,76)}),'#43833F','Farmer, man'],
  'farmer-f':[bg.farmer+person({skin:'d',f:1,ear:1,hb:hair.braid(HAIR),body:bodies.workF,hf:hair.fFront(HAIR),hat:salakot(22,21,76)}),'#43833F','Farmer, woman'],
  'fisher-m':[bg.fisher+person({skin:'c',f:0,body:bodies.fishM,hat:bucket,front:bangus+`<circle cx="35" cy="103" r="4" fill="${SK.c[0]}"/><circle cx="84" cy="97" r="4" fill="${SK.c[0]}"/>`}),'#1F6A8E','Fisherfolk, man'],
@@ -83,29 +79,29 @@ AV['coop-fish']=[`<rect width="120" height="120" fill="#D6ECF3"/><circle cx="22"
 
 // What a key is called (the image's accessible name), e.g. "Farmer, woman".
 export const AVATAR_KEYS = Object.keys(AV)
-export const avatarLabel = (key) => (AV[key] || AV['admin-m'])[2]
+export const avatarLabel = (key) => (AV[key] || AV['admin'])[2]
 
 // The inside of the avatar's SVG (viewBox 0 0 120 120). `clipId` must be unique on the page: the circle that crops the drawing.
 export function avatarMarkup(key, clipId) {
-  const [inner, ring] = AV[key] || AV['admin-m']
+  const [inner, ring] = AV[key] || AV['admin']
   return `<defs><clipPath id="${clipId}"><circle cx="60" cy="60" r="60"/></clipPath></defs><g clip-path="url(#${clipId})">${inner}</g>${frame(ring)}`
 }
 
-// Which avatar an account gets: by its kind, and for a person by Sex (a staff account's own field, a farmer's or fisherfolk's
-// gender on their record). Anything not set shows the man's.
+// Which avatar an account gets: by its kind. The Admin and the Focal Person each have one picture; a farmer and a fisherfolk get the man's or
+// the woman's by the gender on their record (anything not set shows the man's); each cooperative type has its group.
 export function avatarKeyFor({ role, linkedRecordType, sex }) {
   const g = String(sex || '').toLowerCase() === 'female' ? 'f' : 'm'
-  if (role === 'ADMIN') return `admin-${g}`
-  if (role === 'EVALUATOR') return `focal-${g}`
+  if (role === 'ADMIN') return 'admin'
+  if (role === 'EVALUATOR') return 'focal'
   if (linkedRecordType === 'FARMERS_ORG') return 'coop-farm'
   if (linkedRecordType === 'FISHERFOLK_ORG') return 'coop-fish'
   if (linkedRecordType === 'FISHERFOLK') return `fisher-${g}`
   return `farmer-${g}`
 }
 
-// The same, for the signed-in account as /accounts/me/ returns it.
+// The same, for the signed-in account as /accounts/me/ returns it (a farmer's or fisherfolk's gender is on their record).
 export const avatarKeyForUser = (user) => avatarKeyFor({
   role: user?.role,
   linkedRecordType: user?.linked_record_type,
-  sex: user?.sex || user?.linked_record?.gender,
+  sex: user?.linked_record?.gender,
 })

@@ -12,8 +12,8 @@ let n = 0
 const eq = (actual, expected, label) => { assert.deepEqual(actual, expected, `${label}: got ${JSON.stringify(actual)}, wanted ${JSON.stringify(expected)}`); n++ }
 const ok = (value, label) => { assert.ok(value, label); n++ }
 
-// ── the ten avatars
-eq(AVATAR_KEYS, ['admin-m', 'admin-f', 'focal-m', 'focal-f', 'farmer-m', 'farmer-f', 'fisher-m', 'fisher-f', 'coop-farm', 'coop-fish'], 'a man and a woman for each person, a group for each cooperative')
+// ── the eight avatars: one for the Admin and one for the Focal Person, a man and a woman for a farmer and for a fisherfolk, a group for each cooperative
+eq(AVATAR_KEYS, ['admin', 'focal', 'farmer-m', 'farmer-f', 'fisher-m', 'fisher-f', 'coop-farm', 'coop-fish'], 'one picture for each staff role')
 for (const key of AVATAR_KEYS) {
   const svg = avatarMarkup(key, `clip-${key}`)
   ok(svg.includes(`<clipPath id="clip-${key}">`) && svg.includes(`clip-path="url(#clip-${key})"`), `${key}: cropped to its own circle`)
@@ -21,19 +21,18 @@ for (const key of AVATAR_KEYS) {
   ok(avatarLabel(key).length > 3, `${key}: has a name`)
 }
 eq(avatarLabel('farmer-f'), 'Farmer, woman', 'named for screen readers')
-eq(avatarMarkup('nonsense', 'c'), avatarMarkup('admin-m', 'c'), 'an unknown key draws the default')
+eq(avatarMarkup('nonsense', 'c'), avatarMarkup('admin', 'c'), 'an unknown key draws the default')
 
 // ── which one an account gets
 const cases = [
-  [{ role: 'ADMIN', sex: 'Female' }, 'admin-f'], [{ role: 'ADMIN', sex: 'Male' }, 'admin-m'], [{ role: 'ADMIN', sex: '' }, 'admin-m'],
-  [{ role: 'EVALUATOR', sex: 'female' }, 'focal-f'], [{ role: 'EVALUATOR' }, 'focal-m'],
+  [{ role: 'ADMIN' }, 'admin'], [{ role: 'ADMIN', sex: 'Female' }, 'admin'], [{ role: 'EVALUATOR' }, 'focal'], [{ role: 'EVALUATOR', sex: 'Male' }, 'focal'],
   [{ role: 'CITIZEN', linkedRecordType: 'FARMER', sex: 'Female' }, 'farmer-f'], [{ role: 'CITIZEN', linkedRecordType: 'FARMER', sex: 'Male' }, 'farmer-m'],
   [{ role: 'CITIZEN', linkedRecordType: 'FISHERFOLK', sex: 'Female' }, 'fisher-f'], [{ role: 'CITIZEN', linkedRecordType: 'FISHERFOLK' }, 'fisher-m'],
   [{ role: 'CITIZEN', linkedRecordType: 'FARMERS_ORG' }, 'coop-farm'], [{ role: 'CITIZEN', linkedRecordType: 'FISHERFOLK_ORG' }, 'coop-fish'],
   [{ linkedRecordType: 'FARMER', sex: 'Female' }, 'farmer-f'], [{ linkedRecordType: 'FISHERFOLK', sex: 'Male' }, 'fisher-m'],
 ]
 for (const [input, key] of cases) eq(avatarKeyFor(input), key, JSON.stringify(input))
-eq(avatarKeyForUser({ role: 'ADMIN', sex: 'Female' }), 'admin-f', 'a staff account: its own Sex')
+eq(avatarKeyForUser({ role: 'EVALUATOR' }), 'focal', 'a staff account: the one picture of its role')
 eq(avatarKeyForUser({ role: 'CITIZEN', linked_record_type: 'FARMER', linked_record: { gender: 'Female' } }), 'farmer-f', 'a farmer: the gender on the record')
 eq(avatarKeyForUser({ role: 'CITIZEN', linked_record_type: 'FISHERFOLK_ORG', linked_record: {} }), 'coop-fish', 'a cooperative')
 eq(avatarKeyForUser(null), 'farmer-m', 'nobody yet: a default, never an error')
@@ -58,10 +57,9 @@ ok(src.farmer.includes("linkedRecordType: 'FARMER', sex: farmer.gender"), 'a far
 ok(src.fisher.includes("linkedRecordType: 'FISHERFOLK', sex: fisherfolk.gender"), 'a fisherfolk\'s profile, by the fisherfolk\'s gender')
 ok(src.org.includes('"coop-fish" : "coop-farm"'), 'a cooperative\'s profile')
 
-// ── User Management: the Sex of a staff account
+// ── User Management: no Sex for a staff account (one picture per role)
 const form = read('src/pages/Users/UserFormSections.jsx')
-ok(form.includes('label="Sex"') && form.includes('value="Female"') && form.includes('value="Male"') && form.includes('{!accountType && ('), 'staff forms ask the Sex; citizen accounts do not (theirs is on the record)')
-ok(read('src/pages/Users/CreateUserModal.jsx').includes('        sex,\n'), 'Add User sends it')
-ok(read('src/pages/Users/EditUserModal.jsx').includes('{ role, is_active: isActive, sex }'), 'Edit User sends it for staff only')
+ok(!/label="Sex"|aria-label="Sex"/.test(form), 'staff forms do not ask the Sex')
+ok(!/sex/.test(read('src/pages/Users/CreateUserModal.jsx')) && !/sex/.test(read('src/pages/Users/EditUserModal.jsx')), 'Add User and Edit User do not send it')
 
 console.log(`roleAvatars: ${n} checks passed`)

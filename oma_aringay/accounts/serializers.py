@@ -23,7 +23,7 @@ class UserListSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             'id', 'email', 'username', 'full_name', 'suffix', 'contact_number', 'role',
-            'is_active', 'must_change_password', 'is_email_verified', 'date_joined', 'linked_record_type', 'sex',
+            'is_active', 'must_change_password', 'is_email_verified', 'date_joined', 'linked_record_type',
         ]
 
 
@@ -54,7 +54,7 @@ class UserSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'email', 'username', 'full_name', 'suffix', 'contact_number', 'role',
             'is_active', 'must_change_password', 'is_email_verified', 'date_joined',
-            'linked_record_type', 'linked_record', 'other_linked_records', 'sex',
+            'linked_record_type', 'linked_record', 'other_linked_records',
         ]
 
     def get_other_linked_records(self, obj):
@@ -173,7 +173,6 @@ class UserCreateSerializer(serializers.ModelSerializer):
             'contact_number',
             'role',
             'is_active',
-            'sex',
         ]
         read_only_fields = ['id']
 
@@ -202,7 +201,7 @@ class UserCreateSerializer(serializers.ModelSerializer):
 class UserUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ['email', 'full_name', 'suffix', 'contact_number', 'role', 'is_active', 'sex']
+        fields = ['email', 'full_name', 'suffix', 'contact_number', 'role', 'is_active']
         extra_kwargs = {
             'email': {'required': False},
             'full_name': {'required': False},

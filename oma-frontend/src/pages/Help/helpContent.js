@@ -249,7 +249,7 @@ export const SECTIONS = [
       },
       {
         q: 'Why can I not upload a profile photo?',
-        a: 'Photos are no longer uploaded. Every account shows the picture of its kind: Admin, Focal Person, farmer, fisherfolk, or a farmers or fisherfolk cooperative. A farmer or fisherfolk gets the man or the woman picture from the Sex on their record. For an Admin or Focal Person account, the Admin sets the Sex in User Management (Edit User); until it is set, the man picture is shown.',
+        a: 'Photos are no longer uploaded. Every account shows the picture of its kind: Admin, Focal Person, farmer, fisherfolk, or a farmers or fisherfolk cooperative. A farmer or fisherfolk gets the man or the woman picture from the Sex on their record. The Admin and the Focal Person each have one picture, the same for everyone with that role.',
       },
       {
         q: 'What can a Focal Person do compared with an Admin?',
