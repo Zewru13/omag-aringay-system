@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, X } from 'lucide-react'
 import FormField, { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { FormCell } from '../../components/UI/FormTable.jsx'
-import { agencyChipSummary, agencyChoices, choicesWith, isTrainingType, typeFieldFor } from './assistanceFieldHelpers.js'
+import { OTHER_ITEM, agencyChipSummary, agencyChoices, choicesWith, isTrainingType, typeFieldFor } from './assistanceFieldHelpers.js'
 import useAssistanceAgencies from './useAssistanceAgencies.js'
 import useAssistanceChoices from './useAssistanceChoices.js'
 
@@ -105,15 +105,22 @@ export function SourceAgencyMultiSelect({ value, onChange, other = null }) {
 // A dropdown fed by one of the managed lists. The record's own value stays selectable even when it is no longer in the list; an empty
 // list says where an Admin adds to it.
 // `cell` draws it as a cell of a table form (a FormCell: label + box) instead of a stand-alone FormField.
-export function ListSelect({ label, value, onChange, options, where, pillLabel = false, required = false, cell = false }) {
-  const names = choicesWith(options, value)
+// `other` ({ text, onText }) adds an "Other" choice at the end: choosing it (value OTHER_ITEM) opens a box to type the name, which the
+// distribution form adds to the list when it is saved.
+export function ListSelect({ label, value, onChange, options, where, pillLabel = false, required = false, cell = false, other = null }) {
+  const names = choicesWith(options, value === OTHER_ITEM ? '' : value)
   const body = (
     <>
       <select className={baseInputClasses} aria-label={label} value={value || ''} onChange={(e) => onChange(e.target.value)}>
         <option value="">{`Select ${label.toLowerCase().replace(/^type of /, '')}…`}</option>
         {names.map((name) => <option key={name} value={name}>{name}</option>)}
+        {other && <option value={OTHER_ITEM}>Other (type it)</option>}
       </select>
-      {names.length === 0 && options && <p className="mt-1 text-[11px] text-[#7A8E7A]">The list is empty. An Admin adds to it in {where}.</p>}
+      {value === OTHER_ITEM && other && (
+        <input type="text" className={`${baseInputClasses} mt-2`} value={other.text} maxLength={150} placeholder={`Type the ${label.toLowerCase()}`}
+          aria-label={`${label}: other`} onChange={(e) => other.onText(e.target.value)} />
+      )}
+      {names.length === 0 && options && !other && <p className="mt-1 text-[11px] text-[#7A8E7A]">The list is empty. An Admin adds to it in {where}.</p>}
     </>
   )
   if (cell) return <FormCell label={label} required={required}>{body}</FormCell>
@@ -123,7 +130,8 @@ export function ListSelect({ label, value, onChange, options, where, pillLabel =
 // Renders exactly the field(s) matching the current assistance_type: Duration of Training for Training, and the one dropdown the type
 // asks for (see TYPE_FIELDS: the crops for Seeds, the fertilizer inputs, the equipment types; for fisheries the feed types, fishing gear,
 // species and equipment types), filled from the lists managed in Crop Settings / Fisheries Settings.
-export function TypeConditionalFields({ assistanceType, form, set, allowSeedFertilizer = true, pillLabel = false, cell = false }) {
+// `allowOther` (the distribution forms) ends the dropdown with Other, typed in form.item_other.
+export function TypeConditionalFields({ assistanceType, form, set, allowSeedFertilizer = true, pillLabel = false, cell = false, allowOther = false }) {
   const domain = allowSeedFertilizer ? 'crop' : 'fisheries'
   const choices = useAssistanceChoices(domain)
   const field = typeFieldFor(domain, assistanceType)
@@ -139,7 +147,8 @@ export function TypeConditionalFields({ assistanceType, form, set, allowSeedFert
           : <FormField label="Duration of Training (days)" required pillLabel={pillLabel}>{input}</FormField>
       })()}
       {field && (
-        <ListSelect label={field.label} value={form[field.key]} onChange={(v) => set(field.key, v)} options={choices?.[field.choices]} where={field.where} pillLabel={pillLabel} cell={cell} />
+        <ListSelect label={field.label} value={form[field.key]} onChange={(v) => set(field.key, v)} options={choices?.[field.choices]} where={field.where} pillLabel={pillLabel} cell={cell}
+          other={allowOther ? { text: form.item_other || '', onText: (t) => set('item_other', t) } : null} />
       )}
     </>
   )

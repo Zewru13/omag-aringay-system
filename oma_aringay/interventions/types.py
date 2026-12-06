@@ -8,6 +8,25 @@ BUILT_IN = {
 DOMAINS = tuple(BUILT_IN)
 
 
+# The assistance types that ask for a type of item, per domain: the record field it fills and the Assistance Settings list (AssistanceOption.kind)
+# the choices come from. A name typed under "Other" in the distribution form is added to that list when the distribution is saved.
+ITEM_FIELDS = {
+    'crop': {
+        'Seeds': ('seed_type', 'seed'),
+        'Fertilizer': ('fertilizer_type', 'fertilizer'),
+        'Equipment': ('equipment_type', 'equipment'),
+        'Training': ('training_type', 'training'),
+    },
+    'fisheries': {
+        'Equipment': ('equipment_type', 'equipment'),
+        'Feed': ('item_type', 'feed'),
+        'Fishing Gear': ('item_type', 'gear'),
+        'Fingerlings/Seeds': ('item_type', 'fingerling'),
+        'Training': ('training_type', 'training'),
+    },
+}
+
+
 def domain_of(record_model):
     """'crop' for the farmers' assistance records, 'fisheries' for the fisherfolk's."""
     return 'crop' if record_model is BeneficiaryRecord else 'fisheries'

@@ -36,6 +36,7 @@ export const EMPTY_TYPE_CONDITIONAL_FIELDS = {
   seed_type: '',
   fertilizer_type: '',
   item_type: '',   // fisheries: the feed, fishing gear or fingerlings given
+  item_other: '',  // the type of item typed by hand when the dropdown says Other (see OTHER_ITEM)
 }
 
 // Which dropdown an assistance type asks for, per domain: the record field it fills (`key`), the list the choices come from (`choices`,
@@ -63,6 +64,18 @@ export const ASSISTANCE_UNITS = ['kg', 'sack', 'bag', 'piece', 'bundle', 'box', 
 export const unitsForType = (byType, type, current = '') => choicesWith(byType?.[type] || ASSISTANCE_UNITS, current)
 
 export const typeFieldFor = (domain, assistanceType) => TYPE_FIELDS[domain]?.[assistanceType] || null
+
+// The distribution form's dropdown of items (type of equipment, seed, fertilizer, training, feed, fishing gear, fingerlings) ends with Other: this
+// value is chosen, and the name is typed in `item_other`. It is sent as the typed name, and added to the list when the distribution is saved.
+export const OTHER_ITEM = '__other__'
+export const itemKeyFor = (assistanceType) => TYPE_FIELDS.crop[assistanceType]?.key || TYPE_FIELDS.fisheries[assistanceType]?.key || ''
+// The type of item the form asks for: the one picked, or the one typed under Other ('' when none).
+export function itemValue(form, key) {
+  return form[key] === OTHER_ITEM ? String(form.item_other || '').trim() : String(form[key] || '').trim()
+}
+// 'Type of Equipment' ... for the sentence that asks for a type of item typed under Other ('' when the type asks for none).
+export const itemLabelFor = (assistanceType) => (TYPE_FIELDS.crop[assistanceType] || TYPE_FIELDS.fisheries[assistanceType])?.label || ''
+export const MAX_TYPE_NAME = 30   // an assistance record's type column holds 30 characters
 
 // The choices of a dropdown with the record's own value kept in (a value no longer in the list must stay selectable on an old record).
 export function choicesWith(list, current) {
@@ -134,11 +147,11 @@ export function buildTypeConditionalPayload(assistanceType, form, { allowSeedFer
   const item = !allowSeedFertilizer && typeFieldFor('fisheries', assistanceType)?.key === 'item_type'
   return {
     training_duration_days: training && form.training_duration_days ? Number(form.training_duration_days) : null,
-    training_type: training ? (form.training_type || '').trim() : '',
-    equipment_type: equipment ? (form.equipment_type || '').trim() : '',
-    seed_type: seeds ? (form.seed_type || '').trim() : '',
-    fertilizer_type: fertilizer ? (form.fertilizer_type || '').trim() : '',
-    item_type: item ? (form.item_type || '').trim() : '',
+    training_type: training ? itemValue(form, 'training_type') : '',
+    equipment_type: equipment ? itemValue(form, 'equipment_type') : '',
+    seed_type: seeds ? itemValue(form, 'seed_type') : '',
+    fertilizer_type: fertilizer ? itemValue(form, 'fertilizer_type') : '',
+    item_type: item ? itemValue(form, 'item_type') : '',
   }
 }
 

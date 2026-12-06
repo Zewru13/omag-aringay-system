@@ -2,7 +2,8 @@
 // blank form, what is wrong with it, what is sent, how the review and the outcome are counted, and the records the printable report is
 // built from. No screen and no network, so it can be tested on its own.
 import {
-  EMPTY_TYPE_CONDITIONAL_FIELDS, assistanceDateProblem, buildTypeConditionalPayload, isCashType, isTrainingType, quantityWithUnit, validateTrainingDuration,
+  EMPTY_TYPE_CONDITIONAL_FIELDS, MAX_TYPE_NAME, OTHER_ITEM, assistanceDateProblem, buildTypeConditionalPayload, isCashType, isTrainingType, itemKeyFor, itemLabelFor,
+  quantityWithUnit, validateTrainingDuration,
 } from './assistanceFieldHelpers.js'
 
 export const MAX_RECIPIENTS = 300
@@ -26,6 +27,7 @@ export const makeAssistanceForm = (today) => ({
 // Changing the assistance type clears what belonged to the old one, so nothing stale is ever sent for the new one.
 export const withAssistanceType = (form, type) => ({
   ...form, assistance_type: type, quantity_amount: '', quantity_unit: '', cash_amount: '', training_duration_days: '', training_type: '', equipment_type: '', seed_type: '', fertilizer_type: '',
+  item_type: '', item_other: '',
 })
 
 // The "Others" source agency of a form: a tick, and the agency typed for it. Every form that chooses a source agency has these two fields
@@ -56,6 +58,7 @@ export function quantityText(form) {
 export function assistanceFormProblem(form, { today }) {
   if (!form.assistance_type) return 'Choose the assistance type.'
   if (form.assistance_type === 'Other' && !(form.assistance_type_other || '').trim()) return 'Say what the assistance type is.'
+  if (form.assistance_type === 'Other' && typeName(form).length > MAX_TYPE_NAME) return `The assistance type can be at most ${MAX_TYPE_NAME} characters.`
   // The source agency (one chosen, or "Others" typed out), the quantity per recipient (an amount for cash, days for training) and the date
   // are all required.
   if (otherAgencyProblem(form)) return otherAgencyProblem(form)
@@ -73,6 +76,8 @@ export function assistanceFormProblem(form, { today }) {
   }
   const durationProblem = validateTrainingDuration(form.assistance_type, form)
   if (durationProblem) return durationProblem
+  const itemKey = itemKeyFor(form.assistance_type)
+  if (itemKey && form[itemKey] === OTHER_ITEM && !(form.item_other || '').trim()) return `Type the ${itemLabelFor(form.assistance_type).toLowerCase()}, or choose one from the list.`
   return isTrainingType(form.assistance_type) && !String(form.training_type || '').trim() ? 'Choose the type of training.' : ''
 }
 
@@ -127,12 +132,16 @@ export function reviewTotalsAll(previewsByLine, selectedByLine) {
 // How many records every assistance of the distribution created (`outcomesByLine`: what outcomeTotals takes, for each assistance).
 export const outcomeCreated = (outcomesByLine) => outcomesByLine.reduce((sum, outcomes) => sum + outcomeTotals(outcomes).created, 0)
 
+// A type typed under Other is a new type of assistance: the server accepts it, and adds it to Assistance Settings once the distribution is saved.
+const newTypeFlag = (form) => (form.assistance_type === 'Other' ? { new_assistance_type: true } : {})
+
 const scheduleOf = (form) => ({ distribution_time: form.distribution_time, distribution_place: String(form.distribution_place || '').trim() })
 
 // The body of an organization's request (POST .../distribute-assistance/). `dryRun` previews; `memberIds` chooses the real one's recipients.
 export function organizationRequest(form, { dryRun = false, memberIds = null, allowSeedFertilizer = true } = {}) {
   return {
     assistance_type: typeName(form),
+    ...newTypeFlag(form),
     source_agencies: sourceAgencies(form),
     date_given: form.date_given,
     ...scheduleOf(form),
@@ -149,6 +158,7 @@ export function organizationRequest(form, { dryRun = false, memberIds = null, al
 export function peopleRequest(form, { idsKey, ids, descriptionKey = 'remarks', dryRun = false, allowSeedFertilizer = true, confirmDuplicate = false }) {
   return {
     assistance_type: typeName(form),
+    ...newTypeFlag(form),
     source_agencies: sourceAgencies(form),
     date_given: form.date_given,
     ...scheduleOf(form),

@@ -27,6 +27,7 @@ from core.validators import normalize_contact_number
 from fisheries.models import Fisherfolk
 from interventions.lifecycle import notify_assistance_recorded
 from interventions.models import BeneficiaryRecord, FisherfolkBeneficiaryRecord
+from interventions.new_choices import remember_new_choices
 from interventions.serializers import OrganizationDistributionRequestSerializer
 
 from .equipment_views import EquipmentRemoveGuard
@@ -1167,6 +1168,8 @@ class FarmersOrganizationDistributeAssistanceView(APIView):
             BeneficiaryRecord, 'farmer', organization, members, data, request.user,
             commit=not dry_run, batch=batch,
         )
+        if not dry_run and any(r['status'] == 'created' for r in results):   # names typed under Other join the Assistance Settings lists
+            remember_new_choices('crop', request.user, data)
         return Response({
             'organization_id': organization.id,
             'organization_name': organization.name,
@@ -1203,6 +1206,8 @@ class FisherfolkOrganizationDistributeAssistanceView(APIView):
             FisherfolkBeneficiaryRecord, 'fisherfolk', organization, members, data, request.user,
             commit=not dry_run, batch=batch,
         )
+        if not dry_run and any(r['status'] == 'created' for r in results):   # names typed under Other join the Assistance Settings lists
+            remember_new_choices('fisheries', request.user, data)
         return Response({
             'organization_id': organization.id,
             'organization_name': organization.name,

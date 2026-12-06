@@ -28,6 +28,7 @@ from .models import (
     FisherfolkBeneficiaryConfirmationRequest,
     FisherfolkBeneficiaryRecord,
 )
+from .new_choices import remember_new_choices
 from .recent import confirmed_repeat, recent_assistance_warning
 from .distributions import build_distributions, filter_records, group_id, record_item, remove_records
 from .type_units import STARTING_UNITS, UNITS, in_catalog_order
@@ -386,6 +387,7 @@ class BulkIndividualAssistanceView(APIView):
     serializer_class = BeneficiaryRecordCreateSerializer
     person_field = 'farmer'
     ids_key = 'farmer_ids'
+    type_domain = 'crop'
     MAX_PEOPLE = 500
 
     def _allowed(self, user):
@@ -456,6 +458,8 @@ class BulkIndividualAssistanceView(APIView):
                 continue
             notify_assistance_recorded(record, user)
             results.append({**row, 'status': 'created', 'record_id': record.id})
+        if any(r['status'] == 'created' for r in results):   # the names typed under Other join the Assistance Settings lists once something is saved
+            remember_new_choices(self.type_domain, user, shared)
         return Response({'distribution': str(batch), 'results': results})
 
     def _is_member(self, user, person):
@@ -470,6 +474,7 @@ class FisherfolkBulkIndividualAssistanceView(BulkIndividualAssistanceView):
     serializer_class = FisherfolkBeneficiaryRecordCreateSerializer
     person_field = 'fisherfolk'
     ids_key = 'fisherfolk_ids'
+    type_domain = 'fisheries'
 
 
 class AssistanceRemovalView(APIView):
