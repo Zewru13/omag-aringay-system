@@ -434,6 +434,24 @@ def send_password_changed_email(user):
     return _send('OMAg Aringay: your password was changed', message, user.email)
 
 
+def send_account_activated_email(user, sign_in_link, reactivated=False):
+    """Tell a staff member their account is now active: an Admin reactivated it (`reactivated`), or the email address of a new account was
+    just verified. Never carries a password. Returns (success, reason) - see _send()."""
+    if reactivated:
+        what = 'An administrator has reactivated your account, so you can sign in again.'
+    else:
+        what = 'Your email address is verified, so your account is now active.'
+    message = (
+        f'Hello {user.full_name or user.email},\n\n'
+        f'{what}\n\n'
+        f'Sign in with this email: {user.email}\n'
+        f'Sign in here: {sign_in_link}\n\n'
+        f'If you forgot your password, choose "Forgot password?" on the sign-in page.\n\n'
+        f'If you did not expect this, please contact the Office of the Municipal Agriculturist, Aringay, La Union.\n'
+    )
+    return _send('OMAg Aringay: your account has been activated', message, user.email)
+
+
 def send_account_ready_email(user, plain_password):
     """Tell a citizen, in Tagalog, which address they sign in with and what their temporary password is (staff also read it to
     them in person). Returns (success, reason) - see _send()."""
