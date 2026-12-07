@@ -1,13 +1,16 @@
 """Addresses that name one record ("farmers/<id>/", "farmers/parcels/<parcel_id>/crops/"): a Focal Person gets "not found" for a record outside their
 barangays, for every method (open, print, change, delete).
 
-One table, checked in one place (every API view, after sign-in and permission checks: core.apps wraps APIView.initial), so that no such address
-can be forgotten view by view. Lists, totals, new records and imports have no id in the address: each of those views applies
-core.barangay_scope itself. The tests fail when a SCOPED address with an id is in neither table here."""
-from django.apps import apps
-from rest_framework.exceptions import NotFound
+Two tables, checked in one place (every API view, after sign-in and permission checks: core.apps wraps APIView.initial), so that no such address
+can be forgotten view by view: GATES for ids in the address, and BODIES for records or barangays a change names in what it sends (refused as outside).
+Lists, totals and file imports have no such field: each of those views applies core.barangay_scope itself. The tests fail when a SCOPED address
+with an id is in neither GATES nor HANDLED_IN_VIEW."""
+import json
 
-from .barangay_scope import limit_of, scoped
+from django.apps import apps
+from rest_framework.exceptions import NotFound, PermissionDenied
+
+from .barangay_scope import OUTSIDE_MESSAGE, limit_of, scoped
 
 CITIZEN_ACCOUNT = 'citizen-account'   # a farmer / fisherfolk / cooperative sign-in account, by the barangay of the record it is for
 
@@ -58,6 +61,26 @@ GATES = {
     'fisheries/ponds/<int:pk>/': {'pk': 'fisheries.Pond'},
     'fisheries/ponds/<int:pk>/pcic-form/': {'pk': 'fisheries.Pond'},
 
+    'production/<int:id>/': {'id': 'production.HarvestRecord'},
+    'production/forced-harvest/<int:pk>/': {'pk': 'production.HarvestRecord'},
+    'production/barangay-crop-summary/<int:pk>/': {'pk': 'production.BarangayCropSummary'},
+    'production/barangay-crop-summary/<int:pk>/link-records/': {'pk': 'production.BarangayCropSummary'},
+    'production/damage-reports/<int:pk>/': {'pk': 'production.DamageReport'},
+    'production/planting/<int:pk>/': {'pk': 'production.PlantingRecord'},
+    'production/remarks/<int:pk>/': {'pk': 'production.CropRemark'},
+    'production/disaster-logs/<int:pk>/': {'pk': 'production.CropDisasterReport'},
+    'production/disaster-logs/<int:pk>/pdf/': {'pk': 'production.CropDisasterReport'},
+    'production/disasters/<int:pk>/resolve/': {'pk': 'production.CropDisasterReport'},
+    'production/monitoring/<int:pk>/': {'pk': 'production.CropMonitoringRecord'},
+    'production/monitoring/<int:pk>/pcic-form/': {'pk': 'production.CropMonitoringRecord'},
+    **{f'production/monitoring/<int:monitoring_id>/{tail}/': {'monitoring_id': 'production.CropMonitoringRecord'}
+       for tail in ('disasters', 'inputs', 'labor', 'logs', 'pest-disease', 'remarks', 'suggestions')},
+    'production/monitoring/inputs/<int:pk>/': {'pk': 'production.FarmInputLog'},
+    'production/monitoring/labor/<int:pk>/': {'pk': 'production.LaborOperationLog'},
+    'production/monitoring/logs/<int:id>/detail/': {'id': 'production.CropActivityLog'},
+    'production/monitoring/logs/<int:pk>/': {'pk': 'production.CropActivityLog'},
+    'production/monitoring/pest-disease/<int:pk>/': {'pk': 'production.PestDiseaseReport'},
+
     **_organization_addresses('farmers', _FARM_ORG, 'associations.FarmersOrganizationMember', 'associations.OrganizationOfficer',
                               'associations.FarmersOrganizationEquipment', 'associations.FarmersOrganizationEquipmentLoan'),
     **_organization_addresses('fisherfolk', _FISH_ORG, 'associations.FisherfolkOrganizationMember', 'associations.FisherfolkOrganizationOfficer',
@@ -71,6 +94,77 @@ HANDLED_IN_VIEW = {
     'imports/batches/<uuid:batch_id>/undo/',
     'staff/change-requests/<int:pk>/<str:action>/',
 }
+
+
+BARANGAY = 'barangay'   # the field holds a barangay name
+
+_CROP_FIELDS = {'farmer': 'farmers.Farmer', 'farm_parcel': 'farmers.FarmParcel', 'farmers_organization': _FARM_ORG}
+_HARVEST_FIELDS = {'monitoring_record': 'production.CropMonitoringRecord', 'farm_parcel': 'farmers.FarmParcel'}
+_SUMMARY_FIELDS = {'barangay': BARANGAY, 'causal_damage_report': 'production.DamageReport'}
+
+# route -> {field of the request body: the kind of record it names}. "a[].b" is b of every entry of the list a; "[].b" when the body is the list.
+BODIES = {
+    'production/monitoring/': _CROP_FIELDS,
+    'production/monitoring/<int:pk>/': _CROP_FIELDS,
+    'production/monitoring/bulk/': {f'[].{name}': kind for name, kind in _CROP_FIELDS.items()},
+    'production/create/': _HARVEST_FIELDS,
+    'production/<int:id>/': _HARVEST_FIELDS,
+    'production/disasters/multi/': {'crops[].monitoring_record': 'production.CropMonitoringRecord'},
+    'production/forced-harvest/': {'crops[].monitoring_record': 'production.CropMonitoringRecord'},
+    'production/damage-reports/': {'barangay': BARANGAY},
+    'production/damage-reports/<int:pk>/': {'barangay': BARANGAY},
+    'production/barangay-crop-summary/': _SUMMARY_FIELDS,
+    'production/barangay-crop-summary/<int:pk>/': _SUMMARY_FIELDS,
+    'production/barangay-crop-summary/<int:pk>/link-records/': {'monitoring_record_ids[]': 'production.CropMonitoringRecord'},
+    'production/planting/': {'farm_parcel': 'farmers.FarmParcel'},
+    'production/planting/<int:pk>/': {'farm_parcel': 'farmers.FarmParcel'},
+    'production/remarks/': {'monitoring_record': 'production.CropMonitoringRecord'},
+    'production/remarks/<int:pk>/': {'monitoring_record': 'production.CropMonitoringRecord'},
+}
+
+
+# route -> {query parameter: the kind of record it names}, for reads that look one record up by a parameter instead of the address
+QUERIES = {
+    'production/monitoring/check-duplicate/': {'farmer': 'farmers.Farmer'},
+}
+
+
+def _values(data, path):
+    """Every value the body holds at `path` (see BODIES). A list sent as JSON text (a form with files) is read."""
+    if path.startswith('[].'):
+        return [v for item in (data if isinstance(data, list) else []) for v in _values(item, path[3:])]
+    if '[]' in path:
+        name, rest = path.split('[]', 1)
+        items = data.get(name) if hasattr(data, 'get') else None
+        if isinstance(items, str):
+            try:
+                items = json.loads(items)
+            except ValueError:
+                return []
+        if not isinstance(items, list):
+            return []
+        return [v for item in items for v in (_values(item, rest[1:]) if rest else [item])]
+    value = data.get(path) if hasattr(data, 'get') else None
+    return [] if value in (None, '') else [value]
+
+
+def _check_body(request, route):
+    fields = BODIES.get(route)
+    if not fields or request.method not in ('POST', 'PUT', 'PATCH'):
+        return
+    user = request.user
+    for path, kind in fields.items():
+        values = _values(request.data, path)
+        if not values:
+            continue
+        if kind == BARANGAY:
+            if any(value not in limit_of(user) for value in values):
+                raise PermissionDenied(OUTSIDE_MESSAGE)
+            continue
+        ids = [int(value) for value in values if str(value).isdigit()]   # anything else is for the view's own validation
+        model = apps.get_model(kind)
+        if ids and model._default_manager.filter(pk__in=ids).exclude(pk__in=scoped(model._default_manager.filter(pk__in=ids), user).values('pk')).exists():
+            raise PermissionDenied(OUTSIDE_MESSAGE)
 
 
 def _citizen_account_visible(user, account_id):
@@ -102,6 +196,12 @@ def check(request, kwargs):
             visible = scoped(apps.get_model(kind)._default_manager.filter(pk=kwargs[argument]), user).exists()
         if not visible:
             raise NotFound()
+    for parameter, kind in QUERIES.get(route, {}).items():
+        value = request.query_params.get(parameter)
+        model = apps.get_model(kind)
+        if value and value.isdigit() and model._default_manager.filter(pk=value).exists() and not scoped(model._default_manager.filter(pk=value), user).exists():
+            raise PermissionDenied(OUTSIDE_MESSAGE)
+    _check_body(request, route)
 
 
 def install():

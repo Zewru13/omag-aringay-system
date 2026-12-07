@@ -72,3 +72,32 @@ def side(barangay, mark):
 def two_barangays():
     """(Focal Person of INSIDE, records inside, records outside)."""
     return user(f'scope-focal-{next(_N)}', 'EVALUATOR', [INSIDE]), side(INSIDE, 'Inside'), side(OUTSIDE, OUTSIDE_MARK)
+
+
+def crop_side(x, mark, barangay):
+    """The crop records of one side (`x` from side()), all dated in 2026."""
+    from production.models import (
+        BarangayCropSummary, CropActivityLog, CropDisasterReport, CropMonitoringRecord, CropRemark, CropType, DamageReport, FarmInputLog,
+        HarvestRecord, LaborOperationLog, PestDiseaseReport, PlantingRecord,
+    )
+    crop_type, _ = CropType.objects.get_or_create(name=f'{mark} Crop', defaults={'days_to_harvest': 100, 'planting_type': 'Seed'})
+    planting = CropMonitoringRecord.objects.create(
+        farmer=x['farmer'], farm_parcel=x['parcel'], crop_type=crop_type, season='Wet', year=2026, date_planted=date(2026, 5, 1),
+        area_planted_ha='1.50', farm_location_barangay=barangay, variety_used=f'{mark} Variety', status='Planted')
+    harvested = CropMonitoringRecord.objects.create(
+        farmer=x['farmer'], farm_parcel=x['parcel'], crop_type=crop_type, season='Dry', year=2026, date_planted=date(2026, 1, 5),
+        area_planted_ha='1.00', farm_location_barangay=barangay, status='Harvested')
+    disaster = CropDisasterReport.objects.create(monitoring_record=planting, disaster_type='Typhoon', date_of_occurrence=date(2026, 7, 1), area_affected_ha='0.50')
+    damage = DamageReport.objects.create(barangay=barangay, calamity_name=f'{mark} Storm', calamity_date=date(2026, 7, 1), season='Wet', year=2026)
+    return {
+        'planting': planting, 'harvested': harvested, 'disaster': disaster, 'damage': damage,
+        'harvest': HarvestRecord.objects.create(monitoring_record=harvested, farm_parcel=x['parcel'], season='Dry', year=2026, crop_name=f'{mark} Crop',
+                                                area_harvested_hectares='1.00', volume_kg='900'),
+        'log': CropActivityLog.objects.create(monitoring_record=planting, activity_type='Weeding', date_of_activity=date(2026, 6, 1), notes=f'{mark} weeding'),
+        'input': FarmInputLog.objects.create(monitoring_record=planting, input_type='Fertilizer', product_name=f'{mark} Fert', quantity='1', unit='bag', application_date=date(2026, 6, 2)),
+        'labor': LaborOperationLog.objects.create(monitoring_record=planting, activity='Weeding', date=date(2026, 6, 3)),
+        'pest': PestDiseaseReport.objects.create(monitoring_record=planting, report_date=date(2026, 6, 4), pest_disease_name=f'{mark} Bug', category='Pest', severity='Low'),
+        'planting_record': PlantingRecord.objects.create(farm_parcel=x['parcel'], season='Wet', year=2026, crop_name=f'{mark} Crop', area_planted_hectares='1.00', date_planted=date(2026, 5, 1)),
+        'summary': BarangayCropSummary.objects.create(barangay=barangay, crop_name='Palay (Rice)', season='Wet', year=2026),
+        'remark': CropRemark.objects.create(crop_type=crop_type, monitoring_record=planting, remark_text=f'{mark} remark'),
+    }

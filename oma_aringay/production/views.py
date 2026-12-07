@@ -36,6 +36,7 @@ from farmers.area_rules import growing_area_problem
 from .duplicates import ACTIVE_STATUSES, find_active_duplicates, growing_area_on_parcel, same_place
 from .naming import normalize_name
 from .schedule_rules import done_date as step_done_date, is_scheduled_stage, is_setup_stage, step_status
+from core.barangay_scope import limit_of, require_in_scope, scoped
 from .dashboard_activity import (
     disaster_trends,
     month_range,
@@ -87,7 +88,7 @@ class HarvestRecordListView(generics.ListAPIView):
     pagination_class = None
 
     def get_queryset(self):
-        queryset = HarvestRecord.objects.select_related(
+        queryset = scoped(HarvestRecord.objects.all(), self.request.user).select_related(
             'farm_parcel',
             'farm_parcel__farmer',
             'recorded_by',
@@ -298,7 +299,7 @@ class ProductionDashboardView(APIView):
 
     def get(self, request):
         current_year = timezone.now().year
-        harvests_this_year = HarvestRecord.objects.filter(year=current_year)
+        harvests_this_year = scoped(HarvestRecord.objects.all(), request.user).filter(year=current_year)
 
         total_volume = harvests_this_year.aggregate(
             total=Sum('volume_kg'),
@@ -309,10 +310,10 @@ class ProductionDashboardView(APIView):
         ).order_by('-total_volume').first()
 
         return Response({
-            'total_farmers': Farmer.objects.count(),
+            'total_farmers': scoped(Farmer.objects.all(), request.user).count(),
             'total_volume_kg_this_year': total_volume,
             'top_commodity': top_commodity_record['crop_name'] if top_commodity_record else None,
-            'total_fisherfolk': Fisherfolk.objects.count(),
+            'total_fisherfolk': scoped(Fisherfolk.objects.all(), request.user).count(),
         })
 
 
@@ -332,15 +333,16 @@ class DashboardActivityStatusView(APIView):
     permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def get(self, request):
-        crop_totals, crop_by_brgy = crop_activity_status()
-        fish_totals, fish_by_brgy = fisheries_activity_status()
+        user = request.user   # a Focal Person's figures are those of their barangays
+        crop_totals, crop_by_brgy = crop_activity_status(user)
+        fish_totals, fish_by_brgy = fisheries_activity_status(user)
         return Response({
             'crop': {**crop_totals, 'by_barangay': barangay_rows(crop_by_brgy)},
             'fisheries': {**fish_totals, 'by_barangay': barangay_rows(fish_by_brgy)},
-            'active_disasters': active_disaster_rows(),
-            'sectors': sector_summary(),
-            'yield_variance': crop_yield_variance(),
-            'fisheries_yield_variance': fisheries_yield_variance(),
+            'active_disasters': active_disaster_rows(user=user),
+            'sectors': sector_summary(user),
+            'yield_variance': crop_yield_variance(user=user),
+            'fisheries_yield_variance': fisheries_yield_variance(user=user),
         })
 
 
@@ -364,9 +366,10 @@ class AgriDashboardView(APIView):
         week_later = today + timedelta(days=7)
         year_param = request.query_params.get('year',   '').strip()
 
-        total_assoc = FisherfolkOrganization.objects.count()
+        total_assoc = scoped(FisherfolkOrganization.objects.all(), request.user).count()
 
-        base_active = StockingRecord.objects.filter(
+        stockings = scoped(StockingRecord.objects.all(), request.user)
+        base_active = stockings.filter(
             status__in=[StockingRecord.Status.STOCKED, StockingRecord.Status.NEAR_HARVEST]
         )
         if year_param:
@@ -410,7 +413,7 @@ class AgriDashboardView(APIView):
         )
 
         # Distribution by species + barangay
-        all_stocking = StockingRecord.objects.select_related('species').exclude(
+        all_stocking = stockings.select_related('species').exclude(
             status=StockingRecord.Status.TOTAL_LOSS
         )
         if year_param:
@@ -432,7 +435,7 @@ class AgriDashboardView(APIView):
         ]
 
         available_years = sorted(
-            StockingRecord.objects.values_list('year', flat=True).distinct(),
+            stockings.values_list('year', flat=True).distinct(),
             reverse=True,
         )
 
@@ -465,10 +468,11 @@ class AgriDashboardView(APIView):
                 qs = qs.filter(year=year_param)
             return qs
 
-        total_organizations = FarmersOrganization.objects.count()
+        total_organizations = scoped(FarmersOrganization.objects.all(), request.user).count()
+        plantings = scoped(CropMonitoringRecord.objects.all(), request.user)
 
         base_active = apply_filters(
-            CropMonitoringRecord.objects.exclude(
+            plantings.exclude(
                 status__in=[CropMonitoringRecord.Status.HARVESTED, CropMonitoringRecord.Status.TOTAL_LOSS]
             )
         )
@@ -525,7 +529,7 @@ class AgriDashboardView(APIView):
 
         # Crop distribution (all statuses, filtered by season/year)
         dist_base = apply_filters(
-            CropMonitoringRecord.objects.exclude(status=CropMonitoringRecord.Status.TOTAL_LOSS)
+            plantings.exclude(status=CropMonitoringRecord.Status.TOTAL_LOSS)
         )
         dist_qs = (
             dist_base
@@ -563,7 +567,7 @@ class AgriDashboardView(APIView):
 
         # Available years for the filter dropdowns
         available_years = sorted(
-            CropMonitoringRecord.objects.values_list('year', flat=True).distinct(),
+            plantings.values_list('year', flat=True).distinct(),
             reverse=True,
         )
 
@@ -584,7 +588,7 @@ class BarangaySummaryView(APIView):
     permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def get(self, request):
-        queryset = HarvestRecord.objects.all()
+        queryset = scoped(HarvestRecord.objects.all(), request.user)
         year = request.query_params.get('year')
         season = request.query_params.get('season')
 
@@ -617,7 +621,7 @@ class CommodityRankingView(APIView):
     permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def get(self, request):
-        queryset = HarvestRecord.objects.all()
+        queryset = scoped(HarvestRecord.objects.all(), request.user)
         year = request.query_params.get('year')
 
         if year:
@@ -646,7 +650,7 @@ class SeasonalComparisonView(APIView):
     permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def get(self, request):
-        queryset = HarvestRecord.objects.all()
+        queryset = scoped(HarvestRecord.objects.all(), request.user)
         year = request.query_params.get('year')
 
         if year:
@@ -683,7 +687,7 @@ class PlantingRecordListCreateView(generics.ListCreateAPIView):
         return PlantingRecordSerializer
 
     def get_queryset(self):
-        queryset = PlantingRecord.objects.select_related(
+        queryset = scoped(PlantingRecord.objects.all(), self.request.user).select_related(
             'farm_parcel', 'farm_parcel__farmer',
         ).order_by('-date_recorded')
         year = self.request.query_params.get('year')
@@ -715,7 +719,7 @@ class DamageReportListCreateView(generics.ListCreateAPIView):
     pagination_class = None
 
     def get_queryset(self):
-        queryset = DamageReport.objects.order_by('-calamity_date')
+        queryset = scoped(DamageReport.objects.all(), self.request.user).order_by('-calamity_date')
         barangay = self.request.query_params.get('barangay')
         season = self.request.query_params.get('season')
         year = self.request.query_params.get('year')
@@ -750,7 +754,7 @@ class YearlyProductionTrendView(APIView):
         start_year = current_year - 4
 
         records = (
-            HarvestRecord.objects
+            scoped(HarvestRecord.objects.all(), request.user)
             .filter(year__gte=start_year, year__lte=current_year)
             .values('year')
             .annotate(total_volume_kg=Sum('volume_kg'))
@@ -774,8 +778,8 @@ class DashboardExtendedSummaryView(APIView):
     def get(self, request):
         # Fisherfolk counts
         fisherfolk_breakdown = {
-            'aquaculture': Fisherfolk.objects.filter(fisherfolk_type='Aquaculture').count(),
-            'capture': Fisherfolk.objects.filter(fisherfolk_type='Capture').count(),
+            'aquaculture': scoped(Fisherfolk.objects.all(), request.user).filter(fisherfolk_type='Aquaculture').count(),
+            'capture': scoped(Fisherfolk.objects.all(), request.user).filter(fisherfolk_type='Capture').count(),
         }
 
         return Response({
@@ -906,7 +910,7 @@ class CropMonitoringGroupsView(APIView):
         group_by = request.query_params.get('group_by')
         if group_by not in ('crop', 'farmer', 'parcel'):
             raise ValidationError({'group_by': 'Use group_by=crop, group_by=farmer or group_by=parcel.'})
-        qs = _filter_monitoring_queryset(CropMonitoringRecord.objects.all(), request)
+        qs = _filter_monitoring_queryset(scoped(CropMonitoringRecord.objects.all(), request.user), request)
         totals = dict(
             count=Count('id'), area=Sum('area_planted_ha'), farmers=Count('farmer_id', distinct=True),
             near_harvest=Count('id', filter=Q(status=CropMonitoringRecord.Status.NEAR_HARVEST)),
@@ -981,7 +985,7 @@ class CropMonitoringListCreateView(generics.ListCreateAPIView):
         # data (multiple real date_recorded values shared by 2-3 rows).
         # Without -id, ties fall back to undefined DB order instead of
         # staying newest-inserted-first.
-        qs = CropMonitoringRecord.objects.select_related(
+        qs = scoped(CropMonitoringRecord.objects.all(), self.request.user).select_related(
             'farm_parcel', 'farm_parcel__farmer', 'farmer', 'crop_type', 'recorded_by', 'farmers_organization',
         ).prefetch_related(
             'activity_logs', 'labor_logs', 'harvest_records', 'disaster_reports', 'pcic_extra_photos',
@@ -1248,7 +1252,7 @@ YIELD_ANALYSIS_DISCLAIMER = (
 
 
 def _yield_analysis_queryset(request):
-    qs = CropMonitoringRecord.objects.filter(
+    qs = scoped(CropMonitoringRecord.objects.all(), request.user).filter(
         status__in=[CropMonitoringRecord.Status.HARVESTED, CropMonitoringRecord.Status.TOTAL_LOSS],
     ).select_related('farmer', 'crop_type').only(
         # Only what _analyze_crop / _activity_completion read. A full row is ~30 columns; over the remote
@@ -1751,7 +1755,7 @@ class CropDisasterTargetsView(APIView):
 
     def get(self, request):
         records = (
-            CropMonitoringRecord.objects.filter(status__in=ACTIVE_STATUSES, farmer__isnull=False)
+            scoped(CropMonitoringRecord.objects.all(), request.user).filter(status__in=ACTIVE_STATUSES, farmer__isnull=False)
             .filter(Q(farm_parcel__isnull=True) | Q(farm_parcel__purged_at__isnull=True))
             .select_related('farm_parcel', 'farmer', 'crop_type')
             .order_by('farmer__last_name', 'farmer__first_name', 'farm_parcel_id', 'id')
@@ -2040,7 +2044,7 @@ class SeasonalVarianceView(APIView):
 
     def get(self, request):
         year = request.query_params.get('year')
-        qs = CropMonitoringRecord.objects.filter(
+        qs = scoped(CropMonitoringRecord.objects.all(), request.user).filter(
             status=CropMonitoringRecord.Status.HARVESTED,
             actual_yield_kg__isnull=False,
             estimated_yield_kg__isnull=False,
@@ -2063,7 +2067,7 @@ class YearOnYearVarianceView(APIView):
 
     def get(self, request):
         crop_type = request.query_params.get('crop_type')
-        qs = CropMonitoringRecord.objects.filter(
+        qs = scoped(CropMonitoringRecord.objects.all(), request.user).filter(
             status=CropMonitoringRecord.Status.HARVESTED,
             actual_yield_kg__isnull=False,
             estimated_yield_kg__isnull=False,
@@ -2089,7 +2093,7 @@ class BarangayCropSummaryListCreateView(generics.ListCreateAPIView):
     pagination_class = None
 
     def get_queryset(self):
-        qs = BarangayCropSummary.objects.select_related(
+        qs = scoped(BarangayCropSummary.objects.all(), self.request.user).select_related(
             'recorded_by', 'causal_damage_report',
         ).order_by('barangay', 'crop_name')
         p = self.request.query_params
@@ -2149,7 +2153,7 @@ class MunicipalityCropDashboardView(APIView):
         season = request.query_params.get('season', default_season)
         year = int(request.query_params.get('year', today.year))
 
-        qs = BarangayCropSummary.objects.filter(season=season, year=year)
+        qs = scoped(BarangayCropSummary.objects.all(), request.user).filter(season=season, year=year)
 
         # Overall totals
         agg = qs.aggregate(
@@ -2238,7 +2242,7 @@ class MunicipalityCropDashboardView(APIView):
         by_barangay = sorted(barangay_map.values(), key=lambda x: x['barangay'])
 
         # Submission tracker
-        all_barangay_names = [b[0] for b in BARANGAY_CHOICES]
+        all_barangay_names = [b[0] for b in BARANGAY_CHOICES if limit_of(request.user) is None or b[0] in limit_of(request.user)]
         reported = set(barangay_map.keys())
         not_submitted_list = [b for b in all_barangay_names if b not in reported]
 
@@ -2280,7 +2284,7 @@ class CropHistoricalTimelineView(APIView):
         if not crop_name:
             return Response({'detail': 'crop_name is required.'}, status=400)
 
-        qs = BarangayCropSummary.objects.filter(crop_name__iexact=crop_name)
+        qs = scoped(BarangayCropSummary.objects.all(), request.user).filter(crop_name__iexact=crop_name)
         if barangay:
             qs = qs.filter(barangay__iexact=barangay)
 
@@ -2340,8 +2344,8 @@ class BarangaySubmissionStatusView(APIView):
         if not season or not year:
             return Response({'detail': 'season and year are required.'}, status=400)
 
-        all_barangays = [b[0] for b in BARANGAY_CHOICES]
-        records = BarangayCropSummary.objects.filter(
+        all_barangays = [b[0] for b in BARANGAY_CHOICES if limit_of(request.user) is None or b[0] in limit_of(request.user)]
+        records = scoped(BarangayCropSummary.objects.all(), request.user).filter(
             season=season, year=year,
         ).values('barangay', 'crop_name', 'submission_status')
 
@@ -2538,7 +2542,7 @@ class CropRemarkListCreateView(generics.ListCreateAPIView):
     pagination_class = None
 
     def get_queryset(self):
-        qs = CropRemark.objects.select_related('crop_type', 'recorded_by').order_by('-date_recorded')
+        qs = scoped(CropRemark.objects.all(), self.request.user).select_related('crop_type', 'recorded_by').order_by('-date_recorded')
         crop_type_id = self.request.query_params.get('crop_type')
         if crop_type_id:
             qs = qs.filter(crop_type_id=crop_type_id)
@@ -2640,7 +2644,7 @@ def _crop_logs_for(user):
     qs = crop_disaster_logs.crop_queryset()
     if is_cooperative_for(user, 'FARMER'):
         return qs.filter(monitoring_record__farmer_id__in=loggable_member_ids(user, 'FARMER'))
-    return scope_to_farmer(qs, user, 'monitoring_record__farmer_id')
+    return scoped(scope_to_farmer(qs, user, 'monitoring_record__farmer_id'), user)
 
 
 class CropDisasterLogListView(APIView):
@@ -2691,7 +2695,7 @@ def _event_reports(request):
     ids = sorted({int(p) for p in raw})
     if len(ids) > crop_disaster_event.MAX_REPORTS:
         raise ValidationError({'ids': f'At most {crop_disaster_event.MAX_REPORTS} reports can be on one report.'})
-    reports = list(crop_disaster_event.event_queryset(ids))
+    reports = list(scoped(crop_disaster_event.event_queryset(ids), request.user))
     if len(reports) != len(ids):
         raise ValidationError({'ids': 'One of the reports could not be found.'})
     return reports
@@ -2790,4 +2794,4 @@ class DashboardDisasterTrendsView(APIView):
             raise ValidationError('The From month must not be after the To month.')
         if len(month_range(start, end)) > self.MAX_MONTHS:
             raise ValidationError(f'Choose a range of at most {self.MAX_MONTHS} months.')
-        return Response(disaster_trends(start, end))
+        return Response(disaster_trends(start, end, request.user))
