@@ -11,6 +11,8 @@ from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import PermissionDenied
 
 OUTSIDE_MESSAGE = 'That is outside your assigned barangays.'
+# A duplicate check looks at the whole municipality (nobody is registered twice) but says only this about a record elsewhere.
+ELSEWHERE = 'Already registered in another barangay'
 
 # How each kind of record is tied to a barangay: the ORM lookups, any of which may match. A kind that is not listed cannot be narrowed, and asking
 # is an error (KeyError) so that nothing is ever shown unfiltered by accident.
@@ -19,6 +21,19 @@ PATHS = {
     'fisheries.Fisherfolk': ('barangay',),
     'associations.FarmersOrganization': ('barangay',),
     'associations.FisherfolkOrganization': ('barangay',),
+    'farmers.FarmParcel': ('farmer__barangay',),
+    'farmers.FarmCrop': ('farm_parcel__farmer__barangay',),
+    'farmers.FarmMachinery': ('farm_parcel__farmer__barangay',),
+    'farmers.FarmerMachinery': ('farmer__barangay',),
+    'fisheries.Pond': ('fisherfolk__barangay',),
+    'associations.FarmersOrganizationMember': ('organization__barangay',),
+    'associations.FisherfolkOrganizationMember': ('organization__barangay',),
+    'associations.OrganizationOfficer': ('organization__barangay',),
+    'associations.FisherfolkOrganizationOfficer': ('organization__barangay',),
+    'associations.FarmersOrganizationEquipment': ('organization__barangay',),
+    'associations.FisherfolkOrganizationEquipment': ('organization__barangay',),
+    'associations.FarmersOrganizationEquipmentLoan': ('equipment__organization__barangay',),
+    'associations.FisherfolkOrganizationEquipmentLoan': ('equipment__organization__barangay',),
 }
 
 
@@ -58,3 +73,9 @@ def require_in_scope(user, *barangays):
         return
     if any(barangay not in limit for barangay in barangays):
         raise PermissionDenied(OUTSIDE_MESSAGE)
+
+
+def is_outside(user, barangay):
+    """True when this account is limited and the barangay is not one of its own (for refusing one row of a file or one entry of a list)."""
+    limit = limit_of(user)
+    return limit is not None and barangay not in limit

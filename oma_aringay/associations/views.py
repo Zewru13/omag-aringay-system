@@ -22,6 +22,7 @@ from accounts.utils import (
 )
 from farmers.models import Farmer
 from farmers.rsbsa_import import normalize_barangay
+from core.barangay_scope import ELSEWHERE, is_outside, require_in_scope, scoped
 from core.utils import build_name_search_q, build_text_search_q, filter_date_range, filter_people_search, is_plain_int
 from core.validators import normalize_contact_number
 from fisheries.models import Fisherfolk
@@ -184,7 +185,7 @@ class FarmersOrganizationListCreateView(generics.ListCreateAPIView):
         return FarmersOrganizationDetailSerializer if self.request.method == 'POST' else FarmersOrganizationListSerializer
 
     def get_queryset(self):
-        qs = FarmersOrganization.objects.all().order_by('-date_created', '-id')
+        qs = scoped(FarmersOrganization.objects.all(), self.request.user).order_by('-date_created', '-id')
         if self.request.method == 'GET':
             qs = qs.prefetch_related('members', 'equipment')   # the list serializer counts both: two queries, not two per row
         search = self.request.query_params.get('search', '').strip()
@@ -197,6 +198,7 @@ class FarmersOrganizationListCreateView(generics.ListCreateAPIView):
         return qs
 
     def perform_create(self, serializer):
+        require_in_scope(self.request.user, serializer.validated_data.get('barangay'))   # a Focal Person registers inside their barangays
         # Same shell-creation the Farmer/Fisherfolk enrollment flows already
         # do (farmers.views.FarmerListView.perform_create,
         # fisheries.views.FisherfolkListView.perform_create) — an inactive
@@ -230,6 +232,11 @@ class FarmersOrganizationDetailView(generics.RetrieveUpdateAPIView):
     def get_object(self):
         expire_due_officer_terms()
         return super().get_object()
+
+    def perform_update(self, serializer):
+        if 'barangay' in serializer.validated_data:   # a Focal Person cannot move a record out of their barangays
+            require_in_scope(self.request.user, serializer.validated_data['barangay'])
+        serializer.save()
 
 
 class FarmersOrganizationMemberAddView(generics.ListCreateAPIView):
@@ -269,6 +276,7 @@ class FarmersOrganizationMemberAddView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         organization_id = self.kwargs['pk']
         farmer = serializer.validated_data['farmer']
+        require_in_scope(self.request.user, farmer.barangay)   # only people of the Focal Person's barangays are added
         if FarmersOrganizationMember.objects.filter(organization_id=organization_id, farmer=farmer).exists():
             raise serializers.ValidationError(
                 {'detail': 'This farmer is already a member of this cooperative.'}
@@ -527,7 +535,7 @@ class FisherfolkOrganizationListCreateView(generics.ListCreateAPIView):
         return FisherfolkOrganizationDetailSerializer if self.request.method == 'POST' else FisherfolkOrganizationListSerializer
 
     def get_queryset(self):
-        qs = FisherfolkOrganization.objects.all().order_by('-date_created', '-id')
+        qs = scoped(FisherfolkOrganization.objects.all(), self.request.user).order_by('-date_created', '-id')
         if self.request.method == 'GET':
             qs = qs.prefetch_related('members', 'equipment')   # the list serializer counts both: two queries, not two per row
         search = self.request.query_params.get('search', '').strip()
@@ -548,6 +556,7 @@ class FisherfolkOrganizationListCreateView(generics.ListCreateAPIView):
         return qs
 
     def perform_create(self, serializer):
+        require_in_scope(self.request.user, serializer.validated_data.get('barangay'))   # a Focal Person registers inside their barangays
         # Same shell-creation the Farmer/Fisherfolk enrollment flows already
         # do — see FarmersOrganizationListCreateView.perform_create above.
         with transaction.atomic():
@@ -578,6 +587,11 @@ class FisherfolkOrganizationDetailView(generics.RetrieveUpdateAPIView):
     def get_object(self):
         expire_due_officer_terms()
         return super().get_object()
+
+    def perform_update(self, serializer):
+        if 'barangay' in serializer.validated_data:   # a Focal Person cannot move a record out of their barangays
+            require_in_scope(self.request.user, serializer.validated_data['barangay'])
+        serializer.save()
 
 
 class FisherfolkOrganizationMemberAddView(generics.ListCreateAPIView):
@@ -619,6 +633,7 @@ class FisherfolkOrganizationMemberAddView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         organization_id = self.kwargs['pk']
         fisherfolk = serializer.validated_data['fisherfolk']
+        require_in_scope(self.request.user, fisherfolk.barangay)   # only people of the Focal Person's barangays are added
         if FisherfolkOrganizationMember.objects.filter(organization_id=organization_id, fisherfolk=fisherfolk).exists():
             raise serializers.ValidationError(
                 {'detail': 'This fisherfolk is already a member of this cooperative.'}
@@ -888,7 +903,7 @@ class FarmersOrganizationAddCandidateSearchView(_AddCandidateSearchBase):
         if len(search) < MIN_SEARCH_LENGTH:
             return Farmer.objects.none()
         qs = (
-            Farmer.objects
+            scoped(Farmer.objects.all(), self.request.user)
             .filter(_name_or_number_q(
                 search, ['first_name', 'middle_name', 'last_name'], ['rsbsa_number'],
             ))
@@ -907,7 +922,7 @@ class FisherfolkOrganizationAddCandidateSearchView(_AddCandidateSearchBase):
         if len(search) < MIN_SEARCH_LENGTH:
             return Fisherfolk.objects.none()
         qs = (
-            Fisherfolk.objects
+            scoped(Fisherfolk.objects.all(), self.request.user)
             .filter(_name_or_number_q(
                 search, ['first_name', 'middle_name', 'last_name'],
                 ['fishr_number', 'rsbsa_number'],
@@ -1156,11 +1171,12 @@ class FarmersOrganizationDistributeAssistanceView(APIView):
         # Active memberships only: "every current member" means exactly
         # that — a deactivated member (Toggle-not-delete batch) keeps their
         # row and history but must not receive a new record.
-        members = [
+        members = [   # a Focal Person's distribution reaches only the members of their barangays
             m.farmer for m in
             FarmersOrganizationMember.objects.filter(organization_id=pk, is_active=True).select_related('farmer')
         ]
 
+        members = [m for m in members if not is_outside(request.user, m.barangay)]
         dry_run = bool(request.data.get('dry_run'))
         members = _chosen_members(members, data, dry_run)
         batch = None if dry_run else uuid.uuid4()
@@ -1194,11 +1210,12 @@ class FisherfolkOrganizationDistributeAssistanceView(APIView):
         data = request_serializer.validated_data
 
         # Active memberships only — see the farmers view above.
-        members = [
+        members = [   # a Focal Person's distribution reaches only the members of their barangays
             m.fisherfolk for m in
             FisherfolkOrganizationMember.objects.filter(organization_id=pk, is_active=True).select_related('fisherfolk')
         ]
 
+        members = [m for m in members if not is_outside(request.user, m.barangay)]
         dry_run = bool(request.data.get('dry_run'))
         members = _chosen_members(members, data, dry_run)
         batch = None if dry_run else uuid.uuid4()
@@ -1402,11 +1419,17 @@ def _run_organization_import(model, serializer_class, linked_record_type, agency
             continue
 
         existing = model.objects.filter(registration_number__iexact=reg_number).first()
+        if existing and is_outside(user, existing.barangay):
+            rows_out.append({'row': row_num, 'status': 'duplicate_in_database', 'label': label, 'detail': f'{ELSEWHERE}. Not created again.'})
+            continue
         if existing:
             detail = f'A cooperative with Registration Number "{reg_number}" already exists (record #{existing.id}, "{existing.name}"). Not created again.'
             rows_out.append({'row': row_num, 'status': 'duplicate_in_database', 'label': label, 'detail': detail, 'existing_record_id': existing.id})
             continue
 
+        if is_outside(user, parsed.get('barangay')):
+            invalid(row_num, 'This cooperative is outside your assigned barangays, so it was not imported.')
+            continue
         serializer = serializer_class(data=parsed)
         if not serializer.is_valid():
             detail = '; '.join(f'{field}: {"; ".join(str(m) for m in msgs)}' for field, msgs in serializer.errors.items())

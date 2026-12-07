@@ -15,7 +15,8 @@ module uses that log, and only that log, to reverse a batch SAFELY:
   every field still equals what the import wrote (nobody edited them); no other
   record depends on them (crop records, parcels, assistance, organization
   membership, ... — checked with Django's own deletion collector, so this can't
-  drift from the real relations); and their citizen login, if the import
+  drift from core.barangay_scope import limit_of
+from the real relations); and their citizen login, if the import
   created one, was never activated or used. Anything else is KEPT and the
   reason is shown, because deleting someone who already has activity attached
   would destroy real data. A dual registration's login belongs to the person's
@@ -206,8 +207,11 @@ class RsbsaImportBatchListView(APIView):
         # pull them into Python, and never query per batch on a remote DB).
         # Distinct record_id per action; a Farmer and a Fisherfolk sharing an
         # id number inside one batch would count once — cosmetic only.
+        logs = RsbsaImportChangeLog.objects.all()
+        if limit_of(request.user) is not None:   # a Focal Person sees only the imports they ran
+            logs = logs.filter(performed_by=request.user)
         heads = list(
-            RsbsaImportChangeLog.objects.values('batch_id')
+            logs.values('batch_id')
             .annotate(
                 started=Min('timestamp'), last=Max('timestamp'),
                 created=Count('record_id', filter=Q(action=Action.CREATE), distinct=True),

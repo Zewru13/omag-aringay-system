@@ -7,3 +7,5 @@ class CoreConfig(AppConfig):
 
     def ready(self):
         from . import checks  # noqa: F401  (registers the start-up checks)
+        from . import barangay_gate
+        barangay_gate.install()   # addresses naming one record outside a Focal Person's barangays are "not found"

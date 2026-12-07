@@ -4,7 +4,8 @@ Two files share one set of crop columns:
 
 * the crops file read by the Add Farm Parcel wizard (`ParcelCropsParseView`): it only checks the file and returns the crops,
   which the wizard adds to its own list. Nothing is saved, so there is nothing to undo;
-* the parcels file imported from a farmer's profile (`FarmParcelImportView`): one row per CROP, the parcel columns repeated.
+* the parcels file imported from core.barangay_scope import is_outside
+from a farmer's profile (`FarmParcelImportView`): one row per CROP, the parcel columns repeated.
   Rows that share a parcel number are one parcel with several crops; a parcel without crops is one row with the crop cells
   blank; rows with no parcel number are separate parcels. Preview and commit run the same checks, a commit is one
   transaction, and what it creates is remembered as an undoable batch (each parcel, then its crops).
@@ -411,6 +412,8 @@ def run_all_farmers_import(file, dry_run, user):
             farmer = farmers[farmer_key]
             if farmer is None:
                 error = f'No registered farmer has the RSBSA number {farmer_text}.'
+            elif is_outside(user, farmer.barangay):
+                farmer, error = None, f'The farmer with the RSBSA number {farmer_text} is outside your assigned barangays.'
         entries.append({'farmer': farmer, 'items': items, 'farmer_error': error})
     return _run_groups(entries, file, dry_run, user, show_farmer=True)
 

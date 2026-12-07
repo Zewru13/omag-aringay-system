@@ -15,6 +15,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.permissions import IsAdminOrEvaluator, IsOwnOrgOrStaff
+from core.barangay_scope import is_outside
 from core.idnumbers import by_id_key
 from core.import_batches import record_created, start_batch
 from core.import_templates import import_template_response
@@ -117,6 +118,9 @@ def run_member_import(domain, organization, file, dry_run, by_staff=True, user=N
             if person is None:
                 add(row_num, 'not_found', label,
                     f'No registered {fk} has this RSBSA number. Register them first.')
+                continue
+            if is_outside(user, person.barangay):
+                add(row_num, 'invalid', label, 'This person is outside your assigned barangays, so they were not added.')
                 continue
             label = f'{person.full_name} ({person.rsbsa_number})'
 
