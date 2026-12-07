@@ -13,6 +13,7 @@ from accounts.permissions import IsAdmin, IsAdminOrEvaluator
 from accounts.models import User
 from accounts.utils import create_inactive_citizen_shell
 from associations.models import FarmersOrganizationMember
+from core.barangay_scope import ELSEWHERE, is_outside, require_in_scope, scoped
 from core.utils import day_range_bounds, filter_people_search, is_plain_int
 
 from . import area_rules, deletion
@@ -45,7 +46,7 @@ class FarmerListView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         from django.utils.timezone import localdate
-        queryset = Farmer.objects.all().order_by('-date_registered', '-id')
+        queryset = scoped(Farmer.objects.all(), self.request.user).order_by('-date_registered', '-id')
         if self.request.method == 'GET':
             # The list serializer reads each farmer's memberships and parcels; fetching them for the whole page at
             # once (two queries) instead of per row keeps the list and the name search fast.
@@ -139,6 +140,7 @@ class FarmerListView(generics.ListCreateAPIView):
         return queryset
 
     def perform_create(self, serializer):
+        require_in_scope(self.request.user, serializer.validated_data.get('barangay'))   # a Focal Person registers inside their barangays
         # is_farm_laborer farmers never get a citizen account (no farm of
         # their own to report on — same exclusion create_citizen_accounts
         # applies). Everyone else gets an inactive shell immediately, ready
@@ -164,6 +166,7 @@ class FarmerCreateView(generics.CreateAPIView):
     permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def perform_create(self, serializer):
+        require_in_scope(self.request.user, serializer.validated_data.get('barangay'))   # a Focal Person registers inside their barangays
         with transaction.atomic():
             serializer.save(registered_by=self.request.user)
             farmer = serializer.instance
@@ -177,6 +180,11 @@ class FarmerDetailView(generics.RetrieveUpdateAPIView):
     permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
     http_method_names = ['get', 'patch']
     lookup_field = 'id'
+
+    def perform_update(self, serializer):
+        if 'barangay' in serializer.validated_data:   # a Focal Person cannot move a record out of their barangays
+            require_in_scope(self.request.user, serializer.validated_data['barangay'])
+        serializer.save()
 
 
 class FarmerDeleteView(generics.DestroyAPIView):
@@ -222,7 +230,7 @@ class FarmParcelDirectoryView(generics.ListAPIView):
 
     def get_queryset(self):
         # the filters, the crop count and the sort (?ordering=name|crops|crops_asc|area|number) live in parcel_directory.py
-        return directory_queryset(self.request.query_params)
+        return scoped(directory_queryset(self.request.query_params), self.request.user)
 
 
 class MyFarmParcelListView(generics.ListAPIView):
@@ -368,6 +376,8 @@ class FarmerDuplicateCheckView(APIView):
             qs = qs.filter(birthdate=birth_date)
 
         duplicates = [
+            {'id': None, 'full_name': ELSEWHERE, 'barangay': '', 'rsbsa_number': '', 'birth_date': None, 'outside': True}
+            if is_outside(request.user, f.barangay) else
             {
                 'id': f.id,
                 'full_name': f.full_name,

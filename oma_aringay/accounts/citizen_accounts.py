@@ -8,6 +8,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.barangay_scope import scoped
 from core.utils import filter_people_search
 from farmers.models import Farmer
 from fisheries.models import Fisherfolk
@@ -43,7 +44,7 @@ class CitizenAccountListView(APIView):
         elif params.get('status') == 'signed_in':
             links = links.filter(user__must_change_password=False)
 
-        people = model.objects.filter(id__in=links.values('record_id'))
+        people = scoped(model.objects.filter(id__in=links.values('record_id')), request.user)
         if params.get('barangay'):
             people = people.filter(barangay=params['barangay'])
         search = (params.get('search') or '').strip()
@@ -79,5 +80,5 @@ class CitizenAccountListView(APIView):
                 'last_login': user.last_login,
                 'sign_in_by': user.temp_password_expires_at if waiting else None,
             })
-        totals = {k: m.objects.filter(id__in=_links(k).values('record_id')).count() for k, m in KINDS.items()}
+        totals = {k: scoped(m.objects.filter(id__in=_links(k).values('record_id')), request.user).count() for k, m in KINDS.items()}
         return Response({'count': count, 'page': page, 'page_size': PAGE_SIZE, 'totals': totals, 'results': results})

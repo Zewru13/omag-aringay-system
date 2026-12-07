@@ -18,6 +18,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.permissions import IsAdminOrEvaluator
+from core.barangay_scope import is_outside
 from core.constants import BARANGAY_CHOICES
 from core.idnumbers import by_id_key, id_key
 from core.import_batches import record_created, start_batch
@@ -411,6 +412,8 @@ def run_all_farmers_import(file, dry_run, user):
             farmer = farmers[farmer_key]
             if farmer is None:
                 error = f'No registered farmer has the RSBSA number {farmer_text}.'
+            elif is_outside(user, farmer.barangay):
+                farmer, error = None, f'The farmer with the RSBSA number {farmer_text} is outside your assigned barangays.'
         entries.append({'farmer': farmer, 'items': items, 'farmer_error': error})
     return _run_groups(entries, file, dry_run, user, show_farmer=True)
 

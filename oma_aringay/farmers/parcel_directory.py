@@ -9,6 +9,7 @@ A group is one farmer, one barangay or one land ownership; it carries how many p
 records sit on them. Opening a group is the ordinary list scoped to it (?farmer=, ?barangay=, ?land_ownership=) with the same filters, so
 counts and rows always agree. Groups follow the same ordering (alphabetical, or by crops / area), ten groups a page. Staff only.
 """
+from core.barangay_scope import scoped
 from django.db.models import Count, F, IntegerField, OuterRef, Q, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 from rest_framework.exceptions import ValidationError
@@ -91,7 +92,7 @@ class FarmParcelDirectoryGroupsView(APIView):
         ordering = request.query_params.get('ordering') or 'name'
         if ordering not in ORDERINGS:
             raise ValidationError({'ordering': f'Use one of: {", ".join(ORDERINGS)}.'})
-        qs = directory_filters(request.query_params).order_by()
+        qs = scoped(directory_filters(request.query_params), request.user).order_by()
         totals = dict(parcels=Count('id'), area=Sum('area_hectares'), crops=Sum('crop_count'), farmers=Count('farmer_id', distinct=True))
         if group_by == 'farmer':
             rows = qs.values(

@@ -39,6 +39,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.barangay_scope import limit_of
 from accounts.models import User, UserLinkedRecord
 from accounts.permissions import IsAdminOrEvaluator
 from farmers.models import Farmer, RsbsaImportChangeLog
@@ -206,8 +207,11 @@ class RsbsaImportBatchListView(APIView):
         # pull them into Python, and never query per batch on a remote DB).
         # Distinct record_id per action; a Farmer and a Fisherfolk sharing an
         # id number inside one batch would count once — cosmetic only.
+        logs = RsbsaImportChangeLog.objects.all()
+        if limit_of(request.user) is not None:   # a Focal Person sees only the imports they ran
+            logs = logs.filter(performed_by=request.user)
         heads = list(
-            RsbsaImportChangeLog.objects.values('batch_id')
+            logs.values('batch_id')
             .annotate(
                 started=Min('timestamp'), last=Max('timestamp'),
                 created=Count('record_id', filter=Q(action=Action.CREATE), distinct=True),

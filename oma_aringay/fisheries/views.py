@@ -24,6 +24,7 @@ from accounts.permissions import (
 )
 from accounts.utils import create_inactive_citizen_shell
 from associations.member_logging import IsStaffOwnRecordOrCooperative, is_cooperative_for, loggable_member_ids
+from core.barangay_scope import ELSEWHERE, is_outside, require_in_scope, scoped
 from core.locking import assert_not_locked_by_other
 from core.notifications import notify_staff, notify_user, resolve_owner_user
 from core.utils import accumulate_yield_group, build_name_search_q, day_range_bounds, filter_date_range, filter_people_search, harvest_gate_status, is_plain_int, new_yield_group, search_tokens
@@ -104,7 +105,7 @@ class FisherfolkListView(generics.ListCreateAPIView):
 
     def get_queryset(self):
         from django.utils.timezone import localdate
-        qs = scope_to_fisherfolk(Fisherfolk.objects.all(), self.request.user, 'id').order_by('-date_registered', '-id')
+        qs = scoped(scope_to_fisherfolk(Fisherfolk.objects.all(), self.request.user, 'id'), self.request.user).order_by('-date_registered', '-id')
         params = self.request.query_params
         # The Add Members table of the organization forms: only fisherfolk who are not (active) members of this organization.
         not_member_of = params.get('not_member_of', '')
@@ -156,6 +157,7 @@ class FisherfolkListView(generics.ListCreateAPIView):
         return qs
 
     def perform_create(self, serializer):
+        require_in_scope(self.request.user, serializer.validated_data.get('barangay'))   # a Focal Person registers inside their barangays
         # An inactive shell account is created immediately, ready for a
         # later in-person "Set Up Account" visit
         # (ActivateCitizenAccountButton / SetCitizenPasswordView) — staff no
@@ -174,6 +176,11 @@ class FisherfolkDetailView(generics.RetrieveUpdateAPIView):
 
     def get_serializer_class(self):
         return FisherfolkCreateSerializer if self.request.method == 'PATCH' else FisherfolkDetailSerializer
+
+    def perform_update(self, serializer):
+        if 'barangay' in serializer.validated_data:   # a Focal Person cannot move a record out of their barangays
+            require_in_scope(self.request.user, serializer.validated_data['barangay'])
+        serializer.save()
 
 
 class FisherfolkDuplicateCheckView(APIView):
@@ -196,6 +203,8 @@ class FisherfolkDuplicateCheckView(APIView):
             qs = qs.filter(birthdate=birth_date)
 
         duplicates = [
+            {'id': None, 'full_name': ELSEWHERE, 'barangay': '', 'rsbsa_number': '', 'birth_date': None, 'outside': True}
+            if is_outside(request.user, f.barangay) else
             {
                 'id': f.id,
                 'full_name': f.full_name,

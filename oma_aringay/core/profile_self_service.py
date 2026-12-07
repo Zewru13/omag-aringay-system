@@ -14,6 +14,7 @@ linked_record_id, so there is no id for a client to tamper with. That is
 also why these views need no object-level permission class — there is no
 way to address someone else's record in the first place.
 """
+from django.db.models import Q
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.validators import validate_email
 from django.db import transaction
@@ -26,6 +27,7 @@ from rest_framework.views import APIView
 from accounts.models import User
 from accounts.permissions import IsAdminOrEvaluator
 from associations.models import FarmersOrganization, FisherfolkOrganization
+from core.barangay_scope import limit_of, scoped
 from core.constants import BARANGAY_CHOICES
 from core.models import ProfileChangeRequest
 from core.notifications import CHANGE_REQUEST_FILED, CHANGE_REQUEST_NEEDS_APPROVAL, fit, notify_staff, notify_user
@@ -313,11 +315,25 @@ class MyProfileChangeRequestView(_OwnRecordMixin, APIView):
 
 # ─── Step 5: staff review queue ───────────────────────────────────────────
 
+def _requests_for(user):
+    """Every change request; for a Focal Person limited to barangays, those about records in them."""
+    queryset = ProfileChangeRequest.objects.all()
+    if limit_of(user) is None:
+        return queryset
+    from associations.models import FarmersOrganization, FisherfolkOrganization
+    from farmers.models import Farmer
+    from fisheries.models import Fisherfolk
+    match = Q(pk__in=[])
+    for record_type, model in (('FARMER', Farmer), ('FISHERFOLK', Fisherfolk), ('FARMERS_ORG', FarmersOrganization), ('FISHERFOLK_ORG', FisherfolkOrganization)):
+        match |= Q(linked_record_type=record_type, linked_record_id__in=scoped(model.objects.all(), user).values('id'))
+    return queryset.filter(match)
+
+
 class StaffChangeRequestListView(APIView):
     permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def get(self, request):
-        qs = ProfileChangeRequest.objects.select_related('requested_by', 'reviewed_by')
+        qs = _requests_for(request.user).select_related('requested_by', 'reviewed_by')
         status_filter = request.query_params.get('status', 'PENDING').upper()
         if status_filter != 'ALL':
             qs = qs.filter(status=status_filter)
@@ -390,7 +406,7 @@ class StaffChangeRequestDecisionView(APIView):
         first_of_two = None
         with transaction.atomic():
             req = _lock_request(pk)
-            if req is None:
+            if req is None or not _requests_for(request.user).filter(pk=pk).exists():
                 return Response({'detail': 'Not found.'}, status=status.HTTP_404_NOT_FOUND)
             if req.status != ProfileChangeRequest.Status.PENDING:
                 return self._bad(f'This request is already {req.status.lower()}.')

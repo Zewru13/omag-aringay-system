@@ -87,6 +87,7 @@ from accounts.models import User
 from accounts.permissions import IsAdminOrEvaluator
 from accounts.utils import create_inactive_citizen_shell
 from farmers.models import Farmer, RsbsaImportChangeLog
+from core.barangay_scope import is_outside, limit_of
 from core.utils import MAX_IMPORT_ROWS
 from core.idnumbers import by_id_key, canonical_numbers, id_key
 from core.validators import is_valid_rsbsa
@@ -350,11 +351,12 @@ class RsbsaUpdateImportPreviewView(APIView):
         def possible_duplicates(incoming):
             if not person_index:
                 for model, table in ((Farmer, 'Farmer'), (Fisherfolk, 'Fisherfolk')):
-                    for pid, first, last, birth, rsbsa_no in model.objects.values_list(
-                        'id', 'first_name', 'last_name', 'birthdate', 'rsbsa_number',
+                    for pid, first, last, birth, rsbsa_no, barangay in model.objects.values_list(
+                        'id', 'first_name', 'last_name', 'birthdate', 'rsbsa_number', 'barangay',
                     ):
                         person_index.setdefault((first.lower(), last.lower(), birth), []).append(
-                            f'{table} #{pid} {first} {last} (RSBSA {rsbsa_no or "none"})'
+                            'someone already registered in another barangay' if is_outside(request.user, barangay)
+                            else f'{table} #{pid} {first} {last} (RSBSA {rsbsa_no or "none"})'
                         )
                 person_index[None] = []  # built marker
             key = (incoming['first_name'].lower(), incoming['last_name'].lower(), incoming['birthdate'])
@@ -422,6 +424,20 @@ class RsbsaUpdateImportPreviewView(APIView):
                     record = fallback
                     matched_table = other_table
                     classification_mismatch = True
+
+            # A Focal Person imports only people of their barangays: the person on file, or the new one the row names.
+            barangay_in_row = (p['incoming'] or {}).get('barangay')
+            if limit_of(request.user) is not None and (
+                    (record is not None and is_outside(request.user, record.barangay))
+                    or (is_outside(request.user, barangay_in_row) if record is None else bool(barangay_in_row) and is_outside(request.user, barangay_in_row))):
+                summary['invalid'] += 1
+                emit({
+                    'row_number': row_number, 'rsbsa_number': rsbsa, 'classification': disposition, 'status': 'invalid',
+                    'hold_back_reason': 'outside_your_barangays', 'detail': 'This row is outside your assigned barangays, so it was not imported.',
+                    'warnings': [], 'matched_record_id': None, 'matched_record_type': None, 'matched_record_name': None, 'changes': [],
+                    'incoming_values': None, 'current_values': None,
+                }, dup_of)
+                continue
 
             if classification_mismatch:
                 # One RSBSA number belongs to ONE person record: a person who is both a farmer and a fisherfolk has a
@@ -737,6 +753,8 @@ class RsbsaUpdateImportCommitView(APIView):
             record = model.objects.select_for_update().get(pk=record_id)
         except model.DoesNotExist:
             raise CommitRowError(row_number, f'{record_type.title()} #{record_id} no longer exists.')
+        if is_outside(user, record.barangay) or ('barangay' in incoming_values and is_outside(user, incoming_values['barangay'])):
+            raise CommitRowError(row_number, 'is outside your assigned barangays.')
 
         # Drift check — every field this row claims to change, re-verified
         # against the record's LIVE value before anything is written.
@@ -801,6 +819,8 @@ class RsbsaUpdateImportCommitView(APIView):
             for flag in ('is_aquaculture', 'is_capture_fishery', 'is_mariculture', 'is_inland_fishery', 'has_vessel'):
                 create_kwargs.setdefault(flag, False)
 
+        if is_outside(user, create_kwargs.get('barangay')):
+            raise CommitRowError(row_number, 'is outside your assigned barangays.')
         record = model.objects.create(**create_kwargs)
 
         # Same pattern FarmerListView/FisherfolkListView.perform_create
