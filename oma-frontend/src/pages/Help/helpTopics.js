@@ -47,6 +47,8 @@ function staffTopics(focal) {
       topic('fisherfolk', 'Fisherfolk', 'Everyone registered as a fisherfolk, their profiles, ponds and stocking records.',
         ['admin-fisherfolk', 'admin-register-fisherfolk', 'admin-fisherfolk-profile', 'admin-fisherfolk-ponds'],
         'Every fisherfolk is registered as Aquaculture. The RSBSA number is required; the FishR and PhilSys numbers are optional.'),
+      topic('citizen-accounts', 'Citizen Accounts', 'The farmers and fisherfolk who already have an activated account.', [focal ? 'focal-farmers' : 'admin-farmers'],
+        'Open Registration, then Citizen Accounts. Waiting to sign in means they have the temporary password but have not used it yet. A row opens the profile.'),
     ]),
     folder('cooperatives', 'Cooperatives', [
       topic('farmers-cooperatives', 'Farmers Cooperatives', 'Each farmers cooperative with its members, officers and equipment.',
