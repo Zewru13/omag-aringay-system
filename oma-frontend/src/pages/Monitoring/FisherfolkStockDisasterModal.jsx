@@ -168,14 +168,16 @@ export function FingerlingsLostTable({ groups, values, onChange, showErrors }) {
   )
 }
 
-export default function FisherfolkStockDisasterModal({ stocks, fisherfolk = null, initialStockIds = [], onClose, onSaved, inline = false }) {
+// linkedOnly (a cooperative reporting for a member): stocks only, "Not linked to a stock" is not offered.
+export default function FisherfolkStockDisasterModal({ stocks, fisherfolk = null, initialStockIds = [], onClose, onSaved, inline = false, linkedOnly = false }) {
   const { showToast } = useToast()
   const { isFisherfolk } = useAuth()
   const damagePhotos = useDamagePhotos()
   const [isSubmitting, setIsSubmitting] = useState(false)
   // What is typed is a draft (one per fisherfolk and starting stock): still here when the page is opened again (see hooks/useDraftForm.js).
   const draft = useDraftForm(`fisherfolk-stock-disaster:${fisherfolk?.id ?? 'self'}:${initialStockIds.join(',')}`)
-  const [mode, setMode] = useDraftField(draft, 'mode', LINKED)
+  const [chosenMode, setMode] = useDraftField(draft, 'mode', LINKED)
+  const mode = linkedOnly ? LINKED : chosenMode
   const [selectedIds, setSelectedIds] = useDraftField(draft, 'selectedIds', initialStockIds)
   // stockId -> {state: 'loading' | 'ok' | 'error', units}: each selected stock's own ponds/cages (those of a restored draft load again).
   const [unitsByStock, setUnitsByStock] = useState(() => Object.fromEntries(selectedIds.map(id => [id, { state: 'loading', units: [] }])))
@@ -259,7 +261,7 @@ export default function FisherfolkStockDisasterModal({ stocks, fisherfolk = null
     if (form.date_of_occurrence > today) return 'Date of occurrence cannot be in the future.'
     if (form.disaster_type === 'Other' && !form.disaster_type_other_specify.trim()) return 'Please specify the disaster type.'
     if (mode === LINKED) {
-      if (!selected.length) return 'Select at least one affected stock, or choose “Not linked to a stock”.'
+      if (!selected.length) return linkedOnly ? 'Select at least one affected stock.' : 'Select at least one affected stock, or choose “Not linked to a stock”.'
       if (latestStocked && form.date_of_occurrence < latestStocked) return `Date of occurrence cannot be before a selected stock's stocking date (${fmtLong(latestStocked)}).`
       if (groups.some(g => g.state === 'loading')) return 'Still loading the ponds/cages of a selected stock.'
       if (groups.some(g => g.state === 'error')) return 'The ponds/cages of a selected stock could not be loaded.'
@@ -378,23 +380,25 @@ export default function FisherfolkStockDisasterModal({ stocks, fisherfolk = null
           <FormRows label="Stock and equipment">
             <FormRow>
               <FormCell label="Affected Stock" required wide>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Affected stock">
-                  <label className={radioCls(mode === LINKED)}>
-                    <input type="radio" name="disaster-link" className="mt-0.5 shrink-0" checked={mode === LINKED} onChange={() => setMode(LINKED)} />
-                    <span>
-                      <span className="block font-medium text-slate-800">One or more stocks</span>
-                      <span className="block text-xs text-slate-500">Choose the affected stocks below</span>
-                    </span>
-                  </label>
-                  <label className={radioCls(mode === NOT_LINKED)}>
-                    <input type="radio" name="disaster-link" className="mt-0.5 shrink-0" checked={mode === NOT_LINKED}
-                      onChange={() => { setMode(NOT_LINKED); setSelectedIds([]); setUnitsByStock({}); setLosses({}) }} />
-                    <span>
-                      <span className="block font-medium text-slate-800">Not linked to a stock</span>
-                      <span className="block text-xs text-slate-500">(pond, cage or equipment damage only)</span>
-                    </span>
-                  </label>
-                </div>
+                {!linkedOnly && (
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Affected stock">
+                    <label className={radioCls(mode === LINKED)}>
+                      <input type="radio" name="disaster-link" className="mt-0.5 shrink-0" checked={mode === LINKED} onChange={() => setMode(LINKED)} />
+                      <span>
+                        <span className="block font-medium text-slate-800">One or more stocks</span>
+                        <span className="block text-xs text-slate-500">Choose the affected stocks below</span>
+                      </span>
+                    </label>
+                    <label className={radioCls(mode === NOT_LINKED)}>
+                      <input type="radio" name="disaster-link" className="mt-0.5 shrink-0" checked={mode === NOT_LINKED}
+                        onChange={() => { setMode(NOT_LINKED); setSelectedIds([]); setUnitsByStock({}); setLosses({}) }} />
+                      <span>
+                        <span className="block font-medium text-slate-800">Not linked to a stock</span>
+                        <span className="block text-xs text-slate-500">(pond, cage or equipment damage only)</span>
+                      </span>
+                    </label>
+                  </div>
+                )}
                 {/* Always shown; greyed out and unusable while the report is not linked to a stock. */}
                 <div className="mt-2">
                   {stocks === null ? <p className="text-xs text-slate-500">Loading stocks…</p>

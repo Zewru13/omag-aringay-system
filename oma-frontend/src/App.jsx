@@ -172,7 +172,7 @@ function App() {
           <Route
             path="/disaster"
             element={
-              <ProtectedRoute allowedRoles={["ADMIN", "EVALUATOR"]} allowFisherfolk allowFarmer>
+              <ProtectedRoute allowedRoles={["ADMIN", "EVALUATOR"]} allowFisherfolk allowFarmer allowOrg={['FARMERS_ORG', 'FISHERFOLK_ORG']}>
                 <DisasterPage />
               </ProtectedRoute>
             }

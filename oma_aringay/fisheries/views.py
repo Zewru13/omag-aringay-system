@@ -11,7 +11,7 @@ from django.db.models.functions import Cast, Concat
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status as drf_status
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.parsers import MultiPartParser
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -23,6 +23,7 @@ from accounts.permissions import (
     IsStaffOrOwnRecordCitizen, fisherfolk_scope, is_fisherfolk_citizen, scope_to_fisherfolk,
 )
 from accounts.utils import create_inactive_citizen_shell
+from associations.member_logging import IsStaffOwnRecordOrCooperative, is_cooperative_for, loggable_member_ids
 from core.locking import assert_not_locked_by_other
 from core.notifications import notify_staff, notify_user, resolve_owner_user
 from core.utils import accumulate_yield_group, build_name_search_q, day_range_bounds, filter_date_range, filter_people_search, harvest_gate_status, is_plain_int, new_yield_group, search_tokens
@@ -816,6 +817,14 @@ class StockingActivityLogDetailView(generics.RetrieveUpdateAPIView):
         return obj.logged_by_id
 
 
+class IsStaffFisherfolkOrCooperative(IsStaffOrFisherfolk):
+    """Staff and a fisherfolk as IsStaffOrFisherfolk, and a fisherfolk cooperative. A view with this class must limit a cooperative to
+    loggable_member_ids itself (fisherfolk_scope does not narrow it)."""
+
+    def has_permission(self, request, view):
+        return is_cooperative_for(request.user, 'FISHERFOLK') or super().has_permission(request, view)
+
+
 class StockingDisasterReportListCreateView(generics.ListCreateAPIView):
     """
     Evaluator-parity batch: CITIZEN may now report a disaster on their own
@@ -914,16 +923,20 @@ class MultiStockDisasterReportCreateView(generics.CreateAPIView):
     are ONE transaction - any failure leaves nothing behind. A stock-less (equipment only) log stays on
     /monitoring/fisherfolk-disasters/."""
     serializer_class = FisheriesDisasterReportSerializer
-    permission_classes = [IsAuthenticated, IsStaffOrFisherfolk]
+    permission_classes = [IsAuthenticated, IsStaffFisherfolkOrCooperative]
 
     def create(self, request, *args, **kwargs):
         _check_fisherfolk_disaster_type(request)
-        owner_id = fisherfolk_scope(request.user)
-        if owner_id is None:   # staff: the fisherfolk being logged for
+        # A cooperative is not narrowed by fisherfolk_scope (it answers None, as for staff), so it is dealt with first.
+        cooperative = is_cooperative_for(request.user, 'FISHERFOLK')
+        owner_id = None if cooperative else fisherfolk_scope(request.user)
+        if owner_id is None:   # staff or a cooperative: the fisherfolk being logged for
             try:
                 owner_id = int(request.data.get('fisherfolk'))
             except (TypeError, ValueError):
                 raise ValidationError({'fisherfolk': ['Select a fisherfolk.']})
+            if cooperative and owner_id not in loggable_member_ids(request.user, 'FISHERFOLK'):
+                raise PermissionDenied('You can only report a disaster for a member who has no account of their own.')
             if not Fisherfolk.objects.filter(pk=owner_id).exists():
                 raise ValidationError({'fisherfolk': ['Fisherfolk not found.']})
         photos = _validated_damage_photos(request)
@@ -945,7 +958,7 @@ class MultiStockDisasterReportCreateView(generics.CreateAPIView):
         all_closed = set(plan['closes']) == {s.id for s in plan['stocks']}
         report = serializer.save(stocking_record=primary, reported_by=self.request.user, is_total_loss=all_closed)
         disaster_reports.save_stock_losses(report, plan)
-        if is_fisherfolk_citizen(self.request.user):
+        if _reports_for_the_water(self.request.user):
             return   # submitted to Admin (and Admin notified) by _create_disaster_with_photos
         label = disaster_reports.affected_stocks_label(report)
         notify_staff(actor=self.request.user, verb='reported a disaster on', record_type='stocking',
@@ -1085,6 +1098,37 @@ def _first_message(detail):
     return str(detail)
 
 
+def _stocks_with_something_to_lose(queryset):
+    """[(stock, its ponds/cages still in the water)] for the active stocks of `queryset`, by owner name. A stock whose ponds/cages are all
+    harvested is left out; a stock with none on record is one "Whole stock" row (unit id None), as the save endpoint expects."""
+    from .models import stocking_harvest_status_bulk
+    records = list(
+        queryset.filter(status__in=disaster_reports.ELIGIBLE_STOCK_STATUSES, fisherfolk__isnull=False)
+        .select_related('fisherfolk', 'species', 'production_cycle')
+        .order_by('fisherfolk__last_name', 'fisherfolk__first_name', 'fisherfolk_id', 'id')
+    )
+    status_by_stock = stocking_harvest_status_bulk(records)
+    units_by_cycle = defaultdict(list)
+    cycle_ids = {r.production_cycle_id for r in records if r.production_cycle_id}
+    for u in AquacultureProductionUnit.objects.filter(production_cycle_id__in=cycle_ids).order_by('unit_type', 'unit_number'):
+        units_by_cycle[u.production_cycle_id].append(u)
+    found = []
+    for r in records:
+        cycle_units = units_by_cycle.get(r.production_cycle_id, [])
+        if cycle_units:
+            open_ids = {row['id'] for row in status_by_stock[r.id][0] if not row['harvested']}
+            units = [
+                {'id': u.id, 'label': f'{u.get_unit_type_display()} {u.unit_number}', 'fingerlings': u.fingerling_count}
+                for u in cycle_units if u.id in open_ids
+            ]
+            if not units:
+                continue
+        else:
+            units = [{'id': None, 'label': 'Whole stock', 'fingerlings': r.number_of_fingerlings}]
+        found.append((r, units))
+    return found
+
+
 class FisheriesDisasterTargetsView(APIView):
     """GET /fisheries/disaster-reports/targets/ - the ponds and cages a disaster can hit, for staff's Log Disaster table: every ACTIVE stock
     (Stocked, Near Harvest) of every fisherfolk, with the ponds/cages of its production cycle that are not harvested yet, in one response (the
@@ -1094,31 +1138,10 @@ class FisheriesDisasterTargetsView(APIView):
     permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def get(self, request):
-        from .models import stocking_harvest_status_bulk
-        records = list(
-            StockingRecord.objects.filter(status__in=disaster_reports.ELIGIBLE_STOCK_STATUSES, fisherfolk__isnull=False)
-            .select_related('fisherfolk', 'species', 'production_cycle')
-            .order_by('fisherfolk__last_name', 'fisherfolk__first_name', 'fisherfolk_id', 'id')
-        )
-        cycle_no = production_cycle_numbers_bulk(records)
-        status_by_stock = stocking_harvest_status_bulk(records)
-        units_by_cycle = defaultdict(list)
-        cycle_ids = {r.production_cycle_id for r in records if r.production_cycle_id}
-        for u in AquacultureProductionUnit.objects.filter(production_cycle_id__in=cycle_ids).order_by('unit_type', 'unit_number'):
-            units_by_cycle[u.production_cycle_id].append(u)
+        found = _stocks_with_something_to_lose(StockingRecord.objects.all())
+        cycle_no = production_cycle_numbers_bulk([r for r, _ in found])
         stocks = []
-        for r in records:
-            cycle_units = units_by_cycle.get(r.production_cycle_id, [])
-            if cycle_units:
-                open_ids = {row['id'] for row in status_by_stock[r.id][0] if not row['harvested']}
-                units = [
-                    {'id': u.id, 'label': f'{u.get_unit_type_display()} {u.unit_number}', 'fingerlings': u.fingerling_count}
-                    for u in cycle_units if u.id in open_ids
-                ]
-                if not units:
-                    continue
-            else:
-                units = [{'id': None, 'label': 'Whole stock', 'fingerlings': r.number_of_fingerlings}]
+        for r, units in found:
             f = r.fisherfolk
             stocks.append({
                 'stock_id': r.id,
@@ -1138,6 +1161,29 @@ class FisheriesDisasterTargetsView(APIView):
         return Response({'stocks': stocks})
 
 
+# What the fisherfolk's own Log Disaster window reads about a stock (the cooperative's window is that window).
+MEMBER_STOCK_FIELDS = ('id', 'species_name', 'production_cycle_name', 'production_cycle_no', 'culture_phase', 'culture_type', 'number_of_units',
+                       'date_stocked', 'pond_location_barangay', 'number_of_fingerlings')
+
+
+class MemberDisasterTargetsView(APIView):
+    """GET /fisheries/disaster-reports/member-targets/ - for a fisherfolk cooperative: the stocks a disaster can hit among its members who have
+    no activated account, each named with its member."""
+    permission_classes = [IsAuthenticated, IsStaffFisherfolkOrCooperative]
+
+    def get(self, request):
+        if not is_cooperative_for(request.user, 'FISHERFOLK'):
+            raise PermissionDenied('This list is for a fisherfolk cooperative.')
+        members = loggable_member_ids(request.user, 'FISHERFOLK')
+        found = _stocks_with_something_to_lose(StockingRecord.objects.filter(fisherfolk_id__in=members))
+        stocks = []
+        for record, _units in found:
+            data = StockingRecordSerializer(record, context={'request': request}).data
+            stocks.append({**{k: data.get(k) for k in MEMBER_STOCK_FIELDS},
+                           'member_id': record.fisherfolk_id, 'member_name': record.fisherfolk.full_name})
+        return Response({'member_count': len(members), 'stocks': stocks})
+
+
 class FisheriesDisasterResolveView(APIView):
     """
     Mark a disaster Recovered. A recovery note saying how it recovered is always required. Total Loss is terminal and can
@@ -1146,7 +1192,7 @@ class FisheriesDisasterResolveView(APIView):
     CITIZEN may resolve a disaster on their own record, like CropDisasterResolveView in production/views.py: a plain
     APIView, so the ownership check below is explicit.
     """
-    permission_classes = [IsAuthenticated, IsStaffOrOwnRecordCitizen]
+    permission_classes = [IsAuthenticated, IsStaffOwnRecordOrCooperative]
     owner_record_type = 'FISHERFOLK'   # owner ids here are Fisherfolk pks - a Farmer-linked citizen never passes
 
     def post(self, request, pk):
@@ -1154,7 +1200,10 @@ class FisheriesDisasterResolveView(APIView):
 
         if request.user.role == 'CITIZEN':
             owner_fisherfolk_id = disaster.stocking_record.fisherfolk_id if disaster.stocking_record_id else None
-            if request.user.linked_record_type != 'FISHERFOLK' or request.user.linked_record_id != owner_fisherfolk_id:
+            if is_cooperative_for(request.user, 'FISHERFOLK'):
+                if owner_fisherfolk_id not in loggable_member_ids(request.user, 'FISHERFOLK'):
+                    return Response({'detail': 'You do not have permission to perform this action.'}, status=403)
+            elif request.user.linked_record_type != 'FISHERFOLK' or request.user.linked_record_id != owner_fisherfolk_id:
                 return Response({'detail': 'You do not have permission to perform this action.'}, status=403)
 
         if disaster.status == 'Recovered':
@@ -1237,8 +1286,14 @@ FISHERFOLK_DISASTER_TYPES = ('Typhoon', 'Flooding', 'Storm Surge', 'El Nino Drou
 FISHERFOLK_RECOVERY_FIELDS = ('status', 'recovery_note')
 
 
+def _reports_for_the_water(user):
+    """The report comes from the people in the water, not the office: a fisherfolk's own, or their cooperative's for a member without an account.
+    It is submitted to the Admin as it is saved, and takes the fisherfolk's disaster types."""
+    return is_fisherfolk_citizen(user) or is_cooperative_for(user, 'FISHERFOLK')
+
+
 def _check_fisherfolk_disaster_type(request):
-    if not is_fisherfolk_citizen(request.user):
+    if not _reports_for_the_water(request.user):
         return
     disaster_type = request.data.get('disaster_type')
     if disaster_type and disaster_type not in FISHERFOLK_DISASTER_TYPES:
@@ -1285,8 +1340,8 @@ def _create_disaster_with_photos(view, serializer, photos, owner_fisherfolk_id, 
             for f in photos:
                 row = FisheriesDisasterReportPhoto.objects.create(disaster_report=report, image=f, uploaded_by=user)
                 written.append(row.image.name)
-            if is_fisherfolk_citizen(user):
-                # The fisherfolk's Log Disaster IS the submission - there is no separate submit step.
+            if _reports_for_the_water(user):
+                # The fisherfolk's (or their cooperative's) Log Disaster IS the submission - there is no separate submit step.
                 disaster_reports.submit_on_log(report, user)
             return view.get_serializer(report).data, True
     except Exception:
@@ -1444,6 +1499,8 @@ def _scoped_disaster_reports(user):
     qs = disaster_reports.report_queryset()
     if user.role in STAFF_ROLES:
         return qs
+    if is_cooperative_for(user, 'FISHERFOLK'):   # the pond/cage reports of its members who have no activated account
+        return qs.filter(stocking_record__fisherfolk_id__in=loggable_member_ids(user, 'FISHERFOLK'))
     owner = user.get_linked_fisherfolk_id()
     return qs.filter(Q(fisherfolk_id=owner) | Q(stocking_record__fisherfolk_id=owner))
 
@@ -1453,7 +1510,7 @@ class FisheriesDisasterReportListView(APIView):
     Filters: search (fisherfolk, species, type, reference no.), barangay, disaster_type, status, year,
     date_from / date_to (the date it occurred), submission. With ?page= the response is paginated ({count, page, page_size, results}); without it, a
     plain list."""
-    permission_classes = [IsAuthenticated, IsStaffOrFisherfolk]
+    permission_classes = [IsAuthenticated, IsStaffFisherfolkOrCooperative]
     PAGE_SIZE = 20
 
     def get(self, request):
@@ -1497,7 +1554,7 @@ class FisheriesDisasterReportListView(APIView):
 
 class FisheriesDisasterReportDocumentView(APIView):
     """The complete disaster log (Disaster Details; also what Print and the PDF are built from)."""
-    permission_classes = [IsAuthenticated, IsStaffOrFisherfolk]
+    permission_classes = [IsAuthenticated, IsStaffFisherfolkOrCooperative]
 
     def get(self, request, pk):
         report = get_object_or_404(_scoped_disaster_reports(request.user), pk=pk)
@@ -1505,7 +1562,7 @@ class FisheriesDisasterReportDocumentView(APIView):
 
 class FisheriesDisasterReportPdfView(APIView):
     """The saved disaster log as a real PDF file (read-only - nothing is created or changed)."""
-    permission_classes = [IsAuthenticated, IsStaffOrFisherfolk]
+    permission_classes = [IsAuthenticated, IsStaffFisherfolkOrCooperative]
 
     def get(self, request, pk):
         report = get_object_or_404(_scoped_disaster_reports(request.user), pk=pk)
@@ -1806,11 +1863,15 @@ class StockingProductionUnitsView(APIView):
         no own kg (None + in_combined_harvest) - no split is invented;
       - status from StockingRecord.harvest_units() rules.
     A fisherfolk citizen can open only their own records (another id is a 404)."""
-    permission_classes = [IsAuthenticated, IsStaffOrFisherfolk]
+    permission_classes = [IsAuthenticated, IsStaffFisherfolkOrCooperative]
 
     def get(self, request, pk):
         from monitoring.models import AquacultureProductionUnit
-        rec = get_object_or_404(scope_to_fisherfolk(StockingRecord.objects.all(), request.user), pk=pk)
+        if is_cooperative_for(request.user, 'FISHERFOLK'):
+            visible = StockingRecord.objects.filter(fisherfolk_id__in=loggable_member_ids(request.user, 'FISHERFOLK'))
+        else:
+            visible = scope_to_fisherfolk(StockingRecord.objects.all(), request.user)
+        rec = get_object_or_404(visible, pk=pk)
         if not rec.production_cycle_id:
             return Response({'stocking_record': rec.id, 'production_cycle': None, 'units': []})
         units = list(AquacultureProductionUnit.objects.filter(production_cycle_id=rec.production_cycle_id).prefetch_related('pcic_extra_photos').order_by('unit_type', 'unit_number'))
