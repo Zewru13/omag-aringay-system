@@ -36,6 +36,9 @@ class User(AbstractUser):
         default=Roles.EVALUATOR
     )
     full_name = models.CharField(max_length=150, blank=True, default='')
+    # A Focal Person's assigned barangays (names from core.constants.BARANGAY_CHOICES), set by the Admin; empty for every other account. What the
+    # assignment limits is in core.barangay_scope.
+    barangays = models.JSONField(default=list, blank=True)
     suffix = models.CharField(max_length=10, blank=True, default='')
     contact_number = models.CharField(max_length=20, blank=True)
     # Staff/Admin profile photo -- the citizen-facing records (Farmer/

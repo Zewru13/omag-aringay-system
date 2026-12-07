@@ -9,6 +9,7 @@ import { FormCell, FormRow, FormRows, FormSection } from '../../components/UI/Fo
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
+import { barangaysToSave } from './focalBarangays.js'
 import { ROLE_OPTIONS, composeFullName, validateUserForm } from './userForm.js'
 import UserFormSections from './UserFormSections.jsx'
 import CopyLine from './CopyLine.jsx'
@@ -26,6 +27,7 @@ export default function CreateUserModal({ onClose, onSuccess }) {
   const [suffix,    setSuffix]    = useDraftField(draft, 'suffix', '')
   const [email,     setEmail]     = useDraftField(draft, 'email', '')
   const [contact,   setContact]   = useDraftField(draft, 'contact', '')
+  const [barangays, setBarangays] = useDraftField(draft, 'barangays', [])
   const [errors,        setErrors]        = useState({})
   const [error,         setError]         = useState('')
   const [isSubmitting,  setIsSubmitting]  = useState(false)
@@ -34,8 +36,8 @@ export default function CreateUserModal({ onClose, onSuccess }) {
   const [loadingAdmin,  setLoadingAdmin]  = useState(false)
   const [result,        setResult]        = useState(null)
 
-  const values = { role, lastName, firstName, suffix, email, contact }
-  const setters = { role: setRole, lastName: setLastName, firstName: setFirstName, suffix: setSuffix, email: setEmail, contact: setContact }
+  const values = { role, lastName, firstName, suffix, email, contact, barangays }
+  const setters = { role: setRole, lastName: setLastName, firstName: setFirstName, suffix: setSuffix, email: setEmail, contact: setContact, barangays: setBarangays }
   const set = (field, value) => {
     setters[field](value)
     if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }))
@@ -87,6 +89,7 @@ export default function CreateUserModal({ onClose, onSuccess }) {
         email,
         contact_number: contact,
         role,
+        barangays: barangaysToSave(role, barangays),
       })
       draft.clear()   // the account exists: the typed details are no longer a draft
       if (r.data.email_sent) {
