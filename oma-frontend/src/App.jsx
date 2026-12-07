@@ -44,6 +44,7 @@ const AddCropMonitoringPage = lazy(() => import("./pages/Monitoring/AddCropMonit
 const CropSettingsHub = lazy(() => import("./pages/CropSettings/CropSettingsHub.jsx"));
 const ActivitySettingsHub = lazy(() => import("./pages/ActivitySettings/ActivitySettingsHub.jsx"));
 const UserManagementPage = lazy(() => import("./pages/Users/UserManagementPage.jsx"));
+const CitizenAccountsPage = lazy(() => import("./pages/Users/CitizenAccountsPage.jsx"));
 const HelpPage = lazy(() => import("./pages/Help/HelpPage.jsx"));
 const CropAssistanceRoute = lazy(() => import("./pages/Account/accountRoutes.jsx").then((m) => ({ default: m.CropAssistanceRoute })));
 const FisheriesAssistanceRoute = lazy(() => import("./pages/Account/accountRoutes.jsx").then((m) => ({ default: m.FisheriesAssistanceRoute })));
@@ -180,6 +181,14 @@ function App() {
           <Route path="/disaster/reports" element={<Navigate to="/disaster" replace />} />
 
           {/* Farmers hub — tabs: Registry + Organizations */}
+          <Route
+            path="/citizen-accounts"
+            element={
+              <ProtectedRoute allowedRoles={["ADMIN", "EVALUATOR"]}>
+                <CitizenAccountsPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/farmers"
             element={

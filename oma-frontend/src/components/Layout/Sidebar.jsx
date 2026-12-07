@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Activity, AlertTriangle, BarChart2, Building2, ChevronDown, ClipboardList, FileBarChart, Fish, HandHeart, LayoutDashboard, Leaf, LineChart, Menu, Settings2, HeartHandshake, ListChecks, Scale, ShieldCheck, Sprout, TrendingUp, UserCog, Users, Waves, Wheat, X, HardDriveDownload, PenLine } from "lucide-react";
+import { Activity, AlertTriangle, BarChart2, Building2, ChevronDown, ClipboardList, FileBarChart, Fish, HandHeart, LayoutDashboard, Leaf, LineChart, Menu, Settings2, HeartHandshake, ListChecks, Scale, ShieldCheck, Sprout, TrendingUp, UserCheck, UserCog, Users, Waves, Wheat, X, HardDriveDownload, PenLine } from "lucide-react";
 import { useLocation, NavLink } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { accountIcon } from "../../pages/Account/accountIcons.js";
@@ -49,6 +49,7 @@ const GROUPS = [
     items: [
       { to: "/farmers?tab=registry", icon: Users, label: "Farmers" },
       { to: "/fisherfolk?tab=registry", icon: Fish, label: "Fisherfolk" },
+      { to: "/citizen-accounts", icon: UserCheck, label: "Citizen Accounts" },
     ],
   },
   {
