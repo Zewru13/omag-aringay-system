@@ -160,7 +160,7 @@ export const CITIZEN = [
   O({ id: 'org-members', file: 'org/members.png', url: '/my-organization', wait: 6000, title: 'Members (Cooperative)', purpose: 'Everyone in your cooperative.',
     callouts: [
       TITLE('Members: active first, then those no longer active.'),
-      { find: btn('Log activity'), label: 'Log activity', desc: 'For members who have no activated account: choose the work and the date once, tick their crops (cycles for a fisherfolk cooperative), and it is saved on each.' },
+      { find: btn('Log activity'), label: 'Log activity', desc: 'For members who have no activated account: choose the work and the date once, tick their crops (cycles for a fisherfolk cooperative), and it is saved on each. Report disaster, beside it, records damage for such a member: choose the member, then their crops or ponds.' },
       { find: [btn('Add member'), btn('Import')], label: 'Add member / Import', desc: 'Add member finds registered people by name, several at a time. Import adds many from a spreadsheet (download its template first).' },
       SEARCH_BOX('a member, an RSBSA number or a position'),
       COLUMNS('The name, the RSBSA number, the position, the date joined and whether this is the person\'s main cooperative.'),

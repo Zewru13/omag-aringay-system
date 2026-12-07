@@ -3936,7 +3936,7 @@ export default {
    {
     "n": 2,
     "label": "Log activity",
-    "desc": "For members who have no activated account: choose the work and the date once, tick their crops (cycles for a fisherfolk cooperative), and it is saved on each."
+    "desc": "For members who have no activated account: choose the work and the date once, tick their crops (cycles for a fisherfolk cooperative), and it is saved on each. Report disaster, beside it, records damage for such a member: choose the member, then their crops or ponds."
    },
    {
     "n": 3,

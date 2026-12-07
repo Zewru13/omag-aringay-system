@@ -26,6 +26,7 @@ from core.locking import assert_not_locked_by_other
 from core.notifications import notify_staff, notify_user, resolve_owner_user
 from core.utils import accumulate_yield_group, filter_date_range, filter_people_search, is_plain_int, new_yield_group, search_tokens
 from .forecast_filters import filter_forecast_status
+from associations.member_logging import IsStaffOwnRecordOrCooperative, is_cooperative_for, loggable_member_ids
 from associations.models import FarmersOrganizationMember
 from farmers.models import FarmParcel, Farmer
 from fisheries.models import Fisherfolk
@@ -1798,7 +1799,8 @@ class CropDisasterReportMultiCreateView(APIView):
     refused. A plain `photos` field (one farmer, one list) is still copied to every crop. All or nothing: one problem
     saves nothing.
 
-    Staff may log for any farmers' crops, several farmers at once; a farmer account only for its own crops; nobody else.
+    Staff may log for any farmers' crops, several farmers at once; a farmer account only for its own crops; a farmers' cooperative for ONE member
+    who has no activated account (associations.member_logging); nobody else.
     """
     permission_classes = [IsAuthenticated]
 
@@ -1834,7 +1836,11 @@ class CropDisasterReportMultiCreateView(APIView):
         if user.role not in STAFF_ROLES:
             if len(owners) != 1:
                 raise ValidationError({'crops': 'All the crops must belong to the same farmer.'})
-            if farmer_scope(user) != next(iter(owners)):
+            owner = next(iter(owners))
+            if is_cooperative_for(user, 'FARMER'):
+                if owner not in loggable_member_ids(user, 'FARMER'):
+                    raise PermissionDenied('You can only report a disaster for a member who has no account of their own.')
+            elif farmer_scope(user) != owner:
                 raise PermissionDenied('You can only report a disaster on your own crops.')
 
         photos = validated_photos(request, 'photos', legacy_field='photo', limit=CropDisasterReportPhoto.MAX_PER_PARENT)
@@ -1899,7 +1905,7 @@ class CropDisasterResolveView(APIView):
     just applied by hand. The recovery logic itself below is completely
     unchanged for every role.
     """
-    permission_classes = [IsAuthenticated, IsStaffOrOwnRecordCitizen]
+    permission_classes = [IsAuthenticated, IsStaffOwnRecordOrCooperative]
     owner_record_type = 'FARMER'   # owner ids here are Farmer pks - a Fisherfolk-linked citizen never passes
 
     def post(self, request, pk):
@@ -1908,7 +1914,10 @@ class CropDisasterResolveView(APIView):
 
         if request.user.role == 'CITIZEN':
             owner_farmer_id = disaster.monitoring_record.farmer_id if disaster.monitoring_record_id else None
-            if request.user.linked_record_type != 'FARMER' or request.user.linked_record_id != owner_farmer_id:
+            if is_cooperative_for(request.user, 'FARMER'):
+                if owner_farmer_id not in loggable_member_ids(request.user, 'FARMER'):
+                    return Response({'detail': 'You do not have permission to perform this action.'}, status=403)
+            elif request.user.linked_record_type != 'FARMER' or request.user.linked_record_id != owner_farmer_id:
                 return Response({'detail': 'You do not have permission to perform this action.'}, status=403)
 
         if disaster.status == 'Recovered':
@@ -2617,16 +2626,33 @@ class ActivityStageNameSuggestionsView(APIView):
 # Read-only views over the existing CropDisasterReport records (created as before through
 # CropDisasterReportListCreateView). Staff only - farmer and organization accounts are unchanged.
 
+class IsStaffFarmerOrCooperative(IsStaffOrFarmer):
+    """The farmer disaster logs: staff and a farmer as IsStaffOrFarmer, and a farmers' cooperative (_crop_logs_for limits it)."""
+
+    def has_permission(self, request, view):
+        return is_cooperative_for(request.user, 'FARMER') or super().has_permission(request, view)
+
+
+def _crop_logs_for(user):
+    """The logs this account may see: staff all of them, a farmer their own, a farmers' cooperative those of its members who have no activated
+    account (worked out again on every request)."""
+    from . import crop_disaster_logs
+    qs = crop_disaster_logs.crop_queryset()
+    if is_cooperative_for(user, 'FARMER'):
+        return qs.filter(monitoring_record__farmer_id__in=loggable_member_ids(user, 'FARMER'))
+    return scope_to_farmer(qs, user, 'monitoring_record__farmer_id')
+
+
 class CropDisasterLogListView(APIView):
     """Every farmer disaster log. Filters: search (farmer/organization, crop, type, reference no.), barangay,
     disaster_type, status, year, date_from / date_to (the date it occurred). With ?page= the response is paginated ({count, page, page_size, results}).
     A farmer account gets only its own logs, whatever the filters say."""
-    permission_classes = [IsAuthenticated, IsStaffOrFarmer]
+    permission_classes = [IsAuthenticated, IsStaffFarmerOrCooperative]
     PAGE_SIZE = 20
 
     def get(self, request):
         from . import crop_disaster_logs
-        qs = scope_to_farmer(crop_disaster_logs.crop_queryset(), request.user, 'monitoring_record__farmer_id').order_by('-date_reported', '-id')
+        qs = _crop_logs_for(request.user).order_by('-date_reported', '-id')
         params = request.query_params
         if params.get('disaster_type'):
             qs = qs.filter(disaster_type=params['disaster_type'])
@@ -2703,23 +2729,23 @@ class CropDisasterEventReportPdfView(APIView):
 
 
 class CropDisasterLogDocumentView(APIView):
-    permission_classes = [IsAuthenticated, IsStaffOrFarmer]
+    permission_classes = [IsAuthenticated, IsStaffFarmerOrCooperative]
 
     def get(self, request, pk):
         from . import crop_disaster_logs
-        report = get_object_or_404(scope_to_farmer(crop_disaster_logs.crop_queryset(), request.user, 'monitoring_record__farmer_id'), pk=pk)
+        report = get_object_or_404(_crop_logs_for(request.user), pk=pk)
         return Response(crop_disaster_logs.document(report, request))
 
 
 class CropDisasterLogPdfView(APIView):
     """The saved farmer disaster log as a real PDF (read-only)."""
-    permission_classes = [IsAuthenticated, IsStaffOrFarmer]
+    permission_classes = [IsAuthenticated, IsStaffFarmerOrCooperative]
 
     def get(self, request, pk):
         import logging
         from django.http import HttpResponse
         from . import crop_disaster_logs
-        report = get_object_or_404(scope_to_farmer(crop_disaster_logs.crop_queryset(), request.user, 'monitoring_record__farmer_id'), pk=pk)
+        report = get_object_or_404(_crop_logs_for(request.user), pk=pk)
         doc = crop_disaster_logs.document(report, request)
         try:
             pdf_bytes = crop_disaster_logs.build_pdf(report, doc)
