@@ -8,6 +8,7 @@ import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 import { tidyPhone } from '../../utils/inputGuards.js'
 import { describeRole } from './userRoleHelpers.js'
+import { barangaysToSave } from './focalBarangays.js'
 import { composeFullName, splitFullName, validateUserForm } from './userForm.js'
 import UserFormSections from './UserFormSections.jsx'
 
@@ -27,6 +28,7 @@ export default function EditUserModal({ user, onClose, onSuccess }) {
     contact:   tidyPhone(user.contact_number || ''),   // an older number with dashes opens in the plain format
     role:      user.role || 'EVALUATOR',
     isActive:  user.is_active,
+    barangays: user.barangays || [],
   }
 
   // What is typed is a draft: still here when the form is opened again (see hooks/useDraftForm.js).
@@ -38,15 +40,16 @@ export default function EditUserModal({ user, onClose, onSuccess }) {
   const [contact,   setContact]   = useDraftField(draft, 'contact', originalData.contact)
   const [role,      setRole]      = useDraftField(draft, 'role', originalData.role)
   const [isActive,  setIsActive]  = useDraftField(draft, 'isActive', originalData.isActive)
+  const [barangays, setBarangays] = useDraftField(draft, 'barangays', originalData.barangays)
   const [errors,       setErrors]       = useState({})
   const [error,        setError]        = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [showConfirm,  setShowConfirm]  = useState(false)
 
-  const values = { email, lastName, firstName, suffix, contact, role, isActive }
+  const values = { email, lastName, firstName, suffix, contact, role, isActive, barangays }
   const hasChanges = JSON.stringify(values) !== JSON.stringify(originalData)
 
-  const setters = { email: setEmail, lastName: setLastName, firstName: setFirstName, suffix: setSuffix, contact: setContact, role: setRole, isActive: setIsActive }
+  const setters = { email: setEmail, lastName: setLastName, firstName: setFirstName, suffix: setSuffix, contact: setContact, role: setRole, isActive: setIsActive, barangays: setBarangays }
   const set = (field, value) => {
     setters[field](value)
     if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }))
@@ -71,7 +74,7 @@ export default function EditUserModal({ user, onClose, onSuccess }) {
         contact_number: contact,
         // Never send role or status for a citizen account — neither is editable
         // here, and the role must never be overwritten to ADMIN/EVALUATOR.
-        ...(isCitizen ? {} : { role, is_active: isActive }),
+        ...(isCitizen ? {} : { role, is_active: isActive, barangays: barangaysToSave(role, barangays) }),
       })
       draft.clear()
       onSuccess()

@@ -2,12 +2,28 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
+from core.constants import BARANGAY_CHOICES
 from core.validators import validate_contact_number
 
 from . import login_email
 
 
 User = get_user_model()
+
+
+BARANGAY_NAMES = [name for name, _label in BARANGAY_CHOICES]
+
+
+class BarangaysField(serializers.ListField):
+    """A Focal Person's barangays: real barangay names, once each, in the list's order."""
+    child = serializers.CharField()
+
+    def to_internal_value(self, data):
+        names = super().to_internal_value(data)
+        unknown = sorted(set(names) - set(BARANGAY_NAMES))
+        if unknown:
+            raise serializers.ValidationError(f'Not a barangay of Aringay: {", ".join(unknown)}.')
+        return [name for name in BARANGAY_NAMES if name in names]
 
 
 def _validate_contact(value, instance=None):
@@ -23,7 +39,7 @@ class UserListSerializer(serializers.ModelSerializer):
         model = User
         fields = [
             'id', 'email', 'username', 'full_name', 'suffix', 'contact_number', 'role',
-            'is_active', 'must_change_password', 'is_email_verified', 'date_joined', 'linked_record_type',
+            'is_active', 'must_change_password', 'is_email_verified', 'date_joined', 'linked_record_type', 'barangays',
         ]
 
 
@@ -54,7 +70,7 @@ class UserSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'email', 'username', 'full_name', 'suffix', 'contact_number', 'role',
             'is_active', 'must_change_password', 'is_email_verified', 'date_joined',
-            'linked_record_type', 'linked_record', 'other_linked_records',
+            'linked_record_type', 'linked_record', 'other_linked_records', 'barangays',
         ]
 
     def get_other_linked_records(self, obj):
@@ -163,6 +179,8 @@ class UserCreateSerializer(serializers.ModelSerializer):
     and never go through this serializer (Batch 10).
     """
 
+    barangays = BarangaysField(required=False)
+
     class Meta:
         model = User
         fields = [
@@ -173,6 +191,7 @@ class UserCreateSerializer(serializers.ModelSerializer):
             'contact_number',
             'role',
             'is_active',
+            'barangays',
         ]
         read_only_fields = ['id']
 
@@ -187,6 +206,8 @@ class UserCreateSerializer(serializers.ModelSerializer):
         role = attrs.get('role') or User.Roles.EVALUATOR
         if role != User.Roles.CITIZEN and not (attrs.get('email') or '').strip():
             raise serializers.ValidationError({'email': 'Email is required.'})
+        if role != User.Roles.EVALUATOR:
+            attrs['barangays'] = []   # only a Focal Person is assigned barangays
         return attrs
 
     def create(self, validated_data):
@@ -199,9 +220,11 @@ class UserCreateSerializer(serializers.ModelSerializer):
 
 
 class UserUpdateSerializer(serializers.ModelSerializer):
+    barangays = BarangaysField(required=False)
+
     class Meta:
         model = User
-        fields = ['email', 'full_name', 'suffix', 'contact_number', 'role', 'is_active']
+        fields = ['email', 'full_name', 'suffix', 'contact_number', 'role', 'is_active', 'barangays']
         extra_kwargs = {
             'email': {'required': False},
             'full_name': {'required': False},
@@ -232,6 +255,8 @@ class UserUpdateSerializer(serializers.ModelSerializer):
 
     def update(self, instance, validated_data):
         citizen = instance.role == User.Roles.CITIZEN
+        if validated_data.get('role', instance.role) != User.Roles.EVALUATOR:
+            validated_data['barangays'] = []   # only a Focal Person is assigned barangays
         if 'email' in validated_data and not citizen:
             instance.username = validated_data['email']
         user = super().update(instance, validated_data)

@@ -387,6 +387,9 @@ PASSWORD_RESET_TIMEOUT = int(os.environ.get('PASSWORD_RESET_MINUTES', '30')) * 6
 # cancelled (see accounts.setup_window).
 CITIZEN_SETUP_VALID_DAYS = int(os.environ.get('CITIZEN_SETUP_VALID_DAYS', '3'))
 
+# A Focal Person works only in their assigned barangays (core.barangay_scope). Off until every address that needs it applies the rule.
+FOCAL_SCOPE_ENABLED = os.environ.get('FOCAL_SCOPE_ENABLED', 'false').strip().lower() in ('1', 'true', 'yes')
+
 # How long a system-issued temporary password can still be used to log in.
 TEMP_PASSWORD_VALID_DAYS = int(os.environ.get('TEMP_PASSWORD_VALID_DAYS', '7'))
 

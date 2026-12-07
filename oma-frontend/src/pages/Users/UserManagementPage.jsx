@@ -13,6 +13,7 @@ import CreateUserModal from './CreateUserModal.jsx'
 import EditUserModal from './EditUserModal.jsx'
 import TemporaryPasswordModal from './TemporaryPasswordModal.jsx'
 import { canRegeneratePassword, regenerateConfirmText, regenerateOutcome, resendOutcome } from './staffPasswordOutcome.js'
+import { barangaysText } from './focalBarangays.js'
 import { describeRole } from './userRoleHelpers.js'
 import {
   STAFF_ROLE_OPTIONS, STAFF_STATUS_OPTIONS, TYPE_OPTIONS, USER_TABS,
@@ -111,8 +112,11 @@ function UsersTable({ tab, reloadKey, onEdit, actions }) {
   const rows = users.map(u => ({
     ...u,
     name_cell: (
-      <span className="text-[13px] font-semibold text-[#1A2B1A]">
-        {u.full_name}{u.suffix ? ` ${u.suffix}` : ''}
+      <span className="block">
+        <span className="text-[13px] font-semibold text-[#1A2B1A]">
+          {u.full_name}{u.suffix ? ` ${u.suffix}` : ''}
+        </span>
+        {barangaysText(u) && <span className="block text-[11.5px] leading-snug text-[#7A8E7A]">{barangaysText(u)}</span>}
       </span>
     ),
     email: u.email || '—',
