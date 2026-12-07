@@ -229,3 +229,40 @@ class ImportAndOfficeTests(APITestCase):
         self.assertEqual([row['status'] for row in r.json()['rows']], ['invalid'], r.content)
         r = self.client.post('/api/organizations/farmers/import/', {'file': import_file({1: INSIDE}), 'dry_run': '1'}, format='multipart')
         self.assertNotIn('invalid', [row['status'] for row in r.json()['rows']], r.content)
+
+    def test_a_parcel_file_for_many_farmers_refuses_an_outside_farmer(self):
+        from farmers.parcel_import import ALL_HEADERS, ALL_SAMPLE
+        import io
+        import openpyxl
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        book = openpyxl.Workbook()
+        book.active.append(ALL_HEADERS)
+        row = list(ALL_SAMPLE)
+        row[0] = self.outside['farmer'].rsbsa_number
+        row[1] = '01-33-02-005-001-02-777'
+        book.active.append(row)
+        buffer = io.BytesIO()
+        book.save(buffer)
+        upload = SimpleUploadedFile('parcels.xlsx', buffer.getvalue())
+        r = self.client.post('/api/farmers/parcels/bulk-import/', {'file': upload, 'dry_run': 'true'}, format='multipart')
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertIn('outside your assigned barangays', r.content.decode())
+        self.assertNotIn(OUTSIDE_MARK, r.content.decode())
+        self.assertEqual(FarmParcel.objects.count(), 2)
+
+    def test_the_registry_import_history_is_the_focal_persons_own(self):
+        import uuid
+        from farmers.models import RsbsaImportChangeLog
+
+        def log(by):
+            batch = uuid.uuid4()
+            RsbsaImportChangeLog.objects.create(
+                batch_id=batch, performed_by=by, record_type='FARMER', record_id=self.inside['farmer'].id, rsbsa_number='x', record_name='x',
+                action=RsbsaImportChangeLog.Action.UPDATE, field_name='first_name', field_label='First name', old_value='a', new_value='b')
+            return str(batch)
+
+        theirs, own = log(self.admin), log(self.focal)
+        rows = self.client.get('/api/farmers/rsbsa-import/batches/').json()['batches']
+        self.assertEqual([r['batch_id'] for r in rows], [own])
+        self.assertNotIn(theirs, [r['batch_id'] for r in rows])
+        self.assertIn(self.client.post(f'/api/farmers/rsbsa-import/batches/{theirs}/undo/', {}, format='json').status_code, (400, 403, 404))

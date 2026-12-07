@@ -15,8 +15,7 @@ module uses that log, and only that log, to reverse a batch SAFELY:
   every field still equals what the import wrote (nobody edited them); no other
   record depends on them (crop records, parcels, assistance, organization
   membership, ... — checked with Django's own deletion collector, so this can't
-  drift from core.barangay_scope import limit_of
-from the real relations); and their citizen login, if the import
+  drift from the real relations); and their citizen login, if the import
   created one, was never activated or used. Anything else is KEPT and the
   reason is shown, because deleting someone who already has activity attached
   would destroy real data. A dual registration's login belongs to the person's
@@ -40,6 +39,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from core.barangay_scope import limit_of
 from accounts.models import User, UserLinkedRecord
 from accounts.permissions import IsAdminOrEvaluator
 from farmers.models import Farmer, RsbsaImportChangeLog

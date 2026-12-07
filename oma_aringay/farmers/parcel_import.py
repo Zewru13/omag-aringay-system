@@ -4,8 +4,7 @@ Two files share one set of crop columns:
 
 * the crops file read by the Add Farm Parcel wizard (`ParcelCropsParseView`): it only checks the file and returns the crops,
   which the wizard adds to its own list. Nothing is saved, so there is nothing to undo;
-* the parcels file imported from core.barangay_scope import is_outside
-from a farmer's profile (`FarmParcelImportView`): one row per CROP, the parcel columns repeated.
+* the parcels file imported from a farmer's profile (`FarmParcelImportView`): one row per CROP, the parcel columns repeated.
   Rows that share a parcel number are one parcel with several crops; a parcel without crops is one row with the crop cells
   blank; rows with no parcel number are separate parcels. Preview and commit run the same checks, a commit is one
   transaction, and what it creates is remembered as an undoable batch (each parcel, then its crops).
@@ -19,6 +18,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.permissions import IsAdminOrEvaluator
+from core.barangay_scope import is_outside
 from core.constants import BARANGAY_CHOICES
 from core.idnumbers import by_id_key, id_key
 from core.import_batches import record_created, start_batch
