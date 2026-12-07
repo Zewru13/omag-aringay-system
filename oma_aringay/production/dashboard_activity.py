@@ -23,6 +23,7 @@ Models are resolved through the app registry rather than imported at module
 level, so this module can be used from either app without an import cycle.
 """
 
+from core.barangay_scope import scoped
 from collections import defaultdict
 from datetime import datetime, time, timedelta
 
@@ -87,14 +88,14 @@ def _tally(records, stages_by_key, logs_by_record, *, key_attr, start_attr,
     return totals, by_barangay
 
 
-def crop_activity_status():
+def crop_activity_status(user=None):
     """Outstanding crop activities across every open monitoring record."""
     Record = apps.get_model('production', 'CropMonitoringRecord')
     Stage = apps.get_model('production', 'CropActivityStage')
     Log = apps.get_model('production', 'CropActivityLog')
 
     records = list(
-        Record.objects.exclude(status__in=_CLOSED)
+        scoped(Record.objects.all(), user).exclude(status__in=_CLOSED)
         # An estimated date_planted (see the field's own comment) is not a
         # real event date — including these would generate overdue/due/
         # upcoming noise across the whole municipality dashboard based on
@@ -122,14 +123,14 @@ def crop_activity_status():
     )
 
 
-def fisheries_activity_status():
+def fisheries_activity_status(user=None):
     """Outstanding fisheries activities across every open stocking record."""
     Record = apps.get_model('fisheries', 'StockingRecord')
     Stage = apps.get_model('fisheries', 'SpeciesActivityStage')
     Log = apps.get_model('fisheries', 'FisheriesActivityLog')
 
     records = list(
-        Record.objects.exclude(status__in=_CLOSED)
+        scoped(Record.objects.all(), user).exclude(status__in=_CLOSED)
         # Same exclusion as crop_activity_status() above — an estimated
         # date_stocked is not a real event date. Same exclusion as
         # FisheriesActivitySuggestionsView.
@@ -164,7 +165,7 @@ def barangay_rows(by_barangay):
     return rows
 
 
-def active_disaster_rows(limit=12):
+def active_disaster_rows(limit=12, user=None):
     """Active disaster reports across BOTH domains, newest first.
 
     The reference draws one "Active Disaster Reports" panel carrying a CROP or
@@ -184,7 +185,7 @@ def active_disaster_rows(limit=12):
     rows = []
 
     for d in (
-        Crop.objects.filter(status='Active')
+        scoped(Crop.objects.all(), user).filter(status='Active')
         .select_related('monitoring_record', 'monitoring_record__farmer')
         .order_by('-date_of_occurrence')[:limit]
     ):
@@ -203,7 +204,7 @@ def active_disaster_rows(limit=12):
         })
 
     for d in (
-        Fish.objects.filter(status='Active')
+        scoped(Fish.objects.all(), user).filter(status='Active')
         .select_related('stocking_record', 'stocking_record__fisherfolk', 'fisherfolk')
         .order_by('-date_of_occurrence')[:limit]
     ):
@@ -228,7 +229,7 @@ def active_disaster_rows(limit=12):
     return rows[:limit]
 
 
-def sector_summary():
+def sector_summary(user=None):
     """The two sector cards: registry totals plus this-month new registrations.
 
     The reference prints "+23 this month" under each headline figure. Both
@@ -248,19 +249,19 @@ def sector_summary():
 
     return {
         'crop': {
-            'registered': Farmer.objects.count(),
-            'new_this_month': Farmer.objects.filter(date_registered__gte=month_start).count(),
-            'organizations': FOrg.objects.count(),
+            'registered': scoped(Farmer.objects.all(), user).count(),
+            'new_this_month': scoped(Farmer.objects.all(), user).filter(date_registered__gte=month_start).count(),
+            'organizations': scoped(FOrg.objects.all(), user).count(),
         },
         'fisheries': {
-            'registered': Fisherfolk.objects.count(),
-            'new_this_month': Fisherfolk.objects.filter(date_registered__gte=month_start).count(),
-            'organizations': FFOrg.objects.count(),
+            'registered': scoped(Fisherfolk.objects.all(), user).count(),
+            'new_this_month': scoped(Fisherfolk.objects.all(), user).filter(date_registered__gte=month_start).count(),
+            'organizations': scoped(FFOrg.objects.all(), user).count(),
         },
     }
 
 
-def crop_yield_variance(limit=8):
+def crop_yield_variance(limit=8, user=None):
     """Season Snapshot — estimated vs actual yield per crop.
 
     "Target" here is the record's own `estimated_yield_kg`, set when the crop was
@@ -275,7 +276,7 @@ def crop_yield_variance(limit=8):
     rows_by_crop = defaultdict(lambda: {'est': 0.0, 'act': 0.0, 'area': 0.0, 'n': 0, 'season': '', 'year': None})
 
     qs = (
-        Record.objects.filter(status='Harvested')
+        scoped(Record.objects.all(), user).filter(status='Harvested')
         .exclude(estimated_yield_kg__isnull=True)
         .exclude(actual_yield_kg__isnull=True)
         .select_related('crop_type')
@@ -311,7 +312,7 @@ def crop_yield_variance(limit=8):
     return out[:limit]
 
 
-def fisheries_yield_variance(limit=8):
+def fisheries_yield_variance(limit=8, user=None):
     """Season Snapshot, fisheries side: estimated vs actual harvest per species.
 
     "Target" is the stocking's own `estimated_harvest_kg` (fingerlings x survival % x average body weight, set when it
@@ -322,7 +323,7 @@ def fisheries_yield_variance(limit=8):
     """
     Stocking = apps.get_model('fisheries', 'StockingRecord')
     qs = (
-        Stocking.objects.filter(status='Harvested')
+        scoped(Stocking.objects.all(), user).filter(status='Harvested')
         .exclude(estimated_harvest_kg__isnull=True)
         .annotate(actual_kg=Sum('harvests__quantity_kg'))
         .exclude(actual_kg__isnull=True)
@@ -364,7 +365,7 @@ def month_range(start, end):
     return months
 
 
-def disaster_trends(start, end):
+def disaster_trends(start, end, user=None):
     """Disaster reports per month (crop and fisheries) from the first day of `start` to the last day of `end`, both (year, month),
     plus the same range broken down by disaster type. "Other" shows the name the person typed. Counts only: the figures are the
     reports as they were saved."""
@@ -377,7 +378,7 @@ def disaster_trends(start, end):
     months = {ym: {'month': f'{ym[0]}-{ym[1]:02d}', 'crop': 0, 'fisheries': 0} for ym in month_range(start, end)}
     by_type, active = {}, 0
     for domain, model in (('crop', Crop), ('fisheries', Fish)):
-        rows = model.objects.filter(date_of_occurrence__range=(first, last)).values_list(
+        rows = scoped(model.objects.all(), user).filter(date_of_occurrence__range=(first, last)).values_list(
             'date_of_occurrence', 'disaster_type', 'disaster_type_other_specify', 'status')
         for when, kind, other, status in rows:
             months[(when.year, when.month)][domain] += 1

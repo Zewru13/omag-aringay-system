@@ -14,8 +14,14 @@ OUTSIDE_MESSAGE = 'That is outside your assigned barangays.'
 # A duplicate check looks at the whole municipality (nobody is registered twice) but says only this about a record elsewhere.
 ELSEWHERE = 'Already registered in another barangay'
 
-# How each kind of record is tied to a barangay: the ORM lookups, any of which may match. A kind that is not listed cannot be narrowed, and asking
-# is an error (KeyError) so that nothing is ever shown unfiltered by accident.
+def _of_a_crop(via=''):
+    """A crop record follows its farmer; one with no farmer follows its cooperative. `via` leads to the crop record from another model."""
+    return (f'{via}farmer__barangay', (f'{via}farmers_organization__barangay', {f'{via}farmer__isnull': True}))
+
+
+# How each kind of record is tied to a barangay. Any entry may match: a lookup, or (lookup, extra conditions), or (None, conditions) for rows that
+# belong to no one's barangay and everyone may see. A kind that is not listed cannot be narrowed, and asking is an error (KeyError) so that nothing
+# is ever shown unfiltered by accident.
 PATHS = {
     'farmers.Farmer': ('barangay',),
     'fisheries.Fisherfolk': ('barangay',),
@@ -34,6 +40,22 @@ PATHS = {
     'associations.FisherfolkOrganizationEquipment': ('organization__barangay',),
     'associations.FarmersOrganizationEquipmentLoan': ('equipment__organization__barangay',),
     'associations.FisherfolkOrganizationEquipmentLoan': ('equipment__organization__barangay',),
+    'production.CropMonitoringRecord': _of_a_crop(),
+    'production.CropActivityLog': _of_a_crop('monitoring_record__'),
+    'production.CropDisasterReport': _of_a_crop('monitoring_record__'),
+    'production.FarmInputLog': _of_a_crop('monitoring_record__'),
+    'production.LaborOperationLog': _of_a_crop('monitoring_record__'),
+    'production.PestDiseaseReport': _of_a_crop('monitoring_record__'),
+    # a harvest follows its planting, or (older entries with none) its parcel's farmer
+    'production.HarvestRecord': (*_of_a_crop('monitoring_record__'), ('farm_parcel__farmer__barangay', {'monitoring_record__isnull': True})),
+    'production.PlantingRecord': ('farm_parcel__farmer__barangay',),
+    'production.DamageReport': ('barangay',),
+    'production.BarangayCropSummary': ('barangay',),
+    'fisheries.StockingRecord': ('fisherfolk__barangay',),
+    'fisheries.FisheriesActivityLog': ('stocking_record__fisherfolk__barangay',),
+    'fisheries.FisheriesDisasterReport': ('stocking_record__fisherfolk__barangay', ('fisherfolk__barangay', {'stocking_record__isnull': True})),
+    # a remark about a crop type in general is the office's; one about a planting follows it
+    'production.CropRemark': (*_of_a_crop('monitoring_record__'), (None, {'monitoring_record__isnull': True})),
 }
 
 
@@ -54,9 +76,13 @@ def scoped(queryset, user):
     paths = PATHS[queryset.model._meta.label]
     if not limit:
         return queryset.none()
-    match = Q()
+    match = Q(pk__in=[])
     for path in paths:
-        match |= Q(**{f'{path}__in': limit})
+        lookup, conditions = (path, {}) if isinstance(path, str) else path
+        if lookup is None:
+            match |= Q(**conditions)
+        else:
+            match |= Q(**{f'{lookup}__in': limit}, **conditions)
     return queryset.filter(match)
 
 

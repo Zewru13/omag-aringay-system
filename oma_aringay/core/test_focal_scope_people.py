@@ -13,7 +13,8 @@ from core.test_support_scope import INSIDE, OUTSIDE, OUTSIDE_MARK, citizen, two_
 from farmers.models import FarmCrop, Farmer, FarmParcel
 from fisheries.models import Fisherfolk, Pond
 
-PEOPLE_PREFIXES = ('accounts/', 'farmers/', 'organizations/', 'fisheries/fisherfolk/', 'fisheries/ponds/', 'imports/', 'staff/change-requests/')
+# the parts built so far
+PEOPLE_PREFIXES = ('accounts/', 'farmers/', 'organizations/', 'fisheries/fisherfolk/', 'fisheries/ponds/', 'imports/', 'staff/change-requests/', 'production/')
 
 
 class TableTests(SimpleTestCase):
