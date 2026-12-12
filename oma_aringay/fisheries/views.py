@@ -946,7 +946,7 @@ class MultiStockDisasterReportCreateView(generics.CreateAPIView):
             except (TypeError, ValueError):
                 raise ValidationError({'fisherfolk': ['Select a fisherfolk.']})
             if cooperative and owner_id not in loggable_member_ids(request.user, 'FISHERFOLK'):
-                raise PermissionDenied('You can only report a disaster for a member who has no account of their own.')
+                raise PermissionDenied('You can only report a disaster for a current member of your cooperative.')
             if not Fisherfolk.objects.filter(pk=owner_id).exists():
                 raise ValidationError({'fisherfolk': ['Fisherfolk not found.']})
         photos = _validated_damage_photos(request)
@@ -1177,8 +1177,8 @@ MEMBER_STOCK_FIELDS = ('id', 'species_name', 'production_cycle_name', 'productio
 
 
 class MemberDisasterTargetsView(APIView):
-    """GET /fisheries/disaster-reports/member-targets/ - for a fisherfolk cooperative: the stocks a disaster can hit among its members who have
-    no activated account, each named with its member."""
+    """GET /fisheries/disaster-reports/member-targets/ - for a fisherfolk cooperative: the stocks a disaster can hit among its current members,
+    each named with its member."""
     permission_classes = [IsAuthenticated, IsStaffFisherfolkOrCooperative]
 
     def get(self, request):
@@ -1297,7 +1297,7 @@ FISHERFOLK_RECOVERY_FIELDS = ('status', 'recovery_note')
 
 
 def _reports_for_the_water(user):
-    """The report comes from the people in the water, not the office: a fisherfolk's own, or their cooperative's for a member without an account.
+    """The report comes from the people in the water, not the office: a fisherfolk's own, or their cooperative's for a member.
     It is submitted to the Admin as it is saved, and takes the fisherfolk's disaster types."""
     return is_fisherfolk_citizen(user) or is_cooperative_for(user, 'FISHERFOLK')
 
@@ -1509,7 +1509,7 @@ def _scoped_disaster_reports(user):
     qs = disaster_reports.report_queryset()
     if user.role in STAFF_ROLES:
         return scoped(qs, user)
-    if is_cooperative_for(user, 'FISHERFOLK'):   # the pond/cage reports of its members who have no activated account
+    if is_cooperative_for(user, 'FISHERFOLK'):   # the pond/cage reports of its current members
         return qs.filter(stocking_record__fisherfolk_id__in=loggable_member_ids(user, 'FISHERFOLK'))
     owner = user.get_linked_fisherfolk_id()
     return qs.filter(Q(fisherfolk_id=owner) | Q(stocking_record__fisherfolk_id=owner))

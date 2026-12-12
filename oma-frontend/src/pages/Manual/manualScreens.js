@@ -3936,7 +3936,7 @@ export default {
    {
     "n": 2,
     "label": "Log activity",
-    "desc": "For members who have no activated account: choose the work and the date once, tick their crops (cycles for a fisherfolk cooperative), and it is saved on each. Report disaster, beside it, records damage for such a member: choose the member, then their crops or ponds."
+    "desc": "For your current members: choose the work and the date once, tick their crops (cycles for a fisherfolk cooperative), and it is saved on each. Report disaster, beside it, records damage for a member: choose the member, then their crops or ponds."
    },
    {
     "n": 3,
@@ -4328,7 +4328,7 @@ export default {
    {
     "n": 1,
     "label": "Log activity",
-    "desc": "Records farm work for members who have no activated account: choose it once, then tick their crops or cycles."
+    "desc": "Records farm work for your current members: choose it once, then tick their crops or cycles."
    },
    {
     "n": 2,

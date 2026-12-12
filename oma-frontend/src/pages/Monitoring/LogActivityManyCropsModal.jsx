@@ -23,7 +23,7 @@ import { MEMBER_CROPS_URL, WHO_APPEARS, nothingToLogText } from './memberLogging
 // (the same boxes as a single crop's Log Activity), tick the crops it was done on, and it is saved on every one of them. The server checks each
 // crop exactly like its own Log Activity window and saves all or none: if one crop cannot take it (for example it was planted after that date), the
 // message names the crop and nothing is saved, so it can be unticked and the rest saved.
-// With `forMembers` it is the farmers' cooperative's window: the crops of its members who have no activated account, each named.
+// With `forMembers` it is the farmers' cooperative's window: the crops of its members, each named.
 const GROWING_STATUSES = 'Planted,Near Harvest'
 const BOX = 'h-5 w-5 shrink-0 cursor-pointer rounded border-slate-300 accent-[#1B4D2E] focus:ring-[#1B4D2E]/30'
 const listOf = (data) => (Array.isArray(data) ? data : data?.results || [])

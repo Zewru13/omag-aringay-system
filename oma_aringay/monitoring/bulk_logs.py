@@ -12,7 +12,7 @@ answer names the cycle (and pond/cage).
         { log_date, notes, unit_logs: [{ cycle, production_unit, observation, mortality_count, treatment_applied }] }
         One AquacultureHealthLog per pond/cage (force harvest, mortality and history stay per pond/cage, as on the single form).
 
-A fisherfolk account for its OWN cycles, or a fisherfolk cooperative for the cycles of its members who have no activated account
+A fisherfolk account for its OWN cycles, or a fisherfolk cooperative for the cycles of its current members
 (associations.member_logging); a cycle of anyone else is answered as "not found", as if it did not exist, and the office does not log on many
 cycles at once. Only an Active cycle takes a log. At most 100 cycles (and 500 ponds/cages) at a time.
 
@@ -49,7 +49,7 @@ class IsFisherfolkCooperative(BasePermission):
 
 
 def _reachable_cycles(user):
-    """The cycles this account may log on. A fisherfolk: their own. A cooperative: its members' who have no activated account.
+    """The cycles this account may log on. A fisherfolk: their own. A cooperative: its current members'.
     Anyone else: none (the fisherfolk filter would not narrow anything for a cooperative, so it is only used for a fisherfolk)."""
     from .views import _cycle_queryset
     if is_cooperative_for(user, 'FISHERFOLK'):
@@ -187,7 +187,7 @@ class AquacultureBulkHealthView(APIView):
 
 
 class MemberCycleListView(APIView):
-    """The active cycles (with their ponds/cages) a fisherfolk cooperative may log on for its members without an activated account."""
+    """The active cycles (with their ponds/cages) a fisherfolk cooperative may log on for its current members."""
     permission_classes = [IsAuthenticated, IsFisherfolkCooperative]
 
     def get(self, request):

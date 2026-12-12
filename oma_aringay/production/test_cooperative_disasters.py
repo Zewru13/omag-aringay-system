@@ -1,6 +1,6 @@
-"""A farmers' cooperative reports disasters for its members who have no activated account (they cannot report for themselves): one member's
-crops at a time, saved under the member, with the cooperative as the one who logged it. It can then open those members' disaster logs and mark
-them recovered. Once a member activates their account or leaves, the cooperative can no longer see or change anything of theirs.
+"""A farmers' cooperative reports disasters for its members: one member's crops at a time, saved under the member, with the cooperative as the one
+who logged it. It can then open those members' disaster logs and mark them recovered. Every current member counts, with or without an account of
+their own; once a member leaves, the cooperative can no longer see or change anything of theirs.
 
 Run ONLY against an isolated test database (never the shared Supabase database)."""
 from datetime import date
@@ -35,7 +35,7 @@ class CooperativeCropDisasterTests(APITestCase):
         cls.org = make_org(FarmersOrganization, 'Disaster Farmers', 'CD-00001')
         cls.other_org = make_org(FarmersOrganization, 'Other Farmers', 'CD-00002')
         cls.fish_org = make_org(FisherfolkOrganization, 'Disaster Fishers', 'CD-00003')
-        cls.ana, cls.ben, cls.cora = make_farmer('Ana'), make_farmer('Ben'), make_farmer('Cora')   # Cora has an account of her own
+        cls.ana, cls.ben, cls.cora = make_farmer('Ana'), make_farmer('Ben'), make_farmer('Cora')   # Cora also has an account of her own
         cls.out, cls.gone = make_farmer('Outsider'), make_farmer('Gone')
         for farmer in (cls.ana, cls.ben, cls.cora):
             FarmersOrganizationMember.objects.create(organization=cls.org, farmer=farmer, date_joined=date(2025, 1, 1), is_main=True)
@@ -77,13 +77,16 @@ class CooperativeCropDisasterTests(APITestCase):
         self.assertEqual({x.reported_by_id for x in reports}, {self.coop.id})
         self.assertTrue(Notification.objects.filter(recipient=self.admin).exists())
 
-    def test_refused_for_an_activated_member_an_outsider_a_former_member_and_the_other_kind_of_cooperative(self):
-        for record in (self.c1, self.o1, self.g1):
+    def test_refused_for_an_outsider_a_former_member_and_the_other_kind_of_cooperative(self):
+        for record in (self.o1, self.g1):
             r = self.report(record)
             self.assertEqual(r.status_code, 403, r.content)
         self.client.force_authenticate(self.fish_coop)
         self.assertEqual(self.report(self.a1).status_code, 403)
         self.assertEqual(CropDisasterReport.objects.count(), 0)
+
+    def test_a_member_with_an_account_of_their_own_counts_too(self):
+        self.assertEqual(self.report(self.c1).status_code, 201)
 
     def test_crops_of_two_members_in_one_report_are_refused(self):
         r = self.report(self.a1, self.b1)
@@ -100,10 +103,9 @@ class CooperativeCropDisasterTests(APITestCase):
         mine, office, hers = self.office_log(self.b1), self.office_log(self.a1), self.office_log(self.c1)
         self.office_log(self.o1)
         self.office_log(self.g1)
-        self.assertEqual(self.listed(), sorted([mine.id, office.id]))
+        self.assertEqual(self.listed(), sorted([mine.id, office.id, hers.id]))
         self.assertEqual(self.client.get(f'{LOGS}{office.id}/').status_code, 200)
-        self.assertEqual(self.client.get(f'{LOGS}{hers.id}/').status_code, 404)
-        self.assertEqual(self.client.get(f'{LOGS}{hers.id}/pdf/').status_code, 404)
+        self.assertEqual(self.client.get(f'{LOGS}{hers.id}/').status_code, 200)
 
     def test_the_cooperative_marks_a_members_disaster_recovered(self):
         log = self.office_log(self.a1)
@@ -111,7 +113,7 @@ class CooperativeCropDisasterTests(APITestCase):
         self.assertEqual(r.status_code, 200, r.content)
         log.refresh_from_db()
         self.assertEqual((log.status, log.recovered_by_id), ('Recovered', self.coop.id))
-        hers = self.office_log(self.c1)
+        hers = self.office_log(self.o1)
         r = self.client.post(f'/api/production/disasters/{hers.id}/resolve/', {'recovery_note': 'No'}, format='json')
         self.assertEqual(r.status_code, 403, r.content)
         self.client.force_authenticate(self.fish_coop)
@@ -119,13 +121,12 @@ class CooperativeCropDisasterTests(APITestCase):
         self.assertEqual(r.status_code, 403, r.content)
         self.assertEqual(self.client.get(LOGS).status_code, 403)
 
-    def test_access_ends_when_the_member_activates(self):
+    def test_access_ends_when_the_member_leaves(self):
         self.office_log(self.a1)
-        activate(self.ana, 'cd-ana')
+        FarmersOrganizationMember.objects.filter(farmer=self.ana).update(is_active=False)
         self.assertEqual(self.listed(), [])
         r = self.report(self.a1)
         self.assertEqual(r.status_code, 403, r.content)
-        self.assertIn('account', r.json()['detail'].lower())
 
     def test_a_farmer_account_still_sees_and_reports_only_their_own(self):
         own = self.office_log(self.c1)

@@ -1,7 +1,7 @@
-"""A fisherfolk cooperative reports disasters for its members who have no activated account: the ponds/cages of one member's stocks at a time,
-saved under the member, with the cooperative as the one who logged it, and submitted to the Admin like a fisherfolk's own report. It can then
-open those members' reports and mark them recovered. Once a member activates their account or leaves, the cooperative can no longer see or change
-anything of theirs.
+"""A fisherfolk cooperative reports disasters for its members: the ponds/cages of one member's stocks at a time, saved under the member, with the
+cooperative as the one who logged it, and submitted to the Admin like a fisherfolk's own report. It can then open those members' reports and mark
+them recovered. Every current member counts, with or without an account of their own; once a member leaves, the cooperative can no longer see or
+change anything of theirs.
 
 Run ONLY against an isolated test database (never the shared Supabase database)."""
 import itertools
@@ -105,9 +105,9 @@ class CooperativeFisheriesDisasterTests(APITestCase):
     def test_member_targets_list_only_loggable_members_stocks(self):
         r = self.client.get(TARGETS)
         self.assertEqual(r.status_code, 200, r.content)
-        self.assertEqual(r.json()['member_count'], 2)   # Ana and Ben; Cora has an account of her own
+        self.assertEqual(r.json()['member_count'], 3)   # Cora has an account of her own and counts too
         rows = r.json()['stocks']
-        self.assertEqual(sorted(s['id'] for s in rows), sorted([self.a.id, self.b.id]))
+        self.assertEqual(sorted(s['id'] for s in rows), sorted([self.a.id, self.b.id, self.c.id]))
         ana = next(s for s in rows if s['id'] == self.a.id)
         self.assertEqual((ana['member_id'], ana['member_name'], ana['species_name'], ana['number_of_fingerlings']),
                          (self.ana.id, self.ana.full_name, 'CF Tilapia', 300))
@@ -124,13 +124,15 @@ class CooperativeFisheriesDisasterTests(APITestCase):
         self.assertEqual((log.stocking_record_id, log.reported_by_id, log.submitted_by_id), (self.a.id, self.coop.id, self.coop.id))
         self.assertEqual(log.submission_status, FisheriesDisasterReport.SubmissionStatus.SUBMITTED)
 
-    def test_refused_for_an_activated_member_an_outsider_a_farmers_cooperative_and_without_a_member(self):
-        self.assertEqual(self.report(self.cora, self.c, self.c_units[0]).status_code, 403)
+    def test_refused_for_an_outsider_a_farmers_cooperative_and_without_a_member(self):
         self.assertEqual(self.report(self.out, self.o, self.o_units[0]).status_code, 403)
         self.assertEqual(self.report(None, self.a, self.a_units[0]).status_code, 400)
         self.client.force_authenticate(self.farm_coop)
         self.assertEqual(self.report(self.ana, self.a, self.a_units[0]).status_code, 403)
         self.assertEqual(FisheriesDisasterReport.objects.count(), 0)
+
+    def test_a_member_with_an_account_of_their_own_counts_too(self):
+        self.assertEqual(self.report(self.cora, self.c, self.c_units[0]).status_code, 201)
 
     def test_a_stock_of_another_member_than_named_is_refused(self):
         self.assertEqual(self.report(self.ana, self.b, self.b_units[0]).status_code, 400)
@@ -147,7 +149,7 @@ class CooperativeFisheriesDisasterTests(APITestCase):
     def test_pond_rows_of_a_member_stock_open_and_others_are_404(self):
         url = '/api/fisheries/stocking/{}/production-units/'
         self.assertEqual(self.client.get(url.format(self.a.id)).status_code, 200)
-        self.assertEqual(self.client.get(url.format(self.c.id)).status_code, 404)
+        self.assertEqual(self.client.get(url.format(self.c.id)).status_code, 200)
         self.assertEqual(self.client.get(url.format(self.o.id)).status_code, 404)
         self.client.force_authenticate(self.farm_coop)
         self.assertEqual(self.client.get(url.format(self.a.id)).status_code, 403)
@@ -157,25 +159,24 @@ class CooperativeFisheriesDisasterTests(APITestCase):
         mine, hers, theirs = self.office_log(self.a), self.office_log(self.c), self.office_log(self.o)
         FisheriesDisasterReport.objects.create(fisherfolk=self.ana, disaster_type='Flood', date_of_occurrence=timezone.localdate(),
                                                reported_by=self.admin)   # equipment only: not part of what a cooperative handles
-        self.assertEqual(self.listed(), [mine.id])
+        self.assertEqual(self.listed(), sorted([mine.id, hers.id]))
         self.assertEqual(self.client.get(f'{BASE}{mine.id}/').status_code, 200)
-        for other in (hers, theirs):
+        for other in (theirs,):
             self.assertEqual(self.client.get(f'{BASE}{other.id}/').status_code, 404)
             self.assertEqual(self.client.get(f'{BASE}{other.id}/pdf/').status_code, 404)
         resolve = '/api/fisheries/disasters/{}/resolve/'
-        self.assertEqual(self.client.post(resolve.format(hers.id), {'recovery_note': 'No'}, format='json').status_code, 403)
+        self.assertEqual(self.client.post(resolve.format(theirs.id), {'recovery_note': 'No'}, format='json').status_code, 403)
         r = self.client.post(resolve.format(mine.id), {'recovery_note': 'Dike repaired'}, format='json')
         self.assertEqual(r.status_code, 200, r.content)
         mine.refresh_from_db()
         self.assertEqual((mine.status, mine.recovered_by_id), ('Recovered', self.coop.id))
 
-    def test_access_ends_when_the_member_activates(self):
+    def test_access_ends_when_the_member_leaves(self):
         self.office_log(self.a)
-        make_citizen('cf-ana', 'FISHERFOLK', self.ana.id)
+        FisherfolkOrganizationMember.objects.filter(fisherfolk=self.ana).update(is_active=False)
         self.assertEqual(self.listed(), [])
         r = self.report(self.ana, self.a, self.a_units[0])
         self.assertEqual(r.status_code, 403, r.content)
-        self.assertIn('account', r.json()['detail'].lower())
 
     def test_equipment_only_reports_stay_closed_to_a_cooperative(self):
         r = self.client.post('/api/monitoring/fisherfolk-disasters/', {'fisherfolk': self.ana.id, 'disaster_type': 'Typhoon',

@@ -1,4 +1,4 @@
-// A cooperative logs activities for its members without an activated account, from its Members page, in the same windows a farmer
+// A cooperative logs activities for its members, from its Members page, in the same windows a farmer
 // or fisherfolk uses for many crops or cycles. Each row says whose it is. No screen and no network.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -16,7 +16,7 @@ const ok = (value, message) => assert.ok(value, message)
 
 eq(MEMBER_CROPS_URL, '/production/monitoring/member-crops/')
 eq(MEMBER_CYCLES_URL, '/monitoring/aquaculture-cycles/member-cycles/')
-ok(/without an activated account/.test(WHO_APPEARS), 'the window says who appears in it')
+ok(/current members/.test(WHO_APPEARS) && !/account/.test(WHO_APPEARS), 'the window says who appears in it')
 
 // ── crops: each row names its member, and the search finds it ──
 eq(cropLabel({ crop_type_name: 'Rice', variety_used: 'Dinorado', member_name: 'Ana Cruz' }), 'Ana Cruz · Rice (Dinorado)')
@@ -37,8 +37,8 @@ eq(feedingProblem({ date: '2026-11-27', feedType: 'Starter', feedOther: '', feed
 eq(asMemberCycles(undefined), [])
 
 // ── why the list is empty ──
-ok(/activated account log their own/.test(nothingToLogText(0, 'a growing crop')), 'nobody the cooperative may log for')
-eq(nothingToLogText(3, 'a growing crop'), 'None of your members without an activated account has a growing crop right now.')
+ok(/no current members yet/.test(nothingToLogText(0, 'a growing crop')), 'nobody the cooperative may log for')
+eq(nothingToLogText(3, 'a growing crop'), 'None of your members has a growing crop right now.')
 
 // ── the screens ──
 const members = read('../src/pages/Account/MyMembersPage.jsx')

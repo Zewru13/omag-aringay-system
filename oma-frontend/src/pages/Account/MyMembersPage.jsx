@@ -16,7 +16,7 @@ import RecordList from './RecordList.jsx'
 import useMyOrganization from './useMyOrganization.js'
 
 // An organization account's Members page: everyone in the organization, active members first. Add member and Import members are the
-// existing windows. Log activity and Report disaster are for the members without an activated account. The backend gives the organization only its
+// existing windows. Log activity and Report disaster are for its current members. The backend gives the organization only its
 // own record.
 export default function MyMembersPage() {
   const { org, state, reload, retry, domain, id } = useMyOrganization()
