@@ -8,9 +8,9 @@ import FilterPanel from '../../components/UI/FilterPanel.jsx'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import PillTabs from '../../components/UI/PillTabs.jsx'
 import StatusPill from '../../components/UI/StatusPill.jsx'
-import { ARINGAY_BARANGAYS } from '../../constants/barangays.js'
 import NumberedPages from '../Admin/NumberedPages.jsx'
 import { accountsQuery, profilePath, statusOf, whenText } from './citizenAccounts.js'
+import useBarangayChoices from '../../hooks/useBarangayChoices.js'
 
 // Registration > Citizen Accounts: the farmers and fisherfolk who already have an activated account, so staff can tell who has one. A row
 // opens the person's profile, where Set Up Account and Regenerate Password are. Read only.
@@ -28,6 +28,7 @@ const COLUMNS = [
 ]
 
 export default function CitizenAccountsPage() {
+  const myBarangays = useBarangayChoices()
   const navigate = useNavigate()
   const [address, setAddress] = useSearchParams()
   const type = address.get('tab') === 'fisherfolk' ? 'FISHERFOLK' : 'FARMER'
@@ -81,7 +82,7 @@ export default function CitizenAccountsPage() {
             Barangay
             <select className={baseInputClasses} value={filters.barangay} onChange={set('barangay')}>
               <option value="">All barangays</option>
-              {ARINGAY_BARANGAYS.map((name) => <option key={name} value={name}>{name}</option>)}
+              {myBarangays.map((name) => <option key={name} value={name}>{name}</option>)}
             </select>
           </label>
           <label className={SELECT_LABEL}>

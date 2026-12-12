@@ -1,6 +1,7 @@
 from decimal import Decimal
 from django.db import transaction
 from rest_framework import serializers
+from core.barangay_scope import limit_of, scoped
 from core.pcic import PcicPhotoListMixin, photo_list
 import math
 from datetime import date, timedelta
@@ -215,7 +216,20 @@ class CropTypeSerializer(serializers.ModelSerializer):
     def get_remarks(self, obj):
         # Newest first. Sorted here (not with .order_by) so the remarks the list view already loaded are used instead of one query per crop.
         remarks = sorted(obj.remarks.all(), key=lambda r: (r.date_recorded, r.id), reverse=True)
+        visible = self._visible_remark_ids()
+        if visible is not None:
+            remarks = [r for r in remarks if r.id in visible]
         return CropRemarkSerializer(remarks, many=True).data
+
+    def _visible_remark_ids(self):
+        """A crop type is the whole office's, but a remark written on one planting is its barangay's: None when this account is not limited,
+        else the ids it may read. Looked up once for the whole list."""
+        request = self.context.get('request')
+        if request is None or limit_of(request.user) is None:
+            return None
+        if 'visible_remark_ids' not in self.context:
+            self.context['visible_remark_ids'] = set(scoped(CropRemark.objects.all(), request.user).values_list('pk', flat=True))
+        return self.context['visible_remark_ids']
 
 
 class CropRemarkSerializer(serializers.ModelSerializer):

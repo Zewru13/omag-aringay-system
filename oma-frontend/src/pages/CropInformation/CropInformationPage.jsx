@@ -46,7 +46,6 @@ import PcicInsuranceField from "../../components/UI/PcicInsuranceField.jsx";
 import PcicBadge from "../../components/UI/PcicBadge.jsx";
 import { PCIC_FILTER_OPTIONS, pcicChanged, pcicError, pcicPayload, pcicStateFrom, uploadPcicForm } from "../../utils/pcic.js";
 import useHarvestUnitWeights from "../Monitoring/useHarvestUnitWeights.js";
-import { ARINGAY_BARANGAYS } from "../../constants/barangays.js";
 import GroupedParcelsTable from "./GroupedParcelsTable.jsx";
 import AddFarmParcelsWindow from "./AddFarmParcelsWindow.jsx";
 import { closeAddParcelsParams, openAddParcelsParams, readAddParcels } from "../../utils/parcelWindowAddress.js";
@@ -59,6 +58,7 @@ import DraftBanner from "../../components/UI/DraftBanner.jsx";
 import { seasonOf } from "../Monitoring/cropRecordForm.js";
 import useDraftForm, { useDraftField } from "../../hooks/useDraftForm.js";
 import { formatDate as formatSharedDate } from "../../utils/dateFormat.js";
+import useBarangayChoices from '../../hooks/useBarangayChoices.js'
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -1187,6 +1187,7 @@ function NoParcelGroup({ search, barangay, pcic = "", planted = NO_DATES, versio
 // ─── Main Page ────────────────────────────────────────────────────────────────
 
 export default function CropInformationPage() {
+  const myBarangays = useBarangayChoices()
   const isPhone = useIsPhone();
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
@@ -1331,7 +1332,7 @@ export default function CropInformationPage() {
         >
           <select className={filterSelectCls} value={barangay} onChange={(e) => changeFilter(setBarangay)(e.target.value)} aria-label="Barangay">
             <option value="">Barangay</option>
-            {ARINGAY_BARANGAYS.map((b) => (
+            {myBarangays.map((b) => (
               <option key={b} value={b}>
                 {b}
               </option>

@@ -1,4 +1,3 @@
-import BARANGAYS from '../../constants/barangays.js'
 import EmailInput from '../../components/UI/EmailInput.jsx'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { FormCell, FormRow, FormRows, FormSection, FormValue } from '../../components/UI/FormTable.jsx'
@@ -8,6 +7,7 @@ import SearchSelect from '../../components/UI/SearchSelect.jsx'
 import { FISHR_GROUPS, RSBSA_GROUPS } from '../../utils/idNumbers.js'
 import { getPrefixOptions } from '../../utils/prefixOptions.js'
 import { ageOn } from './fisherfolkForm.js'
+import useBarangayChoices from '../../hooks/useBarangayChoices.js'
 
 // The fisherfolk form itself, as a table form: Register Fisherfolk and Edit Fisherfolk both draw this, so they always have the same fields in
 // the same places (the rules are in fisherfolkForm.js). The window, its buttons and the saving stay with each of the two.
@@ -37,6 +37,7 @@ function Tick({ checked, onChange, disabled = false, title, children }) {
 export default function FisherfolkFormSections({
   form, onChange, problems = {}, serverErrors = {}, prefixNote = '', tried = false, organizations = [], organizationNames = [], isEdit = false, idPrefix = '',
 }) {
+  const myBarangays = useBarangayChoices(form.barangay)
   const id = (name) => `${idPrefix}${name}`
   const text = (name) => ({ id: id(name), className: baseInputClasses, value: form[name], onChange: (e) => onChange(name, e.target.value) })
   const age = ageOn(form.birthdate)
@@ -104,7 +105,7 @@ export default function FisherfolkFormSections({
             <FormCell label="Barangay" required error={serverErrors.barangay}>
               <select {...text('barangay')} required aria-label="Barangay">
                 <option value="" disabled>Select barangay...</option>
-                {BARANGAYS.map((b) => <option key={b} value={b}>{b}</option>)}
+                {myBarangays.map((b) => <option key={b} value={b}>{b}</option>)}
               </select>
             </FormCell>
           </FormRow>

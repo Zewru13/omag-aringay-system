@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../context/AuthContext.jsx'
+import { hasNoBarangay } from '../../constants/barangayChoices.js'
 import useIsPhone from '../../hooks/useIsPhone.js'
 import CitizenPhoneShell from '../../pages/Citizen/CitizenPhoneShell.jsx'
 import Navbar from './Navbar.jsx'
@@ -8,7 +9,13 @@ import StaffPhoneShell from './StaffPhoneShell.jsx'
 
 // `subtitle` is still accepted from the pages but no longer shown.
 function PageLayout({ title, action, children }) {
-  const { isFisherfolk, isFarmer, isOrg, isFisherfolkOrg } = useAuth()
+  const { user, isFisherfolk, isFarmer, isOrg, isFisherfolkOrg } = useAuth()
+  // A Focal Person the Admin has given no barangay sees nothing anywhere: every page says why.
+  const notice = hasNoBarangay(user) ? (
+    <p role="status" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-[13px] text-amber-800">
+      No barangay is assigned to your account yet, so there are no records to show. Ask the Admin to assign your barangays.
+    </p>
+  ) : null
   const isPhone = useIsPhone()
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
@@ -51,7 +58,7 @@ function PageLayout({ title, action, children }) {
   }
   // Admin and Focal Person on a phone: the staff shell (top bar and bottom tabs) instead of the sidebar drawer.
   if (isPhone) {
-    return <StaffPhoneShell title={title} action={action}>{children}</StaffPhoneShell>
+    return <StaffPhoneShell title={title} action={action}>{notice}{children}</StaffPhoneShell>
   }
 
   return (
@@ -72,6 +79,7 @@ function PageLayout({ title, action, children }) {
               and the page's action button (e.g. Create User) sits in a slim row above the content. */}
           {title && <h1 className="sr-only">{title}</h1>}
           {action && <div className="mb-4 flex justify-end">{action}</div>}
+          {notice}
           {children}
         </main>
       </div>

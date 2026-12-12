@@ -22,7 +22,7 @@ eq(accountsQuery({ type: 'FISHERFOLK', search: 'ana cruz', barangay: 'San Juan E
   'type=FISHERFOLK&page=3&search=ana+cruz&barangay=San+Juan+East&status=waiting', 'everything set')
 
 const page = read('src/pages/Users/CitizenAccountsPage.jsx')
-for (const piece of ['/accounts/citizen-accounts/?', 'Citizen Accounts', 'Farmers', 'Fisherfolk', 'RSBSA no.', 'Barangay', 'Sign-in email', 'ARINGAY_BARANGAYS', 'NumberedPages', 'profilePath']) {
+for (const piece of ['/accounts/citizen-accounts/?', 'Citizen Accounts', 'Farmers', 'Fisherfolk', 'RSBSA no.', 'Barangay', 'Sign-in email', 'useBarangayChoices', 'NumberedPages', 'profilePath']) {
   ok(page.includes(piece), `the page has ${piece}`)
 }
 const app = read('src/App.jsx')

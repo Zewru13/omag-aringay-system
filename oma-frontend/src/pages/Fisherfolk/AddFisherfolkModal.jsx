@@ -118,7 +118,7 @@ function AddFisherfolkModal({ onClose, onSuccess }) {
             </div>
             <ul className="space-y-1">
               {shownDuplicates.map((d) => (
-                <li key={d.id} className="text-[12px] text-amber-800">
+                <li key={d.id ?? 'elsewhere'} className="text-[12px] text-amber-800">
                   <span className="font-medium">{d.full_name}</span>
                   {d.barangay ? `, ${d.barangay}` : ''}
                   {d.rsbsa_number ? ` (RSBSA: ${d.rsbsa_number})` : ''}
