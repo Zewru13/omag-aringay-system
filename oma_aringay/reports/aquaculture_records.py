@@ -28,6 +28,8 @@ from fisheries.serializers import StockingRecordSerializer
 from fisheries.views import stocking_list_queryset
 from monitoring.models import AquacultureProductionCycle
 
+from core.barangay_scope import scoped
+
 from .documents import make_document, respond, text
 from .period import period_text
 
@@ -86,8 +88,9 @@ def _row(rec):
     ]
 
 
-def _name_of(model, pk, attr):
-    obj = model.objects.filter(pk=pk).first()
+def _name_of(model, pk, attr, user, listed):
+    # a Focal Person is told a name only when the report has rows for it or the record is of their barangays
+    obj = model.objects.filter(pk=pk).first() if listed or model is SpeciesOption else scoped(model.objects.all(), user).filter(pk=pk).first()
     return getattr(obj, attr) if obj else f'#{pk}'
 
 
@@ -122,9 +125,9 @@ def build_document(request):
     if wanted['cycle']:
         parts.append(f'Cycle: {wanted["cycle"]}')
     if species:
-        parts.append(f'Species: {_name_of(SpeciesOption, species, "species_name")}')
+        parts.append(f'Species: {_name_of(SpeciesOption, species, "species_name", request.user, records)}')
     if fisherfolk:
-        parts.append(f'Fisherfolk: {_name_of(Fisherfolk, fisherfolk, "full_name")}')
+        parts.append(f'Fisherfolk: {_name_of(Fisherfolk, fisherfolk, "full_name", request.user, records)}')
     if wanted['fisherfolk_barangay']:
         parts.append(f'Barangay: {wanted["fisherfolk_barangay"]}')
     if wanted['pond_location']:
@@ -132,7 +135,7 @@ def build_document(request):
     if wanted['culture_type']:
         parts.append(f'Culture type: {wanted["culture_type"]}')
     if organization:
-        parts.append(f'Cooperative: {_name_of(FisherfolkOrganization, organization, "name")}')
+        parts.append(f'Cooperative: {_name_of(FisherfolkOrganization, organization, "name", request.user, records)}')
     if pcic:
         parts.append(f'PCIC: {PCIC_CHOICES[pcic]}')
     if wanted['search']:

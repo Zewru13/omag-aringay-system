@@ -153,7 +153,7 @@ class RegisteredReportTests(APITestCase):
         from django.http import Http404
         from .registered import one_farmer
         with self.assertRaises(Http404):
-            one_farmer(999999)
+            one_farmer(999999, None)
 
     def test_one_record_ignores_the_bulk_filters(self):
         doc = self.get(kind='farmers', id=self.maria.id, barangay='Baracbac')

@@ -22,7 +22,6 @@ Staff only (Admin and Focal Person). The preview, the PDF and the Excel are all 
 from datetime import datetime
 
 from django.db.models import Q
-from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.timezone import localdate
 from rest_framework.exceptions import ValidationError
@@ -31,6 +30,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.permissions import IsAdminOrEvaluator
+from core.barangay_scope import scoped, scoped_or_404
 from core.utils import build_text_search_q, day_range_bounds, search_tokens
 from associations.models import FarmersOrganization, FisherfolkOrganization
 from farmers.models import Farmer
@@ -92,6 +92,7 @@ class Filters:
 
     def __init__(self, request):
         q = request.query_params
+        self.user = request.user
         self.barangay = q.get('barangay', '').strip()
         self.frm = _parse_date(request, 'registered_from')
         self.to = _parse_date(request, 'registered_to')
@@ -138,6 +139,7 @@ class Filters:
         return ' · '.join(parts) or 'All records'
 
     def apply_people(self, qs, number_field, kind=None):
+        qs = scoped(qs, self.user)
         if self.barangay:
             qs = qs.filter(barangay__iexact=self.barangay)
         if self.gender:
@@ -169,6 +171,7 @@ class Filters:
         return qs
 
     def apply_orgs(self, qs):
+        qs = scoped(qs, self.user)
         if self.barangay:
             qs = qs.filter(barangay__iexact=self.barangay)
         if self.frm:
@@ -238,8 +241,8 @@ def _yes(value):
     return 'Yes' if value else 'No'
 
 
-def one_farmer(pk):
-    f = get_object_or_404(Farmer.objects.prefetch_related('farm_parcels', 'farmer_organizations__organization'), pk=pk)
+def one_farmer(pk, user):
+    f = scoped_or_404(Farmer.objects.prefetch_related('farm_parcels', 'farmer_organizations__organization'), user, pk=pk)
     details = [
         ['RSBSA No.', f.rsbsa_number], ['Name', full_name(f)], ['Sex', f.gender], ['Birthdate', text(f.birthdate)],
         ['Civil Status', f.civil_status], ['Barangay', f.barangay], ['Contact No.', f.contact_number], ['Email', f.email],
@@ -258,8 +261,8 @@ def one_farmer(pk):
     ])
 
 
-def one_fisherfolk(pk):
-    f = get_object_or_404(Fisherfolk.objects.prefetch_related('fisherfolk_organizations__organization'), pk=pk)
+def one_fisherfolk(pk, user):
+    f = scoped_or_404(Fisherfolk.objects.prefetch_related('fisherfolk_organizations__organization'), user, pk=pk)
     details = [
         ['RSBSA No.', f.rsbsa_number], ['Name', full_name(f)], ['Sex', f.gender], ['Birthdate', text(f.birthdate)],
         ['Civil Status', f.civil_status], ['Barangay', f.barangay], ['Contact No.', f.contact_number], ['Email', f.email],
@@ -275,8 +278,8 @@ def one_fisherfolk(pk):
     ])
 
 
-def _one_org(model, member_label, person_field, kind, pk):
-    o = get_object_or_404(model.objects.prefetch_related('officers', 'members__' + person_field), pk=pk)
+def _one_org(model, member_label, person_field, kind, pk, user):
+    o = scoped_or_404(model.objects.prefetch_related('officers', 'members__' + person_field), user, pk=pk)
     details = [
         ['Name', o.name], ['Registration No.', o.registration_number], ['Registration Agency', o.registration_agency],
         ['Barangay', o.barangay], ['Address', o.street_address], ['Contact Person', o.contact_person],
@@ -349,13 +352,13 @@ class RegisteredRecordsReport(APIView):
     @staticmethod
     def _one(kind, pk, request, individual=None):
         if kind == 'farmers':
-            doc = one_farmer(pk)
+            doc = one_farmer(pk, request.user)
         elif kind == 'fisherfolk':
-            doc = one_fisherfolk(pk)
+            doc = one_fisherfolk(pk, request.user)
         elif kind == 'farmers_orgs':
-            doc = _one_org(FarmersOrganization, 'Members', 'farmer', kind, pk)
+            doc = _one_org(FarmersOrganization, 'Members', 'farmer', kind, pk, request.user)
         else:
-            doc = _one_org(FisherfolkOrganization, 'Members', 'fisherfolk', kind, pk)
+            doc = _one_org(FisherfolkOrganization, 'Members', 'fisherfolk', kind, pk, request.user)
         if individual:
             doc['individual'] = individual
         return respond(doc, request, ONE_TITLES[kind].lower().replace(' ', '_') + f'_{pk}')

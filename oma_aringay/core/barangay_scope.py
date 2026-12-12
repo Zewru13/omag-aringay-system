@@ -65,6 +65,11 @@ PATHS = {
     'monitoring.AquacultureHealthLog': ('production_cycle__fisherfolk__barangay',),
     'monitoring.FisheryInputLog': ('production_cycle__fisherfolk__barangay',),
     'monitoring.FarmVisit': ('farmer__barangay',),
+    # assistance follows the person it was given to
+    'interventions.BeneficiaryRecord': ('farmer__barangay',),
+    'interventions.FisherfolkBeneficiaryRecord': ('fisherfolk__barangay',),
+    'interventions.BeneficiaryConfirmationRequest': ('beneficiary_record__farmer__barangay',),
+    'interventions.FisherfolkBeneficiaryConfirmationRequest': ('beneficiary_record__fisherfolk__barangay',),
 }
 
 

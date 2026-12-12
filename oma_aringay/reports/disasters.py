@@ -29,6 +29,8 @@ from fisheries.models import FisheriesDisasterReport, FisheriesDisasterStockLoss
 from production import crop_disaster_logs
 from production.models import CropDisasterReport
 
+from core.barangay_scope import scoped
+
 from .documents import make_document, respond, text
 from .period import period_text
 
@@ -54,6 +56,7 @@ class Filters:
 
     def __init__(self, request, valid_types):
         q = request.query_params
+        self.user = request.user
         self.frm = _parse_date(request, 'date_from')
         self.to = _parse_date(request, 'date_to')
         if self.frm and self.to and self.frm > self.to:
@@ -136,12 +139,12 @@ FISHERIES_HEADERS = ['Reference No.', 'Fisherfolk', 'Barangay', 'Stock / Cycle',
 
 
 def fisheries_document(filters):
-    qs = filters.apply_common(disaster_reports.report_queryset())
+    qs = filters.apply_common(scoped(disaster_reports.report_queryset(), filters.user))
     if filters.fisherfolk_id:
         qs = qs.filter(Q(fisherfolk_id=filters.fisherfolk_id) | Q(stocking_record__fisherfolk_id=filters.fisherfolk_id)
                        | Q(pk__in=FisheriesDisasterStockLoss.objects.filter(
                            stocking_record__fisherfolk_id=filters.fisherfolk_id).values('disaster_report_id')))
-        person = Fisherfolk.objects.filter(pk=filters.fisherfolk_id).first()
+        person = scoped(Fisherfolk.objects.all(), filters.user).filter(pk=filters.fisherfolk_id).first()
         filters.person_text = f'Fisherfolk: {person.full_name}' if person else ''
     if filters.barangay:
         qs = qs.filter(Q(fisherfolk__barangay__iexact=filters.barangay) | Q(stocking_record__fisherfolk__barangay__iexact=filters.barangay))
@@ -180,10 +183,10 @@ CROP_HEADERS = ['Reference No.', 'Farmer', 'Barangay', 'Crop', 'Farm Parcel', 'D
 
 
 def crops_document(filters):
-    qs = filters.apply_common(crop_disaster_logs.crop_queryset())
+    qs = filters.apply_common(scoped(crop_disaster_logs.crop_queryset(), filters.user))
     if filters.farmer_id:
         qs = qs.filter(Q(monitoring_record__farmer_id=filters.farmer_id) | Q(monitoring_record__farm_parcel__farmer_id=filters.farmer_id))
-        person = Farmer.objects.filter(pk=filters.farmer_id).first()
+        person = scoped(Farmer.objects.all(), filters.user).filter(pk=filters.farmer_id).first()
         filters.person_text = f'Farmer: {person.full_name}' if person else ''
     if filters.barangay:
         qs = qs.filter(Q(monitoring_record__farm_location_barangay__iexact=filters.barangay)

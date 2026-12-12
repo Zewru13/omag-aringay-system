@@ -24,13 +24,13 @@ shown. Staff only.
 """
 from datetime import datetime
 
-from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
 from accounts.permissions import IsAdminOrEvaluator
 from associations.models import FarmersOrganization, FisherfolkOrganization
+from core.barangay_scope import scoped, scoped_or_404
 from core.utils import build_name_search_q, build_text_search_q
 from interventions.distributions import group_id, summary_status
 from interventions.lifecycle import mark_distributions_received
@@ -89,7 +89,7 @@ def assistance_label(record):
 
 def _records(kind, request, org_id):
     cfg = KINDS[kind]
-    qs = cfg['record'].objects.select_related(cfg['person'], 'distributed_by_organization').order_by('-date_given', '-id')
+    qs = scoped(cfg['record'].objects.all(), request.user).select_related(cfg['person'], 'distributed_by_organization').order_by('-date_given', '-id')
     if cfg['individual']:
         qs = qs.filter(distributed_by_organization__isnull=True)    # given straight to the person, never through an organization
     else:
@@ -226,7 +226,7 @@ def build_document(kind, request):
     if raw_id:
         if not raw_id.isdigit():
             raise ValidationError({'id': ['Send the cooperative id.']})
-        org = get_object_or_404(cfg['org'], pk=int(raw_id))
+        org = scoped_or_404(cfg['org'], request.user, pk=int(raw_id))
     status_filter = _status_filter(request)
 
     def load(org_id):
@@ -243,7 +243,7 @@ def build_document(kind, request):
     if not org and request.query_params.get('search', '').strip():
         individual = individual_of(request, refs)
         if individual:
-            org = get_object_or_404(cfg['org'], pk=individual['id'])
+            org = scoped_or_404(cfg['org'], request.user, pk=individual['id'])
             distributions, frm, to = load(org.id)
 
     rows = [[d['organization'].name, text(d['date_given']), d['label'], ', '.join(d['agencies']) or '—', d['quantity'] or '—',

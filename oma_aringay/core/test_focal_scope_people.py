@@ -14,13 +14,11 @@ from farmers.models import FarmCrop, Farmer, FarmParcel
 from fisheries.models import Fisherfolk, Pond
 
 # the parts built so far
-PEOPLE_PREFIXES = ('accounts/', 'farmers/', 'organizations/', 'fisheries/', 'monitoring/', 'imports/', 'staff/change-requests/', 'production/')
-
 
 class TableTests(SimpleTestCase):
     def test_every_scoped_address_with_an_id_is_checked(self):
-        """A SCOPED address of this part that names a record must be in the table (or limited by its view)."""
-        missing = [r for r, kind in ROUTES.items() if kind == 'SCOPED' and r.startswith(PEOPLE_PREFIXES) and '<' in r
+        """Every SCOPED address that names a record must be in the table (or limited by its view)."""
+        missing = [r for r, kind in ROUTES.items() if kind == 'SCOPED' and '<' in r
                    and r not in GATES and r not in HANDLED_IN_VIEW]
         self.assertEqual(sorted(missing), [])
         self.assertEqual(sorted(set(GATES) - set(ROUTES)), [], 'table entries for addresses that no longer exist')

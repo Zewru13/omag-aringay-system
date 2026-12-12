@@ -14,6 +14,7 @@ from accounts.permissions import (
 )
 from farmers.models import Farmer
 from fisheries.models import Fisherfolk
+from core.barangay_scope import is_outside, scoped, scoped_or_404
 from core.idnumbers import by_id_key
 
 from .lifecycle import CurrentStatusMixin, notify_assistance_recorded, notify_schedule_changed
@@ -137,7 +138,8 @@ class BeneficiaryAdHocListCreateView(CurrentStatusMixin, RecentAssistanceCheckMi
         return request.data.get('farmer')
 
     def get_queryset(self):
-        qs = BeneficiaryRecord.objects.select_related('farmer', 'recorded_by').prefetch_related('photos').order_by('-date_given', '-id')
+        qs = scoped(BeneficiaryRecord.objects.all(), self.request.user) \
+            .select_related('farmer', 'recorded_by').prefetch_related('photos').order_by('-date_given', '-id')
         params = self.request.query_params
         if params.get('farmer'):
             qs = qs.filter(farmer_id=params['farmer'])
@@ -207,7 +209,7 @@ class FisherfolkBeneficiaryAdHocListCreateView(CurrentStatusMixin, RecentAssista
         return request.data.get('fisherfolk')
 
     def get_queryset(self):
-        qs = scope_to_fisherfolk(FisherfolkBeneficiaryRecord.objects.all(), self.request.user) \
+        qs = scope_to_fisherfolk(scoped(FisherfolkBeneficiaryRecord.objects.all(), self.request.user), self.request.user) \
             .select_related('fisherfolk', 'recorded_by').order_by('-date_given', '-id')
         params = self.request.query_params
         if params.get('fisherfolk'):
@@ -357,7 +359,7 @@ class StaffDistributionsView(CurrentStatusMixin, APIView):
 
     def get(self, request):
         params = request.query_params
-        queryset = self.record_model.objects.select_related(self.person_field, 'distributed_by_organization')
+        queryset = scoped(self.record_model.objects.all(), request.user).select_related(self.person_field, 'distributed_by_organization')
         if params.get('year'):
             queryset = queryset.filter(year=params['year'])
         if params.get('barangay'):
@@ -426,7 +428,7 @@ class BulkIndividualAssistanceView(APIView):
             if errors:
                 raise ValidationError(errors)
 
-        people = self.person_model.objects.in_bulk(ids)
+        people = scoped(self.person_model.objects.all(), user).in_bulk(ids)   # one outside is refused on its own row, unnamed
         batch = uuid.uuid4()
         results = []
         for person_id in ids:
@@ -534,7 +536,9 @@ class OrgConfirmedForMembersView(generics.ListAPIView):
         if user.role not in ('ADMIN', 'EVALUATOR'):
             if not (user.role == 'CITIZEN' and user.linked_record_type == linked_type and user.linked_record_id == org_id):
                 raise PermissionDenied('You do not have permission to perform this action.')
-        return model.objects.filter(submitted_by_organization_id=org_id, status=model.Status.APPROVED).select_related(
+        if user.role in ('ADMIN', 'EVALUATOR'):   # a Focal Person: only a cooperative of theirs, and only their barangays' members
+            scoped_or_404(model._meta.get_field('submitted_by_organization').related_model, user, pk=org_id)
+        return scoped(model.objects.all(), user).filter(submitted_by_organization_id=org_id, status=model.Status.APPROVED).select_related(
             'beneficiary_record', person, 'submitted_by', 'reviewed_by',
         ).prefetch_related('photos').order_by('-reviewed_at', '-id')
 
@@ -679,6 +683,9 @@ def _run_assistance_import(person_model, record_model, serializer_class, person_
         person = by_id_key(person_model.objects.all(), 'rsbsa_number', id_number).first()
         if not person:
             invalid(row_num, f'No record found with RSBSA number "{id_number}".')
+            continue
+        if is_outside(user, person.barangay):
+            invalid(row_num, f'RSBSA number "{id_number}" is of someone outside your assigned barangays.')
             continue
 
         assistance_type = valid_types.get(type_raw.upper())

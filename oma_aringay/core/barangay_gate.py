@@ -106,6 +106,13 @@ GATES = {
     'monitoring/farm-visits/<int:pk>/': {'pk': 'monitoring.FarmVisit'},
     'monitoring/fisherfolk-disasters/<int:pk>/': {'pk': 'fisheries.FisheriesDisasterReport'},
 
+    'interventions/beneficiaries/<int:id>/detail/': {'id': 'interventions.BeneficiaryRecord'},
+    'interventions/beneficiaries/adhoc/<int:id>/': {'id': 'interventions.BeneficiaryRecord'},
+    'interventions/fisherfolk-beneficiaries/<int:id>/detail/': {'id': 'interventions.FisherfolkBeneficiaryRecord'},
+    'interventions/fisherfolk-beneficiaries/adhoc/<int:id>/': {'id': 'interventions.FisherfolkBeneficiaryRecord'},
+    'reports/farmers/<int:farmer_id>/profile/': {'farmer_id': 'farmers.Farmer'},
+    'reports/fisheries/<int:fisherfolk_id>/profile/': {'fisherfolk_id': 'fisheries.Fisherfolk'},
+
     **_organization_addresses('farmers', _FARM_ORG, 'associations.FarmersOrganizationMember', 'associations.OrganizationOfficer',
                               'associations.FarmersOrganizationEquipment', 'associations.FarmersOrganizationEquipmentLoan'),
     **_organization_addresses('fisherfolk', _FISH_ORG, 'associations.FisherfolkOrganizationMember', 'associations.FisherfolkOrganizationOfficer',
@@ -118,6 +125,8 @@ HANDLED_IN_VIEW = {
     'imports/batches/<uuid:batch_id>/undo-plan/',
     'imports/batches/<uuid:batch_id>/undo/',
     'staff/change-requests/<int:pk>/<str:action>/',
+    'interventions/confirmed-for-members/<str:org_type>/<int:pk>/',               # farmers or fisherfolk cooperative
+    'interventions/confirmed-for-members/<str:org_type>/<int:pk>/assistances/',
 }
 
 
@@ -149,6 +158,12 @@ BODIES = {
     'production/planting/<int:pk>/': {'farm_parcel': 'farmers.FarmParcel'},
     'production/remarks/': {'monitoring_record': 'production.CropMonitoringRecord'},
     'production/remarks/<int:pk>/': {'monitoring_record': 'production.CropMonitoringRecord'},
+    'interventions/beneficiaries/adhoc/': {'farmer': 'farmers.Farmer'},
+    'interventions/beneficiaries/adhoc/<int:id>/': {'farmer': 'farmers.Farmer'},
+    'interventions/beneficiaries/<int:id>/detail/': {'farmer': 'farmers.Farmer'},
+    'interventions/fisherfolk-beneficiaries/adhoc/': _FISHER,
+    'interventions/fisherfolk-beneficiaries/adhoc/<int:id>/': _FISHER,
+    'interventions/fisherfolk-beneficiaries/<int:id>/detail/': _FISHER,
     'fisheries/stocking/<int:pk>/': _STOCKING_FIELDS,
     'fisheries/stocking/<int:pk>/pcic-form/': _STOCKING_FIELDS,
     'fisheries/stocking/logs/<int:id>/detail/': _OF_A_STOCKING,
@@ -174,6 +189,7 @@ QUERIES = {
     'fisheries/force-harvest/': {'production_cycle': 'monitoring.AquacultureProductionCycle'},
     'fisheries/force-harvest/eligible/': {'stocking_record': 'fisheries.StockingRecord', 'fisherfolk': 'fisheries.Fisherfolk'},
     'monitoring/fisherfolk-disasters/eligibility/': _FISHER,
+    'reports/aquaculture-records/': _FISHER,                                      # its heading would name the person
 }
 
 

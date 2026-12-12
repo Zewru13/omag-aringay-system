@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 from .harvest_reminders import run_daily_once
 from .locking import acquire_lock
 from .models import Notification, ProfileChangeRequest, RecordLock
+from .notification_scope import theirs_only
 from .notifications import CHANGE_REQUEST_WAITING_VERBS
 from .serializers import NotificationSerializer
 
@@ -305,7 +306,7 @@ class NotificationListView(APIView):
     def get(self, request):
         # The first poll of the day creates that day's harvest reminders (core.harvest_reminders); never raises.
         run_daily_once()
-        qs = Notification.objects.filter(recipient=request.user).select_related('actor')
+        qs = theirs_only(Notification.objects.filter(recipient=request.user), request.user).select_related('actor')
         unread_count = qs.filter(is_read=False).count()
         unread_change_requests = qs.filter(
             is_read=False, record_type__in=ProfileChangeRequest.RecordType.values, verb__in=CHANGE_REQUEST_WAITING_VERBS).count()

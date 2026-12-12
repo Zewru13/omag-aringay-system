@@ -20,6 +20,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
 from accounts.permissions import IsAdminOrEvaluator, IsStaffOrFarmer, IsStaffOrFisherfolk, farmer_scope
+from core.barangay_scope import scoped
 from core.utils import accumulate_yield_group, filter_date_range, new_yield_group, possible_factors_text
 from production.forecast_filters import filter_forecast_status
 from farmers.machinery_labels import ownership_label
@@ -703,7 +704,7 @@ class FarmerMasterlistReport(APIView):
 
     def get(self, request):
         today   = _today()
-        farmers = Farmer.objects.prefetch_related('farm_parcels').order_by('last_name', 'first_name')
+        farmers = scoped(Farmer.objects.all(), request.user).prefetch_related('farm_parcels').order_by('last_name', 'first_name')
 
         if wants_pdf(request):
             return self._build_pdf(farmers, today)
@@ -794,7 +795,7 @@ class FisherfolkMasterlistReport(APIView):
 
     def get(self, request):
         today      = _today()
-        fisherfolk = Fisherfolk.objects.all().order_by('last_name', 'first_name')
+        fisherfolk = scoped(Fisherfolk.objects.all(), request.user).order_by('last_name', 'first_name')
 
         if wants_pdf(request):
             return self._build_pdf(fisherfolk, today)
@@ -895,7 +896,7 @@ class HarvestProductionReport(APIView):
         barangay = request.query_params.get('barangay', '')
 
         records = (
-            HarvestRecord.objects
+            scoped(HarvestRecord.objects.all(), request.user)
             .select_related(
                 'farm_parcel', 'farm_parcel__farmer',
                 'monitoring_record', 'monitoring_record__farmer', 'monitoring_record__farmers_organization',
@@ -1042,7 +1043,7 @@ class PlantingRecordsReport(APIView):
         season   = request.query_params.get('season', '')
         barangay = request.query_params.get('barangay', '')
 
-        records = PlantingRecord.objects.select_related(
+        records = scoped(PlantingRecord.objects.all(), request.user).select_related(
             'farm_parcel', 'farm_parcel__farmer',
         ).order_by('-year', 'season', 'crop_name')
 
@@ -1135,7 +1136,7 @@ class DamageReportsExport(APIView):
         season   = request.query_params.get('season', '')
         year     = request.query_params.get('year', '')
 
-        records = DamageReport.objects.order_by('-calamity_date')
+        records = scoped(DamageReport.objects.all(), request.user).order_by('-calamity_date')
 
         if barangay:
             records = records.filter(barangay__iexact=barangay)
@@ -1236,7 +1237,7 @@ class SeasonalVarianceReport(APIView):
         year = request.query_params.get('year', '')
         season = request.query_params.get('season', '')
 
-        qs = CropMonitoringRecord.objects.filter(
+        qs = scoped(CropMonitoringRecord.objects.all(), request.user).filter(
             status='Harvested',
             actual_yield_kg__isnull=False,
             estimated_yield_kg__isnull=False,
@@ -1316,7 +1317,7 @@ class FarmVisitReport(APIView):
         year = request.query_params.get('year', '')
         barangay = request.query_params.get('barangay', '')
 
-        qs = FarmVisit.objects.select_related('farmer', 'conducted_by').order_by('-visit_date')
+        qs = scoped(FarmVisit.objects.all(), request.user).select_related('farmer', 'conducted_by').order_by('-visit_date')
         if year:
             qs = qs.filter(visit_date__year=year)
         if barangay:
@@ -1387,7 +1388,7 @@ class SeasonalCatchReport(APIView):
         year = request.query_params.get('year', '')
         barangay = request.query_params.get('barangay', '')
 
-        qs = FishingTripLog.objects.select_related('fisherfolk').order_by('-trip_date')
+        qs = scoped(FishingTripLog.objects.all(), request.user).select_related('fisherfolk').order_by('-trip_date')
         if year:
             qs = qs.filter(trip_date__year=year)
         if barangay:
@@ -1466,7 +1467,7 @@ class BarangayCropSummaryReport(APIView):
             from rest_framework.response import Response
             return Response({'detail': 'season and year are required.'}, status=400)
 
-        qs = BarangayCropSummary.objects.filter(season=season, year=year).order_by('barangay', 'crop_name')
+        qs = scoped(BarangayCropSummary.objects.all(), request.user).filter(season=season, year=year).order_by('barangay', 'crop_name')
         if barangay:
             qs = qs.filter(barangay__iexact=barangay)
         if crop_name:
@@ -1583,7 +1584,7 @@ class CropHistoricalReport(APIView):
             from rest_framework.response import Response
             return Response({'detail': 'crop_name is required.'}, status=400)
 
-        qs = BarangayCropSummary.objects.filter(crop_name__iexact=crop_name).order_by('year', 'season')
+        qs = scoped(BarangayCropSummary.objects.all(), request.user).filter(crop_name__iexact=crop_name).order_by('year', 'season')
         if barangay:
             qs = qs.filter(barangay__iexact=barangay)
         records = list(qs)
@@ -1667,7 +1668,7 @@ class FisheriesCatchSummaryReport(APIView):
         else:
             month_filter = Q(trip_date__month__in=[1, 2, 3, 4, 5]) | Q(trip_date__month=12)
 
-        qs = FishingTripLog.objects.filter(month_filter, trip_date__year=year)
+        qs = scoped(FishingTripLog.objects.all(), request.user).filter(month_filter, trip_date__year=year)
         if barangay:
             qs = qs.filter(fisherfolk__barangay=barangay)
 
@@ -1827,7 +1828,7 @@ class HarvestedCropReport(APIView):
         yield_performance = request.query_params.get('yield_performance', '')
         fmt               = request.query_params.get('format', 'excel')
 
-        qs = CropMonitoringRecord.objects.filter(
+        qs = scoped(CropMonitoringRecord.objects.all(), request.user).filter(
             status='Harvested',
         ).select_related(
             'crop_type', 'farmers_organization', 'farmer',
@@ -2033,7 +2034,7 @@ class FisheriesProductionReport(APIView):
         culture_type = request.query_params.get('culture_type', '')
         fmt          = request.query_params.get('format', 'excel')
 
-        qs = FisheriesHarvestRecord.objects.select_related(
+        qs = scoped(FisheriesHarvestRecord.objects.all(), request.user).select_related(
             'stocking_record',
             'stocking_record__fisherfolk',
             'stocking_record__fisherfolk__fisherfolk_organization',
@@ -2173,7 +2174,7 @@ class FarmerCropHistoryReport(APIView):
         year      = request.query_params.get('year', '')
         fmt       = request.query_params.get('format', 'excel')
 
-        qs = CropMonitoringRecord.objects.select_related(
+        qs = scoped(CropMonitoringRecord.objects.all(), request.user).select_related(
             'farmer', 'crop_type',
         ).only(
             'id', 'status', 'farm_location_barangay', 'date_planted', 'expected_harvest_date',
