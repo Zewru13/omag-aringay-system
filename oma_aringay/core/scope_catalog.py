@@ -14,6 +14,7 @@ ROUTES = {}
 
 ROUTES.update(dict.fromkeys((
     'accounts/citizen-accounts/',
+    'accounts/cooperative-accounts/',
     'accounts/users/<int:id>/regenerate-citizen-password/',
     'accounts/users/<int:id>/set-citizen-password/',
     'farmers/',

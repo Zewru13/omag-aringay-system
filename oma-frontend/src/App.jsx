@@ -45,6 +45,7 @@ const CropSettingsHub = lazy(() => import("./pages/CropSettings/CropSettingsHub.
 const ActivitySettingsHub = lazy(() => import("./pages/ActivitySettings/ActivitySettingsHub.jsx"));
 const UserManagementPage = lazy(() => import("./pages/Users/UserManagementPage.jsx"));
 const CitizenAccountsPage = lazy(() => import("./pages/Users/CitizenAccountsPage.jsx"));
+const CooperativeAccountsPage = lazy(() => import("./pages/Users/CooperativeAccountsPage.jsx"));
 const HelpPage = lazy(() => import("./pages/Help/HelpPage.jsx"));
 const CropAssistanceRoute = lazy(() => import("./pages/Account/accountRoutes.jsx").then((m) => ({ default: m.CropAssistanceRoute })));
 const FisheriesAssistanceRoute = lazy(() => import("./pages/Account/accountRoutes.jsx").then((m) => ({ default: m.FisheriesAssistanceRoute })));
@@ -186,6 +187,14 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={["ADMIN", "EVALUATOR"]}>
                 <CitizenAccountsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/cooperative-accounts"
+            element={
+              <ProtectedRoute allowedRoles={["ADMIN", "EVALUATOR"]}>
+                <CooperativeAccountsPage />
               </ProtectedRoute>
             }
           />

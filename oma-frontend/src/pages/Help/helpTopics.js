@@ -56,6 +56,8 @@ function staffTopics(focal) {
         'A member can hold one officer position at a time: end that term before giving them another.'),
       topic('fisherfolk-cooperatives', 'Fisherfolk Cooperatives', 'The same for the cooperatives of fisherfolk.', ['admin-fisherfolk-orgs'],
         'They work like Farmers Cooperatives, with fisherfolk as members.'),
+      topic('cooperative-accounts', 'Cooperative Accounts', 'The cooperatives that already have an activated account.', ['admin-organizations'],
+        'Open Cooperatives, then Cooperative Accounts. Waiting to sign in means they have the temporary password but have not used it yet. A row opens the cooperative.'),
     ]),
     folder('crop-management', 'Crop Management', [
       topic('crop-records', 'Crop Records', 'Every farm parcel and the crops planted on it.',
