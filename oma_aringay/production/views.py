@@ -1804,7 +1804,7 @@ class CropDisasterReportMultiCreateView(APIView):
     saves nothing.
 
     Staff may log for any farmers' crops, several farmers at once; a farmer account only for its own crops; a farmers' cooperative for ONE member
-    who has no activated account (associations.member_logging); nobody else.
+    (associations.member_logging); nobody else.
     """
     permission_classes = [IsAuthenticated]
 
@@ -1843,7 +1843,7 @@ class CropDisasterReportMultiCreateView(APIView):
             owner = next(iter(owners))
             if is_cooperative_for(user, 'FARMER'):
                 if owner not in loggable_member_ids(user, 'FARMER'):
-                    raise PermissionDenied('You can only report a disaster for a member who has no account of their own.')
+                    raise PermissionDenied('You can only report a disaster for a current member of your cooperative.')
             elif farmer_scope(user) != owner:
                 raise PermissionDenied('You can only report a disaster on your own crops.')
 
@@ -2638,7 +2638,7 @@ class IsStaffFarmerOrCooperative(IsStaffOrFarmer):
 
 
 def _crop_logs_for(user):
-    """The logs this account may see: staff all of them, a farmer their own, a farmers' cooperative those of its members who have no activated
+    """The logs this account may see: staff all of them, a farmer their own, a farmers' cooperative those of its current members
     account (worked out again on every request)."""
     from . import crop_disaster_logs
     qs = crop_disaster_logs.crop_queryset()

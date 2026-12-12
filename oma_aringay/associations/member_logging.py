@@ -1,15 +1,13 @@
-"""Who a cooperative may log for. A member without an activated account cannot log their own activities, so their cooperative does it
-for them: crop activities, pond/cage feeding and health logs, and disaster reports (which it can also open and mark recovered). Never a
-harvest, and nothing else of the member's records.
+"""Which members a cooperative works for: every CURRENT member (an ended membership does not count), whether or not they have an account of
+their own. This is worked out again for every request, so leaving the cooperative ends it at once.
 
-Only a CURRENT member counts (an ended membership does not), and only while they have no activated account. This is worked out again
-for every request, so once a member's account is activated the cooperative can no longer log for them.
+The endpoints here let it log crop and pond/cage activities and report disasters for many members or one; everything else a member does on their
+crops or ponds it does by acting for that member (associations.acting).
 
 A caller that is not a cooperative of the right kind gets an EMPTY set, never "everything": see accounts.permissions.scope_to_farmer
 and scope_to_fisherfolk, which must not be used for a cooperative (the fisheries one filters nothing for it).
 """
 from accounts.permissions import IsStaffOrOwnRecordCitizen
-from accounts.utils import accountless_or_unactivated_ids
 
 from .models import FarmersOrganizationMember, FisherfolkOrganizationMember
 
@@ -29,12 +27,11 @@ def is_cooperative_for(user, person_type):
 
 
 def loggable_member_ids(user, person_type):
-    """The ids of the farmers / fisherfolk this cooperative account may log for."""
+    """The ids of the farmers / fisherfolk this cooperative account may work for: its current members."""
     if not is_cooperative_for(user, person_type):
         return set()
     _account_type, membership, column = KINDS[person_type]
-    members = membership.objects.filter(organization_id=user.linked_record_id, is_active=True).values_list(column, flat=True)
-    return accountless_or_unactivated_ids(person_type, members)
+    return set(membership.objects.filter(organization_id=user.linked_record_id, is_active=True).values_list(column, flat=True))
 
 
 class IsStaffOwnRecordOrCooperative(IsStaffOrOwnRecordCitizen):

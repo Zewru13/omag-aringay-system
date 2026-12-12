@@ -10,7 +10,7 @@ export default function ChooseMemberWindow({ members, noun, emptyText, onChoose,
   const [query, setQuery] = useState('')
   const shown = useMemo(() => searchRows(members || [], query, (m) => m.name), [members, query])
   return (
-    <ModalShell title="Report a disaster" subtitle="Whose damage is it? Only members without an activated account are listed." icon={AlertTriangle}
+    <ModalShell title="Report a disaster" subtitle="Whose damage is it? Your current members are listed." icon={AlertTriangle}
       onClose={onClose} maxWidth="max-w-md">
       {members === null ? <p className="text-[14px] text-text-secondary">Loading…</p> : members.length === 0 ? (
         <p className="rounded-[var(--radius-md)] border border-amber-200 bg-amber-50 px-4 py-3 text-[14px] leading-snug text-amber-900">{emptyText}</p>

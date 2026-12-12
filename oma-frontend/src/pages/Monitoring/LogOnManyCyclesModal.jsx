@@ -25,7 +25,7 @@ import { MEMBER_CYCLES_URL, WHO_APPEARS, asMemberCycles, nothingToLogText } from
 // (Feeding: then the kg of each pond and cage, with a fill-all box) or the ponds and cages (Health: with the count of dead fish for each one
 // when the observation is Fish Mortality), then save. The server saves all or none: if something cannot be saved (a pond that already has a Health
 // Log in its cycle, for example) the message names the cycle and pond and the row turns red, so it can be unticked and the rest saved.
-// With `forMembers` it is the fisherfolk cooperative's window: the cycles of its members who have no activated account, each named.
+// With `forMembers` it is the fisherfolk cooperative's window: the cycles of its members, each named.
 const BOX = 'h-5 w-5 shrink-0 cursor-pointer rounded border-slate-300 accent-[#1B4D2E] focus:ring-[#1B4D2E]/30'
 const ICONS = { feeding: Utensils, health: HeartPulse }
 const listOf = (data) => (Array.isArray(data) ? data : data?.results || [])

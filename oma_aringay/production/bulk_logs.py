@@ -11,7 +11,7 @@ past that step's deadline).
 What cannot be shared between crops is left out on purpose: the area affected by a pest or disease (each crop has its own area, so
 Pest Control / Disease Control is answered with the severity) and Disaster Remedy (it belongs to one crop's disaster report).
 
-A farmer account for its OWN crops, or a farmers' cooperative for the crops of its members who have no activated account
+A farmer account for its OWN crops, or a farmers' cooperative for the crops of its current members
 (associations.member_logging); a crop of anyone else is answered as "not found", as if it did not exist, and the office does not log on
 many crops at once. All or nothing: if any crop cannot take the log, nothing is saved and the answer names that crop. At most 100 crops at a time.
 
@@ -64,7 +64,7 @@ def _member_crops(member_ids):
 
 
 def _reachable_crops(user):
-    """The crops this account may log on. A farmer: their own. A cooperative: its members' who have no activated account."""
+    """The crops this account may log on. A farmer: their own. A cooperative: its current members'."""
     if is_cooperative_for(user, 'FARMER'):
         return _member_crops(loggable_member_ids(user, 'FARMER'))
     return scope_to_farmer(CropMonitoringRecord.objects.all(), user, 'farmer_id')
@@ -175,7 +175,7 @@ class CropActivityBulkLogView(APIView):
 
 
 class MemberCropListView(APIView):
-    """The growing crops a farmers' cooperative may log on for its members without an activated account."""
+    """The growing crops a farmers' cooperative may log on for its current members."""
     permission_classes = [IsAuthenticated, IsFarmersCooperative]
 
     def get(self, request):

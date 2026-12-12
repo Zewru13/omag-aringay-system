@@ -157,6 +157,9 @@ class User(AbstractUser):
         linked_record_type/linked_record_id goes through — see those
         properties' own definitions above for the full cutover story.
         """
+        acting = getattr(self, '_acting_link', None)   # a cooperative working for one member, for this request (associations/acting.py)
+        if acting is not None:
+            return acting
         cached = getattr(self, '_prefetched_objects_cache', {}).get('linked_records')
         if cached is not None:       # a list view that prefetched the links: no query per user
             return min((link for link in cached if link.is_active), key=lambda link: link.pk, default=None)

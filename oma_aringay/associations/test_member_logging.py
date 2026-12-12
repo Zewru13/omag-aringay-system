@@ -1,6 +1,6 @@
-"""A cooperative logs activities for its members who have no activated account: crop activities, and pond/cage feeding and health
-logs, on one or many at once. It reaches only CURRENT members of its own cooperative who cannot log for themselves; it sees just
-enough to pick the crop or cycle; and it can do nothing else with a member's records (no harvest, no single-record log pages)."""
+"""A cooperative logs activities for its members: crop activities, and pond/cage feeding and health logs, on one or many at once. It reaches
+only CURRENT members of its own cooperative (with or without an account of their own), and sees just enough here to pick the crop or cycle.
+(The rest of what it may do for a member goes through acting for them: associations/test_acting_for_member.py.)"""
 import itertools
 from datetime import date, timedelta
 
@@ -28,8 +28,8 @@ FEEDING = '/api/monitoring/aquaculture-cycles/bulk-feeding/'
 HEALTH = '/api/monitoring/aquaculture-cycles/bulk-health/'
 
 # who a member is, and whether the cooperative may log for them
-ALLOWED = ('NoAccount', 'NotActivated')
-REFUSED = ('Activated', 'Ended', 'Elsewhere', 'NoMembership')
+ALLOWED = ('NoAccount', 'NotActivated', 'Activated')
+REFUSED = ('Ended', 'Elsewhere', 'NoMembership')
 
 
 def rsbsa():
@@ -85,7 +85,7 @@ class MemberCropLoggingTests(APITestCase):
         data.update(over)
         return self.client.post(CROP_LOG, data, format='json')
 
-    def test_the_list_has_only_growing_crops_of_current_members_without_an_account(self):
+    def test_the_list_has_only_growing_crops_of_current_members(self):
         wanted = [self.crop(who) for who in ALLOWED]
         for who in REFUSED:
             self.crop(who)
@@ -93,7 +93,7 @@ class MemberCropLoggingTests(APITestCase):
         res = self.client.get(CROPS)
         self.assertEqual(res.status_code, 200, res.content)
         self.assertEqual(sorted(r['id'] for r in res.data['records']), sorted(c.id for c in wanted))
-        self.assertEqual(res.data['member_count'], 2)
+        self.assertEqual(res.data['member_count'], 3)
 
     def test_the_list_shows_only_what_is_needed_to_pick_a_crop(self):
         self.crop()
@@ -134,10 +134,15 @@ class MemberCropLoggingTests(APITestCase):
         self.assertEqual(res.status_code, 400, res.content)
         self.assertTrue(res.data['detail'].startswith('NotActivated Member, Member Log Rice (Young): '), res.data['detail'])
 
-    def test_activating_the_account_takes_the_member_away_from_the_cooperative(self):
+    def test_activating_the_account_leaves_the_member_with_the_cooperative(self):
         crop = self.crop('NotActivated')
-        self.assertEqual([r['id'] for r in self.client.get(CROPS).data['records']], [crop.id])
         User.objects.filter(username='shell-FARMER').update(is_active=True)
+        self.assertEqual([r['id'] for r in self.client.get(CROPS).data['records']], [crop.id])
+        self.assertEqual(self.log([crop]).status_code, 201)
+
+    def test_leaving_the_cooperative_takes_the_member_away(self):
+        crop = self.crop()
+        FarmersOrganizationMember.objects.filter(farmer=self.people['NoAccount']).update(is_active=False)
         self.assertEqual(self.client.get(CROPS).data['records'], [])
         self.assertEqual(self.log([crop]).status_code, 400)
         self.assertEqual(CropActivityLog.objects.count(), 0)
@@ -210,7 +215,7 @@ class MemberCycleLoggingTests(APITestCase):
             {'cycle': u.production_cycle_id, 'production_unit': u.id, 'observation': 'Poor Water Quality', 'mortality_count': 0,
              'treatment_applied': 'Water Exchange'} for u in units]}, format='json')
 
-    def test_the_list_has_only_active_cycles_of_current_members_without_an_account(self):
+    def test_the_list_has_only_active_cycles_of_current_members(self):
         wanted = [self.cycle(who) for who in ALLOWED]
         for who in REFUSED:
             self.cycle(who)
@@ -219,7 +224,7 @@ class MemberCycleLoggingTests(APITestCase):
         res = self.client.get(CYCLES)
         self.assertEqual(res.status_code, 200, res.content)
         self.assertEqual(sorted(r['id'] for r in res.data['records']), sorted(c.id for c in wanted))
-        self.assertEqual(res.data['member_count'], 2)
+        self.assertEqual(res.data['member_count'], 3)
 
     def test_the_list_shows_only_what_is_needed_to_pick_a_pond(self):
         self.cycle()
@@ -254,9 +259,15 @@ class MemberCycleLoggingTests(APITestCase):
             self.assertTrue(res.data['detail'].startswith(f'NotActivated Member, {cycle.cycle_name}'), res.data['detail'])
             self.assertEqual(res.data['detail'].count(cycle.cycle_name), 1, res.data['detail'])
 
-    def test_activating_the_account_takes_the_member_away_from_the_cooperative(self):
+    def test_activating_the_account_leaves_the_member_with_the_cooperative(self):
         cycle = self.cycle('NotActivated')
         User.objects.filter(username='shell-FISHERFOLK').update(is_active=True)
+        self.assertEqual([r['id'] for r in self.client.get(CYCLES).data['records']], [cycle.id])
+        self.assertEqual(self.feed([cycle]).status_code, 201)
+
+    def test_leaving_the_cooperative_takes_the_member_away(self):
+        cycle = self.cycle()
+        FisherfolkOrganizationMember.objects.filter(fisherfolk=self.people['NoAccount']).update(is_active=False)
         self.assertEqual(self.client.get(CYCLES).data['records'], [])
         self.assertEqual(self.feed([cycle]).status_code, 400)
         self.assertEqual(self.check_health([cycle.units.first()]).status_code, 400)
