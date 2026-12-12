@@ -11,7 +11,8 @@ import { AvatarBox } from "../../components/Profile/ProfileKit.jsx"
 import { avatarKeyForUser } from "../../components/Avatar/avatarArt.js"
 import { profileRows, profileWarnings, roleLabel as staffRoleLabel } from "./staffProfile.js"
 import { baseInputClasses } from "../../components/UI/FormField.jsx"
-import { FormCell, FormRow, FormRows, FormSection } from "../../components/UI/FormTable.jsx"
+import { FormCell, FormRow, FormRows, FormSection, FormValue } from "../../components/UI/FormTable.jsx"
+import PhoneInput from "../../components/UI/PhoneInput.jsx"
 import { formatDate } from "../../utils/dateFormat.js"
 import EmailInput from "../../components/UI/EmailInput.jsx"
 import api from "../../api/axiosInstance.js"
@@ -36,7 +37,7 @@ function ProfilePage() {
   // together, replacing the previous inline full-name pencil and the
   // separate Change Password card.
   const [isEditOpen, setIsEditOpen] = useState(false)
-  const [form, setForm] = useState({ full_name: "", email: "", username: "" })
+  const [form, setForm] = useState({ full_name: "", email: "", username: "", contact_number: "" })
   const [passwords, setPasswords] = useState({ current_password: "", new_password: "", confirm_new_password: "" })
   const [formError, setFormError] = useState("")
   const [isSaving, setIsSaving] = useState(false)
@@ -63,6 +64,7 @@ function ProfilePage() {
       full_name: profile?.full_name || "",
       email: profile?.email || "",
       username: profile?.username || "",
+      contact_number: profile?.contact_number || "",
     })
     setPasswords({ current_password: "", new_password: "", confirm_new_password: "" })
     setFormError("")
@@ -108,6 +110,7 @@ function ProfilePage() {
     if (form.full_name !== (profile?.full_name || "")) changedFields.full_name = form.full_name
     if (form.email !== (profile?.email || "")) changedFields.email = form.email
     if (form.username !== (profile?.username || "")) changedFields.username = form.username
+    if (form.contact_number !== (profile?.contact_number || "")) changedFields.contact_number = form.contact_number
     const identityChanged = "email" in changedFields || "username" in changedFields
 
     const wantsPasswordChange = Boolean(passwords.new_password || passwords.confirm_new_password)
@@ -154,7 +157,7 @@ function ProfilePage() {
       const data = err.response?.data
       setFormError(
         data?.email?.[0] || data?.username?.[0] || data?.full_name?.[0]
-        || data?.current_password?.[0] || data?.detail || "Unable to save profile. Please try again."
+        || data?.contact_number?.[0] || data?.current_password?.[0] || data?.detail || "Unable to save profile. Please try again."
       )
     } finally {
       setIsSaving(false)
@@ -244,6 +247,28 @@ function ProfilePage() {
                       onChange={(e) => setForm((f) => ({ ...f, username: e.target.value }))}
                     />
                   </FormCell>
+                </FormRow>
+                <FormRow>
+                  <FormCell label="Contact Number">
+                    <PhoneInput
+                      className={baseInputClasses}
+                      value={form.contact_number}
+                      onChange={(v) => setForm((f) => ({ ...f, contact_number: v }))}
+                    />
+                  </FormCell>
+                  <FormCell label="Role"><FormValue>{roleLabel}</FormValue></FormCell>
+                </FormRow>
+                {/* Only shown: a Focal Person who could change these would be choosing what they may see. */}
+                {profile?.role === "EVALUATOR" && (
+                  <FormRow>
+                    <FormCell label="Assigned Barangays" wide
+                      hint={<p className="mt-1 text-[11.5px] leading-[1.5] text-[#7A8E7A]">Only the Admin can change these.</p>}>
+                      <FormValue>{profile.barangays?.length ? profile.barangays.join(", ") : "None yet"}</FormValue>
+                    </FormCell>
+                  </FormRow>
+                )}
+                <FormRow>
+                  <FormCell label="Date Joined" wide><FormValue>{profile?.date_joined ? formatDate(profile.date_joined) : "—"}</FormValue></FormCell>
                 </FormRow>
               </FormRows>
             </FormSection>
