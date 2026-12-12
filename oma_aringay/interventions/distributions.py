@@ -9,6 +9,7 @@ from rest_framework.exceptions import ValidationError
 
 from auditlog.capture import request_being_recorded
 from auditlog.models import AuditLogEntry
+from core.barangay_scope import scoped
 from core.utils import build_name_search_q
 
 from .lifecycle import mark_distributions_received, notify_removed_from_schedule
@@ -158,7 +159,7 @@ def _resolve_ids(model, user, is_staff, record_ids, distribution):
         ids = sorted({int(i) for i in record_ids})
         if not ids:
             raise ValidationError({'record_ids': ['Choose at least one entry to remove.']})
-        found = model.all_objects.filter(pk__in=ids)
+        found = scoped(model.all_objects.all(), user).filter(pk__in=ids)   # a Focal Person: their barangays' entries only
         if not is_staff:
             found = found.filter(recorded_by=user)
         if found.count() != len(ids):
@@ -166,7 +167,7 @@ def _resolve_ids(model, user, is_staff, record_ids, distribution):
         return ids
     if not distribution:
         raise ValidationError({'detail': 'Send record_ids or a distribution id.'})
-    scope = model.objects.all() if is_staff else model.objects.filter(recorded_by=user)
+    scope = scoped(model.objects.all(), user) if is_staff else model.objects.filter(recorded_by=user)
     if str(distribution).startswith('legacy-'):
         if is_staff:
             raise ValidationError({'detail': 'Use record_ids for older distributions.'})

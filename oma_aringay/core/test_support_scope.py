@@ -153,3 +153,19 @@ def fish_side(x, mark, barangay):
                                                 date_acquired=date(2026, 3, 1)),
         'visit': FarmVisit.objects.create(farmer=x['farmer'], visit_date=date(2026, 4, 3), purpose=f'{mark} visit'),
     }
+
+
+def assistance_side(x, mark):
+    """Assistance for one side's farmer and fisherfolk: one given to the person, one through their cooperative, one confirmed by it."""
+    from interventions.models import (
+        BeneficiaryConfirmationRequest, BeneficiaryRecord, FisherfolkBeneficiaryConfirmationRequest, FisherfolkBeneficiaryRecord,
+    )
+    made = {}
+    for prefix, record, request_model, person, person_field, org in (
+            ('crop', BeneficiaryRecord, BeneficiaryConfirmationRequest, x['farmer'], 'farmer', x['farm_org']),
+            ('fish', FisherfolkBeneficiaryRecord, FisherfolkBeneficiaryConfirmationRequest, x['fisher'], 'fisherfolk', x['fish_org'])):
+        shared = {person_field: person, 'assistance_type': 'Cash Assistance', 'source_agencies': [f'{mark} Agency'], 'quantity': '500', 'year': 2026}
+        made[f'{prefix}_single'] = record.objects.create(date_given=date(2026, 3, 1), remarks=f'{mark} single', **shared)
+        made[f'{prefix}_group'] = record.objects.create(date_given=date(2026, 3, 2), distributed_by_organization=org, **shared)
+        request_model.objects.create(beneficiary_record=made[f'{prefix}_group'], submitted_by_organization=org, status='APPROVED')
+    return made

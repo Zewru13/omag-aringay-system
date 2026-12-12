@@ -4,6 +4,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 
 from .models import Notification
+from .notification_scope import for_their_barangays
 from .notification_email import email_citizen_notifications
 
 logger = logging.getLogger(__name__)
@@ -110,6 +111,7 @@ def _safe_bulk(notifications, context):
     occurrence is diagnosable from the log alone, without needing to
     reproduce it.
     """
+    notifications = for_their_barangays(notifications)   # a Focal Person is told only about their own barangays
     overflow = _overlong_notification_field(notifications)
     if overflow:
         field_name, value, limit = overflow
