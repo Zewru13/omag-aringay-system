@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { CalendarDays, Edit, KeyRound, Mail, MailCheck, Phone, Shield, ShieldCheck } from "lucide-react"
+import { Edit, Pencil } from "lucide-react"
 import { useNavigate } from "react-router-dom"
 import PageLayout from "../../components/Layout/PageLayout.jsx"
 import Button from "../../components/UI/Button.jsx"
@@ -7,10 +7,9 @@ import ConfirmDialog from "../../components/UI/ConfirmDialog.jsx"
 import ModalShell from "../../components/UI/ModalShell.jsx"
 import PasswordRequirementChecklist from "../../components/UI/PasswordRequirementChecklist.jsx"
 import { passwordMeetsRules } from "../../utils/passwordRules.js"
-import StatusPill from "../../components/UI/StatusPill.jsx"
-import { AvatarBox, FieldItem, InfoCard, ProfileHero } from "../../components/Profile/ProfileKit.jsx"
+import { AvatarBox } from "../../components/Profile/ProfileKit.jsx"
 import { avatarKeyForUser } from "../../components/Avatar/avatarArt.js"
-import { accountStatus, roleLabel as staffRoleLabel, roleSummary } from "./staffProfile.js"
+import { profileRows, profileWarnings, roleLabel as staffRoleLabel } from "./staffProfile.js"
 import { baseInputClasses } from "../../components/UI/FormField.jsx"
 import { FormCell, FormRow, FormRows, FormSection } from "../../components/UI/FormTable.jsx"
 import { formatDate } from "../../utils/dateFormat.js"
@@ -19,24 +18,11 @@ import api from "../../api/axiosInstance.js"
 import { useAuth } from "../../context/AuthContext.jsx"
 import { useToast } from "../../context/ToastContext.jsx"
 
-// Restructured per the explicit follow-up brief: one merged info section
-// (the previous "Account Information" and "Profile Information" cards
-// duplicated Email/Username/Date Joined), the full name moved directly INTO
-// the green header instead of below the photo, the "Active" status display
-// removed outright, and every edit (full name, email, username, password)
-// consolidated behind a single pencil icon in the header that opens one
-// modal — replacing both the old inline full-name pencil and the standalone
-// Change Password card.
+// The staff's own profile: the avatar, name and role with a plain pencil button (no fill, no circle), then one plain table of the account's details (staffProfile.js
+// decides the rows and the warnings). Every change (name, email, username, password) is made in the one Edit Profile window.
 //
-// EMAIL/USERNAME EDITABILITY REVERSES an earlier decision in this same
-// project to keep both read-only on this page. They are independent fields
-// here (not mirrored to each other) because LoginView's identifier
-// resolution already treats them as two separate, real login identifiers —
-// see accounts/serializers.py's MeUpdateSerializer for the full reasoning.
-// Changing either now requires re-entering the current password (checked in
-// accounts/views.py's MeView.patch): email in particular is tied into this
-// account's verification/reset flow, so a bare PATCH without proof of
-// current possession of the account felt like too light a bar.
+// Email and username are separate sign-in names here (accounts/serializers.py, MeUpdateSerializer), and changing either asks for the current
+// password (accounts/views.py, MeView.patch), because the email is part of the account's verification and reset.
 
 function ProfilePage() {
   const { updateUser, logout } = useAuth()
@@ -188,52 +174,30 @@ function ProfilePage() {
   return (
     <>
       <PageLayout title="My Profile" subtitle="View and update your account information">
-        <div className="space-y-5">
-          {/* The hero: the avatar, name, role, e-mail and date joined; the single edit entry point for the whole page is its icon. */}
-          <ProfileHero
-            label={`${roleLabel} Profile`}
-            labelIcon={Shield}
-            ariaLabel="My profile"
-            avatar={<AvatarBox avatarKey={avatarKeyForUser(profile)} />}
-            name={profile?.full_name || profile?.username || "—"}
-            idLabel="Username"
-            idValue={profile?.username}
-            meta={[{ icon: Mail, text: profile?.email }, { icon: CalendarDays, text: profile?.date_joined ? `Joined ${formatDate(profile.date_joined)}` : "" }]}
-            chips={[{ key: "role", label: roleLabel, meaning: roleSummary(profile?.role), tone: profile?.role === "ADMIN" ? "green" : "blue" }]}
-            actions={<Button icon={Edit} onClick={openEditModal} variant="primary" iconOnly>Edit Profile</Button>}
-          />
+        <div className="space-y-3">
+          {profileWarnings(profile).map((warning) => (
+            <p key={warning} role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-[13px] text-amber-800">{warning}</p>
+          ))}
 
-          <div className="grid gap-4 lg:grid-cols-[1fr_340px] lg:items-start">
-            {/* The banner above already shows the name, e-mail, username, role and date joined, so only the contact number is here. */}
-            <InfoCard icon={Phone} title="Contact">
-              <div className="grid grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-3">
-                <FieldItem icon={Phone} label="Contact Number" value={profile?.contact_number} />
+          <section aria-label="My profile" className="overflow-hidden rounded-xl border border-[#E2E8E2] bg-white">
+            <div className="flex flex-wrap items-center gap-3 border-b border-[#E2E8E2] px-5 py-4">
+              <AvatarBox avatarKey={avatarKeyForUser(profile)} />
+              <div className="min-w-0 flex-1">
+                <h1 className="break-words text-[20px] font-semibold leading-tight text-[#1A2B1A]">{profile?.full_name || profile?.username || "—"}</h1>
+                <p className="mt-1 text-[13px] text-[#4A5E4A]">{roleLabel}</p>
               </div>
-            </InfoCard>
-
-            <div className="space-y-4">
-              <InfoCard icon={ShieldCheck} title="Account Status">
-                <ul className="space-y-3.5">
-                  {accountStatus(profile).map((s) => {
-                    const Icon = { account: ShieldCheck, email: MailCheck, password: KeyRound }[s.key]
-                    return (
-                      <li key={s.key} className="flex items-start gap-2.5">
-                        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EBF5EE] text-[#1B4D2E]"><Icon size={14} aria-hidden="true" /></span>
-                        <div className="min-w-0">
-                          <p className="flex flex-wrap items-center gap-2 text-[13.5px] font-medium text-[#1A2B1A]">{s.label} <StatusPill tone={s.tone}>{s.value}</StatusPill></p>
-                          <p className="mt-0.5 text-[12px] text-[#7A8E7A]">{s.detail}</p>
-                        </div>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </InfoCard>
-
-              <InfoCard icon={Shield} title="Role & Access">
-                <p className="text-[12.5px] leading-relaxed text-[#4A5E4A]">{roleSummary(profile?.role)}</p>
-              </InfoCard>
+              <Button icon={Pencil} onClick={openEditModal} variant="ghost" iconOnly className="shrink-0 hover:!bg-transparent hover:opacity-70 focus-visible:!ring-0 focus-visible:!ring-offset-0 focus-visible:[&>svg]:scale-125">Edit profile</Button>
             </div>
-          </div>
+
+            <dl className="divide-y divide-[#E2E8E2]">
+              {profileRows(profile, formatDate).map((row) => (
+                <div key={row.key} className="grid gap-x-4 gap-y-0.5 px-5 py-3 sm:grid-cols-[200px_minmax(0,1fr)]">
+                  <dt className="text-[13px] text-[#5F735F]">{row.label}</dt>
+                  <dd className={`break-words text-[14px] ${row.value ? "text-[#1A2B1A]" : "text-[#8AA08A]"}`}>{row.value || "—"}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
         </div>
       </PageLayout>
 
