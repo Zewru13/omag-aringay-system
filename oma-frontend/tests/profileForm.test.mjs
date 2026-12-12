@@ -17,4 +17,13 @@ ok(src.includes("from '../../utils/dateFormat.js'") || src.includes('from "../..
 ok(!src.includes('Intl.DateTimeFormat'), 'no private date format')
 for (const label of ['Full Name', 'Email Address', 'Username', 'New Password', 'Confirm New Password', 'Current Password']) ok(src.includes(label), `${label} is still asked for`)
 
+// The Edit Profile window holds everything the profile shows. A Focal Person reads their barangays there but cannot change them.
+const edit = src.split('{isEditOpen')[1] || ''
+for (const label of ['Contact Number', 'Role', 'Assigned Barangays', 'Date Joined']) ok(edit.includes(`label="${label}"`), `${label} is in the edit window`)
+ok(/<PhoneInput/.test(edit), 'the contact number can be changed')
+ok(src.includes('changedFields.contact_number = form.contact_number'), 'a new contact number is saved')
+ok(src.includes('data?.contact_number?.[0]'), 'and a refused one says why')
+ok(!/type="checkbox"/.test(edit) && !/changedFields\.barangays|barangays: form/.test(src), 'barangays are only shown: the Admin assigns them')
+ok(edit.includes('Only the Admin can change these.'), 'and the window says so')
+
 console.log(`profileForm: ${n} checks passed`)
