@@ -51,11 +51,20 @@ PATHS = {
     'production.PlantingRecord': ('farm_parcel__farmer__barangay',),
     'production.DamageReport': ('barangay',),
     'production.BarangayCropSummary': ('barangay',),
-    'fisheries.StockingRecord': ('fisherfolk__barangay',),
+    'fisheries.StockingRecord': ('fisherfolk__barangay', ('pond_location_barangay', {'fisherfolk__isnull': True})),
     'fisheries.FisheriesActivityLog': ('stocking_record__fisherfolk__barangay',),
     'fisheries.FisheriesDisasterReport': ('stocking_record__fisherfolk__barangay', ('fisherfolk__barangay', {'stocking_record__isnull': True})),
     # a remark about a crop type in general is the office's; one about a planting follows it
     'production.CropRemark': (*_of_a_crop('monitoring_record__'), (None, {'monitoring_record__isnull': True})),
+    'fisheries.FisheriesHarvestRecord': ('stocking_record__fisherfolk__barangay',),
+    'fisheries.FishingTripLog': ('fisherfolk__barangay',),
+    'fisheries.TripSpeciesEntry': ('fishing_trip__fisherfolk__barangay',),
+    'monitoring.AquacultureProductionCycle': ('fisherfolk__barangay',),
+    'monitoring.AquacultureProductionUnit': ('production_cycle__fisherfolk__barangay',),
+    'monitoring.AquacultureFeedingLog': ('production_cycle__fisherfolk__barangay',),
+    'monitoring.AquacultureHealthLog': ('production_cycle__fisherfolk__barangay',),
+    'monitoring.FisheryInputLog': ('production_cycle__fisherfolk__barangay',),
+    'monitoring.FarmVisit': ('farmer__barangay',),
 }
 
 

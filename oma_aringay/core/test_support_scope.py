@@ -101,3 +101,55 @@ def crop_side(x, mark, barangay):
         'summary': BarangayCropSummary.objects.create(barangay=barangay, crop_name='Palay (Rice)', season='Wet', year=2026),
         'remark': CropRemark.objects.create(crop_type=crop_type, monitoring_record=planting, remark_text=f'{mark} remark'),
     }
+
+
+def fish_side(x, mark, barangay):
+    """The fisheries and monitoring records of one side (`x` from side()), all dated in 2026."""
+    from fisheries.models import (
+        FisheriesActivityLog, FisheriesDisasterReport, FisheriesHarvestRecord, FishingTripLog, SpeciesCategory, SpeciesOption, StockingRecord,
+        TripSpeciesEntry,
+    )
+    from monitoring.models import (
+        AquacultureFeedingLog, AquacultureHealthLog, AquacultureProductionCycle, AquacultureProductionUnit, FarmVisit, FisheryInputLog,
+    )
+    fisher = x['fisher']
+    category, _ = SpeciesCategory.objects.get_or_create(name='Scope Finfish')
+    species, _ = SpeciesOption.objects.get_or_create(species_name='Scope Tilapia', defaults={
+        'category': category, 'culture_environment': 'Freshwater', 'culture_duration_days': 120, 'default_survival_rate_pct': '80',
+        'default_avg_body_weight_kg': '0.250'})
+
+    def cycle(name):
+        made = AquacultureProductionCycle.objects.create(fisherfolk=fisher, cycle_name=f'{mark} {name}', species_farmed=f'{mark} Fish',
+                                                         culture_system='Fishpond', stocking_date=date(2026, 3, 1))
+        unit = AquacultureProductionUnit.objects.create(production_cycle=made, unit_type='Pond', unit_number=1, size_sqm='100', fingerling_count=500)
+        return made, unit
+
+    def stock(made, **extra):
+        return StockingRecord.objects.create(fisherfolk=fisher, production_cycle=made, species=species, culture_type='Pond', number_of_fingerlings=500,
+                                             date_stocked=date(2026, 3, 1), season='Dry', year=2026, pond_location_barangay=barangay, **extra)
+
+    open_cycle, unit = cycle('Open')
+    done_cycle, _done_unit = cycle('Done')
+    forced_cycle, _forced_unit = cycle('Forced')
+    stocking, harvested, forced = stock(open_cycle), stock(done_cycle), stock(forced_cycle)
+    harvest = FisheriesHarvestRecord.objects.create(stocking_record=harvested, harvest_date=date(2026, 7, 1), quantity_kg='90', is_final=True)
+    harvested.refresh_from_db()
+    Fisherfolk.objects.filter(pk=fisher.pk).update(fisherfolk_type='Capture')   # only a capture fisherfolk may have catch logs
+    fisher.refresh_from_db()
+    trip = FishingTripLog.objects.create(fisherfolk=fisher, trip_date=date(2026, 4, 2), fishing_ground=f'{mark} Ground', gear_used='Net', total_catch_kg='12')
+    return {
+        'cycle': open_cycle, 'unit': unit, 'stocking': stocking, 'harvested_stocking': harvested, 'harvest': harvest, 'trip': trip,
+        'forced': FisheriesHarvestRecord.objects.create(stocking_record=forced, harvest_date=date(2026, 6, 1), quantity_kg='5', is_final=False,
+                                                        force_harvest_reason='TYPHOON'),
+        'entry': TripSpeciesEntry.objects.create(fishing_trip=trip, species_name=f'{mark} Catch', volume_kg='12'),
+        'activity': FisheriesActivityLog.objects.create(stocking_record=stocking, activity=f'{mark} Cleaning', date_of_activity=date(2026, 4, 1)),
+        'disaster': FisheriesDisasterReport.objects.create(stocking_record=stocking, disaster_type='Typhoon', date_of_occurrence=date(2026, 5, 1),
+                                                           estimated_damage=f'{mark} damage'),
+        'general_disaster': FisheriesDisasterReport.objects.create(fisherfolk=fisher, disaster_type='Flood', date_of_occurrence=date(2026, 5, 2),
+                                                                   estimated_damage=f'{mark} nets'),
+        'feeding': AquacultureFeedingLog.objects.create(production_cycle=open_cycle, feeding_date=date(2026, 4, 1), feed_type=f'{mark} Feed', quantity_kg='2'),
+        'health': AquacultureHealthLog.objects.create(production_cycle=open_cycle, log_date=date(2026, 4, 2), observation=f'{mark} healthy'),
+        'input': FisheryInputLog.objects.create(production_cycle=open_cycle, input_type='Feed', item_name=f'{mark} Sack', quantity='1', unit='bag',
+                                                date_acquired=date(2026, 3, 1)),
+        'visit': FarmVisit.objects.create(farmer=x['farmer'], visit_date=date(2026, 4, 3), purpose=f'{mark} visit'),
+    }

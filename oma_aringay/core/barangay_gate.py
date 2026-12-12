@@ -81,6 +81,31 @@ GATES = {
     'production/monitoring/logs/<int:pk>/': {'pk': 'production.CropActivityLog'},
     'production/monitoring/pest-disease/<int:pk>/': {'pk': 'production.PestDiseaseReport'},
 
+    **{f'fisheries/disaster-reports/<int:pk>/{tail}': {'pk': 'fisheries.FisheriesDisasterReport'} for tail in ('', 'pdf/')},
+    'fisheries/disasters/<int:pk>/resolve/': {'pk': 'fisheries.FisheriesDisasterReport'},
+    'fisheries/fishing-trips/<int:pk>/': {'pk': 'fisheries.FishingTripLog'},
+    'fisheries/fishing-trips/<int:trip_id>/species/': {'trip_id': 'fisheries.FishingTripLog'},
+    'fisheries/fishing-trips/species/<int:pk>/': {'pk': 'fisheries.TripSpeciesEntry'},
+    'fisheries/force-harvest/<int:pk>/': {'pk': 'fisheries.FisheriesHarvestRecord'},
+    **{f'fisheries/stocking/<int:pk>/{tail}': {'pk': 'fisheries.StockingRecord'}
+       for tail in ('', 'pcic-form/', 'production-units/', 'variance-details/')},
+    **{f'fisheries/stocking/<int:stocking_id>/{tail}/': {'stocking_id': 'fisheries.StockingRecord'}
+       for tail in ('disasters', 'harvests', 'logs', 'suggestions')},
+    'fisheries/stocking/harvests/<int:id>/detail/': {'id': 'fisheries.FisheriesHarvestRecord'},
+    'fisheries/stocking/logs/<int:id>/detail/': {'id': 'fisheries.FisheriesActivityLog'},
+    'fisheries/stocking/logs/<int:pk>/': {'pk': 'fisheries.FisheriesActivityLog'},
+
+    'monitoring/aquaculture-cycles/<int:pk>/': {'pk': 'monitoring.AquacultureProductionCycle'},
+    **{f'monitoring/aquaculture-cycles/<int:cycle_id>/{tail}/': {'cycle_id': 'monitoring.AquacultureProductionCycle'}
+       for tail in ('feeding', 'health', 'inputs')},
+    'monitoring/aquaculture-cycles/feeding/<int:pk>/': {'pk': 'monitoring.AquacultureFeedingLog'},
+    'monitoring/aquaculture-cycles/health/<int:pk>/': {'pk': 'monitoring.AquacultureHealthLog'},
+    'monitoring/aquaculture-inputs/<int:pk>/': {'pk': 'monitoring.FisheryInputLog'},
+    'monitoring/aquaculture-units/<int:pk>/': {'pk': 'monitoring.AquacultureProductionUnit'},
+    'monitoring/aquaculture-units/<int:pk>/pcic-form/': {'pk': 'monitoring.AquacultureProductionUnit'},
+    'monitoring/farm-visits/<int:pk>/': {'pk': 'monitoring.FarmVisit'},
+    'monitoring/fisherfolk-disasters/<int:pk>/': {'pk': 'fisheries.FisheriesDisasterReport'},
+
     **_organization_addresses('farmers', _FARM_ORG, 'associations.FarmersOrganizationMember', 'associations.OrganizationOfficer',
                               'associations.FarmersOrganizationEquipment', 'associations.FarmersOrganizationEquipmentLoan'),
     **_organization_addresses('fisherfolk', _FISH_ORG, 'associations.FisherfolkOrganizationMember', 'associations.FisherfolkOrganizationOfficer',
@@ -102,6 +127,10 @@ _CROP_FIELDS = {'farmer': 'farmers.Farmer', 'farm_parcel': 'farmers.FarmParcel',
 _HARVEST_FIELDS = {'monitoring_record': 'production.CropMonitoringRecord', 'farm_parcel': 'farmers.FarmParcel'}
 _SUMMARY_FIELDS = {'barangay': BARANGAY, 'causal_damage_report': 'production.DamageReport'}
 
+_FISHER = {'fisherfolk': 'fisheries.Fisherfolk'}
+_STOCKING_FIELDS = {**_FISHER, 'production_cycle': 'monitoring.AquacultureProductionCycle'}
+_OF_A_STOCKING = {'stocking_record': 'fisheries.StockingRecord'}
+
 # route -> {field of the request body: the kind of record it names}. "a[].b" is b of every entry of the list a; "[].b" when the body is the list.
 BODIES = {
     'production/monitoring/': _CROP_FIELDS,
@@ -120,12 +149,31 @@ BODIES = {
     'production/planting/<int:pk>/': {'farm_parcel': 'farmers.FarmParcel'},
     'production/remarks/': {'monitoring_record': 'production.CropMonitoringRecord'},
     'production/remarks/<int:pk>/': {'monitoring_record': 'production.CropMonitoringRecord'},
+    'fisheries/stocking/<int:pk>/': _STOCKING_FIELDS,
+    'fisheries/stocking/<int:pk>/pcic-form/': _STOCKING_FIELDS,
+    'fisheries/stocking/logs/<int:id>/detail/': _OF_A_STOCKING,
+    'fisheries/stocking/harvests/<int:id>/detail/': _OF_A_STOCKING,
+    'fisheries/disaster-reports/multi/': {'fisherfolk_groups[].fisherfolk': 'fisheries.Fisherfolk'},
+    'fisheries/disaster-reports/stocks/': _FISHER,
+    'fisheries/force-harvest/': {'cycles[].stocking_record': 'fisheries.StockingRecord'},
+    'fisheries/fishing-trips/': _FISHER,
+    'fisheries/fishing-trips/<int:pk>/': _FISHER,
+    'monitoring/aquaculture-cycles/': _FISHER,
+    'monitoring/aquaculture-cycles/<int:pk>/': _FISHER,
+    'monitoring/aquaculture-cycles/bulk-start/': {'cycles[].fisherfolk': 'fisheries.Fisherfolk'},
+    'monitoring/farm-visits/': {'farmer': 'farmers.Farmer'},
+    'monitoring/farm-visits/<int:pk>/': {'farmer': 'farmers.Farmer'},
+    'monitoring/fisherfolk-disasters/': _FISHER,
+    'monitoring/fisherfolk-disasters/<int:pk>/': _FISHER,
 }
 
 
 # route -> {query parameter: the kind of record it names}, for reads that look one record up by a parameter instead of the address
 QUERIES = {
     'production/monitoring/check-duplicate/': {'farmer': 'farmers.Farmer'},
+    'fisheries/force-harvest/': {'production_cycle': 'monitoring.AquacultureProductionCycle'},
+    'fisheries/force-harvest/eligible/': {'stocking_record': 'fisheries.StockingRecord', 'fisherfolk': 'fisheries.Fisherfolk'},
+    'monitoring/fisherfolk-disasters/eligibility/': _FISHER,
 }
 
 

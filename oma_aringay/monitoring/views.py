@@ -9,6 +9,7 @@ from rest_framework.views import APIView
 from accounts.permissions import (
     IsAdminOrEvaluator, IsStaffOrFisherfolk, fisherfolk_scope, scope_to_fisherfolk,
 )
+from core.barangay_scope import scoped
 from core.utils import is_plain_int
 from fisheries.models import SpeciesOption
 from fisheries.notifications import queue_cycle_started
@@ -36,7 +37,7 @@ class FarmVisitListCreateView(generics.ListCreateAPIView):
     pagination_class = None
 
     def get_queryset(self):
-        qs = FarmVisit.objects.select_related('farmer', 'conducted_by').order_by('-visit_date')
+        qs = scoped(FarmVisit.objects.all(), self.request.user).select_related('farmer', 'conducted_by').order_by('-visit_date')
         params = self.request.query_params
         if params.get('farmer'):
             qs = qs.filter(farmer_id=params['farmer'])
@@ -61,7 +62,7 @@ class FarmVisitDetailView(generics.RetrieveUpdateDestroyAPIView):
 # them, their own units and logs) - see accounts.permissions.scope_to_fisherfolk.
 
 def _cycle_queryset(user):
-    return scope_to_fisherfolk(AquacultureProductionCycle.objects.all(), user)
+    return scope_to_fisherfolk(scoped(AquacultureProductionCycle.objects.all(), user), user)
 
 
 def _owned_cycle_or_404(request, cycle_id):
