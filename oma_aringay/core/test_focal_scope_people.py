@@ -14,7 +14,7 @@ from farmers.models import FarmCrop, Farmer, FarmParcel
 from fisheries.models import Fisherfolk, Pond
 
 # the parts built so far
-PEOPLE_PREFIXES = ('accounts/', 'farmers/', 'organizations/', 'fisheries/fisherfolk/', 'fisheries/ponds/', 'imports/', 'staff/change-requests/', 'production/')
+PEOPLE_PREFIXES = ('accounts/', 'farmers/', 'organizations/', 'fisheries/', 'monitoring/', 'imports/', 'staff/change-requests/', 'production/')
 
 
 class TableTests(SimpleTestCase):

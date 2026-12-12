@@ -530,7 +530,7 @@ class StockingFilterOptionsView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        qs = StockingRecord.objects.all()
+        qs = scoped(StockingRecord.objects.all(), request.user)
         if request.user.role == 'CITIZEN':
             fisherfolk_id = request.user.get_linked_fisherfolk_id()
             qs = qs.filter(fisherfolk_id=fisherfolk_id if fisherfolk_id else -1)
@@ -580,6 +580,7 @@ def stocking_list_queryset(user, params):
         'fisherfolk', 'species', 'species__category', 'recorded_by', 'production_cycle',
         'production_cycle__organization',
     ).prefetch_related('logs', 'disaster_reports', 'harvests', 'pcic_extra_photos', 'production_cycle__units').order_by('-date_recorded', '-id')
+    qs = scoped(qs, user)
 
     if user.role == 'CITIZEN':
         fisherfolk_id = user.get_linked_fisherfolk_id()
@@ -664,7 +665,7 @@ class StockingHistoryView(generics.ListAPIView):
     pagination_class = None
 
     def get_queryset(self):
-        qs = scope_to_fisherfolk(StockingRecord.objects.all(), self.request.user).select_related(
+        qs = scope_to_fisherfolk(scoped(StockingRecord.objects.all(), self.request.user), self.request.user).select_related(
             'fisherfolk', 'species', 'species__category', 'production_cycle',
         ).prefetch_related('logs', 'disaster_reports', 'harvests', 'pcic_extra_photos', 'production_cycle__units').order_by(
             'fisherfolk__last_name', 'fisherfolk__first_name', '-date_stocked',
@@ -1147,7 +1148,7 @@ class FisheriesDisasterTargetsView(APIView):
     permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def get(self, request):
-        found = _stocks_with_something_to_lose(StockingRecord.objects.all())
+        found = _stocks_with_something_to_lose(scoped(StockingRecord.objects.all(), request.user))
         cycle_no = production_cycle_numbers_bulk([r for r, _ in found])
         stocks = []
         for r, units in found:
@@ -1372,7 +1373,7 @@ class GeneralDisasterReportListCreateView(generics.ListCreateAPIView):
     pagination_class = None
 
     def get_queryset(self):
-        qs = scope_to_fisherfolk(FisheriesDisasterReport.objects.all(), self.request.user).filter(
+        qs = scope_to_fisherfolk(scoped(FisheriesDisasterReport.objects.all(), self.request.user), self.request.user).filter(
             stocking_record__isnull=True,
         ).select_related('fisherfolk').prefetch_related('photos').order_by('-date_of_occurrence', '-id')
         params = self.request.query_params
@@ -1507,7 +1508,7 @@ class GeneralDisasterReportDetailView(generics.RetrieveUpdateDestroyAPIView):
 def _scoped_disaster_reports(user):
     qs = disaster_reports.report_queryset()
     if user.role in STAFF_ROLES:
-        return qs
+        return scoped(qs, user)
     if is_cooperative_for(user, 'FISHERFOLK'):   # the pond/cage reports of its members who have no activated account
         return qs.filter(stocking_record__fisherfolk_id__in=loggable_member_ids(user, 'FISHERFOLK'))
     owner = user.get_linked_fisherfolk_id()
@@ -2075,7 +2076,7 @@ class FisheriesActivitySuggestionsView(APIView):
 # only their own, and their summary aggregates only their own trips.
 
 def _trip_queryset(user):
-    return scope_to_fisherfolk(FishingTripLog.objects.all(), user)
+    return scope_to_fisherfolk(scoped(FishingTripLog.objects.all(), user), user)
 
 
 def _with_own_fisherfolk_trip(request):
@@ -2266,7 +2267,7 @@ class FisheriesHistoricalTimelineView(APIView):
         barangay = request.query_params.get('barangay')
         fisherfolk_type = request.query_params.get('fisherfolk_type')
 
-        qs = FishingTripLog.objects.all()
+        qs = scoped(FishingTripLog.objects.all(), request.user)
         if barangay:
             qs = qs.filter(fisherfolk__barangay=barangay)
         if fisherfolk_type:
@@ -2322,7 +2323,7 @@ class FisheriesBarangaySummaryView(APIView):
         else:
             month_filter = Q(trip_date__month__in=[1, 2, 3, 4, 5]) | Q(trip_date__month=12)
 
-        qs = FishingTripLog.objects.filter(month_filter, trip_date__year=year)
+        qs = scoped(FishingTripLog.objects.all(), request.user).filter(month_filter, trip_date__year=year)
 
         by_barangay = (
             qs.values('fisherfolk__barangay')
@@ -2385,7 +2386,7 @@ FISHERIES_YIELD_ANALYSIS_DISCLAIMER = (
 
 
 def _fisheries_yield_analysis_queryset(request):
-    qs = StockingRecord.objects.filter(
+    qs = scoped(StockingRecord.objects.all(), request.user).filter(
         status__in=[StockingRecord.Status.HARVESTED, StockingRecord.Status.TOTAL_LOSS],
     ).select_related('fisherfolk', 'species', 'species__category', 'production_cycle').prefetch_related(
         'logs', 'harvests', 'production_cycle__units',
