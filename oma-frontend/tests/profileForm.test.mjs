@@ -1,4 +1,4 @@
-// The Edit Profile window and the profile page's details are table forms like every other window.
+// The Edit Profile window is a table form like every other window; the profile page's details are one plain table.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
@@ -9,7 +9,7 @@ const ok = (value, label) => { assert.ok(value, label); n++ }
 const src = read('src/pages/Profile/ProfilePage.jsx')
 ok(src.includes('FormTable.jsx'), 'uses the shared table form')
 ok(/<FormSection/.test(src), 'the edit window is made of titled sections')
-ok(/<InfoCard/.test(src), 'the account details are in cards (the shared profile kit)')
+ok(/<dl/.test(src), 'the account details are one plain table')
 ok(!src.includes('FormLabel'), 'no stacked labels')
 ok(!/<button\s+type="submit"/.test(src), 'the save button is the shared Button')
 ok(!src.includes('const CARD'), 'no hand-made card styles')

@@ -20,7 +20,7 @@ for (const tone of ['blue', 'green', 'purple', 'amber', 'orange', 'rose', 'slate
 ok(/summary \?\? countText/.test(read('src/components/UI/ViewSection.jsx')), 'a View card can show a line instead of a count')
 
 // every profile draws with it
-for (const file of ['src/pages/Farmers/FarmerProfileParts.jsx', 'src/pages/Profile/ProfilePage.jsx', 'src/pages/Fisheries/FisherfolkDetailPage.jsx', 'src/pages/Organizations/OrganizationDetailPage.jsx']) {
+for (const file of ['src/pages/Farmers/FarmerProfileParts.jsx', 'src/pages/Fisheries/FisherfolkDetailPage.jsx', 'src/pages/Organizations/OrganizationDetailPage.jsx']) {
   ok(/components\/Profile\/ProfileKit\.jsx/.test(read(file)), `${file} uses the shared kit`)
 }
 

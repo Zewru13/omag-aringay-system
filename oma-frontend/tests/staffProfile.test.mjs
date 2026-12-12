@@ -1,32 +1,48 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-// The Admin and Focal Person profile ("My Profile"): a hero with the photo, name, role, e-mail and date joined; account information; account status.
+// The Admin and Focal Person profile ("My Profile"): the avatar, name and role with a plain pencil button, then one plain table of the account's
+// details. A line of warning shows only when something needs doing.
 let n = 0
 const eq = (actual, expected, label) => { assert.deepEqual(actual, expected, `${label}: got ${JSON.stringify(actual)}, wanted ${JSON.stringify(expected)}`); n++ }
 const ok = (value, label) => { assert.ok(value, label); n++ }
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8').replace(/\r\n/g, '\n')
 
-const { accountStatus, roleLabel, roleSummary } = await import(new URL('../src/pages/Profile/staffProfile.js', import.meta.url).href)
+const { profileRows, profileWarnings, roleLabel } = await import(new URL('../src/pages/Profile/staffProfile.js', import.meta.url).href)
 
 eq(roleLabel('ADMIN'), 'Admin', 'the Admin')
 eq(roleLabel('EVALUATOR'), 'Focal Person', 'the Focal Person')
-ok(roleSummary('ADMIN').length > 20 && roleSummary('EVALUATOR').length > 20 && roleSummary('ADMIN') !== roleSummary('EVALUATOR'), 'each role says what it can do')
 
-const good = accountStatus({ is_active: true, is_email_verified: true, must_change_password: false })
-eq(good.map((s) => [s.key, s.value, s.tone]), [['account', 'Active', 'green'], ['email', 'Verified', 'green'], ['password', 'Up to date', 'green']], 'a healthy account')
-const bad = accountStatus({ is_active: false, is_email_verified: false, must_change_password: true })
-eq(bad.map((s) => [s.key, s.value, s.tone]), [['account', 'Inactive', 'rose'], ['email', 'Not verified', 'amber'], ['password', 'Change required', 'amber']], 'an account that needs attention')
-ok(good.every((s) => s.label && s.detail), 'every line says what it is and what it means')
+const date = (value) => `on ${value}`
+const focal = {
+  role: 'EVALUATOR', email: 'a@x.test', username: 'a@x.test', contact_number: '09171234567', barangays: ['Basca', 'Manga'], date_joined: '2026-12-12',
+}
+eq(profileRows(focal, date).map((r) => [r.label, r.value]), [
+  ['Email', 'a@x.test'], ['Contact number', '09171234567'], ['Assigned barangays', 'Basca, Manga'], ['Date joined', 'on 2026-12-12'],
+], 'a Focal Person: the username is not repeated when it is the email')
+eq(profileRows({ ...focal, username: 'ana' }, date).map((r) => r.label), ['Email', 'Username', 'Contact number', 'Assigned barangays', 'Date joined'],
+  'a username of their own is shown')
+eq(profileRows({ ...focal, barangays: [] }, date).find((r) => r.key === 'barangays').value, 'None yet. Ask the Admin to assign them.', 'none assigned')
+const admin = profileRows({ role: 'ADMIN', email: 'b@x.test', username: 'b@x.test' }, date)
+eq(admin.map((r) => [r.label, r.value]), [['Email', 'b@x.test'], ['Contact number', ''], ['Date joined', '']], 'the Admin has no barangays row; blanks stay blank')
+
+eq(profileWarnings({ is_email_verified: true, must_change_password: false }), [], 'nothing to do: no warning')
+eq(profileWarnings({ is_email_verified: false, must_change_password: true }), [
+  'Your email address is not verified yet. Open the link sent to it.', 'Change your password with the pencil button.',
+], 'what needs doing, in plain words')
+eq(profileWarnings(null), [], 'nothing loaded: no warning')
 
 const page = read('src/pages/Profile/ProfilePage.jsx')
-ok(/<ProfileHero/.test(page) && /<AvatarBox/.test(page), 'the page opens with the hero and the photo')
-ok(/title="Contact"/.test(page) && /title="Account Status"/.test(page) && /title="Role &amp; Access"|title="Role & Access"/.test(page), 'cards: Contact, Account Status, Role & Access')
-ok(!/label="Full Name"|label="Email Address"|label="Username"|label="Role"|label="Date Joined"/.test(page.split('{isEditOpen')[0]), 'the name, e-mail, username, role and date joined are in the banner only, not repeated in a card')
-ok(!/<p className="text-\[13px\] font-medium text-\[#1A2B1A\]">\{roleLabel\}<\/p>/.test(page), 'the Role & Access card does not say the role again')
-ok(/aria-label="Edit profile"|>Edit profile</.test(page) || /iconOnly[^>]*>Edit Profile</.test(page), 'the edit icon stays')
-ok(!/handlePickPhoto|handlePhotoChange|\/accounts\/me\/photo\//.test(page) && /avatarKeyForUser\(profile\)/.test(page), 'no photo upload: the avatar of the kind of account')
-ok(!/<DetailTable/.test(page), 'the old single table is replaced')
-ok(/Edit Profile/.test(page) && /Change Password/.test(page), 'the edit window and its password section stay')
+const view = page.split('{isEditOpen')[0]
+ok(/<AvatarBox/.test(view) && /avatarKeyForUser\(profile\)/.test(view), 'the avatar of the kind of account')
+const button = view.match(/<Button icon=\{Pencil\}.*?>Edit profile<\/Button>/)?.[0] || ''
+ok(button.includes('variant="ghost" iconOnly'), 'a plain pencil (no square drawn around it), see-through, still named Edit profile')
+ok(button.includes('hover:!bg-transparent') && button.includes('focus-visible:!ring-0') && button.includes('focus-visible:!ring-offset-0'), 'no circle when pointed at or after a click')
+ok(button.includes('focus-visible:[&>svg]:scale-125'), 'a keyboard user still sees where they are: the pencil grows')
+ok(/profileRows\(profile, formatDate\)/.test(view) && /<dl/.test(view), 'the details are one table')
+ok(/profileWarnings\(profile\)/.test(view), 'warnings only when there are any')
+ok(!/ProfileHero|InfoCard|Account Status|Role & Access|title="Contact"/.test(page), 'no banner and no cards')
+ok(!/handlePickPhoto|handlePhotoChange|\/accounts\/me\/photo\//.test(page), 'no photo upload')
+ok(/title="Edit Profile"/.test(page) && /Change Password/.test(page), 'the edit window and its password section stay')
 
 console.log(`staffProfile: ${n} checks passed`)
