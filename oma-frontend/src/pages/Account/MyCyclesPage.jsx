@@ -1,3 +1,4 @@
+import { useAuth } from '../../context/AuthContext.jsx'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { ClipboardList, Fish } from 'lucide-react'
@@ -55,6 +56,7 @@ const COLUMNS = [
 ]
 
 export default function MyCyclesPage() {
+  const { actingFor } = useAuth()   // a cooperative here works for this member
   const { showToast } = useToast()
   const [searchParams, setSearchParams] = useSearchParams()
   const [cycles, setCycles] = useState([])
@@ -140,8 +142,8 @@ export default function MyCyclesPage() {
 
   return (
     <AccountPage
-      title="My cycles"
-      helper="Your fish production cycles, ponds and cages."
+      title={actingFor ? 'Cycles' : 'My cycles'}
+      helper={actingFor ? `The fish production cycles, ponds and cages of ${actingFor.name}.` : 'Your fish production cycles, ponds and cages.'}
       action={(
         <div className="grid grid-cols-1 gap-2 sm:flex">
           {/* The same feeding or observation in several cycles is logged once, not cycle by cycle. */}
@@ -161,7 +163,7 @@ export default function MyCyclesPage() {
         sections={CYCLE_SECTIONS}
         state={state}
         onRetry={retry}
-        what="your cycles"
+        what={actingFor ? 'these cycles' : 'your cycles'}
         actions={actions}
         empty={narrowed
           ? { title: 'No cycle matches', hint: 'Try another word or another year.' }

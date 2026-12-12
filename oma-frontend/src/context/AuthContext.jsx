@@ -2,6 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import api from '../api/axiosInstance.js'
 
 const AuthContext = createContext(null)
+// Inside one member's screens a cooperative's pages read the member instead (see ActingAsMember); the page's frame keeps the account.
+const ActingContext = createContext(null)
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -115,7 +117,8 @@ export function AuthProvider({ children }) {
   )
 }
 
-export function useAuth() {
+// The signed-in account itself: what the menu, the header and the other parts of a page's frame read.
+export function useAccountAuth() {
   const context = useContext(AuthContext)
 
   if (!context) {
@@ -123,4 +126,23 @@ export function useAuth() {
   }
 
   return context
+}
+
+// What a page reads: the member it is showing for a cooperative (`actingFor`), otherwise the signed-in account.
+export function useAuth() {
+  const account = useAccountAuth()
+  return useContext(ActingContext) || account
+}
+
+// The screens inside behave as `member`'s own ({ id, name, kind: 'FARMER' | 'FISHERFOLK' }): the same farmer or fisherfolk screens, working on
+// that member's records. The requests say so through api/actingMember.js, and the server is what enforces it.
+export function ActingAsMember({ member, children }) {
+  const account = useAccountAuth()
+  const value = useMemo(() => ({
+    ...account,
+    user: { ...account.user, linked_record_type: member.kind, linked_record_id: member.id, linked_record: { id: member.id, full_name: member.name } },
+    isFarmer: member.kind === 'FARMER', isFisherfolk: member.kind === 'FISHERFOLK', isOrg: false, orgType: null, isFisherfolkOrg: false,
+    actingFor: member,
+  }), [account, member])
+  return <ActingContext.Provider value={value}>{children}</ActingContext.Provider>
 }

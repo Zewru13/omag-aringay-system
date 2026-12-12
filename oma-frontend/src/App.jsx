@@ -51,6 +51,8 @@ const CropAssistanceRoute = lazy(() => import("./pages/Account/accountRoutes.jsx
 const FisheriesAssistanceRoute = lazy(() => import("./pages/Account/accountRoutes.jsx").then((m) => ({ default: m.FisheriesAssistanceRoute })));
 const CitizenHomePage = lazy(() => import("./pages/Citizen/CitizenHomePage.jsx"));
 const MoreScreen = lazy(() => import("./pages/Account/MoreScreen.jsx"));
+const MemberRecordsPage = lazy(() => import("./pages/Account/MemberRecordsPage.jsx"));
+const MemberWorkspace = lazy(() => import("./pages/Account/MemberWorkspace.jsx"));
 const OwnProfilePage = lazy(() => import("./pages/Citizen/OwnAccountPages.jsx").then((m) => ({ default: m.OwnProfilePage })));
 const DisasterPage = lazy(() => import("./pages/Monitoring/DisasterPage.jsx"));
 
@@ -236,6 +238,32 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={[]} allowFisherfolk allowFarmer>
                 <MyEquipmentPage />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* A cooperative: its members' crops or ponds, and one member's screens worked on for them. */}
+          <Route
+            path="/member-records"
+            element={
+              <ProtectedRoute allowedRoles={[]} allowOrg={["FARMERS_ORG", "FISHERFOLK_ORG"]}>
+                <MemberRecordsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/member-records/:memberId"
+            element={
+              <ProtectedRoute allowedRoles={[]} allowOrg={["FARMERS_ORG", "FISHERFOLK_ORG"]}>
+                <MemberWorkspace />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/member-records/:memberId/disasters"
+            element={
+              <ProtectedRoute allowedRoles={[]} allowOrg={["FARMERS_ORG", "FISHERFOLK_ORG"]}>
+                <MemberWorkspace view="disasters" />
               </ProtectedRoute>
             }
           />

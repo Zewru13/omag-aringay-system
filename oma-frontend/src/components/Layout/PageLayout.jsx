@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useAuth } from '../../context/AuthContext.jsx'
+import { useAccountAuth } from '../../context/AuthContext.jsx'
 import { hasNoBarangay } from '../../constants/barangayChoices.js'
 import useIsPhone from '../../hooks/useIsPhone.js'
 import CitizenPhoneShell from '../../pages/Citizen/CitizenPhoneShell.jsx'
@@ -9,7 +9,7 @@ import StaffPhoneShell from './StaffPhoneShell.jsx'
 
 // `subtitle` is still accepted from the pages but no longer shown.
 function PageLayout({ title, action, children }) {
-  const { user, isFisherfolk, isFarmer, isOrg, isFisherfolkOrg } = useAuth()
+  const { user, isFisherfolk, isFarmer, isOrg, isFisherfolkOrg } = useAccountAuth()
   // A Focal Person the Admin has given no barangay sees nothing anywhere: every page says why.
   const notice = hasNoBarangay(user) ? (
     <p role="status" className="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-[13px] text-amber-800">

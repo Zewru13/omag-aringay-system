@@ -171,6 +171,8 @@ const ORG = [
   topic('home', 'Home', 'What needs the cooperative today.', ['org-home'], 'Each line opens the list where you act.'),
   topic('members', 'Members', 'Everyone in the cooperative.', ['org-members', 'org-add-member'],
     'Log activity records farm work, and Report disaster records damage, for your current members.'),
+  topic('member-records', 'Crops', "Your members' crops; a fisherfolk cooperative sees their ponds and cages here, under Ponds.", ['org-members'],
+    'Open a row to work on it for that member: log activity, record a harvest, report damage, or start a cycle. It is saved under the member, with the cooperative as the one who did it.'),
   topic('member-disasters', 'Member disasters', 'Damage on your members.', ['org-members'],
     'Report a disaster asks whose damage it is first, one member per report. Open More, then Member disasters, to see them and mark them recovered.'),
   topic('officers', 'Officers', 'Who holds each position.', ['org-officers'], 'One position for each person: end a term early to free it.'),

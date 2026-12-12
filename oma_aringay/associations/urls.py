@@ -1,5 +1,6 @@
 from django.urls import path
 
+from .member_records import MemberRecordsView
 from .equipment_views import (
     MyEquipmentCancelView, MyEquipmentRequestView, MyEquipmentReturnView, MyEquipmentView,
     FarmersEquipmentConditionView, FarmersEquipmentHistoryView, FarmersEquipmentLendItemsView, FarmersEquipmentLendManyView, FarmersEquipmentLendView,
@@ -68,6 +69,7 @@ urlpatterns = [
     path('farmers/<int:pk>/equipment/import/template/', equipment_import_template_view('farmers').as_view()),
     path('farmers/<int:pk>/equipment/', FarmersOrganizationEquipmentAddView.as_view()),
     path('farmers/equipment/<int:equip_id>/', FarmersOrganizationEquipmentRemoveView.as_view()),
+    path('member-records/', MemberRecordsView.as_view()),
     path('my-equipment/', MyEquipmentView.as_view()),
     path('my-equipment/request/', MyEquipmentRequestView.as_view()),
     path('my-equipment/loans/<int:loan_id>/cancel/', MyEquipmentCancelView.as_view()),

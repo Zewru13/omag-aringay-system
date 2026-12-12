@@ -27,6 +27,7 @@ READS = ('GET', 'HEAD', 'OPTIONS')
 # The cooperative's own account: these run as the cooperative even while it is working for a member.
 OWN = (
     'accounts/me/', 'accounts/logout/', 'accounts/token/refresh/', 'notifications/', 'notifications/<int:pk>/read/', 'notifications/read-all/',
+    'organizations/member-records/',   # the member's name and list, asked from inside the member's screens
 )
 
 # What a farmer's and a fisherfolk's screens call: address -> the methods. Addresses are the ones of core.scope_catalog.

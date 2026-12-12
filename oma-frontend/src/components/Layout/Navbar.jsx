@@ -3,7 +3,7 @@ import RoleAvatar from '../Avatar/RoleAvatar.jsx'
 import { avatarKeyForUser } from '../Avatar/avatarArt.js'
 import { ChevronDown, CircleHelp, History, LogOut, Menu } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext.jsx'
+import { useAccountAuth } from '../../context/AuthContext.jsx'
 import ConfirmDialog from '../UI/ConfirmDialog.jsx'
 import NotificationBell from './NotificationBell.jsx'
 import HeaderClock from './HeaderClock.jsx'
@@ -12,7 +12,7 @@ import { accountTypeLabel } from './headerAccount.js'
 
 function Navbar({ onToggleSidebar, isCollapsed }) {
   const navigate = useNavigate()
-  const { user, logout, isFisherfolk, isFarmer, isOrg } = useAuth()
+  const { user, logout, isFisherfolk, isFarmer, isOrg } = useAccountAuth()
   const ownAccount = isFisherfolk || isFarmer || isOrg   // citizen accounts that use the Admin pages for their own records
   // Citizen accounts have their own profile page (staff /profile is staff-only). Help is /help for everyone.
   const profilePath = ownAccount ? '/my-profile' : '/profile'

@@ -1,5 +1,5 @@
 import { useLocation, useNavigate } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext.jsx'
+import { useAccountAuth } from '../../context/AuthContext.jsx'
 import { accountIcon } from '../Account/accountIcons.js'
 import { accountKind, accountNav, accountTheme, activeNavKey } from '../Account/accountNav.js'
 import { FarmerHeader, FarmerTabBar } from './FarmerChrome.jsx'
@@ -15,7 +15,7 @@ import { FarmerHeader, FarmerTabBar } from './FarmerChrome.jsx'
 export default function CitizenPhoneShell({ title, action, children }) {
   const navigate = useNavigate()
   const { pathname, search } = useLocation()
-  const auth = useAuth()
+  const auth = useAccountAuth()
   const { user } = auth
   const kind = accountKind(auth)
   const isMember = (user?.linked_record?.organization_names?.length || 0) > 0
