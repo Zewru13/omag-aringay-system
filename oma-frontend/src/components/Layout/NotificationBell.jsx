@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Bell } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import api from '../../api/axiosInstance.js'
-import { useAuth } from '../../context/AuthContext.jsx'
+import { useAccountAuth } from '../../context/AuthContext.jsx'
 import { approvalLines, hasApproved } from '../../utils/approvalStatus.js'
 import { formatDate } from '../../utils/dateFormat.js'
 import NotificationDetailsWindow from './NotificationDetailsWindow.jsx'
@@ -45,7 +45,7 @@ const VARIANT_CLASSES = {
 
 function NotificationBell({ variant = 'dark' }) {
   const navigate = useNavigate()
-  const { user, isFarmer, isFisherfolk } = useAuth()
+  const { user, isFarmer, isFisherfolk } = useAccountAuth()
   const isStaff = user?.role === 'ADMIN' || user?.role === 'EVALUATOR'
   const viewer = { isCitizen: user?.role === 'CITIZEN', isFarmer, isFisherfolk, linkedRecordType: user?.linked_record_type || '' }
   const [open, setOpen] = useState(false)

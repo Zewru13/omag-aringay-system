@@ -11,6 +11,7 @@ import { heldPositions } from '../Organizations/positionRules.js'
 import AccountPage from './AccountPage.jsx'
 import { searchRows } from './accountSearch.js'
 import ListTools from './ListTools.jsx'
+import { workspacePath } from './memberRecords.js'
 import { MEMBER_SECTIONS, memberText } from './myOrganization.js'
 import RecordList from './RecordList.jsx'
 import useMyOrganization from './useMyOrganization.js'
@@ -59,6 +60,7 @@ export default function MyMembersPage() {
         state={state}
         onRetry={retry}
         what="your members"
+        actions={(m) => (m.is_active === false ? [] : [{ label: 'Open records', onClick: () => navigate(workspacePath(m[domain.personField])) }])}
         empty={search.trim()
           ? { title: 'No member matches', hint: 'Try another word.' }
           : { title: 'No members yet', hint: `Add the registered ${domain.personLabel} who belong to your cooperative.` }}

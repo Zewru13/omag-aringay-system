@@ -1,3 +1,4 @@
+import { useAuth } from '../../context/AuthContext.jsx'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { ClipboardList } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
@@ -48,6 +49,7 @@ const COLUMNS = [
 ]
 
 export default function MyCropsPage() {
+  const { actingFor } = useAuth()   // a cooperative here works for this member
   const { showToast } = useToast()
   const [searchParams] = useSearchParams()
   const [crops, setCrops] = useState([])
@@ -103,8 +105,8 @@ export default function MyCropsPage() {
 
   return (
     <AccountPage
-      title="My crops"
-      helper="Every crop the office has on record for you."
+      title={actingFor ? 'Crops' : 'My crops'}
+      helper={actingFor ? `Every crop the office has on record for ${actingFor.name}.` : 'Every crop the office has on record for you.'}
       // The same work done on many crops in a day is logged once, not crop by crop.
       action={state === 'ready' && growingCrops(crops).length > 1 ? <Button icon={ClipboardList} onClick={() => setOpen({ kind: 'many' })}>Log activity on many crops</Button> : null}
     >
@@ -117,7 +119,7 @@ export default function MyCropsPage() {
         sections={CROP_SECTIONS}
         state={state}
         onRetry={retry}
-        what="your crops"
+        what={actingFor ? 'these crops' : 'your crops'}
         actions={actions}
         empty={narrowed
           ? { title: 'No crop matches', hint: 'Try another word or another year.' }

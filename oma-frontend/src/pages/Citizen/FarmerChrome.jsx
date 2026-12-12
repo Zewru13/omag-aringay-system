@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import RoleAvatar from '../../components/Avatar/RoleAvatar.jsx'
 import { avatarKeyForUser } from '../../components/Avatar/avatarArt.js'
-import { useAuth } from '../../context/AuthContext.jsx'
+import { useAccountAuth } from '../../context/AuthContext.jsx'
 import { ArrowLeftRight, BookOpen, ChevronDown, ChevronLeft, Menu, User } from 'lucide-react'
 import NotificationBell from '../../components/Layout/NotificationBell.jsx'
 import omagLogo from '../../assets/LOGO OMAg-small.png'
@@ -9,7 +9,7 @@ import { labels } from './labels.js'
 
 // The signed-in account's default avatar (no photo is uploaded any more).
 function HeaderAvatar({ size }) {
-  const { user } = useAuth()
+  const { user } = useAccountAuth()
   return <RoleAvatar avatarKey={avatarKeyForUser(user)} size={size} decorative />
 }
 

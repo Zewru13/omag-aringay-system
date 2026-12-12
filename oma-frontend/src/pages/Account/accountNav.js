@@ -28,16 +28,22 @@ function personNav({ records, assistance, forecast }, isMember) {
   }
 }
 
-function orgNav(assistance) {
+// A cooperative works on its members' crops or ponds (`records`); its equipment is under More.
+function orgNav(assistance, records) {
   return {
     main: [
       HOME,
       { key: 'members', to: '/my-organization', label: 'Members', icon: 'members' },
+      records,
       { key: 'assistance', to: assistance, label: 'Assistance', icon: 'assistance' },
-      { key: 'equipment', to: '/my-organization?tab=equipment', label: 'Equipment', icon: 'equipment' },
       MORE,
     ],
-    more: [{ key: 'member-disasters', to: '/disaster', label: 'Member disasters', icon: 'disaster' }, { key: 'officers', to: '/my-organization?tab=officers', label: 'Officers', icon: 'officers' }, { ...PROFILE, label: 'Cooperative profile' }, HELP],
+    more: [
+      { key: 'member-disasters', to: '/disaster', label: 'Member disasters', icon: 'disaster' },
+      { key: 'equipment', to: '/my-organization?tab=equipment', label: 'Equipment', icon: 'equipment' },
+      { key: 'officers', to: '/my-organization?tab=officers', label: 'Officers', icon: 'officers' },
+      { ...PROFILE, label: 'Cooperative profile' }, HELP,
+    ],
   }
 }
 
@@ -48,13 +54,13 @@ export function accountNav(kind, { isMember = false } = {}) {
   if (kind === 'fisherfolk') {
     return personNav({ records: { key: 'cycles', to: '/fisheries-monitoring', label: 'Cycles', icon: 'cycle' }, assistance: '/fisheries-assistance', forecast: '/fisheries-forecasting' }, isMember)
   }
-  if (kind === 'orgFish') return orgNav('/fisheries-assistance')
-  if (kind === 'orgFarm') return orgNav('/crop-assistance')
+  if (kind === 'orgFish') return orgNav('/fisheries-assistance', { key: 'records', to: '/member-records', label: 'Ponds', icon: 'cycle' })
+  if (kind === 'orgFarm') return orgNav('/crop-assistance', { key: 'records', to: '/member-records', label: 'Crops', icon: 'crop' })
   return { main: [], more: [] }
 }
 
 // The organization's page still holds several views behind ?tab=: which menu entry each one belongs to.
-const ORG_TAB_KEY = { equipment: 'equipment', borrowed: 'equipment', 'borrowed-history': 'equipment', officers: 'more' }
+const ORG_TAB_KEY = { equipment: 'more', borrowed: 'more', 'borrowed-history': 'more', officers: 'more' }
 
 const pathOf = (to) => to.split('?')[0]
 const under = (pathname, path) => pathname === path || pathname.startsWith(`${path}/`)

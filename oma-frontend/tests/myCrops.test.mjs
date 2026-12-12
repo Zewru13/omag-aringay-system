@@ -44,7 +44,7 @@ eq(cropHarvestDate({ status: 'Harvested', expected_harvest_date: '2026-10-10', a
 eq(cropHarvestDate({ status: 'Harvested', expected_harvest_date: '2026-10-10', actual_harvest_date: null }), '2026-10-10', 'or the expected date when that is all there is')
 
 const page = read('../src/pages/Account/MyCropsPage.jsx')
-for (const piece of ['RecordList', 'ListTools', 'ViewLogsModal', 'RecordHarvestFromMonitoringModal', 'CropDetailsModal', 'DisasterReportModal', 'harvestGateInfo', "searchParams.get('record')", 'onRetry={retry}', 'what="your crops"']) {
+for (const piece of ['RecordList', 'ListTools', 'ViewLogsModal', 'RecordHarvestFromMonitoringModal', 'CropDetailsModal', 'DisasterReportModal', 'harvestGateInfo', "searchParams.get('record')", 'onRetry={retry}', "'your crops'"]) {
   ok(page.includes(piece), `My crops uses ${piece}`)
 }
 ok(page.includes('Log activity') && page.includes('Record harvest') && page.includes('Details'), 'the row buttons')

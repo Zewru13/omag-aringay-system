@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Activity, AlertTriangle, BarChart2, Building2, ChevronDown, ClipboardList, FileBarChart, Fish, HandHeart, LayoutDashboard, Leaf, LineChart, Menu, Settings2, HeartHandshake, ListChecks, Scale, ShieldCheck, Sprout, TrendingUp, UserCheck, UserCog, Users, Waves, Wheat, X, HardDriveDownload, PenLine } from "lucide-react";
 import { useLocation, NavLink } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext.jsx";
+import { useAccountAuth } from "../../context/AuthContext.jsx";
 import { accountIcon } from "../../pages/Account/accountIcons.js";
 import { accountKind, accountNav, accountTheme, activeNavKey } from "../../pages/Account/accountNav.js";
 import logo from "../../assets/LOGO OMAg-small.png";
@@ -329,7 +329,7 @@ function GroupLink({ to, icon: Icon, label, isCollapsed }) {
 }
 
 function Sidebar({ isOpen, onClose, isCollapsed }) {
-  const { user, isFisherfolk, isFarmer, isOrg, orgType } = useAuth();
+  const { user, isFisherfolk, isFarmer, isOrg, orgType } = useAccountAuth();
   const location = useLocation();
   // A farmer, fisherfolk or organization account: its own menu (pages/Account/accountNav.js), the same five entries as its phone tab
   // bar. The first four are plain links; More opens in place and holds the rest. A member of an organization can also borrow equipment.

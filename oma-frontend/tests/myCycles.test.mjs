@@ -83,7 +83,7 @@ const page = read('../src/pages/Account/MyCyclesPage.jsx')
 ok(page.includes('<StatusBadge status={cycleStatusText(r)}>'), 'the badge colour comes from the real status, not the plain-word label')
 const { toneOf } = await import(new URL('../src/pages/Account/statusTone.js', import.meta.url).href)
 eq(['Stocked', 'In Progress', 'Near Harvest', 'Late', 'Harvested', 'Forced Harvested', 'Total Loss'].map(toneOf), ['green', 'green', 'amber', 'amber', 'grey', 'grey', 'red'], 'every cycle status has its tone')
-for (const piece of ['RecordList', 'ListTools', 'CycleDetailsWindow', 'ChooseLogWindow', 'LogActivityModal', 'RecordStockingHarvestModal', 'StartProductionCycleModal', 'stockingHarvestGate', "searchParams.get('cycle')", "searchParams.get('record')", "searchParams.get('forced')", 'ForcedHarvestDetailsModal', 'Start a cycle', 'onRetry={retry}', 'what="your cycles"']) {
+for (const piece of ['RecordList', 'ListTools', 'CycleDetailsWindow', 'ChooseLogWindow', 'LogActivityModal', 'RecordStockingHarvestModal', 'StartProductionCycleModal', 'stockingHarvestGate', "searchParams.get('cycle')", "searchParams.get('record')", "searchParams.get('forced')", 'ForcedHarvestDetailsModal', 'Start a cycle', 'onRetry={retry}', "'your cycles'"]) {
   ok(page.includes(piece), `My cycles uses ${piece}`)
 }
 const details = read('../src/pages/Account/CycleDetailsWindow.jsx')

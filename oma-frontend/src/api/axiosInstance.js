@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { isAuthEndpoint } from '../utils/authRequests.js'
+import { actingMember } from './actingMember.js'
 import { createSessionRefresher, shouldRefreshAfter401 } from './refreshSession.js'
 
 const BASE_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api'
@@ -20,6 +21,8 @@ api.interceptors.request.use((config) => {
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`
   }
+  // A cooperative inside one member's screens: the request is for that member.
+  if (actingMember() !== null) config.headers['X-Acting-Member'] = String(actingMember())
 
   return config
 })

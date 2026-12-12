@@ -1,3 +1,4 @@
+import { useAuth } from '../../context/AuthContext.jsx'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AlertTriangle } from 'lucide-react'
@@ -33,6 +34,7 @@ const COLUMNS = [
 ]
 
 export default function MyFisheriesDisastersPage() {
+  const { actingFor } = useAuth()   // a cooperative here works for this member
   const [searchParams, setSearchParams] = useSearchParams()
   const [reports, setReports] = useState([])
   const [stocks, setStocks] = useState(null)          // the fisherfolk's stocks in the water (null while loading, or when they could not be read)
@@ -82,7 +84,7 @@ export default function MyFisheriesDisastersPage() {
   return (
     <AccountPage
       title="Disasters"
-      helper="Damage you reported on your ponds and cages."
+      helper={actingFor ? `Damage reported on the ponds and cages of ${actingFor.name}.` : 'Damage you reported on your ponds and cages.'}
       action={canReport && (
         <Button icon={AlertTriangle} onClick={() => setOpen({ kind: 'report', initialStockIds: [] })}>Report a disaster</Button>
       )}
@@ -99,7 +101,7 @@ export default function MyFisheriesDisastersPage() {
         sections={DISASTER_SECTIONS}
         state={state}
         onRetry={retry}
-        what="your disaster reports"
+        what={actingFor ? 'these disaster reports' : 'your disaster reports'}
         actions={actions}
         empty={search.trim()
           ? { title: 'No report matches', hint: 'Try another word.' }
