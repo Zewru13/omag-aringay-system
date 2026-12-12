@@ -1,9 +1,9 @@
-import BARANGAYS from '../../constants/barangays.js'
 import EmailInput from '../../components/UI/EmailInput.jsx'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { FormCell, FormRow, FormRows, FormSection } from '../../components/UI/FormTable.jsx'
 import PhoneInput from '../../components/UI/PhoneInput.jsx'
 import { localToday } from '../../utils/inputGuards.js'
+import useBarangayChoices from '../../hooks/useBarangayChoices.js'
 
 // The organization form itself, as a table form: Add New Organization and Edit Organization both draw this, so they always have the same fields in
 // the same places (the rules are in organizationForm.js). The window, its confirmation, the equipment and members steps and the saving stay with each.
@@ -14,6 +14,7 @@ import { localToday } from '../../utils/inputGuards.js'
 const hint = (text) => <p className="mt-1 text-[11.5px] text-[#7A8E7A]">{text}</p>
 
 export default function OrganizationFormSections({ form, onChange, errors = {}, agencyOptions = [], datesChanged = true, idPrefix = '' }) {
+  const myBarangays = useBarangayChoices(form.barangay)
   const id = (name) => `${idPrefix}${name}`
   const bad = (name) => (errors[name] ? ' border-rose-400' : '')
 
@@ -30,7 +31,7 @@ export default function OrganizationFormSections({ form, onChange, errors = {}, 
             <FormCell label="Barangay" required error={errors.barangay}>
               <select id={id('barangay')} className={`${baseInputClasses}${bad('barangay')}`} required value={form.barangay} aria-label="Barangay" onChange={(e) => onChange('barangay', e.target.value)}>
                 <option value="" disabled>Select barangay...</option>
-                {BARANGAYS.map((b) => <option key={b} value={b}>{b}</option>)}
+                {myBarangays.map((b) => <option key={b} value={b}>{b}</option>)}
               </select>
             </FormCell>
             <FormCell label="Street Address">

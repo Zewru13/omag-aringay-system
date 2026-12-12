@@ -264,6 +264,10 @@ export const SECTIONS = [
         a: 'Both register and manage farmers, fisherfolk, cooperatives, crop records, monitoring, disasters, assistance and reports. Only an Admin manages the lists under Admin (Crop Settings, Fisheries Settings, Activity Settings, Assistance Settings, Classification Settings, Harvest Unit Settings), Signatories, User Management and the Audit Log and Backup & Restore, and only an Admin deletes crop records.',
       },
       {
+        q: 'Which records does a Focal Person see?',
+        a: 'Only those of the barangays assigned to them. The Admin ticks them under Admin > User Management, when creating or editing the account; there is no set number, and two Focal Persons may share a barangay. A farmer or fisherfolk belongs to the barangay they live in and a cooperative to the barangay it is registered in, and their parcels, crops, ponds, cycles, harvests, disasters, assistance and visits go with them. Lists, totals, the Dashboard, Forecasting, reports, downloads and notifications count only those, and a record of another barangay is not found, even from a direct link. A Focal Person registers and imports only people of their own barangays; other rows of a file are refused, and the duplicate check says only Already registered in another barangay. Only an Admin can move someone to another barangay. A cooperative of theirs may have members who live elsewhere: its member list and report name them, but their records cannot be opened. A Focal Person with no barangay ticked sees no records. The Admin sees everything.',
+      },
+      {
         q: 'Where do I add a crop or change its growth duration?',
         a: 'Admin > Crop Settings. Add the crop with its category, growth duration, yield per hectare and Planted As. A Focal Person can use the crops but cannot change them.',
         roles: ADMIN,

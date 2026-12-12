@@ -1,5 +1,5 @@
-import BARANGAYS from '../../constants/barangays.js'
 import FormField, { baseInputClasses } from './FormField.jsx'
+import useBarangayChoices from '../../hooks/useBarangayChoices.js'
 
 function BarangaySelect({
   id,
@@ -10,6 +10,7 @@ function BarangaySelect({
   includeAllOption = false,
   error,
 }) {
+  const myBarangays = useBarangayChoices(value)
   return (
     <FormField label={label} required={required} error={error}>
       <select
@@ -26,7 +27,7 @@ function BarangaySelect({
             Select barangay...
           </option>
         )}
-        {BARANGAYS.map((b) => (
+        {myBarangays.map((b) => (
           <option key={b} value={b}>
             {b}
           </option>

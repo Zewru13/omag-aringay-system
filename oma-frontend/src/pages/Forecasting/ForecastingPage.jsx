@@ -5,7 +5,6 @@ import {
 } from 'lucide-react'
 import api from '../../api/axiosInstance.js'
 import PageLayout from '../../components/Layout/PageLayout.jsx'
-import BARANGAYS from '../../constants/barangays.js'
 import DataTable from '../../components/UI/DataTable.jsx'
 import FilterPanel from '../../components/UI/FilterPanel.jsx'
 import PaginationBar from '../../components/UI/PaginationBar.jsx'
@@ -29,6 +28,7 @@ import { possibleFactorsText } from '../../utils/yieldAnalysis.js'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 import Button from '../../components/UI/Button.jsx'
+import useBarangayChoices from '../../hooks/useBarangayChoices.js'
 
 const filterLabelCls = 'block text-[12px] font-medium text-[#4A5E4A] mb-1'
 
@@ -496,6 +496,7 @@ function AggregatePanel({ groups, overall, isLoading }) {
 // ── Yield Analysis Tab ───────────────────────────────────────────────────────
 
 export function YieldAnalysisTab() {
+  const myBarangays = useBarangayChoices()
   const { showToast } = useToast()
   // A farmer sees only their own harvested crops: no farmer picker, no "by farmer" grouping, no aggregate
   // comparison and no report export (those are staff tools and the endpoints behind them are staff-only).
@@ -650,7 +651,7 @@ export function YieldAnalysisTab() {
         </select>
         <select className={filterSelectCls} value={filters.barangay} onChange={e => set('barangay', e.target.value)} aria-label="Barangay">
           <option value="">All barangays</option>
-          {BARANGAYS.map(b => <option key={b} value={b}>{b}</option>)}
+          {myBarangays.map(b => <option key={b} value={b}>{b}</option>)}
         </select>
         <select className={filterSelectCls} value={filters.season} onChange={e => set('season', e.target.value)} aria-label="Season">
           <option value="">All seasons</option>
@@ -796,6 +797,7 @@ export function YieldAnalysisTab() {
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function ForecastingPage() {
+  const myBarangays = useBarangayChoices()
   const { isFarmer } = useAuth()   // farmer account: own crops only, no staff tools (add, import, by-farmer grouping)
   const [activeTab,     setActiveTab]     = useState('forecast')
   const [records,       setRecords]       = useState([])
@@ -987,7 +989,7 @@ export default function ForecastingPage() {
               </select>
               <select className={filterSelectCls} value={barangayFilter} onChange={e => setBarangayFilter(e.target.value)} aria-label="Barangay">
                 <option value="">All barangays</option>
-                {BARANGAYS.map(b => <option key={b} value={b}>{b}</option>)}
+                {myBarangays.map(b => <option key={b} value={b}>{b}</option>)}
               </select>
               {!isFarmer && (
                 <select className={filterSelectCls} value={forecastView} onChange={e => setForecastView(e.target.value)} aria-label="Group by">

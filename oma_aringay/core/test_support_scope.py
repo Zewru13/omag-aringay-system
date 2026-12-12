@@ -80,7 +80,7 @@ def crop_side(x, mark, barangay):
         BarangayCropSummary, CropActivityLog, CropDisasterReport, CropMonitoringRecord, CropRemark, CropType, DamageReport, FarmInputLog,
         HarvestRecord, LaborOperationLog, PestDiseaseReport, PlantingRecord,
     )
-    crop_type, _ = CropType.objects.get_or_create(name=f'{mark} Crop', defaults={'days_to_harvest': 100, 'planting_type': 'Seed'})
+    crop_type, _ = CropType.objects.get_or_create(name='Scope Crop', defaults={'days_to_harvest': 100, 'planting_type': 'Seed'})
     planting = CropMonitoringRecord.objects.create(
         farmer=x['farmer'], farm_parcel=x['parcel'], crop_type=crop_type, season='Wet', year=2026, date_planted=date(2026, 5, 1),
         area_planted_ha='1.50', farm_location_barangay=barangay, variety_used=f'{mark} Variety', status='Planted')

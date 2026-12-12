@@ -4,7 +4,6 @@ import {
   Info, TrendingUp, User,
 } from 'lucide-react'
 import api from '../../api/axiosInstance.js'
-import BARANGAYS from '../../constants/barangays.js'
 import DataTable from '../../components/UI/DataTable.jsx'
 import FilterPanel from '../../components/UI/FilterPanel.jsx'
 import PillTabs from '../../components/UI/PillTabs.jsx'
@@ -34,6 +33,7 @@ import YieldCycleActivity from './YieldCycleActivity.jsx'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 import Button from '../../components/UI/Button.jsx'
+import useBarangayChoices from '../../hooks/useBarangayChoices.js'
 
 const filterLabelCls = 'block text-[12px] font-medium text-[#4A5E4A] mb-1'
 
@@ -750,6 +750,7 @@ function AggregatePanel({ groups, overall, cycleTrend, isLoading }) {
 // `view="yield"`: only the Yield analysis, loaded at once and without the two tabs (the fisherfolk's own Forecast page shows it as
 // its second tab). The office page passes nothing and keeps both tabs.
 export default function ForecastingTab({ asTab = false, view }) {
+  const myBarangays = useBarangayChoices()
   const { showToast } = useToast()
   // Fisherfolk accounts use this same page; the backend returns only their own records.
   const { isFisherfolk } = useAuth()
@@ -1114,7 +1115,7 @@ export default function ForecastingTab({ asTab = false, view }) {
           </select>
           <select className={filterSelectCls} value={filters.barangay} onChange={e => set('barangay', e.target.value)} aria-label="Barangay">
             <option value="">All barangays</option>
-            {BARANGAYS.map(b => <option key={b} value={b}>{b}</option>)}
+            {myBarangays.map(b => <option key={b} value={b}>{b}</option>)}
           </select>
           <select className={filterSelectCls} value={viewMode} onChange={e => setViewMode(e.target.value)} aria-label="Group by">
             <option value="analysis">Group by: none</option>
@@ -1278,7 +1279,7 @@ export default function ForecastingTab({ asTab = false, view }) {
         </select>
         <select className={filterSelectCls} value={fcBarangayFilter} onChange={e => setFcBarangayFilter(e.target.value)} aria-label="Barangay">
           <option value="">All barangays</option>
-          {BARANGAYS.map(b => <option key={b} value={b}>{b}</option>)}
+          {myBarangays.map(b => <option key={b} value={b}>{b}</option>)}
         </select>
         <select className={filterSelectCls} value={fcView} onChange={e => setFcView(e.target.value)} aria-label="Group by">
           <option value="flat">Group by: none</option>
