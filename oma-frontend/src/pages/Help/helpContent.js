@@ -288,6 +288,10 @@ export const SECTIONS = [
         roles: ADMIN,
       },
       {
+        q: 'How do I know which cooperatives have an account?',
+        a: 'Open Cooperatives > Cooperative Accounts. It lists the cooperatives whose account has been activated, with a tab for farmers and one for fisherfolk cooperatives: name, registration number, barangay, sign-in email, and whether they have signed in or are still waiting. Search by name, registration number or email, or filter by barangay. Press a row to open the cooperative. A cooperative that is not listed has no activated account.',
+      },
+      {
         q: 'How do I know who already has an account?',
         a: 'Open Registration > Citizen Accounts. It lists the farmers and fisherfolk whose account has been activated, with a tab for each. Signed in means they use their own password; Waiting to sign in means they were given the temporary password and have not used it yet (the date shows until when). Search by name, RSBSA number or email, or filter by barangay. Press a row to open the profile, where Set Up Account and Regenerate Password are. Someone not listed has no activated account.',
       },

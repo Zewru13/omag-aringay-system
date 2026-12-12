@@ -59,6 +59,7 @@ const GROUPS = [
     items: [
       { to: "/farmers?tab=organizations", icon: Users, label: "Farmers Cooperatives" },
       { to: "/fisherfolk?tab=organizations", icon: Fish, label: "Fisherfolk Cooperatives" },
+      { to: "/cooperative-accounts", icon: UserCheck, label: "Cooperative Accounts" },
     ],
   },
   {
