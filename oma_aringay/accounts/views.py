@@ -18,7 +18,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from auditlog import recorder
 from core.utils import build_text_search_q
 
-from . import login_email, setup_window
+from . import focal_assignments, login_email, setup_window
 from .authentication import OptionalJWTAuthentication
 from .permissions import IsAdmin, IsAdminOrEvaluator
 from .serializers import (
@@ -482,15 +482,26 @@ class UserListView(generics.ListAPIView):
         # Account status (the staff table's filter): active, deactivated (switched off after verifying), unverified
         # (never clicked the e-mail link; citizens have no e-mail, so they are never "unverified"), or all.
         status = self.request.query_params.get('status')
+        # A staff account never verified and with no link left was switched off before it activated: it is deactivated, not waiting.
+        cancelled = Q(is_email_verified=False, is_active=False, email_verification_token=focal_assignments.LINK_CANCELLED)
         if status == 'active':
             qs = qs.filter(is_active=True)
         elif status == 'deactivated':
-            qs = qs.filter(is_active=False, is_email_verified=True)
+            qs = qs.filter(Q(is_active=False, is_email_verified=True) | cancelled)
         elif status == 'unverified':
-            qs = qs.filter(is_email_verified=False).exclude(role=User.Roles.CITIZEN)
+            qs = qs.filter(is_email_verified=False).exclude(role=User.Roles.CITIZEN).exclude(cancelled)
         if search:
             qs = qs.filter(build_text_search_q(search, ['full_name', 'email', 'username']))
         return qs.prefetch_related('linked_records')
+
+
+class FocalAssignmentsView(APIView):
+    """GET ?exclude=<account id>: who holds each barangay (the account being edited left out), and what still needs settling."""
+    permission_classes = [IsAuthenticated, IsAdmin]
+
+    def get(self, request):
+        exclude = request.query_params.get('exclude', '')
+        return Response(focal_assignments.summary(int(exclude) if exclude.isdigit() else None))
 
 
 class UserCreateView(APIView):
@@ -549,12 +560,20 @@ class UserUpdateView(generics.UpdateAPIView):
 
     def update(self, request, *args, **kwargs):
         instance = self.get_object()
-        if not instance.is_active:
+        waiting = focal_assignments.is_waiting(instance)
+        if not instance.is_active and not waiting:
             return Response(
                 {'detail': 'This account is deactivated and cannot be edited.'},
                 status=status.HTTP_403_FORBIDDEN,
             )
-        return super().update(request, *args, **kwargs)
+        address = (instance.email or '').lower()
+        response = super().update(request, *args, **kwargs)
+        if waiting:
+            user = User.objects.get(pk=instance.pk)
+            if focal_assignments.is_waiting(user) and (user.email or '').lower() != address:
+                # The link and password already sent went to the old address: they stop working and new ones are sent.
+                response.data['email_sent'] = _resend_credentials(user, request)[0]
+        return response
 
 
 class UserReactivateView(APIView):
@@ -576,13 +595,30 @@ class UserReactivateView(APIView):
                 {'detail': 'This account is already active.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
+        waits_again = False
         with transaction.atomic():
             # Reactivating an admin must not create a second simultaneously
             # active admin — same single-admin invariant UserCreateView enforces.
             if user.role == User.Roles.ADMIN:
                 _deactivate_other_admins(exclude_user_id=user.id)
-            user.is_active = True
-            user.save(update_fields=['is_active'])
+            elif user.role == User.Roles.EVALUATOR:
+                # Someone else may have been given these barangays since it was switched off.
+                focal_assignments.lock_assignments()
+                taken = focal_assignments.clashes(user.barangays, user.monitoring_sector, exclude_id=user.id)
+                if taken:
+                    return Response({'detail': ' '.join(taken)}, status=status.HTTP_400_BAD_REQUEST)
+                # Never activated, and its link was cancelled when it was switched off: it waits for a new one, holding its barangays.
+                if not user.is_email_verified and user.email:
+                    user.email_verification_token = generate_verification_token()
+                    user.email_verification_sent_at = timezone.now()
+                    user.save(update_fields=['email_verification_token', 'email_verification_sent_at'])
+                    waits_again = True
+            if not waits_again:
+                user.is_active = True
+                user.save(update_fields=['is_active'])
+        if waits_again:
+            email_sent = _resend_credentials(user, request)[0]
+            return Response({**UserSerializer(user).data, 'email_sent': email_sent})
         # Tell its owner. A failed send never undoes the reactivation (and _send writes the reason to the server log).
         if user.email:
             send_account_activated_email(user, f'{resolve_frontend_base_url(request)}/login', reactivated=True)
@@ -802,6 +838,11 @@ class ResendVerificationView(APIView):
                 return Response(RESEND_GENERIC)
             return Response({'detail': 'This account is already verified. Please log in.', 'already_verified': True})
 
+        if focal_assignments.is_deactivated(user):       # its barangays may have gone to someone else: only the Admin brings it back
+            if not detailed:
+                return Response(RESEND_GENERIC)
+            return Response({'detail': 'This account is deactivated. Ask the Admin to reactivate it.'}, status=status.HTTP_400_BAD_REQUEST)
+
         email_sent, reason, link, token, password = _resend_credentials(user, request)
 
         if not detailed:
@@ -849,16 +890,16 @@ class RegenerateStaffPasswordView(APIView):
         if not user.email:
             return Response({'detail': 'This account has no e-mail address to send a password to.'}, status=status.HTTP_400_BAD_REQUEST)
 
+        if focal_assignments.is_deactivated(user):
+            return Response({'detail': 'This account is deactivated. Reactivate it first, then issue a new password.'},
+                            status=status.HTTP_400_BAD_REQUEST)
+
         if not user.is_email_verified:
             email_sent, reason, link, token, password = _resend_credentials(user, request)
             data = {'user': UserListSerializer(user).data, 'email_sent': email_sent}
             if not email_sent:
                 data.update(reason=reason, temporary_password=password, verification_link=link)
             return Response(data)
-
-        if not user.is_active:
-            return Response({'detail': 'This account is deactivated. Reactivate it first, then issue a new password.'},
-                            status=status.HTTP_400_BAD_REQUEST)
 
         password = issue_temporary_password(user)
         try:

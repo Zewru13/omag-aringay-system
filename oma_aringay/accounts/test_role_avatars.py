@@ -82,10 +82,12 @@ class RoleAvatarTests(APITestCase):
 
     def test_adding_or_editing_a_staff_account_ignores_a_sex(self):
         r = self.client.post('/api/accounts/users/create/', {'email': 'new-focal@x.test', 'full_name': 'Nora Focal',
-                                                              'role': 'EVALUATOR', 'sex': 'Female'}, format='json')
+                                                              'role': 'EVALUATOR', 'sex': 'Female', 'barangays': ['Samara'],
+                                                              'monitoring_sector': 'BOTH'}, format='json')
         self.assertEqual(r.status_code, 201, r.content)
         self.assertNotIn('sex', r.json()['user'])
-        r = self.client.patch(f'/api/accounts/users/{self.focal.id}/', {'sex': 'Female', 'contact_number': ''}, format='json')
+        r = self.client.patch(f'/api/accounts/users/{self.focal.id}/', {'sex': 'Female', 'contact_number': '', 'barangays': ['Alaska'],
+                                                                   'monitoring_sector': 'BOTH'}, format='json')
         self.assertEqual(r.status_code, 200, r.content)
         self.assertNotIn('sex', r.json())
 

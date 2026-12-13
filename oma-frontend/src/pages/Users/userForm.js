@@ -28,8 +28,13 @@ export function splitFullName(fullName, suffix = '') {
 }
 
 // What is missing or wrong, by field ({} when the form can be saved).
-export function validateUserForm({ lastName, firstName, email, contact }) {
+export function validateUserForm({ lastName, firstName, email, contact, role, barangays, sector, isActive }) {
   const errors = {}
+  // A Focal Person is saved with a barangay and a sector; switching the account off asks for nothing.
+  if (role === 'EVALUATOR' && isActive !== false) {
+    if (!barangays?.length) errors.barangays = 'Choose at least one barangay.'
+    if (!sector) errors.sector = 'Choose Farmers, Fisherfolk or Both.'
+  }
   if (!String(lastName ?? '').trim()) errors.lastName = 'Last name is required.'
   if (!String(firstName ?? '').trim()) errors.firstName = 'First name is required.'
   if (!String(email ?? '').trim()) errors.email = 'Email is required.'

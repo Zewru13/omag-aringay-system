@@ -12,6 +12,11 @@ class User(AbstractUser):
         # already used before this role existed.
         CITIZEN = 'CITIZEN', 'Citizen'
 
+    class Sectors(models.TextChoices):
+        FARMERS = 'FARMERS', 'Farmers'
+        FISHERFOLK = 'FISHERFOLK', 'Fisherfolk'
+        BOTH = 'BOTH', 'Both Farmers and Fisherfolk'
+
     class LinkedRecordType(models.TextChoices):
         FARMER = 'FARMER', 'Farmer'
         FISHERFOLK = 'FISHERFOLK', 'Fisherfolk'
@@ -39,6 +44,9 @@ class User(AbstractUser):
     # A Focal Person's assigned barangays (names from core.constants.BARANGAY_CHOICES), set by the Admin; empty for every other account. What the
     # assignment limits is in core.barangay_scope.
     barangays = models.JSONField(default=list, blank=True)
+    # What a Focal Person monitors in those barangays; empty for every other account, and for a Focal Person made before this was asked.
+    # One person per barangay per sector (accounts.focal_assignments).
+    monitoring_sector = models.CharField(max_length=12, choices=Sectors.choices, blank=True, default='')
     suffix = models.CharField(max_length=10, blank=True, default='')
     contact_number = models.CharField(max_length=20, blank=True)
     # Staff/Admin profile photo -- the citizen-facing records (Farmer/

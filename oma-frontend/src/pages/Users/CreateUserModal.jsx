@@ -9,7 +9,7 @@ import { FormCell, FormRow, FormRows, FormSection } from '../../components/UI/Fo
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
-import { barangaysToSave } from './focalBarangays.js'
+import { assignmentToSave } from './focalBarangays.js'
 import { ROLE_OPTIONS, composeFullName, validateUserForm } from './userForm.js'
 import UserFormSections from './UserFormSections.jsx'
 import CopyLine from './CopyLine.jsx'
@@ -28,6 +28,8 @@ export default function CreateUserModal({ onClose, onSuccess }) {
   const [email,     setEmail]     = useDraftField(draft, 'email', '')
   const [contact,   setContact]   = useDraftField(draft, 'contact', '')
   const [barangays, setBarangays] = useDraftField(draft, 'barangays', [])
+  const [sector,    setSector]    = useDraftField(draft, 'sector', '')
+  const [refused,   setRefused]   = useState(0)   // saves the server refused: the barangay list is asked again
   const [errors,        setErrors]        = useState({})
   const [error,         setError]         = useState('')
   const [isSubmitting,  setIsSubmitting]  = useState(false)
@@ -36,8 +38,8 @@ export default function CreateUserModal({ onClose, onSuccess }) {
   const [loadingAdmin,  setLoadingAdmin]  = useState(false)
   const [result,        setResult]        = useState(null)
 
-  const values = { role, lastName, firstName, suffix, email, contact, barangays }
-  const setters = { role: setRole, lastName: setLastName, firstName: setFirstName, suffix: setSuffix, email: setEmail, contact: setContact, barangays: setBarangays }
+  const values = { role, lastName, firstName, suffix, email, contact, barangays, sector }
+  const setters = { role: setRole, lastName: setLastName, firstName: setFirstName, suffix: setSuffix, email: setEmail, contact: setContact, barangays: setBarangays, sector: setSector }
   const set = (field, value) => {
     setters[field](value)
     if (errors[field]) setErrors((current) => ({ ...current, [field]: undefined }))
@@ -89,7 +91,7 @@ export default function CreateUserModal({ onClose, onSuccess }) {
         email,
         contact_number: contact,
         role,
-        barangays: barangaysToSave(role, barangays),
+        ...assignmentToSave(role, barangays, sector),
       })
       draft.clear()   // the account exists: the typed details are no longer a draft
       if (r.data.email_sent) {
@@ -103,7 +105,9 @@ export default function CreateUserModal({ onClose, onSuccess }) {
       }
     } catch (err) {
       const d = err.response?.data
-      setError(d?.email?.[0] || d?.detail || 'Unable to create user.')
+      setErrors((current) => ({ ...current, barangays: d?.barangays?.join(' '), sector: d?.monitoring_sector?.join(' ') }))
+      setRefused((count) => count + 1)
+      setError(d?.email?.[0] || d?.barangays?.join(' ') || d?.monitoring_sector?.join(' ') || d?.detail || 'Unable to create user.')
     } finally {
       setIsSubmitting(false)
     }
@@ -164,7 +168,7 @@ export default function CreateUserModal({ onClose, onSuccess }) {
       >
         <div className="space-y-3">
           <DraftBanner draft={draft} />
-          <UserFormSections mode="create" values={values} set={set} errors={errors} />
+          <UserFormSections mode="create" values={values} set={set} errors={errors} refreshKey={refused} />
           <div className="rounded-lg border border-[#E2E8E2] bg-[#F9FAF9] px-4 py-3 text-[12px] text-[#7A8E7A]">
             A verification link and a secure random password will be sent to the user's email. The account stays inactive until they verify, then they will be asked to change the password on first login.
           </div>

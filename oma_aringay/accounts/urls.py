@@ -5,6 +5,7 @@ from .citizen_accounts import CitizenAccountListView, CooperativeAccountListView
 from .password_reset import ForgotPasswordView, ResetLinkCheckView, ResetPasswordView
 from .views import (
     ChangePasswordView,
+    FocalAssignmentsView,
     LoginView,
     LogoutView,
     MeView,
@@ -32,6 +33,7 @@ urlpatterns = [
     path('reset-password/check/', ResetLinkCheckView.as_view(), name='accounts-reset-password-check'),
     path('resend-verification/', ResendVerificationView.as_view(), name='accounts-resend-verification'),
     path('users/', UserListView.as_view(), name='accounts-users'),
+    path('focal-assignments/', FocalAssignmentsView.as_view(), name='accounts-focal-assignments'),
     path('citizen-accounts/', CitizenAccountListView.as_view(), name='accounts-citizen-accounts'),
     path('cooperative-accounts/', CooperativeAccountListView.as_view(), name='accounts-cooperative-accounts'),
     path('users/create/', UserCreateView.as_view(), name='accounts-users-create'),

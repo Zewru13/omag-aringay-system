@@ -2,15 +2,16 @@ import { FormCell, FormRow, FormRows, FormSection, FormValue } from '../../compo
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import EmailInput from '../../components/UI/EmailInput.jsx'
 import PhoneInput from '../../components/UI/PhoneInput.jsx'
-import { ARINGAY_BARANGAYS } from '../../constants/barangays.js'
-import { toggleBarangay } from './focalBarangays.js'
+import BarangayPicker from './BarangayPicker.jsx'
+import { SECTOR_OPTIONS } from './focalBarangays.js'
 import { ROLE_OPTIONS, SUFFIX_OPTIONS } from './userForm.js'
 
 // The fields of Add User and Edit User, as table-form sections.
-//   values: { role, lastName, firstName, suffix, email, contact, isActive, barangays }   set(field, value)   errors: from validateUserForm
+//   values: { role, lastName, firstName, suffix, email, contact, isActive, barangays, sector }   set(field, value)   errors: from validateUserForm
+//   accountId: the account being edited   waiting: its e-mail link has not been clicked yet   refreshKey: see BarangayPicker
 //   mode 'edit' adds the Status row for staff; `accountType` (a text) marks a citizen account: its fixed type shows instead of
 //   the role choice, and it has no status (citizen accounts are never deactivated).
-export default function UserFormSections({ mode = 'create', values, set, errors = {}, accountType = '' }) {
+export default function UserFormSections({ mode = 'create', values, set, errors = {}, accountType = '', accountId, waiting = false, refreshKey }) {
   const roleHint = ROLE_OPTIONS.find((option) => option.value === values.role)?.desc
 
   return (
@@ -34,7 +35,7 @@ export default function UserFormSections({ mode = 'create', values, set, errors 
             <FormRow>
               <FormCell label="Status" wide>
                 <select className={baseInputClasses} value={values.isActive ? 'active' : 'inactive'} onChange={(e) => set('isActive', e.target.value === 'active')}>
-                  <option value="active">Active</option>
+                  <option value="active">{waiting ? 'Waiting to activate' : 'Active'}</option>
                   <option value="inactive">Deactivated</option>
                 </select>
               </FormCell>
@@ -44,21 +45,23 @@ export default function UserFormSections({ mode = 'create', values, set, errors 
       </FormSection>
 
       {!accountType && values.role === 'EVALUATOR' && (
-        <FormSection title="Barangays">
-          <div className="space-y-2 px-3 py-3">
-            <p className="text-[11.5px] text-[#7A8E7A]">
-              The barangays this Focal Person looks after ({(values.barangays || []).length} chosen). A barangay may be given to more than one Focal Person.
-            </p>
-            <div role="group" aria-label="Barangays" className="grid grid-cols-2 gap-x-3 sm:grid-cols-3">
-              {ARINGAY_BARANGAYS.map((name) => (
-                <label key={name} className="flex min-h-[36px] cursor-pointer items-center gap-2 text-[13px] text-[#1A2B1A]">
-                  <input type="checkbox" className="h-4 w-4 shrink-0 accent-[#1B4D2E]" checked={(values.barangays || []).includes(name)}
-                    onChange={() => set('barangays', toggleBarangay(values.barangays, name))} />
-                  {name}
-                </label>
-              ))}
-            </div>
-          </div>
+        <FormSection title="Assignment">
+          <FormRows label="Assignment">
+            <FormRow>
+              <FormCell label="Monitoring Assignment" required wide error={errors.sector}>
+                <select className={baseInputClasses} aria-label="Monitoring Assignment" value={values.sector || ''} onChange={(e) => set('sector', e.target.value)}>
+                  <option value="">Choose what they monitor</option>
+                  {SECTOR_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                </select>
+              </FormCell>
+            </FormRow>
+            <FormRow>
+              <FormCell label="Assigned Barangay/s" required wide error={errors.barangays}>
+                <BarangayPicker chosen={values.barangays || []} sector={values.sector || ''} accountId={accountId} refreshKey={refreshKey}
+                  onChange={(barangays) => set('barangays', barangays)} />
+              </FormCell>
+            </FormRow>
+          </FormRows>
         </FormSection>
       )}
 
