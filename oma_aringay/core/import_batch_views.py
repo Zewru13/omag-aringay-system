@@ -36,13 +36,22 @@ def _batches(user):
     return ImportBatch.objects.all() if limit_of(user) is None else ImportBatch.objects.filter(performed_by=user)
 
 
+def recent_batches(user):
+    """What the list shows: the batches of `_batches` from the last WINDOW_DAYS."""
+    return _batches(user).filter(created_at__gte=timezone.now() - timedelta(days=WINDOW_DAYS))
+
+
 class ImportBatchListView(_StaffView):
     def get(self, request):
         import_type = request.query_params.get('type', '')
         if import_type not in IMPORT_TYPES:
             return Response({'detail': 'Say which import to list (type=...).'}, status=400)
-        since = timezone.now() - timedelta(days=WINDOW_DAYS)
-        batches = _batches(request.user).filter(import_type=import_type, created_at__gte=since).select_related('performed_by')
+        batches = list(recent_batches(request.user).filter(import_type=import_type).select_related('performed_by'))
+        # Parcel imports say whose parcels they added, so one can be told from another. Imported here: the farmers app builds on this one.
+        farmers = {}
+        if import_type == 'farm_parcels':
+            from farmers.parcel_import_report import farmer_names
+            farmers = farmer_names(batches)
         return Response({'batches': [{
             'id': str(b.id),
             'import_type': b.import_type,
@@ -50,6 +59,7 @@ class ImportBatchListView(_StaffView):
             'performed_by_name': (b.performed_by.full_name or b.performed_by.email or b.performed_by.username) if b.performed_by else '',
             'created_at': b.created_at.isoformat(),
             'row_count': b.row_count,
+            'farmers': farmers.get(b.id, []),
             'undone': b.undone_at is not None,
         } for b in batches]})
 
@@ -57,7 +67,12 @@ class ImportBatchListView(_StaffView):
 class ImportBatchPlanView(_StaffView):
     def get(self, request, batch_id):
         batch = get_object_or_404(_batches(request.user), pk=batch_id)
-        items = [{'item_id': p.item_id, 'label': p.label, 'can_undo': p.can_undo, 'reason': p.reason} for p in build_plan(batch)]
+        names = {}
+        if batch.import_type == 'farm_parcels':   # "RSBSA - Parcel N" alone does not say whose it is
+            from farmers.parcel_import_report import item_farmers
+            names = item_farmers(batch)
+        items = [{'item_id': p.item_id, 'label': f'{names[p.item_id]} — {p.label}' if p.item_id in names else p.label,
+                  'can_undo': p.can_undo, 'reason': p.reason} for p in build_plan(batch)]
         return Response({
             'items': items,
             'can_undo': sum(1 for i in items if i['can_undo']),

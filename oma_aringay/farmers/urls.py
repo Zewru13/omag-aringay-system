@@ -4,6 +4,7 @@ from .parcel_directory import FarmParcelDirectoryGroupsView
 from .parcel_bulk import FarmParcelBulkCreateView
 from .parcel_crop_records_import import ParcelCropRecordsParseView, ParcelCropRecordsTemplateView
 from .parcel_machinery_import import ParcelMachineryParseView, ParcelMachineryTemplateView
+from .parcel_import_report import ParcelImportDetailView, ParcelImportReportView
 from .parcel_import import FarmParcelAllFarmersImportView, ParcelAllFarmersTemplateView, FarmParcelImportView, ParcelCropsParseView, ParcelCropsTemplateView, ParcelImportTemplateView
 from .rsbsa_template import RsbsaImportTemplateView
 from .parcel_overview import ParcelOverviewReportView, ParcelOverviewView
@@ -38,6 +39,8 @@ urlpatterns = [
     path('harvest-comparison/', FarmerHarvestComparisonView.as_view(), name='farmers-harvest-comparison'),
     path('check-duplicate/', FarmerDuplicateCheckView.as_view(), name='farmers-check-duplicate'),
     path('parcels/import/template/', ParcelImportTemplateView.as_view(), name='farm-parcels-import-template'),
+    path('parcel-imports/<uuid:batch_id>/', ParcelImportDetailView.as_view(), name='farm-parcel-import-detail'),
+    path('parcel-imports/<uuid:batch_id>/report/', ParcelImportReportView.as_view(), name='farm-parcel-import-report'),
     path('parcels/bulk-import/', FarmParcelAllFarmersImportView.as_view(), name='farm-parcels-bulk-import'),
     path('parcels/bulk-import/template/', ParcelAllFarmersTemplateView.as_view(), name='farm-parcels-bulk-import-template'),
     path('parcel-crops/template/', ParcelCropsTemplateView.as_view(), name='farm-parcel-crops-template'),

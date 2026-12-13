@@ -35,6 +35,8 @@ ROUTES.update(dict.fromkeys((
     'farmers/machinery/<int:id>/',
     'farmers/parcel-crop-records/parse/',
     'farmers/parcel-crops/parse/',
+    'farmers/parcel-imports/<uuid:batch_id>/',
+    'farmers/parcel-imports/<uuid:batch_id>/report/',
     'farmers/parcel-machinery/parse/',
     'farmers/parcels/<int:id>/',
     'farmers/parcels/<int:parcel_id>/crops/',
