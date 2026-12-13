@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext.jsx'
+import { allowedOf } from '../../utils/sectorAccess.js'
 import api from '../../api/axiosInstance.js'
 import PageLayout from '../../components/Layout/PageLayout.jsx'
 import DataTable from '../../components/UI/DataTable.jsx'
@@ -29,9 +31,10 @@ const COLUMNS = [
 
 export default function CitizenAccountsPage() {
   const myBarangays = useBarangayChoices()
+  const limit = useAuth().user?.sector_limit   // a Focal Person of one sector has that one kind of account
   const navigate = useNavigate()
   const [address, setAddress] = useSearchParams()
-  const type = address.get('tab') === 'fisherfolk' ? 'FISHERFOLK' : 'FARMER'
+  const type = limit === 'FISHERFOLK' || (!limit && address.get('tab') === 'fisherfolk') ? 'FISHERFOLK' : 'FARMER'
   const [typed, setTyped] = useState('')        // what is in the search box
   const [search, setSearch] = useState('')      // what is asked for, once typing stops
   const [filters, setFilters] = useState(NO_FILTERS)
@@ -58,7 +61,8 @@ export default function CitizenAccountsPage() {
   const isLoading = answer.key !== key
   const set = (name) => (e) => { const { value } = e.target; setFilters((f) => ({ ...f, [name]: value })); setPage(1) }
   const total = (kind) => (answer.totals ? ` (${answer.totals[kind].toLocaleString('en-US')})` : '')
-  const tabs = [{ id: 'farmers', label: `Farmers${total('FARMER')}` }, { id: 'fisherfolk', label: `Fisherfolk${total('FISHERFOLK')}` }]
+  const tabs = allowedOf([{ id: 'farmers', label: `Farmers${total('FARMER')}` }, { id: 'fisherfolk', label: `Fisherfolk${total('FISHERFOLK')}` }],
+    limit, (t) => (t.id === 'farmers' ? 'FARMERS' : 'FISHERFOLK'))
   const rows = answer.results.map((row) => {
     const status = statusOf(row)
     return { ...row, id: row.account_id, status_cell: <StatusPill tone={status.tone}>{status.label}</StatusPill>, when: whenText(row) }

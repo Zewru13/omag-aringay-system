@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Download, Eye, Plus, Printer } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext.jsx'
 import api from '../../api/axiosInstance.js'
 import PageLayout from '../../components/Layout/PageLayout.jsx'
 import BarangaySelect from '../../components/UI/BarangaySelect.jsx'
@@ -270,7 +271,7 @@ function FarmerDisasterTab() {
 
       {viewingId && <DisasterLogDetailsModal key={viewingId} kind="farmer" logId={viewingId} onClose={() => setViewingId(null)} />}
       {personReport && <DisasterPersonReportModal kind="crops" person={personReport} filters={filters} onClose={() => setPersonReport(null)} />}
-      {step?.name === 'log' && <LogCropDisasterScreen onClose={() => setStep(null)} onSuccess={() => setVersion(v => v + 1)} />}
+      {step?.name === 'log' && <LogCropDisasterScreen onClose={() => setStep(null)} onSuccess={() => setVersion(v => v + 1)} />}
     </div>
   )
 }
@@ -278,11 +279,14 @@ function FarmerDisasterTab() {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default function AdminDisasterPage() {
+  const { user } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
   const reportId = Number(searchParams.get('report')) || null
   // The sidebar's Disaster group (Crop Disaster / Fisheries Disaster) is the only navigation between the two
   // views, so there is no in-page switcher: ?tab=fisheries (or an opened ?report=) is Fisheries, anything else Crop.
-  const tab = searchParams.get('tab') === 'fisheries' || reportId ? 'fisheries' : 'farmer'
+  const chosen = searchParams.get('tab') === 'fisheries' || reportId ? 'fisheries' : 'farmer'
+  const limit = user?.sector_limit   // a Focal Person of one sector always gets that sector's view
+  const tab = limit === 'FISHERFOLK' ? 'fisheries' : limit === 'FARMERS' ? 'farmer' : chosen
   const openLog = (id) => setSearchParams({ tab: 'fisheries', report: String(id) }, { replace: true })
   const closeLog = () => setSearchParams({ tab: 'fisheries' }, { replace: true })
 

@@ -18,9 +18,9 @@ const focal = {
   role: 'EVALUATOR', email: 'a@x.test', username: 'a@x.test', contact_number: '09171234567', barangays: ['Basca', 'Manga'], date_joined: '2026-12-12',
 }
 eq(profileRows(focal, date).map((r) => [r.label, r.value]), [
-  ['Email', 'a@x.test'], ['Contact number', '09171234567'], ['Assigned barangays', 'Basca, Manga'], ['Date joined', 'on 2026-12-12'],
+  ['Email', 'a@x.test'], ['Contact number', '09171234567'], ['Monitoring', 'Not set yet. Ask the Admin to set it.'], ['Assigned barangays', 'Basca, Manga'], ['Date joined', 'on 2026-12-12'],
 ], 'a Focal Person: the username is not repeated when it is the email')
-eq(profileRows({ ...focal, username: 'ana' }, date).map((r) => r.label), ['Email', 'Username', 'Contact number', 'Assigned barangays', 'Date joined'],
+eq(profileRows({ ...focal, username: 'ana' }, date).map((r) => r.label), ['Email', 'Username', 'Contact number', 'Monitoring', 'Assigned barangays', 'Date joined'],
   'a username of their own is shown')
 eq(profileRows({ ...focal, barangays: [] }, date).find((r) => r.key === 'barangays').value, 'None yet. Ask the Admin to assign them.', 'none assigned')
 const admin = profileRows({ role: 'ADMIN', email: 'b@x.test', username: 'b@x.test' }, date)

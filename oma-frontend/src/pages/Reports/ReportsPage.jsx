@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { allowedOf } from '../../utils/sectorAccess.js'
+import { useAuth } from '../../context/AuthContext.jsx'
 import api from '../../api/axiosInstance.js'
 import { loadAllPages } from '../../utils/loadAllPages.js'
 import PageLayout from '../../components/Layout/PageLayout.jsx'
@@ -375,9 +377,17 @@ function FisheriesProductionTab() {
 
 // The sidebar's Reports link opens /reports with the first report chosen. The Report type dropdown swaps the report (and its filters);
 // the choice lives in the URL as ?tab=<id>, so existing links (notifications, bookmarks) open their report directly. An unknown tab opens the first.
+// The reports of one sector; the others (registered records, cooperative assistance) serve both and narrow themselves.
+const REPORT_SECTOR = {
+  harvested: 'FARMERS', disaster_crops: 'FARMERS', fisheries: 'FISHERFOLK', aquaculture_records: 'FISHERFOLK', disaster_fisheries: 'FISHERFOLK',
+}
+
 export default function ReportsPage() {
+  const { user } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
-  const activeTab = reportTypeFromParam(searchParams.get('tab'))
+  const types = allowedOf(REPORT_TYPES, user?.sector_limit, (r) => REPORT_SECTOR[r.id])
+  const asked = reportTypeFromParam(searchParams.get('tab'))
+  const activeTab = types.some((r) => r.id === asked) ? asked : types[0].id
   const active = reportType(activeTab)
 
   return (
@@ -391,7 +401,7 @@ export default function ReportsPage() {
             value={activeTab}
             onChange={e => setSearchParams({ tab: e.target.value }, { replace: true })}
           >
-            {REPORT_TYPES.map(r => <option key={r.id} value={r.id}>{r.label}</option>)}
+            {types.map(r => <option key={r.id} value={r.id}>{r.label}</option>)}
           </select>
           <p className="mt-1 text-[11.5px] text-[#7A8E7A]">Choose which report to generate. {active.description}</p>
         </div>

@@ -60,8 +60,9 @@ const TABS = [
   { value: 'fisheries', label: 'Fisheries', title: 'Fisheries Yield Variance', note: 'Estimated at stocking vs actual harvest · total kg per species', empty: 'No harvested stockings with both an estimate and a recorded harvest.' },
 ]
 
-export default function YieldVarianceCard({ crop, fisheries, isLoading }) {
-  const [domain, setDomain] = useState('crop')
+// `only` ('crop' | 'fisheries'): a Focal Person of one sector gets that view, with no switch.
+export default function YieldVarianceCard({ crop, fisheries, isLoading, only = null }) {
+  const [domain, setDomain] = useState(only || 'crop')
   const tab = TABS.find((t) => t.value === domain)
   const rows = useMemo(() => chartRows(domain, domain === 'crop' ? crop : fisheries), [domain, crop, fisheries])
   const unit = rows[0]?.unit || (domain === 'crop' ? 'mt/ha' : 'kg')
@@ -75,7 +76,7 @@ export default function YieldVarianceCard({ crop, fisheries, isLoading }) {
       subtitle={tab.note}
       right={(
         <div role="tablist" aria-label="Yield variance for" className="inline-flex shrink-0 rounded-lg border border-border bg-surface-2 p-0.5">
-          {TABS.map((t) => (
+          {TABS.filter((t) => !only || t.value === only).map((t) => (
             <button
               key={t.value} type="button" role="tab" aria-selected={domain === t.value}
               onClick={() => setDomain(t.value)}
