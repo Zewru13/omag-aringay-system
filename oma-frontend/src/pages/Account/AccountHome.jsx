@@ -13,6 +13,7 @@ import AccountPage from './AccountPage.jsx'
 import { accountKind } from './accountNav.js'
 import { failedText, greeting, homeActive, homeSources, homeSummary } from './homeData.js'
 import { EmptyNote, LoadFailed, LoadingRows } from './ListStates.jsx'
+import { memberFigures } from './memberForecast.js'
 import { listOf, settleAll } from './loadState.js'
 import RecordList from './RecordList.jsx'
 import StatusBadge from './StatusBadge.jsx'
@@ -53,6 +54,8 @@ function loaders(kind, orgId) {
   return {
     members: () => api.get(org.membersUrl(orgId)),
     loans: () => api.get(`/organizations/${orgType}/${orgId}/equipment-loans/`),
+    records: () => api.get('/organizations/member-records/').then((res) => res.data.records),
+    totals: () => api.get('/organizations/member-totals/').then((res) => res.data),
   }
 }
 
@@ -69,7 +72,8 @@ async function loadHome(kind, { isMember, orgId }) {
   const all = loaders(kind, orgId)
   const wanted = homeSources(kind, { isMember })
   const { data: raw, failed } = await settleAll(Object.fromEntries(wanted.map((name) => [name, all[name]])))
-  const data = Object.fromEntries(wanted.map((name) => [name, raw[name] === null ? null : listOf(raw[name])]))
+  // The totals are one object of figures; every other part is a list.
+  const data = Object.fromEntries(wanted.map((name) => [name, raw[name] === null || name === 'totals' ? raw[name] : listOf(raw[name])]))
   if (kind === 'farmer' && data.crops) {
     data.suggestions = await loadSuggestions(data.crops)
     if (data.suggestions === null) failed.push('suggestions')
@@ -114,6 +118,19 @@ const LIST = {
 }
 
 const SECTION = 'mb-2 text-[14px] font-semibold text-text-primary'
+// A figure that could not be loaded is a dash, never zero.
+function Figures({ items, className }) {
+  return (
+    <ul className={`grid gap-2 sm:gap-3 ${className}`}>
+      {items.map((item) => (
+        <li key={item.label} className="rounded-[var(--radius-md)] border border-border bg-surface-2 px-3 py-3 sm:px-4">
+          <p className="text-[20px] font-bold leading-tight text-text-primary">{item.value === null ? '—' : item.value}</p>
+          <p className="mt-1 text-[13px] leading-snug text-text-secondary">{item.label}</p>
+        </li>
+      ))}
+    </ul>
+  )
+}
 const LINK_BUTTON = 'press-scale inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] bg-primary px-4 text-[14px] font-semibold text-white transition-colors hover:bg-primary-hover'
 
 export default function AccountHome() {
@@ -196,16 +213,19 @@ export default function AccountHome() {
             </EmptyNote>
           )}
 
+          {isOrg && (
+            <section aria-labelledby="home-members-records">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3">
+                <h2 id="home-members-records" className="text-[14px] font-semibold text-text-primary">{kind === 'orgFish' ? "Your members' ponds and cages" : "Your members' crops"}</h2>
+                <Link to="/member-forecast" className="flex min-h-[44px] items-center text-[13px] font-semibold text-primary">Forecast</Link>
+              </div>
+              <Figures items={memberFigures(kind, data)} className="grid-cols-2 sm:grid-cols-3" />
+            </section>
+          )}
+
           <section aria-labelledby="home-summary">
             <h2 id="home-summary" className={SECTION}>Summary</h2>
-            <ul className="grid grid-cols-3 gap-2 sm:gap-3">
-              {summary.map((item) => (
-                <li key={item.label} className="rounded-[var(--radius-md)] border border-border bg-surface-2 px-3 py-3 sm:px-4">
-                  <p className="text-[20px] font-bold leading-tight text-text-primary">{item.value === null ? '—' : item.value}</p>
-                  <p className="mt-1 text-[13px] leading-snug text-text-secondary">{item.label}</p>
-                </li>
-              ))}
-            </ul>
+            <Figures items={summary} className={isOrg ? 'grid-cols-2 sm:grid-cols-5' : 'grid-cols-3'} />
           </section>
         </div>
       )}

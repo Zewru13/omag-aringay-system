@@ -40,6 +40,7 @@ function orgNav(assistance, records) {
     ],
     more: [
       { key: 'member-disasters', to: '/disaster', label: 'Member disasters', icon: 'disaster' },
+      { key: 'forecast', to: '/member-forecast', label: 'Forecast', icon: 'forecast' },
       { key: 'equipment', to: '/my-organization?tab=equipment', label: 'Equipment', icon: 'equipment' },
       { key: 'officers', to: '/my-organization?tab=officers', label: 'Officers', icon: 'officers' },
       { ...PROFILE, label: 'Cooperative profile' }, HELP,

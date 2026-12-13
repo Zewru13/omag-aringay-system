@@ -6,7 +6,7 @@
 export function homeSources(kind, { isMember = false } = {}) {
   if (kind === 'farmer') return ['assistance', 'crops', 'parcels', ...(isMember ? ['loans'] : [])]
   if (kind === 'fisherfolk') return ['assistance', 'cycles', ...(isMember ? ['loans'] : [])]
-  if (kind === 'orgFarm' || kind === 'orgFish') return ['members', 'loans']
+  if (kind === 'orgFarm' || kind === 'orgFish') return ['members', 'loans', 'records', 'totals']
   return []
 }
 
@@ -26,7 +26,8 @@ const hectares = (value) => `${value % 1 === 0 ? value : value.toFixed(1)} ha`
 // `source` is the loaded list or null; the figure is only worked out when the list is known.
 const figure = (label, source, work) => ({ label, value: source ? work(source) : null })
 
-// The three figures under the lists. `isActive(member)` is the organization domain's own rule for an active member.
+// The figures under the lists. `isActive(member)` is the organization domain's own rule for an active member. A cooperative's figures of its
+// members' crops or ponds are memberForecast.js.
 export function homeSummary(kind, data, { isActive = (member) => member.is_active !== false } = {}) {
   if (kind === 'farmer') {
     const active = data.crops ? homeActive(kind, data) : null
@@ -46,6 +47,8 @@ export function homeSummary(kind, data, { isActive = (member) => member.is_activ
   }
   return [
     figure('Active members', data.members, (rows) => rows.filter(isActive).length),
+    figure('Assistance received', data.totals, (totals) => totals.assistance),
+    figure('Equipment units', data.totals, (totals) => totals.equipment_units),
     figure('Equipment on loan', data.loans, (rows) => rows.filter((loan) => loan.status === 'BORROWED' || loan.status === 'RETURN_PENDING').length),
     figure('Borrow requests', data.loans, (rows) => rows.filter((loan) => loan.status === 'REQUESTED').length),
   ]
@@ -69,6 +72,8 @@ const PART_NAME = {
   cycles: 'your cycles',
   loans: 'your equipment loans',
   members: 'your members',
+  records: 'your members\' records',
+  totals: 'the totals',
   suggestions: 'the activities that are due',
 }
 

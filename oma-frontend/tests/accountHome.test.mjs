@@ -12,7 +12,7 @@ eq(homeSources('farmer', { isMember: false }), ['assistance', 'crops', 'parcels'
 eq(homeSources('farmer', { isMember: true }), ['assistance', 'crops', 'parcels', 'loans'], 'a member also loads loans')
 eq(homeSources('fisherfolk', { isMember: false }), ['assistance', 'cycles'], 'fisherfolk')
 eq(homeSources('fisherfolk', { isMember: true }), ['assistance', 'cycles', 'loans'], 'a fisherfolk member')
-eq(homeSources('orgFish', { orgId: 3 }), ['members', 'loans'], 'organization')
+eq(homeSources('orgFish', { orgId: 3 }), ['members', 'loans', 'records', 'totals'], 'organization')
 eq(homeSources(null), [], 'no account, nothing to load')
 
 const crops = [{ id: 1, status: 'Planted', area_planted_ha: '1.56' }, { id: 2, status: 'Near Harvest', area_planted_ha: '0.04' }, { id: 3, status: 'Harvested', area_planted_ha: '2' }]
@@ -30,8 +30,8 @@ eq(homeActive('fisherfolk', { cycles }).map((r) => r.id), [1, 3], 'the active cy
 
 const members = [{ is_active: true }, { is_active: true }, { is_active: false }]
 const loans = [{ status: 'BORROWED' }, { status: 'REQUESTED' }, { status: 'RETURNED' }, { status: 'RETURN_PENDING' }]
-eq(homeSummary('orgFarm', { members, loans }, { isActive: (m) => m.is_active }), [{ label: 'Active members', value: 2 }, { label: 'Equipment on loan', value: 2 }, { label: 'Borrow requests', value: 1 }], 'a cooperative')
-eq(homeSummary('orgFish', { members: null, loans: null }, { isActive: (m) => m.is_active }).map((f) => f.value), [null, null, null], 'a failed cooperative is unknown')
+eq(homeSummary('orgFarm', { members, loans, totals: { assistance: 7, equipment_units: 4 } }, { isActive: (m) => m.is_active }), [{ label: 'Active members', value: 2 }, { label: 'Assistance received', value: 7 }, { label: 'Equipment units', value: 4 }, { label: 'Equipment on loan', value: 2 }, { label: 'Borrow requests', value: 1 }], 'a cooperative')
+eq(homeSummary('orgFish', { members: null, loans: null }, { isActive: (m) => m.is_active }).map((f) => f.value), [null, null, null, null, null], 'a failed cooperative is unknown')
 eq(homeActive('orgFarm', { members }), [], 'a cooperative has no active list on Home')
 
 eq(greeting('farmer', 'Lourdes Villanueva'), { title: 'Hello, Lourdes Villanueva', line: 'Farmer account' }, 'farmer greeting')
