@@ -123,6 +123,8 @@ GATES = {
 
 # SCOPED addresses with an id that the view itself limits (an id the table above cannot judge).
 HANDLED_IN_VIEW = {
+    'farmers/parcel-imports/<uuid:batch_id>/',          # only the person's own imports, like the undo addresses below
+    'farmers/parcel-imports/<uuid:batch_id>/report/',
     'farmers/rsbsa-import/batches/<uuid:batch_id>/undo/',
     'imports/batches/<uuid:batch_id>/undo-plan/',
     'imports/batches/<uuid:batch_id>/undo/',

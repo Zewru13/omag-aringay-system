@@ -3,22 +3,21 @@ import { AlertTriangle, CheckCircle2, RotateCcw } from 'lucide-react'
 import api from '../api/axiosInstance.js'
 import Button from './UI/Button.jsx'
 import StatusPill from './UI/StatusPill.jsx'
+import ParcelImportDetail from './ParcelImportDetail.jsx'
+import { bannerText, dateTimeText, farmersText, isParcelImport } from '../utils/recentImports.js'
 import { sliceIds, summarizePlan, summarizeResults, undoNote } from '../utils/importUndo.js'
 
-// "Undo a recent import" for every import except the RSBSA registry (which has RsbsaUndoPanel). Backend:
-// core/import_batch_views.py. The server decides what is safe: a record the import added is removed only if nobody has
+// "Undo a recent import" for every import except the RSBSA registry (which has RsbsaUndoPanel); for parcel imports it is
+// "Recent imports", where each one can also be viewed (ParcelImportDetail). Backend: core/import_batch_views.py. The server decides what is safe: a record the import added is removed only if nobody has
 // edited it since and nothing else depends on it; anything else is kept and the reason is shown here. Nothing changes
 // until the person confirms, and undo runs in slices of 100, safe to repeat after an interruption.
-
-const fmtDate = (iso) => (iso
-  ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso))
-  : '—')
 
 const ERROR_BOX = 'rounded-lg border border-[#FCA5A5] bg-[#FEE2E2] px-3 py-2 text-[13px] font-medium text-[#991B1B]'
 
 export default function ImportUndoPanel({ type, onChanged }) {
   const [batches, setBatches] = useState(null)
   const [batchId, setBatchId] = useState(null)
+  const [viewId, setViewId] = useState(null)
   const [plan, setPlan] = useState(null)
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState(null)
@@ -73,12 +72,25 @@ export default function ImportUndoPanel({ type, onChanged }) {
     }
   }
 
+  const canView = isParcelImport(type)
+
+  if (viewId) {
+    return (
+      <div className="stagger-item space-y-4">
+        <button type="button" onClick={() => setViewId(null)} className="min-h-[44px] text-[13px] font-medium text-[#7A8E7A] hover:text-[#1A2B1A]">
+          ← Back to recent imports
+        </button>
+        <ParcelImportDetail batchId={viewId} />
+      </div>
+    )
+  }
+
   if (!batchId) {
     return (
       <div className="stagger-item space-y-3">
         <p className="text-[13px] text-[#4A5A4C]">
-          Pick a recent import (last 30 days) to review. Nothing is changed until you confirm on the next screen, and
-          anything that can't be undone safely is kept.
+          {canView ? 'Imports from the last 30 days. View shows who imported it and what was added. ' : 'Pick a recent import (last 30 days) to review. '}
+          Nothing is changed until you confirm on the next screen, and anything that can't be undone safely is kept.
         </p>
         {batches === null && !error && <p className="text-[13px] italic text-[#7A8E7A]">Loading recent imports…</p>}
         {batches && batches.length === 0 && !error && (
@@ -88,14 +100,18 @@ export default function ImportUndoPanel({ type, onChanged }) {
           {(batches || []).map((b) => (
             <div key={b.id} className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
               <div className="min-w-0">
-                <p className="text-[13px] font-medium text-[#1A2B1A]">{fmtDate(b.created_at)}{b.performed_by_name ? ` · ${b.performed_by_name}` : ''}</p>
+                <p className="text-[13px] font-medium text-[#1A2B1A]">{dateTimeText(b.created_at)}{b.performed_by_name ? ` · ${b.performed_by_name}` : ''}</p>
                 <p className="mt-0.5 break-words text-[12px] text-[#7A8E7A]">
                   {b.label ? `${b.label} · ` : ''}{b.row_count} record{b.row_count === 1 ? '' : 's'} added
                 </p>
+                {farmersText(b.farmers) && <p className="mt-0.5 break-words text-[12px] text-[#4A5A4C]">{b.farmers.length > 1 ? 'Farmers' : 'Farmer'}: {farmersText(b.farmers)}</p>}
               </div>
-              {b.undone
-                ? <StatusPill tone="slate">Undone</StatusPill>
-                : <Button type="button" variant="outline" className="max-sm:w-full" onClick={() => openBatch(b.id)}>Review undo</Button>}
+              <div className="flex shrink-0 items-center gap-2 max-sm:flex-col max-sm:items-stretch">
+                {canView && <Button type="button" variant="outline" onClick={() => setViewId(b.id)}>View</Button>}
+                {b.undone
+                  ? <StatusPill tone="slate">Undone</StatusPill>
+                  : <Button type="button" variant="outline" onClick={() => openBatch(b.id)}>Review undo</Button>}
+              </div>
             </div>
           ))}
         </div>
@@ -183,12 +199,13 @@ export default function ImportUndoPanel({ type, onChanged }) {
 }
 
 // The line shown in an import dialog that opens the panel, same wording and look as the RSBSA import's.
-export function ImportUndoBanner({ onOpen }) {
+export function ImportUndoBanner({ type, onOpen }) {
+  const { question, button } = bannerText(type)
   return (
     <div className="flex flex-col gap-2 rounded-2xl border border-[#E2E8E2] bg-[#F9FAF9] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-      <p className="text-[12.5px] text-[#4A5A4C]">Committed an import by mistake? You can review and reverse a recent one.</p>
+      <p className="text-[12.5px] text-[#4A5A4C]">{question}</p>
       <button type="button" onClick={onOpen} className="shrink-0 rounded-lg border border-[#C8D5C8] bg-white text-[13px] font-semibold text-[#1B4D2E] hover:bg-[#F0F4F0] max-sm:min-h-[44px] max-sm:w-full sm:border-transparent sm:bg-transparent sm:hover:underline">
-        Undo a recent import
+        {button}
       </button>
     </div>
   )

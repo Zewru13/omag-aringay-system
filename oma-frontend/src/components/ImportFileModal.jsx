@@ -167,7 +167,7 @@ export default function ImportFileModal({
             </label>
           </div>
 
-          {canUndo && <ImportUndoBanner onOpen={() => setStep('undo')} />}
+          {canUndo && <ImportUndoBanner type={undoType} onOpen={() => setStep('undo')} />}
 
           {error && <p className="rounded-lg bg-[#FEE2E2] border border-[#FCA5A5] px-3 py-2 text-[13px] font-medium text-[#991B1B]">{error}</p>}
         </div>
