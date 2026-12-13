@@ -26,7 +26,8 @@ function CountTooltip({ active, payload, label }) {
 
 const prefersReducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
-export default function DisasterTrendsCard() {
+// `only` ('crop' | 'fisheries'): a Focal Person of one sector sees that sector's figures and bars.
+export default function DisasterTrendsCard({ only = null }) {
   const [{ from, to }, setRange] = useState(() => defaultRange())
   const problem = rangeProblem(from, to)
   const key = `${from}|${to}`
@@ -76,7 +77,7 @@ export default function DisasterTrendsCard() {
       ) : (
         <div className="space-y-4 px-3 pb-5 pt-4 md:px-5">
           <ul className="flex flex-wrap gap-2" aria-label="Totals for the chosen months">
-            {[['Reports', data.totals.reports, null], ['Still active', data.totals.active, null], ['Crop', data.totals.crop, CROP], ['Fisheries', data.totals.fisheries, FISH]].map(([label, value, color]) => (
+            {[['Reports', data.totals.reports, null], ['Still active', data.totals.active, null], ['Crop', data.totals.crop, CROP], ['Fisheries', data.totals.fisheries, FISH]].filter(([label]) => only !== 'crop' || label !== 'Fisheries').filter(([label]) => only !== 'fisheries' || label !== 'Crop').map(([label, value, color]) => (
               <li key={label} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-[12.5px]">
                 {color && <span className="h-2.5 w-2.5 rounded-sm" style={{ background: color }} aria-hidden="true" />}
                 <span className="text-text-secondary">{label}</span>
@@ -98,8 +99,8 @@ export default function DisasterTrendsCard() {
                       <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#5C6F5C' }} axisLine={false} tickLine={false} interval={0} />
                       <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: '#7A8E7A' }} axisLine={false} tickLine={false} width={32} />
                       <Tooltip content={<CountTooltip />} cursor={{ fill: 'rgba(27,77,46,0.06)' }} />
-                      <Bar dataKey="crop" name="Crop" stackId="d" fill={CROP} isAnimationActive={animate} />
-                      <Bar dataKey="fisheries" name="Fisheries" stackId="d" fill={FISH} radius={[3, 3, 0, 0]} isAnimationActive={animate} />
+                      {only !== 'fisheries' && <Bar dataKey="crop" name="Crop" stackId="d" fill={CROP} isAnimationActive={animate} />}
+                      {only !== 'crop' && <Bar dataKey="fisheries" name="Fisheries" stackId="d" fill={FISH} radius={[3, 3, 0, 0]} isAnimationActive={animate} />}
                     </BarChart>
                   </ResponsiveContainer>
                 </div>

@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { useAuth } from '../../context/AuthContext.jsx'
+import { allowedOf } from '../../utils/sectorAccess.js'
 import api from '../../api/axiosInstance.js'
 import FilterPanel from '../../components/UI/FilterPanel.jsx'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
@@ -17,7 +19,9 @@ const NO_FILTERS = { ...NO_ORG_ASSISTANCE_FILTERS, search: '' }
 // individual=auto); changing the search or a filter goes back to the list. Individual Farmers / Individual Fisherfolk report the assistance
 // given directly to people, not through an organization; there the search is the person's name and no row opens an organization.
 export default function OrganizationAssistanceReportTab() {
-  const [kind, setKind] = useState(ORG_KINDS[0].id)
+  const { user } = useAuth()
+  const kinds = allowedOf(ORG_KINDS, user?.sector_limit, (k) => (k.id.includes('fisherfolk') ? 'FISHERFOLK' : 'FARMERS'))
+  const [kind, setKind] = useState(kinds[0].id)
   const [filters, setFilters] = useState(NO_FILTERS)
   const [picked, setPicked] = useState(null)
   const [agencies, setAgencies] = useState([])
@@ -52,7 +56,7 @@ export default function OrganizationAssistanceReportTab() {
           <div className="max-w-sm">
             <label htmlFor="assistance-kind" className={labelCls}>Report on</label>
             <select id="assistance-kind" className={baseInputClasses} value={kind} onChange={e => chooseKind(e.target.value)}>
-              {ORG_KINDS.map(k => <option key={k.id} value={k.id}>{k.label}</option>)}
+              {kinds.map(k => <option key={k.id} value={k.id}>{k.label}</option>)}
             </select>
           </div>
 

@@ -17,6 +17,7 @@ import { formatDate } from "../../utils/dateFormat.js"
 import EmailInput from "../../components/UI/EmailInput.jsx"
 import api from "../../api/axiosInstance.js"
 import { useAuth } from "../../context/AuthContext.jsx"
+import { SECTOR_LABEL } from "../../utils/sectorAccess.js"
 import { useToast } from "../../context/ToastContext.jsx"
 
 // The staff's own profile: the avatar, name and role with a plain pencil button (no fill, no circle), then one plain table of the account's details (staffProfile.js
@@ -259,6 +260,11 @@ function ProfilePage() {
                   <FormCell label="Role"><FormValue>{roleLabel}</FormValue></FormCell>
                 </FormRow>
                 {/* Only shown: a Focal Person who could change these would be choosing what they may see. */}
+                {profile?.role === "EVALUATOR" && (
+                  <FormRow>
+                    <FormCell label="Monitoring" wide><FormValue>{SECTOR_LABEL[profile.monitoring_sector] || "Not set yet"}</FormValue></FormCell>
+                  </FormRow>
+                )}
                 {profile?.role === "EVALUATOR" && (
                   <FormRow>
                     <FormCell label="Assigned Barangays" wide

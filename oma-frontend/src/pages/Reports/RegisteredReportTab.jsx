@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { useAuth } from '../../context/AuthContext.jsx'
+import { allowedOf } from '../../utils/sectorAccess.js'
 import BarangaySelect from '../../components/UI/BarangaySelect.jsx'
 import FilterPanel from '../../components/UI/FilterPanel.jsx'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
@@ -21,7 +23,9 @@ const NO_FILTERS = { barangay: '', registered_from: '', registered_to: '', searc
 // individual report comes from clicking its row in the preview, or from a search that leaves exactly one record (the backend decides that:
 // individual=auto); changing the search or a filter goes back to the list.
 export default function RegisteredReportTab() {
-  const [kind, setKind] = useState('farmers')
+  const { user } = useAuth()
+  const kinds = allowedOf(KINDS, user?.sector_limit, (k) => (k.id.startsWith('farmers') ? 'FARMERS' : 'FISHERFOLK'))
+  const [kind, setKind] = useState(kinds[0].id)
   const [filters, setFilters] = useState(NO_FILTERS)
   const [picked, setPicked] = useState(null)
   const set = (k, v) => { setFilters(f => ({ ...f, [k]: v })); setPicked(null) }
@@ -44,7 +48,7 @@ export default function RegisteredReportTab() {
           <div className="max-w-sm">
             <label htmlFor="registered-kind" className={labelCls}>Report on</label>
             <select id="registered-kind" className={baseInputClasses} value={kind} onChange={e => chooseKind(e.target.value)}>
-              {KINDS.map(k => <option key={k.id} value={k.id}>{k.label}</option>)}
+              {kinds.map(k => <option key={k.id} value={k.id}>{k.label}</option>)}
             </select>
           </div>
 

@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
+import { sectorAllows } from '../utils/sectorAccess.js'
 
 // allowFisherfolk: also let a fisherfolk CITIZEN account in (the Admin Fisheries pages they reuse). The
 // real boundary is the backend, which only ever returns that fisherfolk's own records.
@@ -54,6 +55,11 @@ function ProtectedRoute({ allowedRoles, allowFisherfolk = false, allowFarmer = f
         </div>
       </div>
     )
+  }
+
+  // A Focal Person of one sector: the other sector's pages (a saved link, a typed address) go to the Dashboard.
+  if (user.sector_limit && !sectorAllows(user.sector_limit, location.pathname + location.search)) {
+    return <Navigate to="/dashboard" replace />
   }
 
   return children

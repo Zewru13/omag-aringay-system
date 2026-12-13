@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ChevronRight, CircleHelp, ClipboardList, Ellipsis, HandHeart, History, House, LogOut, TrendingUp, User } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext.jsx'
+import { menuFor } from '../../utils/sectorAccess.js'
 import omagLogo from '../../assets/LOGO OMAg-small.png'
 import { accountTypeLabel } from './headerAccount.js'
 import ConfirmDialog from '../UI/ConfirmDialog.jsx'
@@ -174,7 +175,8 @@ export default function StaffPhoneShell({ title, action, children }) {
   const [confirmLogout, setConfirmLogout] = useState(false)
 
   const tabs = buildPhoneTabs({
-    dashboard: DASHBOARD_ITEM, groups: GROUPS, disaster: DISASTER_GROUP, reports: REPORTS_GROUP, admin: ADMIN_GROUP,
+    dashboard: DASHBOARD_ITEM, groups: menuFor(GROUPS, user?.sector_limit), disaster: menuFor([DISASTER_GROUP], user?.sector_limit)[0],
+    reports: REPORTS_GROUP, admin: ADMIN_GROUP,
     isAdmin: user?.role === 'ADMIN',
   })
   const openTab = tabs.find((t) => t.key === sheetKey)

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { menuFor } from '../../utils/sectorAccess.js'
 import { Activity, AlertTriangle, BarChart2, Building2, ChevronDown, ClipboardList, FileBarChart, Fish, HandHeart, LayoutDashboard, Leaf, LineChart, Menu, Settings2, HeartHandshake, ListChecks, Scale, ShieldCheck, Sprout, TrendingUp, UserCheck, UserCog, Users, Waves, Wheat, X, HardDriveDownload, PenLine } from "lucide-react";
 import { useLocation, NavLink } from "react-router-dom";
 import { useAccountAuth } from "../../context/AuthContext.jsx";
@@ -417,11 +418,11 @@ function Sidebar({ isOpen, onClose, isCollapsed }) {
 
               {isCollapsed && <div className="mx-auto w-8 border-t border-nav-rail my-2" />}
 
-              {GROUPS.map((group) => (
+              {menuFor(GROUPS, user?.sector_limit).map((group) => (
                 <NavGroup key={group.key} group={group} isCollapsed={isCollapsed} />
               ))}
 
-              <NavGroup group={DISASTER_GROUP} isCollapsed={isCollapsed} />
+              <NavGroup group={menuFor([DISASTER_GROUP], user?.sector_limit)[0]} isCollapsed={isCollapsed} />
 
               <GroupLink {...REPORTS_ITEM} isCollapsed={isCollapsed} />
 

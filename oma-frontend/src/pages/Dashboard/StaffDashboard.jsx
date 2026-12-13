@@ -94,7 +94,13 @@ export default function StaffDashboard({ user }) {
   const navigate = useNavigate()
   const [board, setBoard] = useState(null)
   const [isLoading, setIsLoading] = useState(true)
-  const [tableDomain, setTableDomain] = useState('crop')
+  // A Focal Person of one sector sees only that sector's cards.
+  const limit = user?.sector_limit || null
+  const showsCrop = limit !== 'FISHERFOLK'
+  const showsFisheries = limit !== 'FARMERS'
+  const one = !(showsCrop && showsFisheries)
+  const only = one ? (showsCrop ? 'crop' : 'fisheries') : null
+  const [tableDomain, setTableDomain] = useState(showsCrop ? 'crop' : 'fisheries')
   useEffect(() => {
     let cancelled = false
     api.get('/production/dashboard/activity-status/')
@@ -116,53 +122,54 @@ export default function StaffDashboard({ user }) {
       <WelcomeBand title="What needs attention today" subtitle={`${today} · ${roleLabel} · Aringay, La Union`} theme="staff" />
 
       {/* ── Sector cards ────────────────────────────────────────────────── */}
-      <div className={`grid grid-cols-2 gap-3 lg:gap-5 ${PHONE_ORDER.sectors} ${LG_FLOW}`}>
-        <SectorCard
+      <div className={`grid ${one ? 'grid-cols-1' : 'grid-cols-2'} gap-3 lg:gap-5 ${PHONE_ORDER.sectors} ${LG_FLOW}`}>
+        {showsCrop && <SectorCard
           tone="crop" icon={Sprout} title="Crop Sector" isLoading={isLoading}
           primaryLabel="Registered Farmers" primaryValue={board?.sectors?.crop?.registered}
           primaryNote={board ? `+${num(board.sectors.crop.new_this_month)} this month` : ''}
           secondaryLabel="Farmers Cooperatives" secondaryValue={board?.sectors?.crop?.organizations}
           secondaryNote="active & registered"
-        />
-        <SectorCard
+        />}
+        {showsFisheries && <SectorCard
           tone="fisheries" icon={Fish} title="Fisheries Sector" isLoading={isLoading}
           primaryLabel="Registered Fisherfolk" primaryValue={board?.sectors?.fisheries?.registered}
           primaryNote={board ? `+${num(board.sectors.fisheries.new_this_month)} this month` : ''}
           secondaryLabel="Fisherfolk Cooperatives" secondaryValue={board?.sectors?.fisheries?.organizations}
           secondaryNote="active & registered"
-        />
+        />}
       </div>
 
       {/* ── Disaster reports over time + season snapshot ───────────────── */}
       <div className={`${ROW} ${PHONE_ORDER.charts} ${LG_FLOW}`}>
-        <DisasterTrendsCard />
-        <YieldVarianceCard crop={variance} fisheries={fisheriesVariance} isLoading={isLoading} />
+        <DisasterTrendsCard only={only} />
+        <YieldVarianceCard only={only} crop={variance} fisheries={fisheriesVariance} isLoading={isLoading} />
       </div>
 
       {/* ── Harvest compared with the estimate ─────────────────────────── */}
-      <div className={`${ROW} ${PHONE_ORDER.pies} ${LG_FLOW}`}>
-        <HarvestComparisonCard
+      <div className={`${one ? 'grid grid-cols-1' : ROW} ${PHONE_ORDER.pies} ${LG_FLOW}`}>
+        {showsCrop && <HarvestComparisonCard
           url="/farmers/harvest-comparison/" title="Farmers — Harvest vs Estimate"
           noun="farmers" nounOne="farmer" icon={Wheat} tone="crop"
-        />
-        <HarvestComparisonCard
+        />}
+        {showsFisheries && <HarvestComparisonCard
           url="/fisheries/fisherfolk/harvest-comparison/" title="Fisherfolk — Harvest vs Estimate"
           noun="fisherfolk" nounOne="fisherfolk" icon={Fish} tone="fisheries"
-        />
+        />}
       </div>
 
       {/* ── Needs attention ─────── */}
       <div className={`grid grid-cols-1 gap-4 ${PHONE_ORDER.attention} ${LG_FLOW}`}>
-        <DashPanel title="Needs Attention — Activity Overdue" icon={AlertTriangle} tone="warn" subtitle="Crop and fisheries monitoring">
-          <div className="grid flex-1 grid-cols-1 divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0">
-            <MonitoringBlock
+        <DashPanel title="Needs Attention — Activity Overdue" icon={AlertTriangle} tone="warn"
+          subtitle={one ? (showsCrop ? 'Crop monitoring' : 'Fisheries monitoring') : 'Crop and fisheries monitoring'}>
+          <div className={`grid flex-1 grid-cols-1 divide-y divide-border ${one ? '' : 'md:grid-cols-2 md:divide-x md:divide-y-0'}`}>
+            {showsCrop && <MonitoringBlock
               tone="crop" icon={Sprout} title="Crop Monitoring" data={board?.crop} isLoading={isLoading}
               linkLabel="View crop activities" onLink={() => navigate('/crop-monitoring')}
-            />
-            <MonitoringBlock
+            />}
+            {showsFisheries && <MonitoringBlock
               tone="fisheries" icon={Fish} title="Fisheries Monitoring" data={board?.fisheries} isLoading={isLoading}
               linkLabel="View fisheries activities" onLink={() => navigate('/fisheries-monitoring')}
-            />
+            />}
           </div>
         </DashPanel>
 
@@ -178,7 +185,7 @@ export default function StaffDashboard({ user }) {
               {[
                 { key: 'crop', label: 'Crop', Icon: Sprout },
                 { key: 'fisheries', label: 'Fisheries', Icon: Fish },
-              ].map(({ key, label, Icon }) => (
+              ].filter((choice) => !one || choice.key === only).map(({ key, label, Icon }) => (
                 <button
                   key={key} type="button" onClick={() => setTableDomain(key)}
                   className={`flex min-h-[36px] cursor-pointer items-center gap-1.5 px-4 transition-colors ${
