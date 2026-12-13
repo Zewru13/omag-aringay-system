@@ -5,6 +5,7 @@ stay as they are. A name already in a list (ignoring capitals, spaces and punctu
 from django.db import IntegrityError, transaction
 from rest_framework.exceptions import ValidationError
 
+from core.remembered_choices import remember_agencies
 from core.uniqueness import clashing_name, tidy_name
 
 from .models import AssistanceCustomType, AssistanceOption, AssistancePlace
@@ -18,6 +19,7 @@ def remember_new_choices(domain, user, data):
     """Add the new names of one saved distribution (`data`: the request or its validated data) to the lists of `domain`."""
     if getattr(user, 'role', None) not in STAFF_ROLES:
         return
+    remember_agencies(data.get('source_agencies'), user)
     place = tidy_name(data.get('distribution_place'))   # a place typed under Other (the dropdown only offers the listed ones)
     if place and len(place) <= 200:
         _add(AssistancePlace, AssistancePlace.objects.all(), place)

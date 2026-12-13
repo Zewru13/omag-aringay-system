@@ -2,17 +2,20 @@ import json
 
 from django.contrib.auth import get_user_model
 from django.core.paginator import Paginator
-from rest_framework import status
+from django.http import Http404
+from rest_framework import generics, status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from accounts.permissions import IsAdmin
+
 from .harvest_reminders import run_daily_once
 from .locking import acquire_lock
-from .models import Notification, ProfileChangeRequest, RecordLock
+from .models import Notification, ProfileChangeRequest, RecordLock, RememberedChoice
 from .notification_scope import theirs_only
 from .notifications import CHANGE_REQUEST_WAITING_VERBS
-from .serializers import NotificationSerializer
+from .serializers import NotificationSerializer, RememberedChoiceSerializer
 
 User = get_user_model()
 
@@ -345,3 +348,21 @@ class NotificationMarkAllReadView(APIView):
     def post(self, request):
         count = Notification.objects.filter(recipient=request.user, is_read=False).update(is_read=True)
         return Response({'detail': 'All notifications marked as read.', 'updated': count})
+
+
+class RememberedChoiceListView(APIView):
+    """GET /api/remembered-choices/<kind>/: the names added under Other to one dropdown, for anyone signed in."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, kind):
+        if kind not in dict(RememberedChoice.KINDS):
+            raise Http404('No such list.')
+        return Response(list(RememberedChoice.objects.filter(kind=kind).values('id', 'name')))
+
+
+class RememberedChoiceDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """PATCH (rename) or DELETE one added name, Admin only. Records keep the name they were saved with."""
+    permission_classes = [IsAuthenticated, IsAdmin]
+    serializer_class = RememberedChoiceSerializer
+    queryset = RememberedChoice.objects.all()
+    http_method_names = ['patch', 'delete', 'options']

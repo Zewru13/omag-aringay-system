@@ -6,6 +6,7 @@ import SpeciesCategoryPage from './SpeciesCategoryPage.jsx'
 import FeedTypePage from './FeedTypePage.jsx'
 import DiseaseSettingsPage from './DiseaseSettingsPage.jsx'
 import FingerlingSourcePage from './FingerlingSourcePage.jsx'
+import AddedNamesCard from '../../components/AddedNamesCard.jsx'
 import AssistanceOptionsTab from '../AssistanceManagement/AssistanceOptionsTab.jsx'
 
 const TABS = [
@@ -16,6 +17,7 @@ const TABS = [
   { value: 'fingerling-sources', label: 'Fingerling Sources' },
   { value: 'equipment-types', label: 'Equipment Types' },
   { value: 'fishing-gear', label: 'Fishing Gear' },
+  { value: 'added-names', label: 'Added Names' },
 ]
 
 function FisheriesSettingsHub() {
@@ -45,6 +47,7 @@ function FisheriesSettingsHub() {
       {activeTab === 'fingerling-sources' && <FingerlingSourcePage asTab />}
       {activeTab === 'equipment-types' && <AssistanceOptionsTab domain="fisheries" kind="equipment" title="Equipment Types" singular="Equipment Type" example="Aerator" />}
       {activeTab === 'fishing-gear' && <AssistanceOptionsTab domain="fisheries" kind="gear" title="Fishing Gear" singular="Fishing Gear" example="Gill Net" />}
+      {activeTab === 'added-names' && <AddedNamesCard kind="fisheries_disaster" title="Disaster Types" />}
     </PageLayout>
   )
 }

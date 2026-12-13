@@ -6,6 +6,7 @@ import CropCategoryPage from '../CropCategory/CropCategoryPage.jsx'
 import SeedSourcePage from '../SeedSource/SeedSourcePage.jsx'
 import CropVarietyPage from '../CropVariety/CropVarietyPage.jsx'
 import CropInputTypePage from './CropInputTypePage.jsx'
+import AddedNamesCard from '../../components/AddedNamesCard.jsx'
 import AssistanceOptionsTab from '../AssistanceManagement/AssistanceOptionsTab.jsx'
 
 const TABS = [
@@ -15,6 +16,7 @@ const TABS = [
   { value: 'varieties',   label: 'Varieties' },
   { value: 'input-types', label: 'Input Types' },
   { value: 'equipment-types', label: 'Equipment Types' },
+  { value: 'added-names', label: 'Added Names' },
 ]
 
 function CropSettingsHub() {
@@ -43,6 +45,13 @@ function CropSettingsHub() {
       {activeTab === 'varieties'   && <CropVarietyPage    asTab />}
       {activeTab === 'input-types' && <CropInputTypePage  asTab />}
       {activeTab === 'equipment-types' && <AssistanceOptionsTab domain="crop" kind="equipment" title="Equipment Types" singular="Equipment Type" example="Hand Tractor" />}
+      {activeTab === 'added-names' && (
+        <div className="space-y-4">
+          <AddedNamesCard kind="farm_type" title="Farm Types" />
+          <AddedNamesCard kind="crop_disaster" title="Disaster Types" />
+          <AddedNamesCard kind="registration_agency" title="Registration Agencies" />
+        </div>
+      )}
     </PageLayout>
   )
 }

@@ -218,6 +218,7 @@ class SameAsTheMemberTests(Setup):
             'monitoring/aquaculture-cycles/feeding/<int:pk>': x['feeding'].id, 'monitoring/aquaculture-cycles/health/<int:pk>': x['health'].id,
             'monitoring/aquaculture-cycles/<int:': x['cycle'].id, 'monitoring/aquaculture-units/<int:pk>': x['unit'].id,
             'monitoring/fisherfolk-disasters/<int:pk>': x['general_disaster'].id,
+            'remembered-choices/<str:': 'crop_disaster',
         }
         if '<' not in route:
             return route, fish

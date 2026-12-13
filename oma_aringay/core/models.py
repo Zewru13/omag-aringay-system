@@ -310,3 +310,20 @@ class ImportBatchItem(models.Model):
     class Meta:
         indexes = [models.Index(fields=['batch', 'action'])]
         ordering = ['id']
+
+
+class RememberedChoice(models.Model):
+    """A name typed under "Other" by staff, offered from then on in that dropdown (core.remembered_choices). Records keep the name they
+    were saved with, so renaming or deleting one here never changes a saved record."""
+    KINDS = [('farm_type', 'Farm type'), ('registration_agency', 'Registration agency'),
+             ('crop_disaster', 'Crop disaster type'), ('fisheries_disaster', 'Fisheries disaster type')]
+
+    kind = models.CharField(max_length=20, choices=KINDS)
+    name = models.CharField(max_length=100)
+
+    class Meta:
+        ordering = ['name']
+        constraints = [models.UniqueConstraint(fields=['kind', 'name'], name='unique_remembered_choice')]
+
+    def __str__(self):
+        return f'{self.kind}: {self.name}'

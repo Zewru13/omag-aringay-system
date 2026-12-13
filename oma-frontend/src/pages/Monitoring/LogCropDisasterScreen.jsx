@@ -21,9 +21,11 @@ import {
   PAGE_SIZE, allCrops, barangayOptions, filterParcels, orderedRows, pageOf, parcelState, prepareParcels, selectedStats,
   selectedFarmers, sortParcels, summaryLine,
 } from './disasterTargets.js'
-import { MAX_CROPS, areaProblem, buildRequest, cropDisasterPayload, dateProblem, isWholeArea, withArea, withTotal } from './multiCropDisaster.js'
+import { MAX_CROPS, areaProblem, DISASTER_TYPES, buildRequest, cropDisasterPayload, dateProblem, isWholeArea, withArea, withTotal } from './multiCropDisaster.js'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
+import useRememberedChoices from '../../hooks/useRememberedChoices.js'
+import { withAdded } from '../../utils/rememberedChoices.js'
 
 // Log Disaster (Crop Disaster page, staff): a floating table-form window (like the Fisheries Log Disaster) for ONE disaster event over many
 // parcels; it opens over the disaster list. Fill the event once (type, date,
@@ -34,7 +36,6 @@ import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 // (every reported parcel and crop) with Download and Print. Each farmer who has a crop ticked gets a row in the
 // "Photo documentation per farmer" table with their own photos (UserPhotoRow), saved only on that farmer's crop reports.
 
-const DISASTER_TYPES = ['Drought', 'Flood', 'Typhoon', 'Strong Winds', 'Pest Outbreak']
 const CHECK = 'h-4 w-4 flex-none accent-[#1B4D2E]'
 const TOTAL_CHECK = 'h-4 w-4 flex-none rounded border-rose-300 text-rose-600 accent-rose-600 focus:ring-rose-500'
 const SELECT = 'h-[38px] rounded-lg border border-[#E2E8E2] bg-white px-3 text-[13px] text-[#4A5E4A] focus:border-[#1B4D2E] focus:outline-none'
@@ -132,6 +133,7 @@ export default function LogCropDisasterScreen({ onClose, onSuccess }) {
   const draft = useDraftForm('log-crop-disaster')
   const [disasterType, setDisasterType] = useDraftField(draft, 'disasterType', '')
   const [other, setOther] = useDraftField(draft, 'other', '')
+  const addedTypes = useRememberedChoices('crop_disaster')
   const [date, setDate] = useDraftField(draft, 'date', today)
   const [damage, setDamage] = useDraftField(draft, 'damage', '')
   const [loss, setLoss] = useDraftField(draft, 'loss', '')
@@ -237,7 +239,7 @@ export default function LogCropDisasterScreen({ onClose, onSuccess }) {
                 <FormRows label="Disaster details">
                   <FormRow>
                     <FormCell label="Type of Disaster" required error={showErrors ? typeError : ''}>
-                      <ComboboxWithOther options={DISASTER_TYPES} value={disasterType} otherValue={other}
+                      <ComboboxWithOther options={withAdded(DISASTER_TYPES, addedTypes)} value={disasterType} otherValue={other}
                         onChange={setDisasterType} onOtherChange={setOther} placeholder="Select type" />
                     </FormCell>
                     <FormCell label="Date of Occurrence" required error={showErrors ? dateError : ''}>

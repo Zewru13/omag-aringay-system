@@ -220,7 +220,7 @@ class ParcelImportTests(APITestCase):
             parcel_row(ownership='Tenant'),
             parcel_row(number=OTHER_NO, barangay='Atlantis'),
             parcel_row(number='01-33-02-007-001-01-001', area='abc'),
-            parcel_row(number='01-33-02-008-001-01-001', farm_type='Swamp'),
+            parcel_row(number='01-33-02-008-001-01-001', farm_type='x' * 101),
             parcel_row(number='not-a-number'),
             parcel_row(number='01-33-02-009-001-01-001', tax='01-002-00005-2023-0142', crop=['', '', '', '', '', '', '', '']),
             parcel_row(number='01-33-02-010-001-01-001', classifications='Made Up'),

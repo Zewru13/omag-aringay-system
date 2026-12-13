@@ -10,6 +10,8 @@ import ModalShell from '../../components/UI/ModalShell.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
+import useRememberedChoices from '../../hooks/useRememberedChoices.js'
+import { disasterFields, withAdded } from '../../utils/rememberedChoices.js'
 import { fmtLong } from '../FisheriesRecords/stockingHelpers.js'
 import {
   AQUACULTURE_EQUIPMENT_GROUPS, FISHERFOLK_DISASTER_TYPES, equipmentPayload, saveErrorMessage,
@@ -184,6 +186,7 @@ export default function FisherfolkStockDisasterModal({ stocks, fisherfolk = null
   const [losses, setLosses] = useDraftField(draft, 'losses', {})               // rowKey -> {lost, total}
   const [touched, setTouched] = useState(new Set())
   const [submitted, setSubmitted] = useState(false)
+  const addedTypes = useRememberedChoices('fisheries_disaster')
   const [form, setForm] = useDraftField(draft, 'form', {
     date_of_occurrence: todayLocal(),
     disaster_type: 'Typhoon',
@@ -282,8 +285,7 @@ export default function FisherfolkStockDisasterModal({ stocks, fisherfolk = null
     setIsSubmitting(true)
     try {
       const fields = {
-        disaster_type: form.disaster_type,
-        disaster_type_other_specify: form.disaster_type === 'Other' ? form.disaster_type_other_specify.trim() : '',
+        ...disasterFields(form.disaster_type, form.disaster_type_other_specify, FISHERFOLK_DISASTER_TYPES),
         date_of_occurrence: form.date_of_occurrence,
         volume_lost_kg: form.volume_lost_kg === '' ? null : parseFloat(form.volume_lost_kg),
         equipment_damaged: equipmentPayload(form.equipment_damaged, form.equipment_damaged_other),
@@ -346,7 +348,7 @@ export default function FisherfolkStockDisasterModal({ stocks, fisherfolk = null
               </FormCell>
               <FormCell label="Disaster Type" required>
                 <select className={baseInputClasses} value={form.disaster_type} onChange={e => set('disaster_type', e.target.value)}>
-                  {FISHERFOLK_DISASTER_TYPES.map(d => <option key={d}>{d}</option>)}
+                  {withAdded(FISHERFOLK_DISASTER_TYPES, addedTypes).map(d => <option key={d}>{d}</option>)}
                 </select>
               </FormCell>
             </FormRow>

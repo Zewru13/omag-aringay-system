@@ -7,6 +7,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 from accounts.login_email import validate_record_email
 from core.pcic import PcicPhotoListMixin, photo_list
+from core.remembered_choices import RemembersTypedNames
 
 from accounts.models import User
 from accounts.utils import citizen_account_info
@@ -647,7 +648,7 @@ class DisasterReportSubmissionFieldsMixin(serializers.Serializer):
         ]
 
 
-class FisheriesDisasterReportSerializer(DisasterReportSubmissionFieldsMixin, serializers.ModelSerializer):
+class FisheriesDisasterReportSerializer(RemembersTypedNames, DisasterReportSubmissionFieldsMixin, serializers.ModelSerializer):
     reported_by_name = serializers.SerializerMethodField()
     recovered_by_name = serializers.SerializerMethodField()
 
@@ -673,6 +674,9 @@ class FisheriesDisasterReportSerializer(DisasterReportSubmissionFieldsMixin, ser
         if value is not None and value < 0:
             raise serializers.ValidationError('Volume lost cannot be negative.')
         return value
+
+    def typed_names(self, record):
+        return {'fisheries_disaster': record.disaster_type_other_specify if record.disaster_type == 'Other' else ''}
 
     def validate_photo(self, value):
         validate_uploaded_image(value)
@@ -730,7 +734,7 @@ class FisheriesDisasterReportSerializer(DisasterReportSubmissionFieldsMixin, ser
         return data
 
 
-class GeneralDisasterReportSerializer(DisasterReportSubmissionFieldsMixin, serializers.ModelSerializer):
+class GeneralDisasterReportSerializer(RemembersTypedNames, DisasterReportSubmissionFieldsMixin, serializers.ModelSerializer):
     """
     Consolidated batch: for a disaster reported directly against a
     fisherfolk with no stocking cycle to attach to (Capture-type fisherfolk
@@ -768,6 +772,9 @@ class GeneralDisasterReportSerializer(DisasterReportSubmissionFieldsMixin, seria
             'recovered_by', 'recovered_by_name',
             'reported_by', 'reported_by_name', 'date_reported',
         ]
+
+    def typed_names(self, record):
+        return {'fisheries_disaster': record.disaster_type_other_specify if record.disaster_type == 'Other' else ''}
 
     def validate_photo(self, value):
         validate_uploaded_image(value)

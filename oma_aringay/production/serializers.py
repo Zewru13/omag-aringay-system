@@ -6,6 +6,7 @@ from core.pcic import PcicPhotoListMixin, photo_list
 import math
 from datetime import date, timedelta
 
+from core.remembered_choices import RemembersTypedNames
 from core.uniqueness import UniqueNameMixin
 from core.validators import EARLIEST_RECORD_DATE, validate_not_future_date, validate_not_too_old, validate_uploaded_image
 from farmers.models import FarmParcel
@@ -402,7 +403,7 @@ class CropActivityLogSerializer(serializers.ModelSerializer):
         return data
 
 
-class CropDisasterReportSerializer(serializers.ModelSerializer):
+class CropDisasterReportSerializer(RemembersTypedNames, serializers.ModelSerializer):
     reported_by_name = serializers.SerializerMethodField()
     recovered_by_name = serializers.SerializerMethodField()
     # The damage photos (CropDisasterReportPhoto rows, 0-10); they arrive as the multipart `photos` files of the
@@ -427,6 +428,9 @@ class CropDisasterReportSerializer(serializers.ModelSerializer):
             'recovered_by', 'recovered_by_name', 'recovery_note',
             'reported_by', 'reported_by_name', 'date_reported',
         ]
+
+    def typed_names(self, record):
+        return {'crop_disaster': record.disaster_type_other_specify if record.disaster_type == 'Other' else ''}
 
     def validate_photo(self, value):
         validate_uploaded_image(value)

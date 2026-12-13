@@ -5,6 +5,7 @@ from accounts.login_email import validate_record_email
 from accounts.models import User
 from accounts.utils import citizen_account_info
 from core.validators import validate_not_future_date, validate_contact_number
+from core.remembered_choices import RemembersTypedNames, listed_spelling, remember
 from farmers.models import Farmer
 from fisheries.models import Fisherfolk
 
@@ -200,7 +201,7 @@ class _EquipmentLineValidation:
         return attrs
 
 
-class FarmersOrganizationEquipmentSerializer(_EquipmentLineValidation, serializers.ModelSerializer):
+class FarmersOrganizationEquipmentSerializer(RemembersTypedNames, _EquipmentLineValidation, serializers.ModelSerializer):
     # Units out on loan, units that can be lent, and who has them (see associations.equipment_ops).
     on_loan = serializers.SerializerMethodField()
     available = serializers.SerializerMethodField()
@@ -224,6 +225,9 @@ class FarmersOrganizationEquipmentSerializer(_EquipmentLineValidation, serialize
 
     def get_holders(self, obj):
         return equipment_ops.holders(obj)
+
+    def typed_names(self, record):
+        return {'crop_equipment': record.equipment_name_other if record.equipment_name == 'Other' else ''}
 
     def validate_acquisition_date(self, value):
         validate_not_future_date(value, 'Acquisition date')
@@ -277,7 +281,7 @@ class FarmersOrganizationListSerializer(serializers.ModelSerializer):
         return sum(1 for line in obj.equipment.all() if line.quantity > 0)
 
 
-class FarmersOrganizationDetailSerializer(_RegistrationNumberLimit, serializers.ModelSerializer):
+class FarmersOrganizationDetailSerializer(RemembersTypedNames, _RegistrationNumberLimit, serializers.ModelSerializer):
     members   = FarmersOrganizationMemberSerializer(many=True, read_only=True)
     # Lines with no units left (all moved to other conditions) stay in the database for their history but are not listed.
     equipment = serializers.SerializerMethodField()
@@ -301,8 +305,11 @@ class FarmersOrganizationDetailSerializer(_RegistrationNumberLimit, serializers.
     def create(self, validated_data):
         lines = validated_data.pop('new_equipment', [])
         organization = super().create(validated_data)
+        user = getattr(self.context.get('request'), 'user', None)
         for line in lines:
             FarmersOrganizationEquipment.objects.create(organization=organization, **line)
+            if line.get('equipment_name') == 'Other':
+                remember('crop_equipment', line.get('equipment_name_other'), user)
         return organization
 
     def update(self, instance, validated_data):
@@ -330,6 +337,12 @@ class FarmersOrganizationDetailSerializer(_RegistrationNumberLimit, serializers.
         if request is not None and request.user.role not in ('ADMIN', 'EVALUATOR'):
             data.pop('citizen_account', None)   # the staff-facing Activate Account block, not for the organization
         return data
+
+    def validate_registration_agency(self, value):
+        return listed_spelling('registration_agency', value)
+
+    def typed_names(self, record):
+        return {'registration_agency': record.registration_agency}
 
     def validate_contact_number(self, value):
         return _validate_contact(value, self.instance)
@@ -378,7 +391,7 @@ class FisherfolkOrganizationMemberSerializer(serializers.ModelSerializer):
         return value
 
 
-class FisherfolkOrganizationEquipmentSerializer(_EquipmentLineValidation, serializers.ModelSerializer):
+class FisherfolkOrganizationEquipmentSerializer(RemembersTypedNames, _EquipmentLineValidation, serializers.ModelSerializer):
     # Units out on loan, units that can be lent, and who has them (see associations.equipment_ops).
     on_loan = serializers.SerializerMethodField()
     available = serializers.SerializerMethodField()
@@ -402,6 +415,9 @@ class FisherfolkOrganizationEquipmentSerializer(_EquipmentLineValidation, serial
 
     def get_holders(self, obj):
         return equipment_ops.holders(obj)
+
+    def typed_names(self, record):
+        return {'fisheries_equipment': record.equipment_name_other if record.equipment_name == 'Other' else ''}
 
     def validate_acquisition_date(self, value):
         validate_not_future_date(value, 'Acquisition date')
@@ -480,7 +496,7 @@ class FisherfolkOrganizationListSerializer(serializers.ModelSerializer):
         return sum(1 for line in obj.equipment.all() if line.quantity > 0)
 
 
-class FisherfolkOrganizationDetailSerializer(_RegistrationNumberLimit, serializers.ModelSerializer):
+class FisherfolkOrganizationDetailSerializer(RemembersTypedNames, _RegistrationNumberLimit, serializers.ModelSerializer):
     members   = FisherfolkOrganizationMemberSerializer(many=True, read_only=True)
     equipment = serializers.SerializerMethodField()
     # The equipment entered on the registration form (see the farmers' organization serializer).
@@ -498,8 +514,11 @@ class FisherfolkOrganizationDetailSerializer(_RegistrationNumberLimit, serialize
     def create(self, validated_data):
         lines = validated_data.pop('new_equipment', [])
         organization = super().create(validated_data)
+        user = getattr(self.context.get('request'), 'user', None)
         for line in lines:
             FisherfolkOrganizationEquipment.objects.create(organization=organization, **line)
+            if line.get('equipment_name') == 'Other':
+                remember('fisheries_equipment', line.get('equipment_name_other'), user)
         return organization
 
     def update(self, instance, validated_data):
@@ -527,6 +546,12 @@ class FisherfolkOrganizationDetailSerializer(_RegistrationNumberLimit, serialize
         if request is not None and request.user.role not in ('ADMIN', 'EVALUATOR'):
             data.pop('citizen_account', None)   # the staff-facing Activate Account block, not for the organization
         return data
+
+    def validate_registration_agency(self, value):
+        return listed_spelling('registration_agency', value)
+
+    def typed_names(self, record):
+        return {'registration_agency': record.registration_agency}
 
     def validate_contact_number(self, value):
         return _validate_contact(value, self.instance)

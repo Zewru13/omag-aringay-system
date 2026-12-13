@@ -9,6 +9,9 @@ import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { FormCell, FormRow, FormRows, FormSection, FormValue } from '../../components/UI/FormTable.jsx'
 import IdNumberInput from '../../components/UI/IdNumberInput.jsx'
 import ModalShell from '../../components/UI/ModalShell.jsx'
+import SelectWithOther from '../../components/UI/SelectWithOther.jsx'
+import useRememberedChoices from '../../hooks/useRememberedChoices.js'
+import { withAdded } from '../../utils/rememberedChoices.js'
 import { useToast } from '../../context/ToastContext.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 import { RSBSA_GROUPS } from '../../utils/idNumbers.js'
@@ -27,6 +30,7 @@ function EditParcelModal({ parcel, onClose, onSuccess }) {
   const draft = useDraftForm(`edit-parcel:${parcel.id}`)
   const [form, setForm] = useDraftField(draft, 'form', () => parcelToForm(parcel))
   const [errors, setErrors] = useState({})
+  const farmTypes = withAdded(FARM_TYPE_OPTIONS, useRememberedChoices('farm_type'))
   const [isSubmitting, setIsSubmitting] = useState(false)
   const classifications = useParcelClassifications()
   // The classifications set up in Classification Settings, plus any the parcel already carries (so editing never loses one).
@@ -105,10 +109,8 @@ function EditParcelModal({ parcel, onClose, onSuccess }) {
             </FormRow>
             <FormRow>
               <FormCell label="Farm Type" error={errors.farm_type}>
-                <select className={baseInputClasses} value={form.farm_type} aria-label="Farm Type" onChange={(e) => set('farm_type', e.target.value)}>
-                  <option value="">Select type…</option>
-                  {FARM_TYPE_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
-                </select>
+                <SelectWithOther value={form.farm_type} ariaLabel="Farm Type" placeholder="Select type…" options={farmTypes}
+                  onChange={(v) => set('farm_type', v)} />
               </FormCell>
               <FormCell label="Cropping Schedule" error={errors.cropping_schedule}>
                 <select className={`${baseInputClasses} disabled:bg-[#F5F7F5]`} value={skipSchedule ? '' : form.cropping_schedule} disabled={skipSchedule} aria-label="Cropping Schedule"
