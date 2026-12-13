@@ -29,12 +29,18 @@ def start_batch(import_type, user, label=''):
     return ImportBatch.objects.create(import_type=import_type, performed_by=user, label=label[:255])
 
 
+# Fields that say who added a record, added after imports already had fingerprints: counting them would make every earlier import of
+# these records look edited.
+NOT_FINGERPRINTED = {'farmers.farmparcel': {'created_by'}}
+
+
 def fingerprint(obj):
-    """A hash of every stored value of `obj` except its primary key and fields the database fills in by itself
-    (auto_now / auto_now_add). If any other field changes later, the fingerprint no longer matches."""
+    """A hash of every stored value of `obj` except its primary key, fields the database fills in by itself
+    (auto_now / auto_now_add) and NOT_FINGERPRINTED. If any other field changes later, the fingerprint no longer matches."""
     values = {}
+    skip = NOT_FINGERPRINTED.get(obj._meta.label_lower, ())
     for field in obj._meta.concrete_fields:
-        if field.primary_key or getattr(field, 'auto_now', False) or getattr(field, 'auto_now_add', False):
+        if field.primary_key or field.name in skip or getattr(field, 'auto_now', False) or getattr(field, 'auto_now_add', False):
             continue
         values[field.attname] = str(getattr(obj, field.attname))
     return hashlib.sha256(json.dumps(values, sort_keys=True).encode('utf-8')).hexdigest()

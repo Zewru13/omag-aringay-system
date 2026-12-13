@@ -123,7 +123,7 @@ class FarmParcelBulkCreateView(APIView):
         created, record_errors = [], []
         with transaction.atomic():
             for parcel_serializer, crop_serializers, machinery_serializers, records in checked:
-                parcel = parcel_serializer.save(farmer=farmer)
+                parcel = parcel_serializer.save(farmer=farmer, created_by=request.user)
                 crop_ids = []
                 for serializer in crop_serializers:
                     crop_ids.append(FarmCrop.objects.create(farm_parcel=parcel, **serializer.validated_data).id)

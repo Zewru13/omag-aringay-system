@@ -314,7 +314,7 @@ def _run_groups(entries, file, dry_run, user, show_farmer=False):
             parcel_data = items[0]['parcel']
             serializer = FarmParcelSerializer(data=parcel_data)
             serializer.is_valid(raise_exception=True)
-            parcel = serializer.save(farmer=farmer)
+            parcel = serializer.save(farmer=farmer, created_by=user)
             crops = []
             for item in items:
                 if item['crop']:

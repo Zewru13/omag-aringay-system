@@ -219,7 +219,7 @@ class FarmParcelListView(generics.ListCreateAPIView):
         ).order_by('id')
 
     def perform_create(self, serializer):
-        serializer.save(farmer_id=self.kwargs['farmer_id'])
+        serializer.save(farmer_id=self.kwargs['farmer_id'], created_by=self.request.user)
 
 
 class FarmParcelDirectoryView(generics.ListAPIView):
@@ -282,7 +282,7 @@ class FarmParcelCreateView(generics.CreateAPIView):
     permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def perform_create(self, serializer):
-        serializer.save(farmer_id=self.kwargs['farmer_id'])
+        serializer.save(farmer_id=self.kwargs['farmer_id'], created_by=self.request.user)
 
 
 class FarmCropListCreateView(generics.ListCreateAPIView):

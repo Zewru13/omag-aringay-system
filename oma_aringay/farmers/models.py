@@ -252,6 +252,12 @@ class FarmParcel(models.Model):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='+',
     )
 
+    # When the parcel was added and by whom. Empty for parcels added before these were kept.
+    created_at = models.DateTimeField(auto_now_add=True, null=True)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name='+',
+    )
+
     objects = FarmParcelManager()
     all_objects = models.Manager()
 
