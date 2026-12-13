@@ -168,7 +168,7 @@ def build_pdf(doc, request, filename_stem):
     story.append(build_signature_block(
         left_label='Prepared by',
         left_name=sig.get('prepared_by') or None,
-        left_role=sig.get('position') or RECORDS_OFFICER_ROLE,
+        left_role=sig.get('position') or doc.get('prepared_role') or RECORDS_OFFICER_ROLE,
         reviewed_by=sig.get('reviewed_by'),
         reviewed_role=sig.get('reviewed_role'),
         noted_by=sig.get('noted_by'),

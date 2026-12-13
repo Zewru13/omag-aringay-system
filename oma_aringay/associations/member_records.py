@@ -34,6 +34,18 @@ def _text(value):
     return None if value is None else str(value)
 
 
+def harvest_day(harvest):
+    """The day of a crop harvest, as the farmer's own Forecast page reads it (production.serializers)."""
+    return harvest.harvest_start_date or (harvest.date_recorded.date() if harvest.date_recorded else None)
+
+
+def stock_name(stock):
+    """A stock as the cooperative's lists name it: its species and cycle."""
+    species = stock.species.species_name if stock.species_id else 'Stock'
+    cycle = stock.production_cycle
+    return ', '.join(part for part in (species, cycle.cycle_name if cycle else '') if part)
+
+
 def _kind_and_members(user):
     kind = 'FARMER' if is_cooperative_for(user, 'FARMER') else 'FISHERFOLK'
     return kind, loggable_member_ids(user, kind)
@@ -45,8 +57,7 @@ def _crop_rows(member_ids):
             'harvest_records').order_by('-date_planted', '-id')
     for crop in crops:
         kind = crop.crop_type.name if crop.crop_type else 'Crop'
-        # The day of the latest harvest, as the farmer's own Forecast page reads it (production.serializers).
-        days = [h.harvest_start_date or (h.date_recorded.date() if h.date_recorded else None) for h in crop.harvest_records.all()]
+        days = [harvest_day(h) for h in crop.harvest_records.all()]     # the day of the latest harvest is shown
         yield {
             'id': crop.id, 'member_id': crop.farmer_id, 'member_name': crop.farmer.full_name,
             'name': f'{kind} ({crop.variety_used})' if crop.variety_used else kind,
@@ -66,7 +77,7 @@ def _stock_rows(member_ids):
         harvests = stock.harvests.all()
         yield {
             'id': stock.id, 'member_id': stock.fisherfolk_id, 'member_name': stock.fisherfolk.full_name,
-            'name': ', '.join(part for part in (species, cycle.cycle_name if cycle else '') if part),
+            'name': stock_name(stock),
             'place': stock.pond_location_barangay or '', 'size': len(cycle.units.all()) if cycle else stock.number_of_units,
             'started': _day(stock.date_stocked), 'expected': _day(stock.expected_harvest_date), 'status': stocking_display_status(stock),
             'cycle': stock.production_cycle_id,
