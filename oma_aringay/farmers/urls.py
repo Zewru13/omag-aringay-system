@@ -6,6 +6,7 @@ from .parcel_crop_records_import import ParcelCropRecordsParseView, ParcelCropRe
 from .parcel_machinery_import import ParcelMachineryParseView, ParcelMachineryTemplateView
 from .parcel_import import FarmParcelAllFarmersImportView, ParcelAllFarmersTemplateView, FarmParcelImportView, ParcelCropsParseView, ParcelCropsTemplateView, ParcelImportTemplateView
 from .rsbsa_template import RsbsaImportTemplateView
+from .parcel_overview import ParcelOverviewReportView, ParcelOverviewView
 from .rsbsa_import_undo import RsbsaImportBatchListView, RsbsaImportUndoView
 from .rsbsa_import_views import RsbsaUpdateImportCommitView, RsbsaUpdateImportPreviewView
 from .views import (
@@ -59,6 +60,8 @@ urlpatterns = [
     path('<int:id>/', FarmerDetailView.as_view(), name='farmers-detail'),
     path('<int:id>/delete/', FarmerDeleteView.as_view(), name='farmers-delete'),
     path('<int:farmer_id>/parcels/', FarmParcelListView.as_view(), name='farm-parcels-list'),
+    path('<int:farmer_id>/parcels/overview/', ParcelOverviewView.as_view(), name='farm-parcels-overview'),
+    path('<int:farmer_id>/parcels/overview/report/', ParcelOverviewReportView.as_view(), name='farm-parcels-overview-report'),
     path('<int:farmer_id>/parcels/bulk/', FarmParcelBulkCreateView.as_view(), name='farm-parcels-bulk'),
     path('<int:farmer_id>/parcels/import/', FarmParcelImportView.as_view(), name='farm-parcels-import'),
     path(

@@ -11,6 +11,7 @@ import {
   CROPPING_SCHEDULE_OPTIONS, FARM_TYPE_OPTIONS, LAND_OWNERSHIP_OPTIONS, PARCEL_NUMBER_DIGITS, PARCEL_NUMBER_GROUPS, PARCEL_NUMBER_PLACEHOLDER,
   TAX_DECLARATION_DIGITS, TAX_DECLARATION_GROUPS, isTenure, toggleClassification,
 } from '../Farmers/parcelRows.js'
+import { onFileText } from './parcelsOnFile.js'
 import { parcelHeading } from './parcelWizard.js'
 
 // Step 1 of Add Farm Parcels: the farmer, then one table form per parcel (the same layout as the Edit Farm Parcel window).
@@ -118,7 +119,7 @@ function ParcelForm({ row, index, total, offered, error, onUpdate, onRemove }) {
 }
 
 export default function ParcelDetailsStep({
-  farmerInfo, farmerLocked, onSelectFarmer, existingList, onImportParcels, rows, offered, rowErrors, onUpdate, onRemove, onAdd,
+  farmerInfo, farmerLocked, onSelectFarmer, existingList, onOpenParcels, onImportParcels, rows, offered, rowErrors, onUpdate, onRemove, onAdd,
 }) {
   return (
     <div className="space-y-3">
@@ -135,9 +136,13 @@ export default function ParcelDetailsStep({
             <p className="text-[12.5px] text-[#4A5E4A]">
               Home barangay: <span className="font-medium text-[#1A2B1A]">{farmerInfo.farmer_home_barangay || '—'}</span>
               <span className="mx-2 text-[#C8D5C8]" aria-hidden="true">|</span>
-              Parcels on file: <span className="font-medium text-[#1A2B1A]">
-                {existingList === null ? '…' : existingList.length === 0 ? 'None yet' : `${existingList.length} (${existingList.map((p) => p.parcel_number || 'no number').join(', ')})`}
-              </span>
+              Parcels on file:{' '}
+              {existingList?.length ? (
+                <button type="button" onClick={onOpenParcels} title="View the parcels on file" aria-label={`Parcels on file: ${existingList.length}. View them`}
+                  className="inline-flex min-h-[28px] min-w-[28px] items-center font-semibold text-[#1B4D2E] underline underline-offset-4 max-sm:min-h-[40px]">
+                  {onFileText(existingList)}
+                </button>
+              ) : <span className="font-medium text-[#1A2B1A]">{onFileText(existingList)}</span>}
             </p>
           )}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

@@ -23,6 +23,8 @@ ROUTES.update(dict.fromkeys((
     'farmers/<int:farmer_id>/parcels/bulk/',
     'farmers/<int:farmer_id>/parcels/create/',
     'farmers/<int:farmer_id>/parcels/import/',
+    'farmers/<int:farmer_id>/parcels/overview/',
+    'farmers/<int:farmer_id>/parcels/overview/report/',
     'farmers/<int:id>/',
     'farmers/check-duplicate/',
     'farmers/create/',

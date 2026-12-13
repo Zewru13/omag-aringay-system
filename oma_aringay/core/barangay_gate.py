@@ -47,6 +47,8 @@ GATES = {
     'farmers/<int:farmer_id>/parcels/bulk/': {'farmer_id': 'farmers.Farmer'},
     'farmers/<int:farmer_id>/parcels/create/': {'farmer_id': 'farmers.Farmer'},
     'farmers/<int:farmer_id>/parcels/import/': {'farmer_id': 'farmers.Farmer'},
+    'farmers/<int:farmer_id>/parcels/overview/': {'farmer_id': 'farmers.Farmer'},
+    'farmers/<int:farmer_id>/parcels/overview/report/': {'farmer_id': 'farmers.Farmer'},
     'farmers/parcels/<int:id>/': {'id': 'farmers.FarmParcel'},
     'farmers/parcels/<int:parcel_id>/crops/': {'parcel_id': 'farmers.FarmParcel'},
     'farmers/parcels/<int:parcel_id>/machinery/': {'parcel_id': 'farmers.FarmParcel'},

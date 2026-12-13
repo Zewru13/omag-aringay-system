@@ -17,6 +17,7 @@ import { makeCropRecord } from '../Monitoring/cropRecordForm.js'
 import { useCropFormLookups } from '../Monitoring/useCropFormLookups.js'
 import ParcelCropsStep from './ParcelCropsStep.jsx'
 import ParcelDetailsStep from './ParcelDetailsStep.jsx'
+import ParcelsOnFileWindow from './ParcelsOnFileWindow.jsx'
 import ParcelReviewStep from './ParcelReviewStep.jsx'
 import { ownerParcelFill } from './parcelRecords.js'
 import { WIZARD_STEPS, firstProblem, serverErrorStep } from './parcelWizard.js'
@@ -52,6 +53,7 @@ export default function AddFarmParcelsWindow({ startFarmerId = '', lockFarmer = 
   const [farmerTick, setFarmerTick] = useState(0)                     // bumped after a discard so the starting farmer is loaded again
   const [importingCropsFor, setImportingCropsFor] = useState(null)    // the id of the parcel whose crops file is being read
   const [isImportingParcels, setIsImportingParcels] = useState(false) // the Import Farm Parcels file dialog (parcels of the chosen farmer)
+  const [showOnFile, setShowOnFile] = useState(false)                  // the window with the farmer's parcels as they are on file
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [rowErrors, setRowErrors] = useState({})
@@ -233,6 +235,7 @@ export default function AddFarmParcelsWindow({ startFarmerId = '', lockFarmer = 
                 farmerLocked={lockFarmer && String(farmerInfo.farmer_id) === String(startFarmerId)}
                 onSelectFarmer={setFarmerInfo}
                 existingList={existingList}
+                onOpenParcels={() => setShowOnFile(true)}
                 onImportParcels={() => setIsImportingParcels(true)}
                 rows={rows}
                 offered={offered}
@@ -263,6 +266,9 @@ export default function AddFarmParcelsWindow({ startFarmerId = '', lockFarmer = 
           onClose={() => setIsImportingParcels(false)}
           onImported={() => { setParcelsTick((t) => t + 1); onSaved?.() }}
         />
+      )}
+      {showOnFile && farmerInfo.farmer_id && (
+        <ParcelsOnFileWindow farmerId={farmerInfo.farmer_id} farmerName={farmerInfo.farmer_full_name} onClose={() => setShowOnFile(false)} />
       )}
       {importingCropsFor !== null && <ParcelCropsImportModal kind="crops" onClose={() => setImportingCropsFor(null)} onRows={importCrops} />}
     </>
