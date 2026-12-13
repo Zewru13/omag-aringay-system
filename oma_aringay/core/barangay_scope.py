@@ -4,13 +4,17 @@ A Focal Person works only with what belongs to their assigned barangays (User.ba
 cooperative by the barangay it is registered in, and everything of theirs with them. The Admin is never limited, and neither are farmer,
 fisherfolk and cooperative accounts, which have their own rules. A Focal Person with no barangay assigned gets nothing, never everything.
 
-The limit applies only while settings.FOCAL_SCOPE_ENABLED is on (off until every address in core.scope_catalog marked SCOPED uses this module)."""
+A Focal Person who monitors only Farmers or only Fisherfolk (User.monitoring_sector) also gets nothing of the other sector: every kind of
+record belongs to one (SECTOR_OF). "Both", and a sector not chosen yet, are not limited by sector.
+
+The limits apply only while settings.FOCAL_SCOPE_ENABLED is on (off until every address in core.scope_catalog marked SCOPED uses this module)."""
 from django.conf import settings
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from rest_framework.exceptions import PermissionDenied
 
 OUTSIDE_MESSAGE = 'That is outside your assigned barangays.'
+SECTOR_MESSAGE = 'That is outside your assigned sector.'
 # A duplicate check looks at the whole municipality (nobody is registered twice) but says only this about a record elsewhere.
 ELSEWHERE = 'Already registered in another barangay'
 
@@ -73,6 +77,18 @@ PATHS = {
 }
 
 
+_FISHERFOLK_KINDS = {
+    'fisheries.Fisherfolk', 'associations.FisherfolkOrganization', 'fisheries.Pond', 'associations.FisherfolkOrganizationMember',
+    'associations.FisherfolkOrganizationOfficer', 'associations.FisherfolkOrganizationEquipment', 'associations.FisherfolkOrganizationEquipmentLoan',
+    'fisheries.StockingRecord', 'fisheries.FisheriesActivityLog', 'fisheries.FisheriesDisasterReport', 'fisheries.FisheriesHarvestRecord',
+    'fisheries.FishingTripLog', 'fisheries.TripSpeciesEntry', 'monitoring.AquacultureProductionCycle', 'monitoring.AquacultureProductionUnit',
+    'monitoring.AquacultureFeedingLog', 'monitoring.AquacultureHealthLog', 'monitoring.FisheryInputLog', 'interventions.FisherfolkBeneficiaryRecord',
+    'interventions.FisherfolkBeneficiaryConfirmationRequest',
+}
+# Every kind in PATHS is one sector's; a farm visit is a farmer's.
+SECTOR_OF = {label: 'FISHERFOLK' if label in _FISHERFOLK_KINDS else 'FARMERS' for label in PATHS}
+
+
 def limit_of(user):
     """None when this account is not limited; otherwise the barangays it is limited to (possibly none at all)."""
     if not getattr(settings, 'FOCAL_SCOPE_ENABLED', False):
@@ -82,13 +98,27 @@ def limit_of(user):
     return list(user.barangays or [])
 
 
+def sector_of(user):
+    """'FARMERS' or 'FISHERFOLK' when this account is limited to that one sector, otherwise None."""
+    if limit_of(user) is None:
+        return None
+    return user.monitoring_sector if user.monitoring_sector in ('FARMERS', 'FISHERFOLK') else None
+
+
+def excludes_sector(user, sector):
+    """True when this account may not work with records of `sector` ('FARMERS' or 'FISHERFOLK')."""
+    mine = sector_of(user)
+    return mine is not None and mine != sector
+
+
 def scoped(queryset, user):
     """`queryset` narrowed to what this account may see."""
     limit = limit_of(user)
     if limit is None:
         return queryset
-    paths = PATHS[queryset.model._meta.label]
-    if not limit:
+    label = queryset.model._meta.label
+    paths = PATHS[label]
+    if not limit or excludes_sector(user, SECTOR_OF[label]):
         return queryset.none()
     match = Q(pk__in=[])
     for path in paths:

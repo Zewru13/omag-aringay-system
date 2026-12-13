@@ -399,3 +399,24 @@ ROUTES.update(dict.fromkeys((
     'locks/release-beacon/',
     'token/refresh/',
 ), 'PUBLIC'))
+
+
+# Which sector each SCOPED address is for, as the sector limit (core.barangay_scope.sector_of) reads it. A Focal Person of one sector is
+# refused the other sector's addresses. ANY: the address serves both (accounts, shared reports, the Dashboard, imports of both kinds, change
+# requests): its records are narrowed by sector where they are read.
+_ANY_SECTOR = ('accounts/', 'imports/', 'staff/', 'interventions/assistance-removals/', 'interventions/confirmed-for-members/',
+               'production/dashboard/', 'farmers/rsbsa-import/', 'reports/registered/', 'reports/organization-assistance/')
+_FISHERFOLK = ('fisheries/', 'monitoring/aquaculture-', 'monitoring/fisherfolk-disasters/', 'organizations/fisherfolk/',
+               'interventions/fisherfolk-beneficiaries/', 'reports/aquaculture-records/', 'reports/disasters/fisheries/',
+               'reports/fisheries-yield-analysis/', 'reports/fisheries/', 'reports/monitoring/catch-summary/', 'reports/monitoring/seasonal-catch/')
+_FARMERS = ('farmers/', 'production/', 'organizations/farmers/', 'interventions/beneficiaries/', 'monitoring/farm-visits/',
+            'reports/disasters/crops/', 'reports/farmer-crop-history/', 'reports/farmers/', 'reports/production/',
+            'reports/monitoring/farm-visits/', 'reports/monitoring/seasonal-variance/', 'reports/yield-analysis/')
+
+
+def route_sector(route):
+    """'FARMERS', 'FISHERFOLK' or 'ANY'; None for an address nobody has classified (a test fails on a SCOPED one)."""
+    for sector, prefixes in (('ANY', _ANY_SECTOR), ('FISHERFOLK', _FISHERFOLK), ('FARMERS', _FARMERS)):
+        if route.startswith(prefixes):
+            return sector
+    return None
