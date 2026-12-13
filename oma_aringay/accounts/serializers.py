@@ -3,7 +3,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from rest_framework import serializers
-from core.barangay_scope import limit_of
+from core.barangay_scope import limit_of, sector_of
 from core.constants import BARANGAY_CHOICES
 from core.validators import validate_contact_number
 
@@ -89,17 +89,22 @@ class UserSerializer(serializers.ModelSerializer):
     other_linked_records = serializers.SerializerMethodField()
     # null: this account is not limited; a list: the only barangays it works with (the screens offer just these).
     barangay_limit = serializers.SerializerMethodField()
+    # null: not limited by sector; 'FARMERS' or 'FISHERFOLK': the only sector it works with (the screens show just that).
+    sector_limit = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = [
             'id', 'email', 'username', 'full_name', 'suffix', 'contact_number', 'role',
             'is_active', 'must_change_password', 'is_email_verified', 'date_joined',
-            'linked_record_type', 'linked_record', 'other_linked_records', 'barangays', 'monitoring_sector', 'barangay_limit',
+            'linked_record_type', 'linked_record', 'other_linked_records', 'barangays', 'monitoring_sector', 'barangay_limit', 'sector_limit',
         ]
 
     def get_barangay_limit(self, obj):
         return limit_of(obj)
+
+    def get_sector_limit(self, obj):
+        return sector_of(obj)
 
     def get_other_linked_records(self, obj):
         return [

@@ -10,7 +10,8 @@ import json
 from django.apps import apps
 from rest_framework.exceptions import NotFound, PermissionDenied
 
-from .barangay_scope import OUTSIDE_MESSAGE, limit_of, scoped
+from .barangay_scope import OUTSIDE_MESSAGE, SECTOR_MESSAGE, limit_of, scoped, sector_of
+from .scope_catalog import ROUTES, route_sector
 
 CITIZEN_ACCOUNT = 'citizen-account'   # a farmer / fisherfolk / cooperative sign-in account, by the barangay of the record it is for
 
@@ -255,6 +256,9 @@ def check(request, kwargs):
     if match is None:
         return
     route = match.route[4:] if match.route.startswith('api/') else match.route
+    sector = sector_of(user)
+    if sector and ROUTES.get(route) == 'SCOPED' and route_sector(route) not in (sector, 'ANY'):
+        raise PermissionDenied(SECTOR_MESSAGE)
     for argument, kind in GATES.get(route, {}).items():
         if argument not in kwargs:
             continue
