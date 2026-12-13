@@ -96,7 +96,7 @@ class AssignmentTests(APITestCase):
         return self.client.patch(f'/api/accounts/users/{user.id}/', data, format='json')
 
     def test_the_admin_assigns_barangays_and_they_come_back_everywhere(self):
-        r = self.patch(self.focal, barangays=['Dulao', 'Alaska', 'Dulao'])
+        r = self.patch(self.focal, barangays=['Dulao', 'Alaska', 'Dulao'], monitoring_sector='BOTH')
         self.assertEqual(r.status_code, 200, r.content)
         self.focal.refresh_from_db()
         self.assertEqual(self.focal.barangays, ['Alaska', 'Dulao'])   # once each, in the list's order
@@ -108,7 +108,7 @@ class AssignmentTests(APITestCase):
 
     def test_a_new_focal_person_can_be_added_with_barangays(self):
         r = self.client.post('/api/accounts/users/create/', {'email': 'new-f@x.test', 'full_name': 'New Focal', 'role': 'EVALUATOR',
-                                                             'barangays': ['Samara']}, format='json')
+                                                             'barangays': ['Samara'], 'monitoring_sector': 'FARMERS'}, format='json')
         self.assertEqual(r.status_code, 201, r.content)
         self.assertEqual(User.objects.get(email='new-f@x.test').barangays, ['Samara'])
 
@@ -120,7 +120,7 @@ class AssignmentTests(APITestCase):
         self.assertEqual(self.focal.barangays, [])
 
     def test_only_a_focal_person_holds_barangays(self):
-        self.patch(self.focal, barangays=['Samara'])
+        self.assertEqual(self.patch(self.focal, barangays=['Samara'], monitoring_sector='FARMERS').status_code, 200)
         r = self.client.post('/api/accounts/users/create/', {'email': 'new-a@x.test', 'full_name': 'New Admin', 'role': 'ADMIN',
                                                              'barangays': ['Samara']}, format='json')
         self.assertEqual(r.status_code, 201, r.content)

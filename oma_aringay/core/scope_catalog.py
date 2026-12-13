@@ -333,6 +333,7 @@ ROUTES.update(dict.fromkeys((
     'accounts/users/<int:id>/reactivate/',
     'accounts/users/<int:id>/regenerate-password/',
     'accounts/users/create/',
+    'accounts/focal-assignments/',
     'auditlog/',
     'auditlog/history/<str:kind>/<int:pk>/',
     'backups/',

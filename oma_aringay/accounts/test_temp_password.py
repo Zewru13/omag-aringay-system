@@ -207,7 +207,8 @@ class IssueFlowTests(APITestCase):
     @override_settings(**MAIL)
     def test_staff_creation_still_emails_link_and_password(self):
         response = self.client.post('/api/accounts/users/create/', {
-            'email': 'new.focal@example.test', 'full_name': 'New Focal', 'role': 'EVALUATOR'})
+            'email': 'new.focal@example.test', 'full_name': 'New Focal', 'role': 'EVALUATOR',
+            'barangays': ['Samara'], 'monitoring_sector': 'BOTH'}, format='json')
         self.assertEqual(response.status_code, 201, response.data)
         self.assertEqual(len(mail.outbox), 1)
         body = mail.outbox[0].body

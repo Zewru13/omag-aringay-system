@@ -80,8 +80,10 @@ function UsersTable({ tab, reloadKey, onEdit, actions }) {
   const handleReactivate = async (u) => {
     setReactivatingId(u.id)
     try {
-      await api.post(`/accounts/users/${u.id}/reactivate/`)
-      showToast(`${u.full_name} reactivated.`, 'success')
+      const { data } = await api.post(`/accounts/users/${u.id}/reactivate/`)
+      // One that never activated waits for a new e-mail link instead of being switched on at once.
+      if (data?.email_sent === false) showToast('The new verification link could not be e-mailed. Use Resend verification email on this account.', 'error')
+      else showToast(data?.email_sent ? `A new verification link was emailed to ${u.email}.` : `${u.full_name} reactivated.`, 'success')
       setVersion((v) => v + 1)
     } catch (err) {
       showToast(err.response?.data?.detail || 'Failed to reactivate user.', 'error')
@@ -125,8 +127,8 @@ function UsersTable({ tab, reloadKey, onEdit, actions }) {
     ),
     status_pill: (
       <span className="flex items-center gap-1.5">
-        <StatusPill tone={u.is_active ? 'green' : (!u.is_email_verified && u.role !== 'CITIZEN' ? 'amber' : 'rose')}>
-          {u.is_active ? 'Active' : (!u.is_email_verified && u.role !== 'CITIZEN' ? 'Unverified' : 'Deactivated')}
+        <StatusPill tone={u.is_active ? 'green' : (!u.is_email_verified && !u.is_switched_off && u.role !== 'CITIZEN' ? 'amber' : 'rose')}>
+          {u.is_active ? 'Active' : (!u.is_email_verified && !u.is_switched_off && u.role !== 'CITIZEN' ? 'Unverified' : 'Deactivated')}
         </StatusPill>
         {/* Edge case: active but somehow never verified (shouldn't happen via
             normal flows — is_active/is_email_verified move together — but
@@ -150,8 +152,8 @@ function UsersTable({ tab, reloadKey, onEdit, actions }) {
         // than showing it disabled), so an active user's own most common
         // state — nothing else applicable — is a real single action, not
         // a disabled decoy sitting next to it.
-        u.is_active && { key: 'edit', label: 'Edit user', icon: Pencil, onClick: () => onEdit(u) },
-        !u.is_active && {
+        (u.is_active || u.is_waiting) && { key: 'edit', label: 'Edit user', icon: Pencil, onClick: () => onEdit(u) },
+        !u.is_active && !u.is_waiting && {
           key: 'reactivate', label: 'Reactivate account', icon: RotateCcw,
           onClick: () => handleReactivate(u), disabled: reactivatingId === u.id,
         },
@@ -159,7 +161,7 @@ function UsersTable({ tab, reloadKey, onEdit, actions }) {
           key: 'regenerate', label: 'Regenerate password', icon: KeyRound,
           onClick: () => setConfirmRegen(u),
         },
-        u.role !== 'CITIZEN' && !u.is_email_verified && {
+        u.role !== 'CITIZEN' && !u.is_email_verified && !u.is_switched_off && {
           key: 'resend', label: 'Resend verification email', icon: MailWarning, tone: 'amber',
           onClick: () => handleResendVerification(u), disabled: resendingId === u.id,
         },
@@ -168,6 +170,17 @@ function UsersTable({ tab, reloadKey, onEdit, actions }) {
   }))
 
   const typeFilter = TYPE_OPTIONS[tab]
+
+  // Focal Person assignments the Admin still has to settle: accounts with no sector, and barangays shared before sectors existed.
+  const [toSettle, setToSettle] = useState({ without_sector: [], shared: [], waiting: [] })
+  useEffect(() => {
+    if (tab !== 'staff') return undefined
+    let cancelled = false
+    api.get('/accounts/focal-assignments/')
+      .then(({ data }) => { if (!cancelled) setToSettle({ without_sector: data.without_sector || [], shared: data.shared || [], waiting: data.waiting || [] }) })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [tab, version, reloadKey])
 
   return (
     <div className="space-y-4">
@@ -193,6 +206,25 @@ function UsersTable({ tab, reloadKey, onEdit, actions }) {
           </select>
         )}
       </FilterPanel>
+
+      {(toSettle.without_sector.length > 0 || toSettle.shared.length > 0 || toSettle.waiting.length > 0) && (
+        <div className="rounded-xl border border-[#FDE68A] bg-[#FEF9E7] px-4 py-3 text-[12.5px] leading-snug text-[#92400E]">
+          {toSettle.without_sector.length > 0 && (
+            <p><strong>Choose what these Focal Persons monitor</strong> (Edit user): {toSettle.without_sector.map((a) => a.full_name).join(', ')}.</p>
+          )}
+          {toSettle.shared.length > 0 && (
+            <p className={toSettle.without_sector.length ? 'mt-1' : ''}>
+              <strong>Barangays still to settle:</strong> {toSettle.shared.map((s) => `${s.name} (${s.people.join(', ')})`).join('; ')}.
+            </p>
+          )}
+          {toSettle.waiting.length > 0 && (
+            <p className={toSettle.without_sector.length || toSettle.shared.length ? 'mt-1' : ''}>
+              <strong>Waiting to activate, and holding barangays:</strong> {toSettle.waiting.map((a) => a.full_name).join(', ')}.
+              To change or deactivate one, set Filters &gt; Status to Unverified.
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Table */}
       <div className="overflow-x-auto rounded-xl border border-[#E2E8E2] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]">

@@ -1,12 +1,13 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import transaction
 from rest_framework import serializers
 from core.barangay_scope import limit_of
 from core.constants import BARANGAY_CHOICES
 from core.validators import validate_contact_number
 
-from . import login_email
+from . import focal_assignments, login_email
 
 
 User = get_user_model()
@@ -31,17 +32,38 @@ def _validate_contact(value, instance=None):
     return validate_contact_number(value, instance)
 
 
+def _require_assignment(barangays, sector):
+    """A Focal Person is saved with at least one barangay and a sector."""
+    missing = {}
+    if not barangays:
+        missing['barangays'] = [focal_assignments.NEEDS_BARANGAY]
+    if not sector:
+        missing['monitoring_sector'] = [focal_assignments.NEEDS_SECTOR]
+    if missing:
+        raise serializers.ValidationError(missing)
+
+
 class UserListSerializer(serializers.ModelSerializer):
     """One row of User Management: the fields that table shows and acts on. No linked-record details (those cost
     queries per row and the table never reads them); linked_record_type tells the table what kind of account it is."""
     linked_record_type = serializers.CharField(read_only=True)
+    # A staff account whose e-mail link has not been clicked yet: it can still be edited, and it holds its barangays.
+    is_waiting = serializers.SerializerMethodField()
+    is_switched_off = serializers.SerializerMethodField()
 
     class Meta:
         model = User
         fields = [
             'id', 'email', 'username', 'full_name', 'suffix', 'contact_number', 'role',
-            'is_active', 'must_change_password', 'is_email_verified', 'date_joined', 'linked_record_type', 'barangays',
+            'is_active', 'must_change_password', 'is_email_verified', 'date_joined', 'linked_record_type', 'barangays', 'monitoring_sector',
+            'is_waiting', 'is_switched_off',
         ]
+
+    def get_is_waiting(self, obj):
+        return focal_assignments.is_waiting(obj)
+
+    def get_is_switched_off(self, obj):
+        return focal_assignments.is_deactivated(obj)
 
 
 # What people read for the account types whose saved names still say organization.
@@ -73,7 +95,7 @@ class UserSerializer(serializers.ModelSerializer):
         fields = [
             'id', 'email', 'username', 'full_name', 'suffix', 'contact_number', 'role',
             'is_active', 'must_change_password', 'is_email_verified', 'date_joined',
-            'linked_record_type', 'linked_record', 'other_linked_records', 'barangays', 'barangay_limit',
+            'linked_record_type', 'linked_record', 'other_linked_records', 'barangays', 'monitoring_sector', 'barangay_limit',
         ]
 
     def get_barangay_limit(self, obj):
@@ -186,6 +208,7 @@ class UserCreateSerializer(serializers.ModelSerializer):
     """
 
     barangays = BarangaysField(required=False)
+    monitoring_sector = serializers.ChoiceField(choices=User.Sectors.choices, required=False, allow_blank=True)
 
     class Meta:
         model = User
@@ -198,6 +221,7 @@ class UserCreateSerializer(serializers.ModelSerializer):
             'role',
             'is_active',
             'barangays',
+            'monitoring_sector',
         ]
         read_only_fields = ['id']
 
@@ -213,7 +237,9 @@ class UserCreateSerializer(serializers.ModelSerializer):
         if role != User.Roles.CITIZEN and not (attrs.get('email') or '').strip():
             raise serializers.ValidationError({'email': 'Email is required.'})
         if role != User.Roles.EVALUATOR:
-            attrs['barangays'] = []   # only a Focal Person is assigned barangays
+            attrs['barangays'], attrs['monitoring_sector'] = [], ''   # only a Focal Person is assigned barangays
+        else:
+            _require_assignment(attrs.get('barangays'), attrs.get('monitoring_sector'))
         return attrs
 
     def create(self, validated_data):
@@ -221,16 +247,20 @@ class UserCreateSerializer(serializers.ModelSerializer):
         user = User(**validated_data)
         user.username = email
         user.set_unusable_password()
-        user.save()
+        with transaction.atomic():
+            if user.role == User.Roles.EVALUATOR:
+                focal_assignments.check_free(user.barangays, user.monitoring_sector)
+            user.save()
         return user
 
 
 class UserUpdateSerializer(serializers.ModelSerializer):
     barangays = BarangaysField(required=False)
+    monitoring_sector = serializers.ChoiceField(choices=User.Sectors.choices, required=False, allow_blank=True)
 
     class Meta:
         model = User
-        fields = ['email', 'full_name', 'suffix', 'contact_number', 'role', 'is_active', 'barangays']
+        fields = ['email', 'full_name', 'suffix', 'contact_number', 'role', 'is_active', 'barangays', 'monitoring_sector']
         extra_kwargs = {
             'email': {'required': False},
             'full_name': {'required': False},
@@ -261,11 +291,27 @@ class UserUpdateSerializer(serializers.ModelSerializer):
 
     def update(self, instance, validated_data):
         citizen = instance.role == User.Roles.CITIZEN
-        if validated_data.get('role', instance.role) != User.Roles.EVALUATOR:
-            validated_data['barangays'] = []   # only a Focal Person is assigned barangays
+        role = validated_data.get('role', instance.role)
+        # Switching an account off asks for nothing, and cancels the activation link it may still have.
+        deactivating = not citizen and validated_data.get('is_active') is False
+        if focal_assignments.is_waiting(instance) and validated_data.get('is_active'):
+            validated_data.pop('is_active')       # only the e-mail link (or Reactivate) switches a new account on
+        if role != User.Roles.EVALUATOR:
+            validated_data['barangays'], validated_data['monitoring_sector'] = [], ''   # only a Focal Person is assigned barangays
         if 'email' in validated_data and not citizen:
             instance.username = validated_data['email']
-        user = super().update(instance, validated_data)
+        if deactivating:
+            if not instance.is_email_verified:
+                instance.email_verification_token = focal_assignments.LINK_CANCELLED
+            else:
+                instance.email_verification_token = None
+        with transaction.atomic():
+            if role == User.Roles.EVALUATOR and not deactivating:
+                barangays = validated_data.get('barangays', instance.barangays)
+                sector = validated_data.get('monitoring_sector', instance.monitoring_sector)
+                _require_assignment(barangays, sector)
+                focal_assignments.check_free(barangays, sector, exclude_id=instance.pk)
+            user = super().update(instance, validated_data)
         if citizen and 'email' in validated_data:
             login_email.apply_login_email(user, user.email)          # the record shows the same address
         return user
