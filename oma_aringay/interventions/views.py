@@ -31,6 +31,8 @@ from .models import (
     FisherfolkBeneficiaryRecord,
 )
 from .new_choices import remember_new_choices
+from core.remembered_choices import remember_agencies
+from production.naming import normalize_name
 from .recent import confirmed_repeat, recent_assistance_warning
 from .distributions import build_distributions, filter_records, group_id, record_item, remove_records
 from .type_units import STARTING_UNITS, UNITS, in_catalog_order
@@ -76,7 +78,9 @@ class PendingOnlyEditMixin(CurrentStatusMixin):
             return (record.date_given, record.distribution_time, record.distribution_place)
 
         before = schedule(serializer.instance)
+        earlier_agencies = {normalize_name(a) for a in serializer.instance.source_agencies or []}
         record = serializer.save()
+        remember_agencies([a for a in record.source_agencies or [] if normalize_name(a) not in earlier_agencies], self.request.user)
         if record.status == DistributionStatus.PENDING and schedule(record) != before:
             notify_schedule_changed(record, self.request.user)
 
@@ -156,6 +160,7 @@ class BeneficiaryAdHocListCreateView(CurrentStatusMixin, RecentAssistanceCheckMi
 
     def perform_create(self, serializer):
         record = serializer.save(recorded_by=self.request.user, distribution_batch=uuid.uuid4())
+        remember_agencies(record.source_agencies, self.request.user)
         notify_assistance_recorded(record, self.request.user)
 
 
@@ -224,6 +229,7 @@ class FisherfolkBeneficiaryAdHocListCreateView(CurrentStatusMixin, RecentAssista
 
     def perform_create(self, serializer):
         record = serializer.save(recorded_by=self.request.user, distribution_batch=uuid.uuid4())
+        remember_agencies(record.source_agencies, self.request.user)
         notify_assistance_recorded(record, self.request.user)
 
 

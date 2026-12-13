@@ -22,6 +22,7 @@ from core.barangay_scope import is_outside
 from core.constants import BARANGAY_CHOICES
 from core.idnumbers import by_id_key, id_key
 from core.import_batches import record_created, start_batch
+from core.remembered_choices import listed_spelling, remember
 from core.import_templates import import_template_response
 from core.utils import ImportFileError, cell_text, read_template_rows, run_import_atomically
 
@@ -168,7 +169,7 @@ def parse_parcel_cells(row):
         'land_owner_name': owner if land_ownership in ('Tenant', 'Lessee') else '',
         'land_owner_rsbsa_number': owner_rsbsa if land_ownership in ('Tenant', 'Lessee') else '',
         'tax_declaration_number': '' if land_ownership in ('Tenant', 'Lessee') else tax,   # the land owner's, so not taken
-        'farm_type': _choice(farm_type, FARM_TYPES, 'Farm type'),
+        'farm_type': listed_spelling('farm_type', farm_type),   # any name; one not listed is added when the import is saved
         'classifications': [c.strip() for c in classifications.replace(';', ',').split(',') if c.strip()],
         'cropping_schedule': _choice(schedule, CROPPING_SCHEDULES, 'Cropping schedule'),
     }
@@ -193,7 +194,7 @@ def parcel_note():
         'A parcel with no crops is one row with the crop columns left blank. Rows without a Parcel Number are separate parcels. '
         f'Land Ownership: {", ".join(OWNERSHIPS)} (a Tenant or Lessee also needs the Land Owner Name). '
         'Tax Dec Number is for Owner parcels only (ignored for a Tenant or Lessee). '
-        f'Farm Type: {", ".join(FARM_TYPES)}. Classifications: any of {offered}, separated by commas (leave blank for none). '
+        f'Farm Type: {", ".join(FARM_TYPES)}, or another name. Classifications: any of {offered}, separated by commas (leave blank for none). '
         f'Cropping Schedule: {", ".join(CROPPING_SCHEDULES)}. Barangay must be an Aringay barangay. '
         f'Crop columns: {CROP_NOTE[len(CROP_NOTE_PREFIX) + 1:]}'
     )
@@ -315,6 +316,7 @@ def _run_groups(entries, file, dry_run, user, show_farmer=False):
             serializer = FarmParcelSerializer(data=parcel_data)
             serializer.is_valid(raise_exception=True)
             parcel = serializer.save(farmer=farmer, created_by=user)
+            remember('farm_type', parcel.farm_type, user)
             crops = []
             for item in items:
                 if item['crop']:

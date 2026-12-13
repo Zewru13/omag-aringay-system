@@ -6,6 +6,9 @@ import DecimalInput from '../../components/UI/DecimalInput.jsx'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { FormCell, FormRow, FormRows, FormSection, FormValue } from '../../components/UI/FormTable.jsx'
 import IdNumberInput from '../../components/UI/IdNumberInput.jsx'
+import SelectWithOther from '../../components/UI/SelectWithOther.jsx'
+import useRememberedChoices from '../../hooks/useRememberedChoices.js'
+import { withAdded } from '../../utils/rememberedChoices.js'
 import { RSBSA_GROUPS } from '../../utils/idNumbers.js'
 import {
   CROPPING_SCHEDULE_OPTIONS, FARM_TYPE_OPTIONS, LAND_OWNERSHIP_OPTIONS, PARCEL_NUMBER_DIGITS, PARCEL_NUMBER_GROUPS, PARCEL_NUMBER_PLACEHOLDER,
@@ -16,7 +19,7 @@ import { parcelHeading } from './parcelWizard.js'
 
 // Step 1 of Add Farm Parcels: the farmer, then one table form per parcel (the same layout as the Edit Farm Parcel window).
 
-function ParcelForm({ row, index, total, offered, error, onUpdate, onRemove }) {
+function ParcelForm({ row, index, total, offered, farmTypes, error, onUpdate, onRemove }) {
   const set = (field, value) => onUpdate(row._id, { [field]: value })
   const tenure = isTenure(row.land_ownership)
   const name = `Parcel ${index + 1}`
@@ -67,10 +70,8 @@ function ParcelForm({ row, index, total, offered, error, onUpdate, onRemove }) {
           )}
           <FormRow>
             <FormCell label="Farm Type" required>
-              <select className={baseInputClasses} value={row.farm_type} aria-label={`${name} farm type`} onChange={(e) => set('farm_type', e.target.value)}>
-                <option value="">Select type…</option>
-                {FARM_TYPE_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
-              </select>
+              <SelectWithOther value={row.farm_type} ariaLabel={`${name} farm type`} placeholder="Select type…" options={farmTypes}
+                onChange={(v) => set('farm_type', v)} />
             </FormCell>
             <FormCell label="Cropping Schedule" required>
               <select className={baseInputClasses} value={row.cropping_schedule} aria-label={`${name} cropping schedule`}
@@ -121,6 +122,7 @@ function ParcelForm({ row, index, total, offered, error, onUpdate, onRemove }) {
 export default function ParcelDetailsStep({
   farmerInfo, farmerLocked, onSelectFarmer, existingList, onOpenParcels, onImportParcels, rows, offered, rowErrors, onUpdate, onRemove, onAdd,
 }) {
+  const farmTypes = withAdded(FARM_TYPE_OPTIONS, useRememberedChoices('farm_type'))
   return (
     <div className="space-y-3">
       <FormSection title="Farmer">
@@ -157,7 +159,7 @@ export default function ParcelDetailsStep({
       </FormSection>
 
       {rows.map((row, i) => (
-        <ParcelForm key={row._id} row={row} index={i} total={rows.length} offered={offered} error={rowErrors[row._id]} onUpdate={onUpdate} onRemove={onRemove} />
+        <ParcelForm key={row._id} row={row} index={i} total={rows.length} offered={offered} farmTypes={farmTypes} error={rowErrors[row._id]} onUpdate={onUpdate} onRemove={onRemove} />
       ))}
 
       <div className="flex flex-wrap items-center gap-3">

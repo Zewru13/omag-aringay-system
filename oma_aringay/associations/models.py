@@ -46,7 +46,7 @@ class FarmersOrganization(models.Model):
     date_established = models.DateField(null=True, blank=True)
     date_organized = models.DateField(null=True, blank=False)
     date_registered = models.DateField(null=True, blank=False)
-    registration_agency = models.CharField(max_length=10, choices=REGISTRATION_AGENCY_CHOICES)
+    registration_agency = models.CharField(max_length=100)   # one of REGISTRATION_AGENCY_CHOICES, or a name typed under Other
     # Batch: was missing blank=True (unlike FisherfolkOrganization.email_address
     # below, which already had it) — required at the model level despite the
     # field being genuinely optional. Fixed for consistency between the two org
@@ -239,7 +239,7 @@ class FisherfolkOrganization(models.Model):
     date_established    = models.DateField(null=True, blank=True)
     date_organized      = models.DateField(null=True, blank=True)
     date_registered     = models.DateField(null=True, blank=True)
-    registration_agency = models.CharField(max_length=10, choices=REGISTRATION_AGENCY_CHOICES, blank=True, default='')
+    registration_agency = models.CharField(max_length=100, blank=True, default='')   # as on FarmersOrganization
     email_address       = models.EmailField(blank=True, default='')
     contact_person      = models.CharField(max_length=150)
     contact_number      = models.CharField(max_length=20)

@@ -67,6 +67,12 @@ def _dropdown(changes):
     return ASSISTANCE_SETTINGS
 
 
+def _added_name(changes):
+    """A name added under Other is managed on the settings page of its list (its record is named "<list>: <name>")."""
+    first = changes[0] if changes else {}
+    return FISHERIES_SETTINGS if str(first.get('name') or '').startswith('fisheries_') else CROP_SETTINGS
+
+
 def _undone_import(changes):
     model = str((changes[0] if changes else {}).get('model') or '')
     if model.startswith('associations.'):
@@ -81,6 +87,8 @@ def _undone_import(changes):
 
 
 def _find(route, changes):
+    if route.startswith('remembered-choices/'):   # before 'disaster': a disaster type's name is a setting, not a disaster report
+        return _added_name(changes)
     found = _match(route, _BEFORE_DISASTER)
     if found:
         return found

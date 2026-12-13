@@ -231,7 +231,8 @@ class FarmParcel(models.Model):
         ('Triple Cropping', 'Triple Cropping'),
     ]
 
-    farm_type = models.CharField(max_length=20, choices=FARM_TYPE_CHOICES, blank=True)
+    # One of FARM_TYPE_CHOICES, or a name typed under Other (core.remembered_choices).
+    farm_type = models.CharField(max_length=100, blank=True)
     # The names of the ParcelClassification entries ticked for this parcel (see that model).
     classifications = models.JSONField(default=list, blank=True)
     cropping_schedule = models.CharField(max_length=20, choices=CROPPING_SCHEDULE_CHOICES, blank=True)

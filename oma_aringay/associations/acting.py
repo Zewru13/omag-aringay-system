@@ -106,12 +106,13 @@ _FISH = {
     'fisheries/disease-types/': 'GET',
     'fisheries/fingerling-sources/': 'GET',
 }
-# Edit locks, taken on the member's record before editing it (core.views checks that the record is theirs).
+# Edit locks, taken on the member's record before editing it (core.views checks that the record is theirs), and the dropdown lists.
 _BOTH = {
     'locks/acquire/': 'POST',
     'locks/heartbeat/': 'POST',
     'locks/release/': 'POST',
     'locks/status/': 'GET',
+    'remembered-choices/<str:kind>/': 'GET',   # the names added to a dropdown
 }
 
 

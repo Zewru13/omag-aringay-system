@@ -10,6 +10,8 @@ from .views import (
     NotificationListView,
     NotificationMarkAllReadView,
     NotificationMarkReadView,
+    RememberedChoiceDetailView,
+    RememberedChoiceListView,
 )
 
 from core.profile_self_service import (
@@ -20,6 +22,8 @@ from core.profile_self_service import (
 )
 
 urlpatterns = [
+    path('remembered-choices/entry/<int:pk>/', RememberedChoiceDetailView.as_view(), name='remembered-choice'),
+    path('remembered-choices/<str:kind>/', RememberedChoiceListView.as_view(), name='remembered-choices'),
     # ── Batch: citizen profile self-service ──
     path('profile/contact-number/', ContactNumberUpdateView.as_view(), name='profile-contact-number'),
     path('profile/change-requests/', MyProfileChangeRequestView.as_view(), name='profile-change-requests'),

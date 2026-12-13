@@ -6,6 +6,7 @@ from core.validators import validate_birthdate_range, validate_contact_number
 from rest_framework import serializers
 from accounts.login_email import validate_record_email
 from core.pcic import PcicPhotoListMixin, photo_list
+from core.remembered_choices import RemembersTypedNames, listed_spelling, remember
 
 from accounts.models import User
 from accounts.utils import citizen_account_info
@@ -65,7 +66,7 @@ class FarmCropSerializer(PcicPhotoListMixin, serializers.ModelSerializer):
         return value
 
 
-class FarmMachinerySerializer(serializers.ModelSerializer):
+class FarmMachinerySerializer(RemembersTypedNames, serializers.ModelSerializer):
     class Meta:
         model = FarmMachinery
         fields = [
@@ -81,18 +82,24 @@ class FarmMachinerySerializer(serializers.ModelSerializer):
             'farm_parcel': {'required': False},
         }
 
+    def typed_names(self, record):
+        return {'crop_equipment': record.machinery_type_other if record.machinery_type == 'Other' else ''}
+
     def validate_quantity(self, value):
         if value is not None and value < 1:
             raise serializers.ValidationError('The quantity must be at least 1.')
         return value
 
 
-class FarmerMachinerySerializer(serializers.ModelSerializer):
+class FarmerMachinerySerializer(RemembersTypedNames, serializers.ModelSerializer):
     """One line of a farmer's machinery: what it is, how many, and whose it is."""
     class Meta:
         model = FarmerMachinery
         fields = ['id', 'machinery_type', 'machinery_type_other', 'quantity', 'ownership']
         read_only_fields = ['id']
+
+    def typed_names(self, record):
+        return {'crop_equipment': record.machinery_type_other if record.machinery_type == 'Other' else ''}
 
     def validate_quantity(self, value):
         if value is not None and value < 1:
@@ -131,7 +138,7 @@ class ParcelClassificationSerializer(UniqueNameMixin, serializers.ModelSerialize
         read_only_fields = ['id']
 
 
-class FarmParcelSerializer(serializers.ModelSerializer):
+class FarmParcelSerializer(RemembersTypedNames, serializers.ModelSerializer):
     crops = FarmCropSerializer(many=True, read_only=True)
     machinery = FarmMachinerySerializer(many=True, read_only=True)
     # The hectares of the plantings growing on the parcel now (Planted, Near Harvest): what the Add Crop form subtracts from its area.
@@ -164,6 +171,7 @@ class FarmParcelSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'farmer_name', 'commodity_type', 'commodity_name', 'crops', 'machinery', 'growing_area_ha']
         extra_kwargs = {
             'farmer': {'required': False},
+            'farm_type': {'error_messages': {'max_length': 'Farm type can be at most 100 characters.'}},
         }
 
     def get_growing_area_ha(self, obj):
@@ -174,6 +182,12 @@ class FarmParcelSerializer(serializers.ModelSerializer):
         if value <= 0:
             raise serializers.ValidationError('The parcel area must be more than 0.')
         return value
+
+    def validate_farm_type(self, value):
+        return listed_spelling('farm_type', value)
+
+    def typed_names(self, record):
+        return {'farm_type': record.farm_type}
 
     def validate_classifications(self, value):
         """The ticked classification names, each as spelled in Classification Settings. A name has to be in that list, unless
@@ -490,8 +504,11 @@ class FarmerCreateSerializer(serializers.ModelSerializer):
         organization = validated_data.pop('farmers_organization', None)
         machinery = validated_data.pop('machinery', [])
         farmer = super().create(validated_data)
+        user = getattr(self.context.get('request'), 'user', None)
         for line in machinery:
             FarmerMachinery.objects.create(farmer=farmer, **line)
+            if line.get('machinery_type') == 'Other':
+                remember('crop_equipment', line.get('machinery_type_other'), user)
         if organization is not None:
             FarmersOrganizationMember.objects.create(
                 organization=organization,

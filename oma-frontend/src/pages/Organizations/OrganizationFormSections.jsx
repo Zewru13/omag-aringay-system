@@ -2,6 +2,8 @@ import EmailInput from '../../components/UI/EmailInput.jsx'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { FormCell, FormRow, FormRows, FormSection } from '../../components/UI/FormTable.jsx'
 import PhoneInput from '../../components/UI/PhoneInput.jsx'
+import SelectWithOther from '../../components/UI/SelectWithOther.jsx'
+import useRememberedChoices from '../../hooks/useRememberedChoices.js'
 import { localToday } from '../../utils/inputGuards.js'
 import useBarangayChoices from '../../hooks/useBarangayChoices.js'
 
@@ -15,6 +17,7 @@ const hint = (text) => <p className="mt-1 text-[11.5px] text-[#7A8E7A]">{text}</
 
 export default function OrganizationFormSections({ form, onChange, errors = {}, agencyOptions = [], datesChanged = true, idPrefix = '' }) {
   const myBarangays = useBarangayChoices(form.barangay)
+  const added = useRememberedChoices('registration_agency').filter((name) => !agencyOptions.some((o) => o.value === name))
   const id = (name) => `${idPrefix}${name}`
   const bad = (name) => (errors[name] ? ' border-rose-400' : '')
 
@@ -61,11 +64,9 @@ export default function OrganizationFormSections({ form, onChange, errors = {}, 
                 aria-label="Registration Number" onChange={(e) => onChange('registration_number', e.target.value)} />
             </FormCell>
             <FormCell label="Registration Agency" required error={errors.registration_agency}>
-              <select id={id('registration_agency')} className={`${baseInputClasses}${bad('registration_agency')}`} value={form.registration_agency} aria-label="Registration Agency"
-                onChange={(e) => onChange('registration_agency', e.target.value)}>
-                <option value="">Select agency</option>
-                {agencyOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
+              <SelectWithOther id={id('registration_agency')} className={`${baseInputClasses}${bad('registration_agency')}`} value={form.registration_agency}
+                ariaLabel="Registration Agency" placeholder="Select agency" options={[...agencyOptions, ...added.map((name) => ({ value: name, label: name }))]}
+                onChange={(v) => onChange('registration_agency', v)} />
             </FormCell>
           </FormRow>
         </FormRows>

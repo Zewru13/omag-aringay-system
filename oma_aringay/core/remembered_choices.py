@@ -1,0 +1,99 @@
+"""A name typed under "Other" that joins its dropdown's list when an Admin or Focal Person saves the record.
+
+The farm type, registration agency and the two disaster types keep their added names in core.RememberedChoice. Equipment goes to the
+Equipment Types of Crop or Fisheries Settings, and a source agency to the Source Agencies (both in the interventions app). A farmer's,
+fisherfolk's or cooperative's typed name stays on their record only. Names are the same when they differ only in capitals, spaces or
+punctuation (core.uniqueness); the listed spelling is then the one kept. (Seed source and variety: production.remembered_choices.)"""
+from django.db import IntegrityError, transaction
+
+from core.uniqueness import clashing_name, tidy_name
+from production.naming import normalize_name
+
+from .models import RememberedChoice
+
+STAFF_ROLES = ('ADMIN', 'EVALUATOR')
+# typed to say there is nothing to name; never worth listing
+NOT_A_NAME = {'other', 'others', 'na', 'none', 'nil'}
+EQUIPMENT_LISTS = {'crop_equipment': 'crop', 'fisheries_equipment': 'fisheries'}
+NAME_LENGTH = RememberedChoice._meta.get_field('name').max_length
+
+
+def built_in(kind):
+    """The names a dropdown always offers, read from the models' own lists."""
+    from associations.models import FarmersOrganization, FisherfolkOrganization
+    from farmers.models import FarmParcel
+    from fisheries.models import FisheriesDisasterReport
+    from production.models import CropDisasterReport
+    choices = {
+        'farm_type': FarmParcel.FARM_TYPE_CHOICES,
+        'registration_agency': FarmersOrganization.REGISTRATION_AGENCY_CHOICES + FisherfolkOrganization.REGISTRATION_AGENCY_CHOICES,
+        'crop_disaster': CropDisasterReport.DISASTER_TYPE_CHOICES,
+        'fisheries_disaster': FisheriesDisasterReport.DISASTER_TYPE_CHOICES,
+    }[kind]
+    return list(dict.fromkeys(value for value, _ in choices if value != 'Other'))
+
+
+def listed_spelling(kind, name):
+    """`name` tidied, spelled as the built-in or listed name it is the same as."""
+    name = tidy_name(name)
+    key = normalize_name(name)
+    if not key:
+        return name
+    known = built_in(kind) + list(RememberedChoice.objects.filter(kind=kind).values_list('name', flat=True))
+    return next((other for other in known if normalize_name(other) == key), name)
+
+
+def remember(key, name, user):
+    """Add `name` to the list `key` (a RememberedChoice kind or one of EQUIPMENT_LISTS) if `user` is staff and it is a new name."""
+    name = tidy_name(name)
+    bare = normalize_name(name)
+    if getattr(user, 'role', None) not in STAFF_ROLES or not bare or bare in NOT_A_NAME:
+        return
+    if key in EQUIPMENT_LISTS:
+        from interventions.models import AssistanceOption
+        domain = EQUIPMENT_LISTS[key]
+        existing = AssistanceOption.objects.filter(domain=domain, kind='equipment')
+        # An empty list means the dropdowns offer the built-in names; one added name would replace them all.
+        if len(name) <= 150 and existing.exists():
+            _add(AssistanceOption, existing, name, domain=domain, kind='equipment')
+        return
+    if len(name) <= NAME_LENGTH and not any(normalize_name(other) == bare for other in built_in(key)):
+        _add(RememberedChoice, RememberedChoice.objects.filter(kind=key), name, kind=key)
+
+
+def remember_agencies(names, user):
+    """The source agencies of a saved assistance record join the Source Agencies list."""
+    if getattr(user, 'role', None) not in STAFF_ROLES or not isinstance(names, (list, tuple)):
+        return
+    from interventions.models import AssistanceAgency
+    for name in map(tidy_name, names):
+        bare = normalize_name(name)
+        if bare and bare not in NOT_A_NAME and len(name) <= 150:
+            _add(AssistanceAgency, AssistanceAgency.objects.all(), name)
+
+
+def _add(model, existing, name, **where):
+    if clashing_name(existing, 'name', name):
+        return
+    try:
+        with transaction.atomic():
+            model.objects.create(name=name, **where)
+    except IntegrityError:
+        pass   # added by someone else a moment ago
+
+
+class RemembersTypedNames:
+    """For a ModelSerializer: after a save, `typed_names(record)` ({list: name}) join their lists. On an edit only a name that differs
+    from the record's earlier one is added, so a name an Admin deleted does not come back with an unrelated change."""
+
+    def typed_names(self, record):
+        raise NotImplementedError
+
+    def save(self, **kwargs):
+        before = self.typed_names(self.instance) if self.instance is not None else {}
+        record = super().save(**kwargs)
+        user = getattr(self.context.get('request'), 'user', None)
+        for key, name in self.typed_names(record).items():
+            if normalize_name(name or '') != normalize_name(before.get(key) or ''):
+                remember(key, name, user)
+        return record

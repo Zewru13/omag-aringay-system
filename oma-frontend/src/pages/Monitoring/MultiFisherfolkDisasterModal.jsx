@@ -8,6 +8,8 @@ import { FormCell, FormRow, FormRows, FormSection } from '../../components/UI/Fo
 import ModalShell from '../../components/UI/ModalShell.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
+import useRememberedChoices from '../../hooks/useRememberedChoices.js'
+import { disasterFields, withAdded } from '../../utils/rememberedChoices.js'
 import { fmtLong } from '../FisheriesRecords/stockingHelpers.js'
 import { FISHERFOLK_DISASTER_TYPES, saveErrorMessage } from './fisheriesDisasterConstants.js'
 import { photoProblem } from './userPhotos.js'
@@ -36,6 +38,7 @@ export default function MultiFisherfolkDisasterModal({ onClose, onSaved }) {
   const [submitted, setSubmitted] = useState(false)
   // What is typed is a draft: still here when the page is opened again (see hooks/useDraftForm.js). Each part keeps its own.
   const draft = useDraftForm('fisheries-multi-disaster')
+  const addedTypes = useRememberedChoices('fisheries_disaster')
   const [form, setForm] = useDraftField(draft, 'form', {
     date_of_occurrence: todayLocal(), disaster_type: 'Typhoon', disaster_type_other_specify: '', estimated_damage: '',
   })
@@ -106,8 +109,7 @@ export default function MultiFisherfolkDisasterModal({ onClose, onSaved }) {
         return { person, ...own, stockLosses: own.mode === 'stocks' ? stockLossesOf(person.id, selection, stocks) : [] }
       })
       const fields = {
-        disaster_type: form.disaster_type,
-        disaster_type_other_specify: form.disaster_type === 'Other' ? form.disaster_type_other_specify.trim() : '',
+        ...disasterFields(form.disaster_type, form.disaster_type_other_specify, FISHERFOLK_DISASTER_TYPES),
         date_of_occurrence: form.date_of_occurrence,
         estimated_damage: form.estimated_damage.trim(),
       }
@@ -158,7 +160,7 @@ export default function MultiFisherfolkDisasterModal({ onClose, onSaved }) {
               </FormCell>
               <FormCell label="Disaster Type" required>
                 <select className={baseInputClasses} value={form.disaster_type} onChange={(e) => set('disaster_type', e.target.value)}>
-                  {FISHERFOLK_DISASTER_TYPES.map((d) => <option key={d}>{d}</option>)}
+                  {withAdded(FISHERFOLK_DISASTER_TYPES, addedTypes).map((d) => <option key={d}>{d}</option>)}
                 </select>
               </FormCell>
             </FormRow>

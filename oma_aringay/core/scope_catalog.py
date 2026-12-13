@@ -266,6 +266,7 @@ ROUTES.update(dict.fromkeys((
     'farmers/parcel-classifications/',
     'farmers/parcel-classifications/<int:pk>/',
     'farmers/parcel-crop-records/template/',
+    'remembered-choices/<str:kind>/',
     'farmers/parcel-crops/template/',
     'farmers/parcel-machinery/template/',
     'farmers/parcels/bulk-import/template/',
@@ -347,6 +348,7 @@ ROUTES.update(dict.fromkeys((
     'fisheries/stocking/harvests/<int:pk>/',
     'production/disasters/<int:pk>/',
     'production/harvest-unit-weights/group/',
+    'remembered-choices/entry/<int:pk>/',
     'reports/signatories/<int:pk>/',
 ), 'ADMIN'))
 

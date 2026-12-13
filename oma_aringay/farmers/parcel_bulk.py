@@ -28,6 +28,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.permissions import IsAdminOrEvaluator
+from core.remembered_choices import remember
 
 from . import area_rules
 from .models import FarmCrop, FarmMachinery, FarmParcel, Farmer
@@ -128,7 +129,10 @@ class FarmParcelBulkCreateView(APIView):
                 for serializer in crop_serializers:
                     crop_ids.append(FarmCrop.objects.create(farm_parcel=parcel, **serializer.validated_data).id)
                 for serializer in machinery_serializers:
-                    FarmMachinery.objects.create(farm_parcel=parcel, **serializer.validated_data)
+                    machine = FarmMachinery.objects.create(farm_parcel=parcel, **serializer.validated_data)
+                    if machine.machinery_type == 'Other':
+                        remember('crop_equipment', machine.machinery_type_other, request.user)
+                remember('farm_type', parcel.farm_type, request.user)
                 # The crops are the Add Crop page's own records: this parcel, its farmer, and its barangay.
                 record_ids, row_problems = [], []
                 for item in records:

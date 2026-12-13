@@ -1,6 +1,7 @@
 // Logging one disaster on several of a farmer's crops at once (POST /production/disasters/multi/). Pure functions - no
 // screen, no network - so the rules can be tested on their own. The server checks everything again.
 
+import { disasterFields } from '../../utils/rememberedChoices.js'
 import { matchesSearch, searchWords } from '../../utils/searchMatch.js'
 import { appendUserPhotos, hasUserPhotos } from './userPhotos.js'
 
@@ -63,12 +64,14 @@ export function dateProblem(date, rows, crops, today) {
   return ''
 }
 
+// The server's own disaster types; names added under Other (useRememberedChoices) are offered after them.
+export const DISASTER_TYPES = ['Drought', 'Flood', 'Typhoon', 'Strong Winds', 'Pest Outbreak']
+
 // shared = { disasterType, other, date, damage, loss }; the server also gets the photos (added by the form).
 export function buildRequest(shared, rows) {
   return {
     fields: {
-      disaster_type: shared.disasterType,
-      disaster_type_other_specify: shared.disasterType === 'Other' ? String(shared.other || '').trim() : '',
+      ...disasterFields(shared.disasterType, shared.other, DISASTER_TYPES),
       date_of_occurrence: shared.date,
       estimated_damage: shared.damage,
       production_loss: shared.loss,
