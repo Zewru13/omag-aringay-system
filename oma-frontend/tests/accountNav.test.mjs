@@ -19,7 +19,7 @@ eq(pairs(accountNav('fisherfolk').main), [['Home', '/my-account'], ['Cycles', '/
 eq(pairs(accountNav('fisherfolk').more)[0], ['Forecast', '/fisheries-forecasting'], 'fisherfolk forecast')
 eq(pairs(accountNav('orgFarm').main), [['Home', '/my-account'], ['Members', '/my-organization'], ['Crops', '/member-records'], ['Assistance', '/crop-assistance'], ['More', '/more']], 'farmers cooperative menu')
 eq(pairs(accountNav('orgFish').main).slice(2, 4), [['Ponds', '/member-records'], ['Assistance', '/fisheries-assistance']], 'fisherfolk cooperative ponds and assistance')
-eq(pairs(accountNav('orgFarm').more), [['Member disasters', '/disaster'], ['Equipment', '/my-organization?tab=equipment'], ['Officers', '/my-organization?tab=officers'], ['Cooperative profile', '/my-profile'], ['Help', '/help']], 'cooperative More')
+eq(pairs(accountNav('orgFarm').more), [['Member disasters', '/disaster'], ['Forecast', '/member-forecast'], ['Equipment', '/my-organization?tab=equipment'], ['Officers', '/my-organization?tab=officers'], ['Cooperative profile', '/my-profile'], ['Help', '/help']], 'cooperative More')
 for (const kind of ['farmer', 'fisherfolk', 'orgFarm', 'orgFish']) {
   const nav = accountNav(kind, { isMember: true })
   eq(nav.main.length, 5, `${kind}: five entries`)

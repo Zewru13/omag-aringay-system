@@ -175,6 +175,8 @@ const ORG = [
     'Open a row to work on it for that member: log activity, record a harvest, report damage, or start a cycle. It is saved under the member, with the cooperative as the one who did it.'),
   topic('member-disasters', 'Member disasters', 'Damage on your members.', ['org-members'],
     'Report a disaster asks whose damage it is first, one member per report. Open More, then Member disasters, to see them and mark them recovered.'),
+  topic('forecast', 'Forecast', "What your members are expected to harvest, and how past harvests compared.", ['org-home'],
+    'Open More, then Forecast. Coming harvests are listed by month; press View to see whose they are, and Open to go to that record.'),
   topic('officers', 'Officers', 'Who holds each position.', ['org-officers'], 'One position for each person: end a term early to free it.'),
   topic('equipment', 'Equipment', 'What the cooperative owns and what is lent.', ['org-equipment', 'org-item-details', 'org-loans'],
     'Only units in Good condition can be lent.'),
