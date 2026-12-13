@@ -180,6 +180,8 @@ const ORG = [
   topic('officers', 'Officers', 'Who holds each position.', ['org-officers'], 'One position for each person: end a term early to free it.'),
   topic('equipment', 'Equipment', 'What the cooperative owns and what is lent.', ['org-equipment', 'org-item-details', 'org-loans'],
     'Only units in Good condition can be lent.'),
+  topic('reports', 'Reports', 'Your members, their harvests and losses, assistance and equipment, on paper.', ['org-home'],
+    'Open More, then Reports. Choose a report, set From and To if you want only those days, then press Print Report or Download Report.'),
   topic('assistance', 'Assistance', 'What the cooperative gave its members.', ['org-assistance', 'org-assistance-members', 'org-distribute-choice'],
     'Nobody confirms receipt. Take off the list anyone who did not claim it.'),
   topic('profile', 'Cooperative profile', 'The cooperative\'s own details.', ['org-profile'],
