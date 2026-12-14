@@ -1,7 +1,7 @@
 // The columns of a "Group by" row. A grouped list used to show only a name (and barangay) on each group row; now each row has the same kind of
 // columns the ordinary table has: the personal facts of a farmer group (RSBSA No., Barangay, Contact No.) and the group's counts. Pure helpers,
 // no screen and no network, so the rules can be tested on their own.
-//   kind: 'parcels:farmer' | 'parcels:barangay' | 'parcels:ownership'   Crop Records (GET /farmers/parcels/directory/groups/)
+//   kind: 'parcels:farmer' | 'parcels:barangay' | 'parcels:ownership'   Parcel Records (GET /farmers/parcels/directory/groups/)
 //         'monitoring:crop' | 'monitoring:farmer'                       Crop Monitoring (GET /production/monitoring/groups/)
 
 const SPEC = {

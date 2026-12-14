@@ -41,7 +41,7 @@ export default {
    {
     "n": 7,
     "label": "Crop Management",
-    "desc": "Crop Records (every farm parcel and the crops on it) and Crop Monitoring (each crop from planting to harvest)."
+    "desc": "Parcel Records (every farm parcel and the crops on it) and Crop Monitoring (each crop from planting to harvest)."
    },
    {
     "n": 8,
@@ -116,7 +116,7 @@ export default {
    {
     "n": 7,
     "label": "Crop Management",
-    "desc": "Crop Records (every farm parcel and the crops on it) and Crop Monitoring (each crop from planting to harvest)."
+    "desc": "Parcel Records (every farm parcel and the crops on it) and Crop Monitoring (each crop from planting to harvest)."
    },
    {
     "n": 8,
@@ -1137,7 +1137,7 @@ export default {
  },
  "admin-crop-records": {
   "audience": "admin",
-  "title": "Crop Management > Crop Records",
+  "title": "Crop Management > Parcel Records",
   "purpose": "Every farm parcel, with the crops planted on it.",
   "image": "/manual/admin/crop-records.png",
   "width": 1280,
@@ -1290,7 +1290,7 @@ export default {
   "legend": [
    {
     "n": 1,
-    "label": "Back to Crop Records",
+    "label": "Back to Parcel Records",
     "desc": "Leaves the table without saving."
    },
    {
@@ -4414,7 +4414,7 @@ export default {
  },
  "admin-crop-records-grouped": {
   "audience": "admin",
-  "title": "Crop Records grouped by farmer",
+  "title": "Parcel Records grouped by farmer",
   "purpose": "Group by gives each farmer, barangay or land ownership one row with its own columns. Click a row to open the parcels inside it.",
   "image": "/manual/admin/crop-records-grouped.png",
   "width": 1280,

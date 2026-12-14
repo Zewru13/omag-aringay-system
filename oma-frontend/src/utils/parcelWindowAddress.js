@@ -1,4 +1,4 @@
-// The address that opens the Add Farm Parcels window: ?addParcels=1 on Crop Records (with &farmer=<id> for one farmer) or on a
+// The address that opens the Add Farm Parcels window: ?addParcels=1 on Parcel Records (with &farmer=<id> for one farmer) or on a
 // farmer's profile. No imports, so the pages that only link to the window stay light.
 const OPEN = 'addParcels'
 

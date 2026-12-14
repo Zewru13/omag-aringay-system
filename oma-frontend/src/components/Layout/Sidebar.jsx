@@ -78,7 +78,7 @@ const GROUPS = [
     label: "Crop Management",
     icon: Wheat,
     items: [
-      { to: "/crop-records", icon: Sprout, label: "Crop Records" },
+      { to: "/crop-records", icon: Sprout, label: "Parcel Records" },
       { to: "/crop-monitoring", icon: BarChart2, label: "Crop Monitoring" },
     ],
   },
@@ -86,7 +86,7 @@ const GROUPS = [
     key: "fisheries-management",
     label: "Fisheries Management",
     icon: Waves,
-    // Aquaculture Records lists and starts the production cycles (like Crop Records); Aquaculture Monitoring watches them.
+    // Aquaculture Records lists and starts the production cycles (like Parcel Records); Aquaculture Monitoring watches them.
     // Monitoring is one page with two views (?tab=stocking | ?tab=capture): each gets its own menu entry instead of tabs inside the page.
     items: [
       { to: "/aquaculture-records", icon: ClipboardList, label: "Aquaculture Records" },

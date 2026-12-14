@@ -1,4 +1,4 @@
-// Force Harvest of a parcel (Crop Records > a parcel's ⋮ menu > Force harvest): several crops that are not ready yet, harvested together
+// Force Harvest of a parcel (Parcel Records > a parcel's ⋮ menu > Force harvest): several crops that are not ready yet, harvested together
 // for one reason (an upcoming typhoon, a drought...). Pure functions - no screen, no network - for which crops are offered, what each row
 // needs, and what is sent (POST /production/forced-harvest/). The server checks everything again.
 import { FORCED_OTHER, FORCED_REASONS, TOLERANCE_DAYS, forcedProblem, harvestTiming } from '../Monitoring/harvestReport.js'

@@ -68,7 +68,7 @@ function staffTopics(focal) {
         'Open Cooperatives, then Cooperative Accounts. Waiting to sign in means they have the temporary password but have not used it yet. A row opens the cooperative.'),
     ]),
     folder('crop-management', 'Crop Management', [
-      topic('crop-records', 'Crop Records', 'Every farm parcel and the crops planted on it.',
+      topic('crop-records', 'Parcel Records', 'Every farm parcel and the crops planted on it.',
         ['admin-crop-records', 'admin-crop-records-grouped', 'admin-parcel-menu', 'admin-add-parcels', 'admin-add-crops', 'admin-add-crops-right', 'admin-edit-parcel'],
         'The crops on a parcel can never be larger than its area; double or triple cropping allows two or three times.'),
       topic('crop-monitoring', 'Crop Monitoring', 'Each crop from planting to harvest.',

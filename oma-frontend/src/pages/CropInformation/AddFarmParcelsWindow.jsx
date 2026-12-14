@@ -22,7 +22,7 @@ import ParcelReviewStep from './ParcelReviewStep.jsx'
 import { ownerParcelFill } from './parcelRecords.js'
 import { WIZARD_STEPS, firstProblem, serverErrorStep } from './parcelWizard.js'
 
-// Add Farm Parcels: a window over Crop Records or a farmer's profile, in three steps. 1. Parcel Details (the farmer, then one table
+// Add Farm Parcels: a window over Parcel Records or a farmer's profile, in three steps. 1. Parcel Details (the farmer, then one table
 // form per parcel). 2. Add Crops (optional; the Add Crop Records form for each parcel). 3. Review and Save. Everything is saved
 // together or not at all (POST /farmers/<id>/parcels/bulk/).
 

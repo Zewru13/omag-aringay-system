@@ -17,7 +17,7 @@ import { buildRequest, countLine, formProblem, makeRow, rowKg, rowProblem, rowsT
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 
-// Force Harvest, from a parcel's menu (Crop Records: the crops on that parcel) or a crop's menu (Crop Monitoring: the crops of that crop's
+// Force Harvest, from a parcel's menu (Parcel Records: the crops on that parcel) or a crop's menu (Crop Monitoring: the crops of that crop's
 // farmer, on every parcel): the crops that are not ready yet (more than 7 days before their expected harvest date) are harvested together
 // because of something coming, such as a typhoon. Fill the event once (harvested date and reason), tick the crops and type each one's area
 // and yield, then review it before it is saved. One forced harvest is saved per crop, all or nothing.

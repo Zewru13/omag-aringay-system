@@ -111,7 +111,7 @@ export default function AddCropMonitoringPage() {
   // crop) carries the farmer, parcel, crop and area to start the first row from.
   // The planting date is left for staff: a declared crop has none.
   const prefill = useLocation().state?.prefill || null
-  // "Add crops" in a parcel's ⋮ menu (Crop Records) locks the page to that parcel: its farmer and parcel cannot be changed.
+  // "Add crops" in a parcel's ⋮ menu (Parcel Records) locks the page to that parcel: its farmer and parcel cannot be changed.
   const lockedParcel = prefill?.lockParcel ? prefill.parcel : null
   const prefillApplied = useRef(false)
   const { showToast } = useToast()
@@ -302,7 +302,7 @@ export default function AddCropMonitoringPage() {
         onClick={goBack}
         className="mb-4 inline-flex items-center gap-1 text-[13px] text-[#1B4D2E] hover:underline max-md:min-h-[40px]"
       >
-        <ArrowLeft size={14} /> Back to Crop Records
+        <ArrowLeft size={14} /> Back to Parcel Records
       </button>
 
       <form onSubmit={handleSubmit} className="space-y-5">

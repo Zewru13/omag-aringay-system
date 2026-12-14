@@ -227,7 +227,7 @@ function App() {
               </ProtectedRoute>
             }
           />
-          {/* Add Farm Parcels is a window on the farmer's profile and on Crop Records. These two older addresses lead to it. */}
+          {/* Add Farm Parcels is a window on the farmer's profile and on Parcel Records. These two older addresses lead to it. */}
           <Route
             path="/farmers/:id/add-parcels"
             element={

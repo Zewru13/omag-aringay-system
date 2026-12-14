@@ -1,4 +1,4 @@
-// The Print Report of Crop Records, Crop Monitoring, Aquaculture Monitoring and Capture Monitoring: each takes the rows a table's filters
+// The Print Report of Parcel Records, Crop Monitoring, Aquaculture Monitoring and Capture Monitoring: each takes the rows a table's filters
 // match (every page, see utils/listReport.js) and what the table was filtered by, and gives the document to print. No screen, no network.
 import { dateRangeText } from '../../utils/dateRange.js'
 import { buildDetailReportSpec, buildListReportSpec } from '../../utils/listReport.js'
@@ -29,7 +29,7 @@ export function cropMonitoringReport({ records, filters, now }) {
   })
 }
 
-// Crop Records is a table of farm parcels (with how many crops sit on each).
+// Parcel Records is a table of farm parcels (with how many crops sit on each).
 export function parcelRecordsReport({ parcels, filters, now }) {
   return buildListReportSpec({
     title: 'CROP RECORDS REPORT', noun: 'farm parcel', filters, now, wide: true,
@@ -61,7 +61,7 @@ export function captureReport({ trips, filters, now }) {
   })
 }
 
-// One farm parcel (Crop Records ⋮ > Print Report): its details, then the crop records on it. `parcel` is the parcel as the server gives it
+// One farm parcel (Parcel Records ⋮ > Print Report): its details, then the crop records on it. `parcel` is the parcel as the server gives it
 // (farmer_name, rsbsa_number, ...), `crops` its crop records.
 export function parcelReport({ parcel, crops, now }) {
   const tenure = parcel.land_ownership === 'Tenant' || parcel.land_ownership === 'Lessee'

@@ -1,4 +1,4 @@
-// The Download Report of the list reports the browser builds and prints (Crop Records, Crop Monitoring, Aquaculture and Capture Monitoring):
+// The Download Report of the list reports the browser builds and prints (Parcel Records, Crop Monitoring, Aquaculture and Capture Monitoring):
 // the very document Print shows is sent to POST /reports/spec-pdf/, which lays it out as a PDF. No screen and no network here.
 
 // The printable document as the server takes it: plain JSON (a Set of bold rows becomes a list; photos are never sent).

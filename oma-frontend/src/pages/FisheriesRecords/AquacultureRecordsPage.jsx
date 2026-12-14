@@ -16,7 +16,7 @@ import {
   EMPTY_FILTERS, PAGE_SIZE, RECORD_COLUMNS, activeFilterCount, countLabel, recordRow, recordsParams,
 } from './aquacultureRecords.js'
 
-// Aquaculture Records (Fisheries Management > Aquaculture Records), laid out like Crop Records: a search bar with the Filters button and
+// Aquaculture Records (Fisheries Management > Aquaculture Records), laid out like Parcel Records: a search bar with the Filters button and
 // the Start Production Cycle button, the production cycles in a table, and pagination. Production cycles are made here (the same
 // Start Production Cycle form Aquaculture Monitoring used to open) and watched in Aquaculture Monitoring: both read the same records
 // (GET /fisheries/stocking/), so a new cycle shows in both. The filter lists come from the existing records

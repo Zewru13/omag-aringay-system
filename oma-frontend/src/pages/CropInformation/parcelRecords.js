@@ -1,4 +1,4 @@
-// Crop Records is a table of farm parcels; opening a parcel lists the crop records on it. Pure helpers for that page and
+// Parcel Records is a table of farm parcels; opening a parcel lists the crop records on it. Pure helpers for that page and
 // for the Add Crop page it links to, with no screen and no network, so they can be tested on their own.
 
 export const parcelLabel = (parcel) => parcel.parcel_number || `Parcel #${parcel.id}`
@@ -96,3 +96,22 @@ export const addCropsLockedState = (parcel) => {
   const { prefill } = addCropState(parcel)
   return { prefill: { ...prefill, lockParcel: true, parcelLabel: parcelLabel(parcel), parcelAreaHa: parcel.area_hectares, farmerName: parcel.farmer_name } }
 }
+
+// A parcel's ⋮ menu on Parcel Records, in order. Edit Parcel, Print Report and Download Report are inside View Parcel. A parcel with no
+// crop records has nothing to log, report or harvest: those items stay in the menu, off, saying why.
+const NO_CROPS = 'This parcel has no crop records yet.'
+export function parcelMenu(parcel) {
+  const empty = !(parcel.crop_count > 0)
+  return [
+    { key: 'view', label: 'View Parcel' },
+    { key: 'add-crops', label: 'Add Crops' },
+    { key: 'log-activity', label: 'Log Activity', disabled: empty, reason: empty ? NO_CROPS : '' },
+    { key: 'report-disaster', label: 'Report Disaster', disabled: empty, reason: empty ? NO_CROPS : '', tone: 'rose' },
+    { key: 'force-harvest', label: 'Force Harvest', disabled: empty, reason: empty ? NO_CROPS : '', tone: 'rose' },
+  ]
+}
+
+// The crops of a parcel that are still growing (Report Disaster and Log Activity start with them), each with its name.
+export const growingCropsOf = (crops) => (crops || [])
+  .filter((c) => c.status === 'Planted' || c.status === 'Near Harvest')
+  .map((c) => ({ ...c, label: `${c.crop_type_name || 'Crop'}${c.variety_used ? ` (${c.variety_used})` : ''}` }))
