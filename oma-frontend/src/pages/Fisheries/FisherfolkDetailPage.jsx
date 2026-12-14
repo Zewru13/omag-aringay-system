@@ -23,17 +23,11 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
 import { downloadFile } from '../../utils/fileDownload.js'
 import { ageText } from '../Farmers/farmerProfile.js'
+import { statusTone } from '../../utils/statusTones.js'
 import EditFisherfolkModal from './EditFisherfolkModal.jsx'
 import { fisherfolkChips } from './fisherfolkProfile.js'
 import PondModal from './PondModal.jsx'
 import BulkPondModal from './BulkPondModal.jsx'
-
-const STOCKING_STATUS_TONES = {
-  Stocked: 'green',
-  'Near Harvest': 'amber',
-  Harvested: 'blue',
-  'Total Loss': 'rose',
-}
 
 const STOCKING_COLUMNS = [
   { key: 'species_name',         label: 'SPECIES' },
@@ -254,7 +248,7 @@ function FisherfolkDetailPage() {
     harvested_kg_fmt:     r.total_harvested_kg != null && r.total_harvested_kg > 0
       ? `${Number(r.total_harvested_kg).toLocaleString()} kg` : '—',
     status_cell: (
-      <StatusPill tone={STOCKING_STATUS_TONES[r.status] || 'slate'}>{r.status}</StatusPill>
+      <StatusPill tone={statusTone(r.display_status || r.status)}>{r.display_status || r.status}</StatusPill>
     ),
   }))
 

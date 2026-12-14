@@ -1,4 +1,4 @@
-"""Forecasting filters: the status of a growing crop (Planted / Near Harvest / Overdue, as the Forecast table shows it) and a Date Planted range,
+"""Forecasting filters: the status of a growing crop (Planted / Near Harvest / Late, as the Forecast table shows it) and a Date Planted range,
 on the Forecast list, the Yield Analysis (list, summary) and the grouped-by-farmer data they share.
 
 Run ONLY against an isolated test database (never the shared Supabase database)."""
@@ -29,7 +29,7 @@ class ForecastFilterTests(APITestCase):
         cls.near_late = make_crop(cls.farmer, status='Near Harvest', date_planted=date(2026, 6, 1))
         cls.no_date = make_crop(cls.farmer, status='Planted', date_planted=date(2026, 7, 1))
         # saving a record works out its status from the dates, so the statuses and expected dates are set directly
-        for rec, status, expected in ((cls.planted_ahead, 'Planted', cls.future), (cls.planted_late, 'Planted', cls.past), (cls.near_ahead, 'Near Harvest', cls.future),
+        for rec, status, expected in ((cls.planted_ahead, 'Planted', cls.future), (cls.planted_late, 'Planted', cls.past), (cls.near_ahead, 'Near Harvest', today + timedelta(days=5)),
                                       (cls.near_late, 'Near Harvest', cls.past), (cls.no_date, 'Planted', None)):
             CropMonitoringRecord.objects.filter(pk=rec.pk).update(status=status, expected_harvest_date=expected)
         cls.harvested_early = make_crop(cls.farmer, status='Harvested', date_planted=date(2026, 1, 10))
@@ -54,8 +54,8 @@ class ForecastFilterTests(APITestCase):
     def test_near_harvest_means_near_harvest_and_not_past_its_expected_harvest(self):
         self.assertEqual(self.ids(MONITORING, status='Planted,Near Harvest', forecast_status='Near Harvest'), {self.near_ahead.id})
 
-    def test_overdue_is_any_growing_crop_past_its_expected_harvest(self):
-        self.assertEqual(self.ids(MONITORING, status='Planted,Near Harvest', forecast_status='Overdue'), {self.planted_late.id, self.near_late.id})
+    def test_late_is_any_growing_crop_past_its_expected_harvest(self):
+        self.assertEqual(self.ids(MONITORING, status='Planted,Near Harvest', forecast_status='Late'), {self.planted_late.id, self.near_late.id})
 
     def test_without_a_forecast_status_every_growing_crop_is_listed(self):
         got = self.ids(MONITORING, status='Planted,Near Harvest')
@@ -87,7 +87,7 @@ class ForecastFilterTests(APITestCase):
         self.assertEqual(got, {self.harvested_late.id})
 
     def test_the_grouped_data_filters_by_forecast_status(self):
-        got = self.ids(HISTORY, format='json', forecast_status='Overdue')
+        got = self.ids(HISTORY, format='json', forecast_status='Late')
         self.assertEqual(got, {self.planted_late.id, self.near_late.id})
         self.assertEqual(self.ids(HISTORY, format='json', forecast_status='Near Harvest'), {self.near_ahead.id})
 

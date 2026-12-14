@@ -274,7 +274,6 @@ export default function LogCropDisasterScreen({ onClose, onSuccess }) {
                   onSearchChange={filtered(setSearch)}
                   searchPlaceholder="Search a farmer, RSBSA number, parcel number, barangay or crop…"
                   activeCount={[barangay].filter(Boolean).length}
-                  onReset={() => filtered(setBarangay)('')}
                 >
                   <select className={SELECT} value={barangay} onChange={(e) => filtered(setBarangay)(e.target.value)} aria-label="Barangay">
                     <option value="">Barangay</option>

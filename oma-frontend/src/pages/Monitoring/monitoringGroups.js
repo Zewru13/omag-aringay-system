@@ -15,42 +15,23 @@ export const DEFAULT_STATUS = 'Planted'
 // A farmer account's crops are always grouped by its own farm parcels.
 export const FARMER_GROUP = 'parcel'
 
-// "Due / Ready / Overdue" are not real statuses: they split Near Harvest by how far the expected date is, and the server
-// does that split when it is given display_status.
-export const DISPLAY_STATUSES = ['Due Harvest', 'Ready for Harvest', 'Overdue']
-
 // The stage choices of a crop list (Crop Monitoring, and a farmer's own crop list): Planted first, "All Status" last.
 export const STATUS_FILTER_OPTIONS = [
-  { value: 'Planted', label: 'Planted' },
-  { value: 'Near Harvest', label: 'Near Harvest' },
-  { value: 'Due Harvest', label: 'Due Harvest' },
-  { value: 'Ready for Harvest', label: 'Ready for Harvest' },
-  { value: 'Overdue', label: 'Overdue' },
-  { value: 'Harvested', label: 'Harvested' },
-  { value: 'Total Loss', label: 'Total Loss' },
+  ...['Planted', 'Near Harvest', 'Late', 'Harvested', 'Forced Harvested', 'Total Loss'].map((s) => ({ value: s, label: s })),
   { value: 'all', label: 'All Status' },
 ]
 
-// The stage filter of a farmer's profile (Crop Monitoring Records): it opens on All Status, so every crop of the farmer is listed first, and
-// it has no Overdue choice (Due Harvest is the one the office uses there). All Status leads the list because it is the default.
+// The stage filter of a farmer's profile (Crop Monitoring Records): it opens on All Status, so every crop of the farmer is listed first.
+// All Status leads the list because it is the default.
 export const PROFILE_DEFAULT_STATUS = 'all'
 export const PROFILE_STATUS_OPTIONS = [
   STATUS_FILTER_OPTIONS.find((o) => o.value === 'all'),
-  ...STATUS_FILTER_OPTIONS.filter((o) => o.value !== 'all' && o.value !== 'Overdue'),
+  ...STATUS_FILTER_OPTIONS.filter((o) => o.value !== 'all'),
 ]
 
-// What a record's status pill says. Only a "Near Harvest" record is split by how far its expected date is (the same days the
-// server uses for display_status): Due Harvest = still ahead, Ready for Harvest = today or up to 7 days past, Overdue = more than
-// 7 days past with no harvest recorded. Every other status (Planted / Harvested / Total Loss) passes through.
-export function cropDisplayStatus(rec, today = new Date()) {
-  if (rec.status !== 'Near Harvest' || !rec.expected_harvest_date) return rec.status
-  const start = new Date(today)
-  start.setHours(0, 0, 0, 0)
-  const expected = new Date(`${rec.expected_harvest_date}T00:00:00`)
-  const diffDays = Math.round((expected - start) / (1000 * 60 * 60 * 24))
-  if (diffDays < -7) return 'Overdue'
-  return diffDays <= 0 ? 'Ready for Harvest' : 'Due Harvest'
-}
+// What a record's status pill says: the server's displayed status (production/display_status.py), worked out from the dates the way a
+// pond's is.
+export const cropDisplayStatus = (rec) => rec.display_status || rec.status
 
 // A farmer's own crop list is asked with the same filters as Crop Monitoring; "All Status" lists every status including Total Loss
 // (an omitted status would leave Total Loss out, which is right for the operational list but not for a farmer's whole history).
@@ -63,12 +44,7 @@ export function farmerCropParams(farmerId, statusFilter) {
 // The filters the list AND the groups are asked with, so a group's count is always the number of records it opens onto.
 export function monitoringParams({ statusFilter, season, year, barangay, cropType, pcic, search, plantedFrom, plantedTo }) {
   const params = {}
-  if (DISPLAY_STATUSES.includes(statusFilter)) {
-    params.status = 'Near Harvest'
-    params.display_status = statusFilter
-  } else if (statusFilter && statusFilter !== 'all') {
-    params.status = statusFilter
-  }
+  if (statusFilter && statusFilter !== 'all') params.display_status = statusFilter
   if (season) params.season = season
   if (year) params.year = year
   if (barangay) params.barangay = barangay

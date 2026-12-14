@@ -1151,7 +1151,7 @@ export default {
    {
     "n": 2,
     "label": "Filters",
-    "desc": "Opens the filter row: Barangay, PCIC insurance, Planted From / To and Group by (Farmer, Land ownership or No grouping). A filter works as soon as you pick it; Reset Filters at the bottom of the row clears them all. Each group row has its own columns (next picture)."
+    "desc": "Opens the filter row: Barangay, PCIC insurance, Planted From / To and Group by (Farmer, Land ownership or No grouping). A filter works as soon as you pick it. Each group row has its own columns (next picture)."
    },
    {
     "n": 3,
@@ -1436,7 +1436,7 @@ export default {
    {
     "n": 2,
     "label": "Filters",
-    "desc": "Opens the filter row (next picture): group by, crop, status, PCIC insurance, season, year and the date planted. A filter works as soon as you pick it; Reset Filters clears them all."
+    "desc": "Opens the filter row (next picture): group by, crop, status, PCIC insurance, season, year and the date planted. A filter works as soon as you pick it."
    },
    {
     "n": 3,
@@ -1456,7 +1456,7 @@ export default {
    {
     "n": 6,
     "label": "Actions menu",
-    "desc": "The three dots of a crop: Log Activity, Crop Details, Force Harvest and Report Disaster (next picture)."
+    "desc": "The three dots of a crop: View Details, Log Activity, Report Disaster and Force Harvest (next picture)."
    },
    {
     "n": 7,
@@ -1486,7 +1486,7 @@ export default {
    {
     "n": 3,
     "label": "Status",
-    "desc": "Planted is the default view. Choose Near Harvest, Due Harvest, Ready for Harvest, Overdue, Harvested, Total Loss or All Status to see the others."
+    "desc": "Planted is the default view. Choose Near Harvest, Late, Harvested, Forced Harvested, Total Loss or All Status to see the others."
    },
    {
     "n": 4,
@@ -1525,7 +1525,7 @@ export default {
    },
    {
     "n": 2,
-    "label": "Crop Details",
+    "label": "View Details",
     "desc": "Opens everything about the crop: activities, pest and disease reports, disasters and remarks."
    },
    {
@@ -1956,7 +1956,7 @@ export default {
    {
     "n": 2,
     "label": "Filters",
-    "desc": "Opens the filter row: pond or cage name, status, species, PCIC insurance, season, year and the Stocked From / To dates. A filter works as soon as you pick it; Reset Filters clears them all. A new cycle is started in Aquaculture Records."
+    "desc": "Opens the filter row: pond or cage name, status, species, PCIC insurance, season, year and the Stocked From / To dates. A filter works as soon as you pick it. A new cycle is started in Aquaculture Records."
    },
    {
     "n": 3,
@@ -2045,8 +2045,8 @@ export default {
    },
    {
     "n": 3,
-    "label": "Activity Logs",
-    "desc": "Lists every Feeding Log and Health Log saved for the cycle: the date, the activity, the pond or cage and the details. Filter it with All, Feeding Log or Health Log."
+    "label": "Log Activity",
+    "desc": "Lists every Feeding Log and Health Log saved for the cycle: the date, the activity, the pond or cage and the details. Filter it with All, Feeding Log or Health Log, and add one with its Log Activity button."
    },
    {
     "n": 4,
@@ -2731,7 +2731,7 @@ export default {
    {
     "n": 4,
     "label": "Search box",
-    "desc": "Find a fisherfolk by name or registration number, or a species, barangay, pond or cage. Filters has the Barangay filter, and Reset Filters clears it."
+    "desc": "Find a fisherfolk by name or registration number, or a species, barangay, pond or cage. Filters has the Barangay filter."
    },
    {
     "n": 5,
@@ -3477,11 +3477,6 @@ export default {
     "n": 3,
     "label": "From Date / To Date",
     "desc": "Only what happened in that period. Either can be left empty."
-   },
-   {
-    "n": 4,
-    "label": "Reset Filters",
-    "desc": "Clears every filter."
    }
   ]
  },

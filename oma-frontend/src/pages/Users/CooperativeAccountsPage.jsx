@@ -82,7 +82,6 @@ export default function CooperativeAccountsPage() {
           onSearchChange={setTyped}
           searchPlaceholder="Search a cooperative, registration number or email…"
           activeCount={Object.values(filters).filter(Boolean).length}
-          onReset={() => { setFilters(NO_FILTERS); setPage(1) }}
         >
           <label className={SELECT_LABEL}>
             Barangay

@@ -10,7 +10,7 @@ const count = (text, re) => (text.match(re) || []).length
 
 const pages = [
   { name: 'crop', src: read('../src/pages/Forecasting/ForecastingPage.jsx'), person: 'farmer', dateLabel: 'Date Planted', from: 'planted_from', to: 'planted_to',
-    statuses: ['Planted', 'Near Harvest', 'Overdue'], statusParam: "forecast_status", grouped: "Group by farmer" },
+    statuses: ['Planted', 'Near Harvest', 'Late', 'Harvested'], statusParam: "forecast_status", grouped: "Group by farmer" },
   { name: 'fisheries', src: read('../src/pages/Monitoring/FisheriesForecastingTab.jsx'), person: 'fisherfolk', dateLabel: 'Date Stocked', from: 'stocked_from', to: 'stocked_to',
     statuses: ['Stocked', 'Near Harvest', 'Late', 'Harvested'], statusParam: 'status', grouped: 'Group by fisherfolk' },
 ]

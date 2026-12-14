@@ -56,10 +56,9 @@ export const locationText = (farmer) => [farmer?.barangay, farmer?.municipality,
 // What each colour of a crop's status pill means (the stages the crops windows show), in the order of a crop's life.
 export const STATUS_LEGEND = [
   { label: 'Planted', tone: 'green', meaning: 'Growing in the field.' },
-  { label: 'Near Harvest', tone: 'amber', meaning: 'The harvest is close.' },
-  { label: 'Due Harvest', tone: 'amber', meaning: 'The expected harvest date is still ahead.' },
-  { label: 'Ready for Harvest', tone: 'rose', meaning: 'Harvest day, or up to 7 days past it.' },
-  { label: 'Overdue', tone: 'rose', meaning: 'More than 7 days past with no harvest recorded.' },
+  { label: 'Near Harvest', tone: 'amber', meaning: 'The expected harvest date is within 7 days.' },
+  { label: 'Late', tone: 'rose', meaning: 'Past the expected harvest date with no harvest recorded.' },
   { label: 'Harvested', tone: 'blue', meaning: 'The harvest is recorded.' },
+  { label: 'Forced Harvested', tone: 'rose', meaning: 'Harvested early because of a threat to the crop. Click it for the details.' },
   { label: 'Total Loss', tone: 'rose', meaning: 'The whole crop was lost.' },
 ]

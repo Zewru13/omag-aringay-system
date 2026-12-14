@@ -2,16 +2,17 @@ import { useEffect, useMemo, useState } from 'react'
 import { ClipboardList } from 'lucide-react'
 import api from '../../api/axiosInstance.js'
 import LoadingSpinner from '../../components/UI/LoadingSpinner.jsx'
+import LogActivityButton from '../FisheriesRecords/LogActivityButton.jsx'
 import ModalShell from '../../components/UI/ModalShell.jsx'
 import { ACTIVITY_FILTERS, activityLogRows, filterActivityRows } from './cycleActivityLogs.js'
 import { LogCell, LogHead, LogRow, LogTable, LogTh } from './LogFormTable.jsx'
 
 // Activity Logs (the ⋮ menu of Fisheries Monitoring): every Feeding Log and Health Log saved for the row's production cycle, with its date, pond/cage,
-// details and notes. Read-only. The logs are the cycle's own, read through the same endpoints (and the same access rules) as the Feeding Log and
+// details and notes. The list is read-only; Log Activity (onLog) opens the Feeding Log or Health Log form. The logs are the cycle's own, read through the same endpoints (and the same access rules) as the Feeding Log and
 // Health Log forms: staff see the cycle they open, a fisherfolk account only its own; nothing is created or duplicated here.
 const listOf = (data) => (Array.isArray(data) ? data : data?.results || [])
 
-export default function CycleActivityLogsModal({ record, onClose }) {
+export default function CycleActivityLogsModal({ record, onClose, onLog = null }) {
   const [state, setState] = useState({ status: 'loading', feeding: [], health: [] })
   const [filter, setFilter] = useState('all')
 
@@ -40,6 +41,7 @@ export default function CycleActivityLogsModal({ record, onClose }) {
       onClose={onClose}
       maxWidth="max-w-5xl"
     >
+      {onLog && <div className="mb-3 flex justify-end"><LogActivityButton onChoose={onLog} /></div>}
       {state.status === 'loading' && <LoadingSpinner />}
       {state.status === 'error' && (
         <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[13px] text-rose-700" role="alert">The activity logs of this production cycle could not be loaded.</p>

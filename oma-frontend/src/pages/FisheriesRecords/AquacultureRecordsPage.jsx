@@ -20,7 +20,7 @@ import {
 // the Start Production Cycle button, the production cycles in a table, and pagination. Production cycles are made here (the same
 // Start Production Cycle form Aquaculture Monitoring used to open) and watched in Aquaculture Monitoring: both read the same records
 // (GET /fisheries/stocking/), so a new cycle shows in both. The filter lists come from the existing records
-// (GET /fisheries/stocking/filter-options/); a filter applies as soon as it is picked and Reset Filters clears them all.
+// (GET /fisheries/stocking/filter-options/); a filter applies as soon as it is picked.
 
 const filterSelectCls =
   'rounded-lg border border-[#E2E8E2] bg-[#F9FAF9] px-3 py-[7px] text-[13px] text-[#4A5E4A] focus:border-[#1B4D2E] focus:outline-none max-md:w-full'
@@ -78,7 +78,6 @@ export default function AquacultureRecordsPage() {
     return () => { cancelled = true }
   }, [reload])
 
-  const reset = () => { setFilters(EMPTY_FILTERS); setPage(1) }
 
   const rows = useMemo(() => records.map((rec) => {
     const row = recordRow(rec)
@@ -110,7 +109,6 @@ export default function AquacultureRecordsPage() {
           onSearchChange={(value) => { setSearch(value); setPage(1) }}   // a new search starts from the first page
           searchPlaceholder="Search by fisherfolk, RSBSA no., species, or barangay..."
           activeCount={activeFilterCount(filters)}
-          onReset={reset}
           actions={<AddButton onClick={() => setShowStartCycle(true)}>Start Production Cycle</AddButton>}
         >
           <FilterSelect label="Ownership" value={filters.ownership} onChange={pick('ownership')}>

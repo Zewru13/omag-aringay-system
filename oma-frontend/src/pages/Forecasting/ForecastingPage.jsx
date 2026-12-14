@@ -24,6 +24,8 @@ import { useToast } from '../../context/ToastContext.jsx'
 import { dateRangeParams } from '../../utils/dateRange.js'
 import { downloadFile } from '../../utils/fileDownload.js'
 import { countdownText, daysUntil, fmtShortDate } from '../../utils/forecastDates.js'
+import CropStatus from '../Monitoring/CropStatus.jsx'
+import { cropDisplayStatus } from '../Monitoring/monitoringGroups.js'
 import { possibleFactorsText } from '../../utils/yieldAnalysis.js'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
@@ -171,7 +173,7 @@ export function ForecastDetailModal({ record, onClose, onUpdated }) {
               )}
               <div>
                 <dt className={labelCls}>Status</dt>
-                <dd className="text-[13px] font-semibold text-[#1A2B1A]">{record.status !== 'Harvested' && daysUntil(record.expected_harvest_date) < 0 ? 'Overdue' : (record.status || '—')}</dd>
+                <dd className="text-[13px] font-semibold text-[#1A2B1A]"><CropStatus record={record} /></dd>
               </div>
             </dl>
           </div>
@@ -587,7 +589,7 @@ export function YieldAnalysisTab() {
         commodity: rec.crop_type,
         landStatus: rec.land_status,
         dateField: rec.date_planted,
-        status: rec.status,
+        status: rec.display_status || rec.status,
         harvestDate: rec.actual_harvest_date,
         variancePct: rec.variance_pct,
         isTotalLoss: rec.is_total_loss,
@@ -817,7 +819,7 @@ export default function ForecastingPage() {
   const [cropTypes,     setCropTypes]     = useState([])
   const [barangayFilter, setBarangayFilter] = useState('')
   const [cropTypeFilter, setCropTypeFilter] = useState('')
-  const [statusFilter, setStatusFilter] = useState('')   // '' | Planted | Near Harvest | Overdue, as the Status pill reads
+  const [statusFilter, setStatusFilter] = useState('')   // '' | Planted | Near Harvest | Late | Harvested, as the Status pill reads
   const [plantedFrom, setPlantedFrom] = useState('')
   const [plantedTo, setPlantedTo] = useState('')
   const { showToast } = useToast()
@@ -864,7 +866,7 @@ export default function ForecastingPage() {
           commodity: rec.crop_type,
           landStatus: rec.land_status,
           dateField: rec.date_planted,
-          status: rec.status,
+          status: rec.display_status || rec.status,
           harvestDate: rec.actual_harvest_date,
           variancePct: rec.variance_pct,
           isTotalLoss: rec.is_total_loss,
@@ -913,9 +915,8 @@ export default function ForecastingPage() {
   }, [fetchRecords, page])
 
   const rows = records.map(rec => {
-    const days = daysUntil(rec.expected_harvest_date)
     const harvested = rec.status === 'Harvested'
-    const overdue = !harvested && days !== null && days < 0   // a harvested crop is never "Overdue"
+    const overdue = cropDisplayStatus(rec) === 'Late'
     return {
       ...rec,
       crop_cell: <span className="font-medium text-[#1A2B1A] whitespace-nowrap">{rec.crop_type_name}</span>,
@@ -941,11 +942,7 @@ export default function ForecastingPage() {
         </span>
       ),
       actual_date_cell: <ActualDateCell rec={rec} onOpen={() => setDetailRecord(rec)} />,
-      status_cell: (
-        <StatusPill tone={harvested ? 'teal' : overdue ? 'rose' : rec.status === 'Near Harvest' ? 'amber' : 'green'}>
-          {overdue ? 'Overdue' : rec.status}
-        </StatusPill>
-      ),
+      status_cell: <CropStatus record={rec} />,
       actions: (
         <button
           type="button"
@@ -1001,7 +998,7 @@ export default function ForecastingPage() {
                 <option value="">All statuses</option>
                 <option value="Planted">Planted</option>
                 <option value="Near Harvest">Near Harvest</option>
-                <option value="Overdue">Overdue</option>
+                <option value="Late">Late</option>
                 <option value="Harvested">Harvested</option>
               </select>
               <DateRangeFields label="Date Planted" from={plantedFrom} to={plantedTo} onFromChange={setPlantedFrom} onToChange={setPlantedTo} />

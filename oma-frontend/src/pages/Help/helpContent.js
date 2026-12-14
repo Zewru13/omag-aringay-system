@@ -69,11 +69,11 @@ export const SECTIONS = [
       },
       {
         q: 'What do the crop statuses mean?',
-        a: 'Planted: in the ground, harvest more than 7 days away. Near Harvest: the expected date is within 7 days, shown as Due Harvest while it is still ahead, Ready for Harvest from the harvest date up to 7 days after it, and Overdue after that when no harvest was recorded. Harvested: a harvest was recorded. Total Loss: a disaster destroyed the whole crop.',
+        a: 'Planted: in the ground, harvest more than 7 days away. Near Harvest: the expected date is within 7 days. Late: the expected date has passed and no harvest is recorded. Harvested: a harvest was recorded. Forced Harvested: harvested early because of a threat such as a typhoon (click the status for the details). Total Loss: a disaster destroyed the whole crop. Ponds and cages use the same words, with Stocked in place of Planted.',
       },
       {
         q: 'Where are my harvested crops?',
-        a: 'Crop Monitoring and a farmer\'s Crop Monitoring Records open on Planted. A crop leaves that view once it is harvested. Use the status filter (Near Harvest, Due Harvest, Ready for Harvest, Overdue, Harvested, Total Loss, Every Status) to see the others.',
+        a: 'Crop Monitoring and a farmer\'s Crop Monitoring Records open on Planted. A crop leaves that view once it is harvested. Use the status filter (Near Harvest, Late, Harvested, Forced Harvested, Total Loss, Every Status) to see the others.',
       },
       {
         q: 'How do I record a harvest?',
@@ -224,7 +224,7 @@ export const SECTIONS = [
       },
       {
         q: 'How do I force harvest crops before a typhoon?',
-        a: 'From Crop Monitoring, open the menu of one of the crops and choose Force Harvest. The window lists the crops of that farmer that are not ready yet, on every parcel, with the crop you chose already ticked. Choose the harvested date and the reason, tick the crops, type the area of each one and its quantity in the Qty / Unit box, picking the unit it was counted in (kg, sacks, cavan or whatever that crop allows; the kg it comes to shows under it), then press Review Force Harvest, check the tables and press Confirm Force Harvest. On Parcel Records the menu of a parcel does the same for that parcel only. The red FORCED HARVEST label on a harvested crop opens the saved details.',
+        a: 'From Crop Monitoring, open the menu of one of the crops and choose Force Harvest. The window lists the crops of that farmer that are not ready yet, on every parcel, with the crop you chose already ticked. Choose the harvested date and the reason, tick the crops, type the area of each one and its quantity in the Qty / Unit box, picking the unit it was counted in (kg, sacks, cavan or whatever that crop allows; the kg it comes to shows under it), then press Review Force Harvest, check the tables and press Confirm Force Harvest. On Parcel Records the menu of a parcel does the same for that parcel only. Click the Forced Harvested status of a crop to open the saved details.',
       },
       {
         q: 'Can I print one parcel or one production cycle?',

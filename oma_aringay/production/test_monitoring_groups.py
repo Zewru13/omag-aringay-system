@@ -44,7 +44,7 @@ class MonitoringGroupsTests(APITestCase):
         cls.ana, cls.ben = make_farmer('Ana', 'Alpha'), make_farmer('Ben', 'Bravo', barangay='Basca')
         cls.rice, cls.corn = crop_type('Grp Rice'), crop_type('Grp Corn')
         record(cls.ana, cls.rice, '1.50')
-        record(cls.ana, cls.rice, '2.00', status='Near Harvest', planted_days_ago=90)
+        record(cls.ana, cls.rice, '2.00', status='Near Harvest', planted_days_ago=95)
         record(cls.ana, cls.corn, '1.00')
         record(cls.ben, cls.rice, '1.00', status='Harvested', planted_days_ago=120)
         record(cls.ben, cls.corn, '3.00', barangay='Basca')
@@ -122,19 +122,6 @@ class MonitoringGroupsTests(APITestCase):
         self.assertIsNotNone(first['next'])
         second = self.groups(page=2)
         self.assertEqual(len(second['results']), 4)
-
-    # --- display status (the Near Harvest split)
-    def test_display_status_splits_near_harvest_by_how_far_the_expected_date_is(self):
-        today = date.today()
-        due = record(self.ben, self.corn, status='Near Harvest', planted_days_ago=90)        # expected in 10 days
-        ready = record(self.ben, self.corn, status='Near Harvest', planted_days_ago=100)     # expected today
-        overdue = record(self.ben, self.corn, status='Near Harvest', planted_days_ago=110)   # 10 days ago
-        for label, want in (('Due Harvest', due), ('Ready for Harvest', ready), ('Overdue', overdue)):
-            ids = {r['id'] for r in self.client.get(LIST, {'status': 'Near Harvest', 'display_status': label, 'farmer': self.ben.id}).json()}
-            self.assertEqual(ids, {want.id}, label)
-        grouped = self.groups(group_by='farmer', status='Near Harvest', display_status='Overdue')
-        self.assertEqual({g['name']: g['count'] for g in grouped['results']}, {'Ben Bravo': 1})
-        self.assertEqual(today, date.today())
 
     # --- access
     def test_a_farmer_account_sees_only_its_own_crops(self):

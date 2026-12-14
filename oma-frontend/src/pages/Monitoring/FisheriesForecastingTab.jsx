@@ -34,6 +34,7 @@ import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 import Button from '../../components/UI/Button.jsx'
 import useBarangayChoices from '../../hooks/useBarangayChoices.js'
+import { statusTone } from '../../utils/statusTones.js'
 
 const filterLabelCls = 'block text-[12px] font-medium text-[#4A5E4A] mb-1'
 
@@ -873,7 +874,6 @@ export default function ForecastingTab({ asTab = false, view }) {
     expandedId: fcExpandedId, unitsState: fcUnitsState, toggle: toggleFcRow, retry: retryFcUnits,
   } = useExpandableProductionUnits(fcRecords)
 
-  const FC_STATUS_TONE = { Stocked: 'green', 'Near Harvest': 'amber', Late: 'rose', Harvested: 'teal', 'Total Loss': 'rose' }
 
   const FC_COLUMNS = [
     { key: 'species_cell',      label: 'SPECIES' },
@@ -903,7 +903,7 @@ export default function ForecastingTab({ asTab = false, view }) {
     // Same backend display_status as Fisheries Monitoring (Stocked / Near Harvest / Late from today's date;
     // Harvested / Total Loss as stored). A completed harvest's own timing is the badge in Actual Harvest Date.
     status_text: rec.display_status || rec.status,
-    status_cell: <StatusPill tone={FC_STATUS_TONE[rec.display_status || rec.status] || 'slate'}>{rec.display_status || rec.status}</StatusPill>,
+    status_cell: <StatusPill tone={statusTone(rec.display_status || rec.status)}>{rec.display_status || rec.status}</StatusPill>,
     stocked_cell: fmtMDY(rec.date_stocked),
     fingerlings_cell: rec.number_of_fingerlings ? Number(rec.number_of_fingerlings).toLocaleString() : '—',
     harvest_date_cell: fmtMDY(rec.expected_harvest_date),

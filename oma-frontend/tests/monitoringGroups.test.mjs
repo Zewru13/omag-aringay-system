@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 
 const {
-  GROUP_OPTIONS, DEFAULT_GROUP, DEFAULT_STATUS, DISPLAY_STATUSES, STATUS_FILTER_OPTIONS, cropDisplayStatus, farmerCropParams, monitoringParams, groupChildParams, groupSummary, PARCEL_GROUP_COLUMNS, parcelGroupFacts,
+  GROUP_OPTIONS, DEFAULT_GROUP, DEFAULT_STATUS, STATUS_FILTER_OPTIONS, cropDisplayStatus, farmerCropParams, monitoringParams, groupChildParams, groupSummary, PARCEL_GROUP_COLUMNS, parcelGroupFacts,
 } = await import(new URL('../src/pages/Monitoring/monitoringGroups.js', import.meta.url).href)
 
 let n = 0
@@ -10,21 +10,20 @@ const eq = (actual, expected, label) => { assert.deepEqual(actual, expected, `${
 // ── the choices
 eq(GROUP_OPTIONS.map((o) => o.value), ['crop', 'farmer', 'parcel', 'none'], 'group-by choices')
 eq(DEFAULT_GROUP, 'none', 'default is no grouping')
-eq(DISPLAY_STATUSES, ['Due Harvest', 'Ready for Harvest', 'Overdue'], 'display statuses')
 
 // ── the filters sent to the list and to the groups (identical)
-const base = { statusFilter: 'Planted,Near Harvest', season: '', year: '', barangay: '', cropType: '', search: '' }
-eq(monitoringParams(base), { status: 'Planted,Near Harvest' }, 'default filters')
+const base = { statusFilter: 'Planted', season: '', year: '', barangay: '', cropType: '', search: '' }
+eq(monitoringParams(base), { display_status: 'Planted' }, 'default filters')
 eq(monitoringParams({ ...base, statusFilter: 'all' }), {}, 'all statuses sends no status')
 eq(monitoringParams({ ...base, statusFilter: 'all', plantedFrom: '2026-05-01', plantedTo: '2026-06-30' }), { planted_from: '2026-05-01', planted_to: '2026-06-30' }, 'the Date Planted range is sent')
 eq(monitoringParams({ ...base, statusFilter: 'all', plantedFrom: '2026-07-01', plantedTo: '2026-06-01' }), {}, 'a reversed range is not sent')
-eq(monitoringParams({ ...base, pcic: 'insured' }), { status: 'Planted,Near Harvest', pcic: 'insured' }, 'the PCIC filter is sent')
+eq(monitoringParams({ ...base, pcic: 'insured' }), { display_status: 'Planted', pcic: 'insured' }, 'the PCIC filter is sent')
 eq(monitoringParams({ ...base, pcic: 'not_insured' }).pcic, 'not_insured', 'not insured')
-eq(monitoringParams({ ...base, pcic: '' }), { status: 'Planted,Near Harvest' }, 'all PCIC sends nothing')
+eq(monitoringParams({ ...base, pcic: '' }), { display_status: 'Planted' }, 'all PCIC sends nothing')
 eq(monitoringParams({ ...base, statusFilter: 'Harvested', season: 'Wet', year: '2026', barangay: 'Alaska', cropType: '3', search: 'ana' }),
-  { status: 'Harvested', season: 'Wet', year: '2026', barangay: 'Alaska', crop_type: '3', search: 'ana' }, 'every filter')
-for (const label of DISPLAY_STATUSES) {
-  eq(monitoringParams({ ...base, statusFilter: label }), { status: 'Near Harvest', display_status: label }, `${label} is a split of Near Harvest`)
+  { display_status: 'Harvested', season: 'Wet', year: '2026', barangay: 'Alaska', crop_type: '3', search: 'ana' }, 'every filter')
+for (const label of ['Near Harvest', 'Late', 'Forced Harvested', 'Total Loss']) {
+  eq(monitoringParams({ ...base, statusFilter: label }), { display_status: label }, `${label} is asked for as the rows say it`)
 }
 
 // ── opening a group: the list scoped to it
@@ -53,32 +52,25 @@ eq(parcelGroupFacts({ id: 8, count: 1, area_planted_ha: 0, near_harvest: 0 }).ar
 
 // ── the stage choices of a crop list
 eq(DEFAULT_STATUS, 'Planted', 'a crop list opens on Planted')
-eq(STATUS_FILTER_OPTIONS.map((o) => o.value), ['Planted', 'Near Harvest', 'Due Harvest', 'Ready for Harvest', 'Overdue', 'Harvested', 'Total Loss', 'all'], 'stage choices, Planted first and All Status last')
+eq(STATUS_FILTER_OPTIONS.map((o) => o.value), ['Planted', 'Near Harvest', 'Late', 'Harvested', 'Forced Harvested', 'Total Loss', 'all'], 'stage choices, Planted first and All Status last')
 
 // ── a farmer's own crop list: the same filters, for that farmer
-eq(farmerCropParams(5, 'Planted'), { farmer: 5, status: 'Planted' }, 'the crops of a farmer open on Planted')
-eq(farmerCropParams(5, 'Harvested'), { farmer: 5, status: 'Harvested' }, 'harvested crops of a farmer')
-eq(farmerCropParams(5, 'Ready for Harvest'), { farmer: 5, status: 'Near Harvest', display_status: 'Ready for Harvest' }, 'a split of Near Harvest')
-eq(farmerCropParams(5, 'all'), { farmer: 5, status: 'Planted,Near Harvest,Harvested,Total Loss' }, 'All Status lists every status including Total Loss')
+const EVERY = 'Planted,Near Harvest,Harvested,Total Loss'
+eq(farmerCropParams(5, 'Planted'), { farmer: 5, status: EVERY, display_status: 'Planted' }, 'the crops of a farmer that say Planted')
+eq(farmerCropParams(5, 'Late'), { farmer: 5, status: EVERY, display_status: 'Late' }, 'the late crops of a farmer')
+eq(farmerCropParams(5, 'all'), { farmer: 5, status: EVERY }, 'All Status lists every status including Total Loss')
 
-// ── the word on a record's pill
-const today = new Date(2026, 9, 26, 15, 30)
-const near = (date) => ({ status: 'Near Harvest', expected_harvest_date: date })
-eq(cropDisplayStatus({ status: 'Planted', expected_harvest_date: '2026-10-20' }, today), 'Planted', 'a planted crop stays Planted')
-eq(cropDisplayStatus({ status: 'Harvested', expected_harvest_date: '2026-10-20' }, today), 'Harvested', 'a harvested crop stays Harvested')
-eq(cropDisplayStatus({ status: 'Near Harvest', expected_harvest_date: null }, today), 'Near Harvest', 'no expected date, no split')
-eq(cropDisplayStatus(near('2026-10-27'), today), 'Due Harvest', 'still ahead')
-eq(cropDisplayStatus(near('2026-10-26'), today), 'Ready for Harvest', 'today is ready')
-eq(cropDisplayStatus(near('2026-10-19'), today), 'Ready for Harvest', 'up to 7 days past is still ready')
-eq(cropDisplayStatus(near('2026-10-18'), today), 'Overdue', 'more than 7 days past is overdue')
+// ── the word on a record's pill: the server's displayed status
+eq(cropDisplayStatus({ status: 'Near Harvest', display_status: 'Late' }), 'Late', 'what the server says')
+eq(cropDisplayStatus({ status: 'Harvested', display_status: 'Forced Harvested' }), 'Forced Harvested', 'a forced harvest')
+eq(cropDisplayStatus({ status: 'Planted' }), 'Planted', 'the stored status when the server sent no other')
 
-// ── the farmer profile's Crop Monitoring Records filter: opens on All Status, and has no Overdue choice (Due Harvest is the one kept)
+// ── the farmer profile's Crop Monitoring Records filter: opens on All Status
 const { PROFILE_DEFAULT_STATUS, PROFILE_STATUS_OPTIONS } = await import(new URL('../src/pages/Monitoring/monitoringGroups.js', import.meta.url).href)
 eq(PROFILE_DEFAULT_STATUS, 'all', 'the profile opens on All Status')
-eq(PROFILE_STATUS_OPTIONS.map((o) => o.value), ['all', 'Planted', 'Near Harvest', 'Due Harvest', 'Ready for Harvest', 'Harvested', 'Total Loss'], 'All Status first, no Overdue')
-eq(PROFILE_STATUS_OPTIONS.map((o) => o.label), ['All Status', 'Planted', 'Near Harvest', 'Due Harvest', 'Ready for Harvest', 'Harvested', 'Total Loss'], 'their labels')
+eq(PROFILE_STATUS_OPTIONS.map((o) => o.value), ['all', 'Planted', 'Near Harvest', 'Late', 'Harvested', 'Forced Harvested', 'Total Loss'], 'All Status first')
+eq(PROFILE_STATUS_OPTIONS.map((o) => o.label), ['All Status', 'Planted', 'Near Harvest', 'Late', 'Harvested', 'Forced Harvested', 'Total Loss'], 'their labels')
 eq(farmerCropParams(5, PROFILE_DEFAULT_STATUS), { farmer: 5, status: 'Planted,Near Harvest,Harvested,Total Loss' }, 'so every crop of the farmer is listed first')
-eq(STATUS_FILTER_OPTIONS.some((o) => o.value === 'Overdue'), true, 'the general stage list is unchanged')
 const fs = await import('node:fs')
 const profile = fs.readFileSync(new URL('../src/pages/Farmers/FarmerDetailPage.jsx', import.meta.url), 'utf8')
 eq(profile.includes('useState(PROFILE_DEFAULT_STATUS)') && profile.includes('PROFILE_STATUS_OPTIONS.map('), true, 'the profile uses them')

@@ -32,12 +32,12 @@ import { MAX_FISHERFOLK, buildGroups, eventProblem, multiPayload, removePerson, 
 
 const NOTHING_CHOSEN = 'Tick at least one pond or cage, or add a fisherfolk with damage that is not linked to a stock.'
 
-export default function MultiFisherfolkDisasterModal({ onClose, onSaved }) {
+export default function MultiFisherfolkDisasterModal({ onClose, onSaved, stockId = null }) {
   const { showToast } = useToast()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   // What is typed is a draft: still here when the page is opened again (see hooks/useDraftForm.js). Each part keeps its own.
-  const draft = useDraftForm('fisheries-multi-disaster')
+  const draft = useDraftForm(stockId ? `fisheries-disaster-stock:${stockId}` : 'fisheries-multi-disaster')
   const addedTypes = useRememberedChoices('fisheries_disaster')
   const [form, setForm] = useDraftField(draft, 'form', {
     date_of_occurrence: todayLocal(), disaster_type: 'Typhoon', disaster_type_other_specify: '', estimated_damage: '',
@@ -56,7 +56,12 @@ export default function MultiFisherfolkDisasterModal({ onClose, onSaved }) {
         if (!alive) return
         const stocks = prepareStocks(r.data?.stocks)
         setTargets(stocks)
-        setSelection((current) => pruneSelection(current, stocks))   // a restored draft may name ponds that were harvested since
+        setSelection((current) => {
+          const kept = pruneSelection(current, stocks)   // a restored draft may name ponds that were harvested since
+          // Opened from one stock's ⋮ menu: its ponds and cages start ticked, unless a draft already has picks.
+          const chosen = stockId && !Object.keys(kept).length ? stocks.filter((s) => s.stock_id === stockId) : []
+          return chosen.length ? selectRows(kept, rowsOf(chosen), true) : kept
+        })
       })
       .catch(() => alive && setTargets(false))
     return () => { alive = false }
