@@ -155,6 +155,30 @@ def fisheries_activity_status(user=None):
     )
 
 
+HARVEST_SOON_DAYS = 7
+
+
+def focal_counts(user=None):
+    """The Focal Person Dashboard's two extra counts, per sector: records still growing whose expected harvest date is within
+    HARVEST_SOON_DAYS or already past, and disaster reports still Active. Narrowed like everything else here."""
+    Crop = apps.get_model('production', 'CropMonitoringRecord')
+    Stock = apps.get_model('fisheries', 'StockingRecord')
+    CropDisaster = apps.get_model('production', 'CropDisasterReport')
+    FishDisaster = apps.get_model('fisheries', 'FisheriesDisasterReport')
+    soon = timezone.localdate() + timedelta(days=HARVEST_SOON_DAYS)
+
+    def harvest_soon(model):
+        return scoped(model.objects.all(), user).exclude(status__in=_CLOSED).filter(expected_harvest_date__lte=soon).count()
+
+    def active(model):
+        return scoped(model.objects.all(), user).filter(status='Active').count()
+
+    return {
+        'crop': {'harvest_soon': harvest_soon(Crop), 'active_disasters': active(CropDisaster)},
+        'fisheries': {'harvest_soon': harvest_soon(Stock), 'active_disasters': active(FishDisaster)},
+    }
+
+
 def barangay_rows(by_barangay):
     """Sorted per-barangay rows, busiest first, for the Activity Status table."""
     rows = [

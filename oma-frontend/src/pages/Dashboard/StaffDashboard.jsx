@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { AlertTriangle, Fish, MapPin, Sprout, Wheat } from 'lucide-react'
+import { AlertTriangle, Fish, Sprout, Wheat } from 'lucide-react'
 import api from '../../api/axiosInstance.js'
 import HarvestComparisonCard from '../../components/dashboard/HarvestComparisonCard.jsx'
 import WelcomeBand from '../../components/dashboard/WelcomeBand.jsx'
 import { formatDateWithWeekday } from '../../utils/dateFormat.js'
+import BarangayActivityPanel from './BarangayActivityPanel.jsx'
 import DashPanel from './DashPanel.jsx'
 import DisasterTrendsCard from './DisasterTrendsCard.jsx'
 import YieldVarianceCard from './YieldVarianceCard.jsx'
@@ -87,8 +88,6 @@ function MonitoringBlock({ tone, icon: Icon, title, data, linkLabel, onLink, isL
   )
 }
 
-const TH = 'px-3 py-2.5 md:px-5 text-left text-[11px] font-semibold uppercase tracking-[0.05em] text-text-muted'
-const TD = 'px-3 py-3 md:px-5 text-[14px]'
 
 export default function StaffDashboard({ user }) {
   const navigate = useNavigate()
@@ -100,7 +99,6 @@ export default function StaffDashboard({ user }) {
   const showsFisheries = limit !== 'FARMERS'
   const one = !(showsCrop && showsFisheries)
   const only = one ? (showsCrop ? 'crop' : 'fisheries') : null
-  const [tableDomain, setTableDomain] = useState(showsCrop ? 'crop' : 'fisheries')
   useEffect(() => {
     let cancelled = false
     api.get('/production/dashboard/activity-status/')
@@ -112,7 +110,6 @@ export default function StaffDashboard({ user }) {
 
   const today = formatDateWithWeekday(new Date())
   const roleLabel = user?.role === 'ADMIN' ? 'Administrator view' : 'Focal Person view'
-  const rows = board?.[tableDomain]?.by_barangay || []
   const variance = board?.yield_variance || []
   const fisheriesVariance = board?.fisheries_yield_variance || []
 
@@ -177,59 +174,7 @@ export default function StaffDashboard({ user }) {
 
       {/* ── Activity status by barangay ─────────────────────────────────── */}
       <div className={`grid grid-cols-1 gap-4 ${PHONE_ORDER.lists} ${LG_FLOW}`}>
-        <DashPanel
-          title="Barangay Activity Status" icon={MapPin}
-          subtitle="Overdue, due today and upcoming"
-          right={(
-            <div className="flex shrink-0 overflow-hidden rounded-[var(--radius-sm)] border border-border-strong">
-              {[
-                { key: 'crop', label: 'Crop', Icon: Sprout },
-                { key: 'fisheries', label: 'Fisheries', Icon: Fish },
-              ].filter((choice) => !one || choice.key === only).map(({ key, label, Icon }) => (
-                <button
-                  key={key} type="button" onClick={() => setTableDomain(key)}
-                  className={`flex min-h-[36px] cursor-pointer items-center gap-1.5 px-4 transition-colors ${
-                    tableDomain === key ? 'bg-primary text-white' : 'bg-surface text-text-secondary hover:bg-surface-2'
-                  }`}
-                >
-                  <Icon size={13} aria-hidden="true" />
-                  <span className="text-[12.5px] font-semibold">{label}</span>
-                </button>
-              ))}
-            </div>
-          )}
-        >
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="border-b border-border">
-                  <th className={TH}>Barangay</th>
-                  <th className={TH}>Overdue</th>
-                  <th className={TH}>Due Today</th>
-                  <th className={TH}>Upcoming</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.length === 0 ? (
-                  <tr><td className={`${TD} italic text-text-muted`} colSpan={4}>
-                    {isLoading ? 'Loading…' : 'No outstanding activities in any barangay.'}
-                  </td></tr>
-                ) : rows.map((r, i) => (
-                  <tr key={r.barangay} className={i === rows.length - 1 ? '' : 'border-b border-border'}>
-                    <td className={`${TD} text-text-primary`}>{r.barangay}</td>
-                    <td className={`${TD} font-bold tabular-nums ${r.overdue ? 'text-[color:var(--color-semantic-critical)]' : 'text-text-muted'}`}>
-                      {r.overdue || '—'}
-                    </td>
-                    <td className={`${TD} font-bold tabular-nums ${r.due_today ? 'text-[color:var(--color-semantic-warning)]' : 'text-text-muted'}`}>
-                      {r.due_today || '—'}
-                    </td>
-                    <td className={`${TD} tabular-nums text-text-secondary`}>{r.upcoming || '—'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </DashPanel>
+        <BarangayActivityPanel board={board} isLoading={isLoading} domains={one ? [only] : ['crop', 'fisheries']} />
       </div>
     </div>
   )
