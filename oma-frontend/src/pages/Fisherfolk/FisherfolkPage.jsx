@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Plus, Upload } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { barangayFromAddress } from '../Barangays/barangayManagement.js'
 import api from '../../api/axiosInstance.js'
 import PageLayout from '../../components/Layout/PageLayout.jsx'
 import RsbsaImportModal from '../../components/RsbsaImportModal.jsx'
@@ -60,7 +61,7 @@ function FisherfolkPage({ asTab = false }) {
   const [search,      setSearch]      = useState('')
   const [gender,      setGender]      = useState('all')
   const [typeFilter,  setTypeFilter]  = useState('all')
-  const [barangay,    setBarangay]    = useState('')
+  const [barangay,    setBarangay]    = useState(() => barangayFromAddress(window.location.search))   // opened from Barangay Management
   const [seniorOnly,  setSeniorOnly]  = useState(false)
   const [filterPWD,   setFilterPWD]   = useState(false)
   const [filter4Ps,   setFilter4Ps]   = useState(false)

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Pencil, Plus, Upload, Eye, HandHeart } from 'lucide-react'
 import RowActions from '../../components/UI/RowActions.jsx'
 import { useNavigate } from 'react-router-dom'
+import { barangayFromAddress } from '../Barangays/barangayManagement.js'
 import api from '../../api/axiosInstance.js'
 import ImportFileModal from '../../components/ImportFileModal.jsx'
 import PageLayout from '../../components/Layout/PageLayout.jsx'
@@ -15,7 +16,7 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { assistanceLink } from '../Organizations/organizationContact.js'
 import CreateOrganizationModal from '../Organizations/CreateOrganizationModal.jsx'
 import EditOrganizationModal from '../Organizations/EditOrganizationModal.jsx'
-import Button from '../../components/UI/Button.jsx'
+import Button from '../../components/UI/Button.jsx'
 
 const columns = [
   { key: 'name',           label: 'COOPERATIVE NAME' },
@@ -33,7 +34,7 @@ function FisherfolkOrganizationsPage({ asTab = false }) {
   const [page,              setPage]              = useState(1)
   const [isLoading,         setIsLoading]         = useState(false)
   const [searchQuery,       setSearchQuery]       = useState('')
-  const [barangay, setBarangay] = useState('')
+  const [barangay, setBarangay] = useState(() => barangayFromAddress(window.location.search))   // opened from Barangay Management
   const [registeredFrom, setRegisteredFrom] = useState('')
   const [registeredTo, setRegisteredTo] = useState('')
   const [showCreateModal,   setShowCreateModal]   = useState(false)

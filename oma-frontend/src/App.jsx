@@ -44,6 +44,7 @@ const AddCropMonitoringPage = lazy(() => import("./pages/Monitoring/AddCropMonit
 const CropSettingsHub = lazy(() => import("./pages/CropSettings/CropSettingsHub.jsx"));
 const ActivitySettingsHub = lazy(() => import("./pages/ActivitySettings/ActivitySettingsHub.jsx"));
 const UserManagementPage = lazy(() => import("./pages/Users/UserManagementPage.jsx"));
+const BarangayManagementPage = lazy(() => import("./pages/Barangays/BarangayManagementPage.jsx"));
 const CitizenAccountsPage = lazy(() => import("./pages/Users/CitizenAccountsPage.jsx"));
 const CooperativeAccountsPage = lazy(() => import("./pages/Users/CooperativeAccountsPage.jsx"));
 const HelpPage = lazy(() => import("./pages/Help/HelpPage.jsx"));
@@ -186,6 +187,14 @@ function App() {
           <Route path="/disaster/reports" element={<Navigate to="/disaster" replace />} />
 
           {/* Farmers hub — tabs: Registry + Organizations */}
+          <Route
+            path="/barangays"
+            element={
+              <ProtectedRoute allowedRoles={["ADMIN", "EVALUATOR"]}>
+                <BarangayManagementPage />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/citizen-accounts"
             element={

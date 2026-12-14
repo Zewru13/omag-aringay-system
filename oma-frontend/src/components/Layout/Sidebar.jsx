@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { menuFor } from '../../utils/sectorAccess.js'
-import { Activity, AlertTriangle, BarChart2, Building2, ChevronDown, ClipboardList, FileBarChart, Fish, HandHeart, LayoutDashboard, Leaf, LineChart, Menu, Settings2, HeartHandshake, ListChecks, Scale, ShieldCheck, Sprout, TrendingUp, UserCheck, UserCog, Users, Waves, Wheat, X, HardDriveDownload, PenLine } from "lucide-react";
+import { staffGroups } from '../../utils/staffMenu.js'
+import { Activity, AlertTriangle, BarChart2, Building2, ChevronDown, ClipboardList, FileBarChart, Fish, HandHeart, LayoutDashboard, Leaf, LineChart, MapPin, Menu, Settings2, HeartHandshake, ListChecks, Scale, ShieldCheck, Sprout, TrendingUp, UserCheck, UserCog, Users, Waves, Wheat, X, HardDriveDownload, PenLine } from "lucide-react";
 import { useLocation, NavLink } from "react-router-dom";
 import { useAccountAuth } from "../../context/AuthContext.jsx";
 import { accountIcon } from "../../pages/Account/accountIcons.js";
@@ -41,6 +42,15 @@ const REPORTS_GROUP = { key: "reports", label: "Reports", icon: FileBarChart, it
 // page's back-navigation) still correctly highlights "Farmers", not nothing.
 // /disaster mirrors the same idea: a bare /disaster opens the Crop view (see AdminDisasterPage).
 const DEFAULT_TAB_BY_PATH = { "/farmers": "registry", "/fisherfolk": "registry", "/disaster": "farmer", "/fisheries-monitoring": "stocking", "/my-organization": "members" };
+
+// A Focal Person's one entry in place of Registration and Cooperatives (utils/staffMenu.js).
+const BARANGAY_GROUP = {
+  key: "registration",
+  label: "Barangay Management",
+  icon: MapPin,
+  single: true,
+  items: [{ to: "/barangays", icon: MapPin, label: "Barangay Management" }],
+};
 
 const GROUPS = [
   {
@@ -418,8 +428,10 @@ function Sidebar({ isOpen, onClose, isCollapsed }) {
 
               {isCollapsed && <div className="mx-auto w-8 border-t border-nav-rail my-2" />}
 
-              {menuFor(GROUPS, user?.sector_limit).map((group) => (
-                <NavGroup key={group.key} group={group} isCollapsed={isCollapsed} />
+              {menuFor(staffGroups(GROUPS, { isFocal: user?.role === "EVALUATOR", barangays: BARANGAY_GROUP }), user?.sector_limit).map((group) => (
+                group.single
+                  ? <GroupLink key={group.key} {...group.items[0]} isCollapsed={isCollapsed} />
+                  : <NavGroup key={group.key} group={group} isCollapsed={isCollapsed} />
               ))}
 
               <NavGroup group={menuFor([DISASTER_GROUP], user?.sector_limit)[0]} isCollapsed={isCollapsed} />
@@ -445,4 +457,4 @@ export default Sidebar;
 // The staff phone shell (StaffPhoneShell) builds its bottom-tab menu from these same groups, so the sidebar stays the one
 // place the navigation is defined.
 // eslint-disable-next-line react-refresh/only-export-components
-export { ADMIN_GROUP, DASHBOARD_ITEM, DISASTER_GROUP, GROUPS, REPORTS_GROUP, isItemActive };
+export { ADMIN_GROUP, BARANGAY_GROUP, DASHBOARD_ITEM, DISASTER_GROUP, GROUPS, REPORTS_GROUP, isItemActive };

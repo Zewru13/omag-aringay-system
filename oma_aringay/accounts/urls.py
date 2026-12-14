@@ -1,7 +1,7 @@
 from django.urls import path
 from rest_framework_simplejwt.views import TokenRefreshView
 
-from .citizen_accounts import CitizenAccountListView, CooperativeAccountListView
+from .citizen_accounts import CitizenAccountListView, CooperativeAccountListView, MyBarangaysView
 from .password_reset import ForgotPasswordView, ResetLinkCheckView, ResetPasswordView
 from .views import (
     ChangePasswordView,
@@ -35,6 +35,7 @@ urlpatterns = [
     path('users/', UserListView.as_view(), name='accounts-users'),
     path('focal-assignments/', FocalAssignmentsView.as_view(), name='accounts-focal-assignments'),
     path('citizen-accounts/', CitizenAccountListView.as_view(), name='accounts-citizen-accounts'),
+    path('my-barangays/', MyBarangaysView.as_view(), name='accounts-my-barangays'),
     path('cooperative-accounts/', CooperativeAccountListView.as_view(), name='accounts-cooperative-accounts'),
     path('users/create/', UserCreateView.as_view(), name='accounts-users-create'),
     path('users/<int:id>/', UserUpdateView.as_view(), name='accounts-users-update'),

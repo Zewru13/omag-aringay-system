@@ -44,6 +44,10 @@ function staffTopics(focal) {
       [focal ? 'focal-dashboard' : 'admin-dashboard'],
       focal ? 'Tap a count to open that list. The charts are in Forecasting.'
         : 'A request to change a farmer\'s, fisherfolk\'s or cooperative\'s details arrives in the bell: open it to approve or reject it.'),
+    topic('barangay-management', 'Barangay Management',
+      'A Focal Person\'s barangays, one row each, with the farmers or fisherfolk, cooperatives and accounts of their sector.',
+      [focal ? 'focal-farmers' : 'admin-farmers'],
+      'It takes the place of Registration and Cooperatives in a Focal Person\'s menu. Open a count to see that list for the barangay, then register, import or edit there as before.'),
     folder('registration', 'Registration', [
       topic('farmers', 'Farmers', 'Everyone registered as a farmer, their profiles, farm parcels and crops.',
         [focal ? 'focal-farmers' : 'admin-farmers', 'admin-farmers-filters', 'admin-register-farmer', 'admin-farmer-profile', 'admin-farmer-parcels', 'admin-farmer-crop-details', 'admin-farmer-crops'],

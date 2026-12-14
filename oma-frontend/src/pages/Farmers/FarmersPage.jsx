@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Plus, Upload } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
+import { barangayFromAddress } from '../Barangays/barangayManagement.js'
 import api from '../../api/axiosInstance.js'
 import PageLayout from '../../components/Layout/PageLayout.jsx'
 import RsbsaImportModal from '../../components/RsbsaImportModal.jsx'
@@ -11,7 +12,7 @@ import PaginationBar from '../../components/UI/PaginationBar.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import AddFarmerModal from './AddFarmerModal.jsx'
 import { DATE_FILTER_BOX, DATE_FILTER_LABEL } from '../../components/UI/DateRangeFields.jsx'
-import Button from '../../components/UI/Button.jsx'
+import Button from '../../components/UI/Button.jsx'
 
 function calcAge(birthdate) {
   if (!birthdate) return ''
@@ -58,7 +59,7 @@ function FarmersPage({ asTab = false }) {
   const [search, setSearch] = useState('')
   const [gender, setGender] = useState('all')
   const [farmerType, setFarmerType] = useState('all')
-  const [barangay, setBarangay] = useState('')
+  const [barangay, setBarangay] = useState(() => barangayFromAddress(window.location.search))   // opened from Barangay Management
   const [seniorOnly, setSeniorOnly] = useState(false)
   const [filterICC, setFilterICC] = useState(false)
   const [filterPWD, setFilterPWD] = useState(false)

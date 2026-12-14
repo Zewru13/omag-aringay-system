@@ -7,7 +7,8 @@ import omagLogo from '../../assets/LOGO OMAg-small.png'
 import { accountTypeLabel } from './headerAccount.js'
 import ConfirmDialog from '../UI/ConfirmDialog.jsx'
 import NotificationBell from './NotificationBell.jsx'
-import { ADMIN_GROUP, DASHBOARD_ITEM, DISASTER_GROUP, GROUPS, REPORTS_GROUP, isItemActive } from './Sidebar.jsx'
+import { ADMIN_GROUP, BARANGAY_GROUP, DASHBOARD_ITEM, DISASTER_GROUP, GROUPS, REPORTS_GROUP, isItemActive } from './Sidebar.jsx'
+import { staffGroups } from '../../utils/staffMenu.js'
 import { buildPhoneTabs } from './staffPhoneNav.js'
 
 // The phone layout for the Admin and Focal Person accounts: a slim top bar (page name, notifications, account menu)
@@ -175,7 +176,7 @@ export default function StaffPhoneShell({ title, action, children }) {
   const [confirmLogout, setConfirmLogout] = useState(false)
 
   const tabs = buildPhoneTabs({
-    dashboard: DASHBOARD_ITEM, groups: menuFor(GROUPS, user?.sector_limit), disaster: menuFor([DISASTER_GROUP], user?.sector_limit)[0],
+    dashboard: DASHBOARD_ITEM, groups: menuFor(staffGroups(GROUPS, { isFocal: user?.role === 'EVALUATOR', barangays: BARANGAY_GROUP }), user?.sector_limit), disaster: menuFor([DISASTER_GROUP], user?.sector_limit)[0],
     reports: REPORTS_GROUP, admin: ADMIN_GROUP,
     isAdmin: user?.role === 'ADMIN',
   })
