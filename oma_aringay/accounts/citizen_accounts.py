@@ -124,3 +124,37 @@ class CooperativeAccountListView(APIView):
         } for row in shown if row.id in state]
         totals = {k: scoped(m.objects.filter(id__in=_links(k).values('record_id')), request.user).count() for k, m in COOPERATIVE_KINDS.items()}
         return Response({'count': count, 'page': page, 'page_size': PAGE_SIZE, 'totals': totals, 'results': results})
+
+
+class MyBarangaysView(APIView):
+    """Barangay Management: GET -> {sectors, barangays: [{name, <count>...}]}, one row per barangay the person looks after (every barangay
+    for the Admin), counting only their sector: registered people and cooperatives, and activated accounts. Read only."""
+    permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
+
+    COUNTS = {
+        'FARMERS': (('farmers', Farmer, None), ('farmers_cooperatives', FarmersOrganization, None),
+                    ('farmer_accounts', Farmer, 'FARMER'), ('farmers_cooperative_accounts', FarmersOrganization, 'FARMERS_ORG')),
+        'FISHERFOLK': (('fisherfolk', Fisherfolk, None), ('fisherfolk_cooperatives', FisherfolkOrganization, None),
+                       ('fisherfolk_accounts', Fisherfolk, 'FISHERFOLK'), ('fisherfolk_cooperative_accounts', FisherfolkOrganization, 'FISHERFOLK_ORG')),
+    }
+
+    def get(self, request):
+        from django.db.models import Count
+
+        from core.barangay_scope import limit_of, sector_of
+        from core.constants import BARANGAY_CHOICES
+
+        limit = limit_of(request.user)
+        names = [name for name, _ in BARANGAY_CHOICES if limit is None or name in limit]
+        mine = sector_of(request.user)
+        sectors = [mine] if mine else ['FARMERS', 'FISHERFOLK']
+        rows = {name: {'name': name} for name in names}
+        for sector in sectors:
+            for key, model, account_kind in self.COUNTS[sector]:
+                records = model.objects.all()
+                if account_kind:
+                    records = records.filter(id__in=_links(account_kind).values('record_id'))
+                counted = dict(scoped(records, request.user).values_list('barangay').annotate(n=Count('id')))
+                for name in names:
+                    rows[name][key] = counted.get(name, 0)
+        return Response({'sectors': sectors, 'barangays': list(rows.values())})

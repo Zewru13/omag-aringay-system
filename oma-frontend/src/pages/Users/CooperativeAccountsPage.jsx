@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
+import { barangayFromAddress } from '../Barangays/barangayManagement.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { allowedOf } from '../../utils/sectorAccess.js'
 import api from '../../api/axiosInstance.js'
@@ -38,7 +39,7 @@ export default function CooperativeAccountsPage() {
   const type = limit === 'FISHERFOLK' || (!limit && address.get('tab') === 'fisherfolk') ? 'FISHERFOLK_ORG' : 'FARMERS_ORG'
   const [typed, setTyped] = useState('')        // what is in the search box
   const [search, setSearch] = useState('')      // what is asked for, once typing stops
-  const [filters, setFilters] = useState(NO_FILTERS)
+  const [filters, setFilters] = useState(() => ({ ...NO_FILTERS, barangay: barangayFromAddress(window.location.search) }))
   const [page, setPage] = useState(1)
   const [attempt, setAttempt] = useState(0)     // Retry
   const [answer, setAnswer] = useState({ key: null, results: [], count: 0, totals: null, error: '' })
