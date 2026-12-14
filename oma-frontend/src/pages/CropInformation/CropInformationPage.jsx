@@ -41,13 +41,14 @@ import DecimalInput from '../../components/UI/DecimalInput.jsx'
 import ModalShell from "../../components/UI/ModalShell.jsx";
 import PaginationBar from "../../components/UI/PaginationBar.jsx";
 import PcicCell from "../../components/UI/PcicCell.jsx";
-import StatusPill from "../../components/UI/StatusPill.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
 import PcicInsuranceField from "../../components/UI/PcicInsuranceField.jsx";
 import PcicBadge from "../../components/UI/PcicBadge.jsx";
 import { PCIC_FILTER_OPTIONS, pcicChanged, pcicError, pcicPayload, pcicStateFrom, uploadPcicForm } from "../../utils/pcic.js";
 import useHarvestUnitWeights from "../Monitoring/useHarvestUnitWeights.js";
 import GroupedParcelsTable from "./GroupedParcelsTable.jsx";
+import CropStatus from "../Monitoring/CropStatus.jsx";
+import { cropDisplayStatus } from "../Monitoring/monitoringGroups.js";
 import AddFarmParcelsWindow from "./AddFarmParcelsWindow.jsx";
 import { closeAddParcelsParams, openAddParcelsParams, readAddParcels } from "../../utils/parcelWindowAddress.js";
 import { CROP_OWNERSHIP_OPTIONS, PLANTING_MATERIALS, seedSourceLabel, seedSourceChoices, varietyChoices, canChoosePlanting, chooseCropOwnership, cropOwnershipCell, materialFor, needsLandOwner, quantityPayload, seedUnitOptions } from "./cropEntry.js";
@@ -79,37 +80,6 @@ function fmtLong(v) {
     year: "numeric",
   }).format(new Date(v + "T00:00:00"));
 }
-
-// Recomputes against expected_harvest_date for BOTH raw "Planted" and raw
-// "Near Harvest" records (not just Planted) — either one can go stale if
-// nobody ever records a real harvest, and daysLeft has no lower bound: a
-// record thousands of days overdue used to read identically to one due
-// tomorrow (both satisfied `daysLeft <= 7`). Overdue is its own distinct
-// display state so a genuinely-forgotten record doesn't misreport as
-// "about to be harvested."
-function getDisplayStatus(rec) {
-  if (rec.status === "Total Loss") return "Total Loss";
-  if (rec.status === "Harvested") return "Harvested";
-  if (rec.expected_harvest_date) {
-    const today = new Date();
-    const harvest = new Date(rec.expected_harvest_date + "T00:00:00");
-    const daysLeft = Math.ceil((harvest - today) / (1000 * 60 * 60 * 24));
-    if (daysLeft < 0) return "Overdue";
-    if (daysLeft <= 7) return "Near Harvest";
-  }
-  if (rec.status === "Near Harvest") return "Near Harvest";
-  return "Planted";
-}
-
-const STATUS_TONES = {
-  Planted: "green",
-  "Near Harvest": "amber",
-  // Matches this system's established convention (see components/UI/
-  // StatusPill.jsx's own STATUS_MAP: OVERDUE already maps to rose there).
-  Overdue: "rose",
-  Harvested: "blue",
-  "Total Loss": "rose",
-};
 
 const filterSelectCls =
   "rounded-lg border border-[#E2E8E2] bg-[#F9FAF9] px-3 py-[7px] text-[13px] text-[#4A5E4A] focus:border-[#1B4D2E] focus:outline-none";
@@ -252,7 +222,7 @@ function RemarksModal({ record, onClose }) {
     }
   };
 
-  const displayStatus = getDisplayStatus(record);
+  const displayStatus = cropDisplayStatus(record);
 
   return (
     <>
@@ -761,7 +731,7 @@ function EditCropModal({ record, onClose, onSaved }) {
 // ─── Detail Modal (Eye) ────────────────────────────────────────────────────────
 
 function CropDetailModal({ record, onClose }) {
-  const displayStatus = getDisplayStatus(record);
+  const displayStatus = cropDisplayStatus(record);
   const fmtNum = (v) =>
     v == null
       ? "—"
@@ -874,54 +844,42 @@ function CropRowActionsMenu({ rec, handlers }) {
 // `params` are the extra filters for the crop list; the parcel itself is `farm_parcel`. A crop edited elsewhere on the page
 // bumps `version`, which loads the list again.
 function useParcelCrops(parcelId, search, barangay, pcic, planted, version) {
-  const [state, setState] = useState({ key: "", items: [], count: 0, page: 0, failed: false });
-  const [loadingMore, setLoadingMore] = useState(false);
   const plantedKey = JSON.stringify(planted);
-  const key = JSON.stringify([parcelId, search, barangay, pcic, plantedKey, version]);
-
-  const request = useCallback(
-    (page) => {
-      const params = parcelId === "none" ? noParcelParams({ search, barangay, pcic, planted }) : { farm_parcel: parcelId, ...(pcic ? { pcic } : {}), ...planted };
-      return api.get("/production/monitoring/", { params: { ...params, page } });
-    },
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `planted` is compared by its plantedKey
-    [parcelId, search, barangay, pcic, plantedKey],
-  );
+  const filterKey = JSON.stringify([parcelId, search, barangay, pcic, plantedKey]);
+  // The page belongs to one set of filters: another set starts from the first page again.
+  const [paging, setPaging] = useState({ filterKey, page: 1 });
+  const page = paging.filterKey === filterKey ? paging.page : 1;
+  const setPage = (next) => setPaging({ filterKey, page: next });
+  const [state, setState] = useState({ key: "", items: [], count: 0, failed: false });
+  const key = JSON.stringify([filterKey, page, version]);
 
   useEffect(() => {
     let alive = true;
-    request(1)
+    const params = parcelId === "none" ? noParcelParams({ search, barangay, pcic, planted }) : { farm_parcel: parcelId, ...(pcic ? { pcic } : {}), ...planted };
+    api
+      .get("/production/monitoring/", { params: { ...params, page } })
       .then((r) => {
         if (!alive) return;
         const items = Array.isArray(r.data) ? r.data : r.data.results || [];
-        setState({ key, items, count: typeof r.data?.count === "number" ? r.data.count : items.length, page: 1, failed: false });
+        setState({ key, items, count: typeof r.data?.count === "number" ? r.data.count : items.length, failed: false });
       })
-      .catch(() => alive && setState({ key, items: [], count: 0, page: 1, failed: true }));
+      .catch((err) => {
+        if (!alive) return;
+        if (page > 1 && err?.response?.status === 404) setPaging({ filterKey, page: 1 });   // the page is gone (a crop left this list)
+        else setState({ key, items: [], count: 0, failed: true });
+      });
     return () => {
       alive = false;
     };
-  }, [key, request]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` holds every input
+  }, [key]);
 
-  const loadMore = async () => {
-    setLoadingMore(true);
-    try {
-      const r = await request(state.page + 1);
-      const items = Array.isArray(r.data) ? r.data : r.data.results || [];
-      setState((s) => ({ ...s, items: [...s.items, ...items], page: s.page + 1 }));
-    } catch {
-      setState((s) => ({ ...s, failed: true }));
-    } finally {
-      setLoadingMore(false);
-    }
-  };
-
-  return { ...state, isLoading: state.key !== key, loadingMore, loadMore };
+  return { ...state, page, setPage, isLoading: state.key !== key };
 }
 
 const CROP_COLUMNS = ["Crop", "Variety", "Crop Status", "Season", "Date planted", "Est. harvest", "Area (ha)", "PCIC Insured", "Status", ""];
 
 function cropCells(rec) {
-  const status = getDisplayStatus(rec);
   return {
     crop: rec.crop_type_name,
     variety: rec.variety_used || "—",
@@ -933,7 +891,7 @@ function cropCells(rec) {
     pcic: <PcicCell insured={rec.has_pcic_insurance} photos={rec.pcic_form_photos} url={rec.pcic_form_photo} />,
     status: (
       <span className="flex items-center gap-1.5">
-        <StatusPill tone={STATUS_TONES[status] || "slate"}>{status}</StatusPill>
+        <CropStatus record={rec} />
         <HarvestVarianceBadge days={rec.harvest_variance_days} />
       </span>
     ),
@@ -941,9 +899,10 @@ function cropCells(rec) {
 }
 
 const NO_DATES = {};
+const PAGE_SIZE = 10;   // the server's page
 
 function ParcelCrops({ parcelId, search, barangay, pcic = "", planted = NO_DATES, version, isPhone, handlers, emptyText }) {
-  const { items, count, isLoading, failed, loadingMore, loadMore } = useParcelCrops(parcelId, search, barangay, pcic, planted, version);
+  const { items, count, isLoading, failed, page, setPage } = useParcelCrops(parcelId, search, barangay, pcic, planted, version);
 
   if (isLoading) return <p className="px-4 py-4 text-[13px] italic text-[#7A8E7A]">Loading crop records…</p>;
   if (failed) return <p className="px-4 py-4 text-[13px] text-rose-700">Failed to load the crop records for this parcel.</p>;
@@ -1018,21 +977,7 @@ function ParcelCrops({ parcelId, search, barangay, pcic = "", planted = NO_DATES
           </table>
         </div>
       )}
-      {items.length < count && (
-        <div className="mt-2 flex items-center justify-between gap-2 text-[12px] text-[#7A8E7A]">
-          <span>
-            Showing {items.length} of {count}
-          </span>
-          <button
-            type="button"
-            onClick={loadMore}
-            disabled={loadingMore}
-            className="min-h-[36px] rounded-lg border border-[#E2E8E2] px-3 font-medium text-[#1B4D2E] hover:bg-[#F0F4F0] disabled:opacity-60"
-          >
-            {loadingMore ? "Loading…" : "Show more"}
-          </button>
-        </div>
-      )}
+      {count > PAGE_SIZE && <PaginationBar page={page} totalCount={count} pageSize={PAGE_SIZE} onPageChange={setPage} />}
     </div>
   );
 }
@@ -1292,15 +1237,6 @@ export default function CropInformationPage() {
     setter(value);
     setPage(1);
   };
-  // Reset Filters: every filter back to nothing and no grouping (the search text stays).
-  const resetFilters = () => {
-    setBarangay("");
-    setPcic("");
-    setPlantedFrom("");
-    setPlantedTo("");
-    setGroupBy(DEFAULT_GROUP);
-    setPage(1);
-  };
 
   const groupFilters = groupFilterParams({ search: debouncedSearch, barangay, pcic, planted });
   const cropProps = { search: debouncedSearch, barangay, pcic, planted, version, handlers };
@@ -1348,7 +1284,6 @@ export default function CropInformationPage() {
           onSearchChange={changeFilter(setSearch)}
           searchPlaceholder="Search by farmer, RSBSA, or parcel number..."
           activeCount={[Boolean(barangay), Boolean(pcic), Boolean(plantedFrom), Boolean(plantedTo), grouped].filter(Boolean).length}
-          onReset={resetFilters}
           actions={
             <>
               <Button variant="outline" icon={Upload} onClick={() => setIsImporting(true)}>

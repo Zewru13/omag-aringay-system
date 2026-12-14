@@ -1,6 +1,6 @@
 // Filters of the four Crop / Fisheries Management pages (Crop Records, Crop Monitoring, Aquaculture Records, Aquaculture Monitoring):
-// a dropdown with nothing picked shows its own name (no "All ..."), one shared PCIC filter, filters apply as they are picked and the only
-// button left is Reset Filters. And the crop Log Disaster is a floating window like the fisheries one.
+// a dropdown with nothing picked shows its own name (no "All ..."), one shared PCIC filter, filters apply as they are picked and the panel
+// has no button. And the crop Log Disaster is a floating window like the fisheries one.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 
@@ -26,9 +26,9 @@ for (const [name, source] of Object.entries(PAGES)) {
   // ── no "All ..." in a dropdown
   ok(!/<option[^>]*>\s*All /.test(source), `${name}: no option starts with "All"`)
   ok(!/\ball="All /.test(source), `${name}: no placeholder starts with "All"`)
-  // ── filters apply as they are picked; Reset Filters is the only button
+  // ── filters apply as they are picked; there is no button
   ok(!source.includes('Apply Filters') && !source.includes('Press Apply'), `${name}: no Apply Filters`)
-  ok(/<FilterPanel[\s\S]{0,900}onReset=/.test(source), `${name}: the Filters panel has Reset Filters`)
+  ok(!source.includes('onReset'), `${name}: the Filters panel has no Reset Filters`)
 }
 
 // ── what each dropdown says while nothing is picked: its own name
@@ -54,9 +54,9 @@ ok(RECORD_COLUMNS.some((c) => c.label === 'FISHERFOLK') && RECORD_COLUMNS.some((
 ok(!('fisherfolk' in EMPTY_FILTERS) && !('pondLocation' in EMPTY_FILTERS), 'the two filters are gone from the filter state')
 eq(Object.keys(recordsParams({ filters: EMPTY_FILTERS, search: '', page: 1 })).sort(), ['page', 'status'], 'an empty filter asks for nothing extra')
 
-// ── the shared panel offers Reset Filters
+// ── the shared panel offers no Reset Filters
 const panel = read('../src/components/UI/FilterPanel.jsx')
-ok(panel.includes('onReset') && panel.includes('Reset Filters'), 'FilterPanel: onReset shows a Reset Filters button')
+ok(!panel.includes('onReset') && !panel.includes('Reset Filters'), 'FilterPanel: no Reset Filters button')
 
 // ── the crop Log Disaster is a floating window
 const screen = read('../src/pages/Monitoring/LogCropDisasterScreen.jsx')

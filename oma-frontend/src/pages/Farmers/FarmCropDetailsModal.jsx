@@ -4,15 +4,14 @@ import api from '../../api/axiosInstance.js'
 import Button from '../../components/UI/Button.jsx'
 import { DetailTable } from '../../components/UI/FormTable.jsx'
 import ModalShell from '../../components/UI/ModalShell.jsx'
-import StatusPill from '../../components/UI/StatusPill.jsx'
 import { loadAllPages } from '../../utils/loadAllPages.js'
+import CropStatus from '../Monitoring/CropStatus.jsx'
 import { harvestRows, summaryRows } from '../Monitoring/cropDetails.js'
 import { cropGrownName, cropGrownRows, plantingsOf } from './farmerProfile.js'
 
 // "View details" of a crop grown on a parcel: what was declared for the crop (variety, area, seeds, source, PCIC), then, for every planting of it on that
 // parcel, the full details of the planting and, once it is harvested, its harvest. The activities, pest reports, disasters and remarks of a planting are
 // in Crop Monitoring and are not shown here.
-const TONES = { Planted: 'green', 'Near Harvest': 'amber', Harvested: 'blue', 'Total Loss': 'rose' }
 const asFields = (rows) => rows.map(([label, value]) => ({ label, value }))
 
 function PlantingDetails({ record }) {
@@ -29,7 +28,7 @@ function PlantingDetails({ record }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <StatusPill tone={TONES[record.status] || 'slate'}>{record.status}</StatusPill>
+        <CropStatus record={record} />
       </div>
       <DetailTable title={`Planting — ${[record.season, record.year].filter(Boolean).join(' ') || 'details'}`} fields={asFields(summaryRows(record))} />
       {harvested.length > 0 && <DetailTable title="Harvest" fields={asFields(harvested)} />}

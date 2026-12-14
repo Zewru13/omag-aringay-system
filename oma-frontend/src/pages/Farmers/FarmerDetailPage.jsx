@@ -23,7 +23,8 @@ import { closeAddParcelsParams, openAddParcelsParams, readAddParcels } from '../
 import { useToast } from '../../context/ToastContext.jsx'
 import { formatDate as formatSharedDate } from '../../utils/dateFormat.js'
 import { downloadFile } from '../../utils/fileDownload.js'
-import { PROFILE_DEFAULT_STATUS, PROFILE_STATUS_OPTIONS, cropDisplayStatus, farmerCropParams } from '../Monitoring/monitoringGroups.js'
+import { PROFILE_DEFAULT_STATUS, PROFILE_STATUS_OPTIONS, farmerCropParams } from '../Monitoring/monitoringGroups.js'
+import CropStatus from '../Monitoring/CropStatus.jsx'
 import EditFarmerModal from './EditFarmerModal.jsx'
 import EditParcelModal from './EditParcelModal.jsx'
 import CropDetailsModal from '../Monitoring/CropDetailsModal.jsx'
@@ -37,7 +38,6 @@ import RecordFarmVisitModal from './RecordFarmVisitModal.jsx'
 // Phone: every table inside the wrapper stacks into labelled cards (each <td data-label="..."> shows its label above the value).
 const STACK_TABLES = 'max-md:[&_tr]:border-b max-md:[&_tr]:border-[#F0F4F0] max-md:[&_table]:block max-md:[&_tbody]:block max-md:[&_thead]:hidden max-md:[&_tr]:block max-md:[&_tr]:px-3 max-md:[&_tr]:py-2 max-md:[&_td]:block max-md:[&_td]:w-full max-md:[&_td]:px-0 max-md:[&_td]:py-1 max-md:[&_td]:text-left max-md:[&_td[data-label]]:before:mb-0.5 max-md:[&_td[data-label]]:before:block max-md:[&_td[data-label]]:before:text-[11px] max-md:[&_td[data-label]]:before:font-semibold max-md:[&_td[data-label]]:before:uppercase max-md:[&_td[data-label]]:before:tracking-wide max-md:[&_td[data-label]]:before:text-[#7A8E7A] max-md:[&_td[data-label]]:before:content-[attr(data-label)]'
 
-const MONITORING_STATUS_TONES = { Planted: 'green', 'Near Harvest': 'amber', 'Due Harvest': 'amber', 'Ready for Harvest': 'rose', Overdue: 'rose', Harvested: 'blue', 'Total Loss': 'rose' }
 
 const formatDate = (value) => formatSharedDate(value, { empty: '' })
 
@@ -93,7 +93,7 @@ function MonitoringRecordCard({ r, navigate }) {
         ['Season / Year', `${r.season} ${r.year}`],
         ['Date planted', fmtDate(r.date_planted)],
         ['Exp. harvest', fmtDate(r.expected_harvest_date)],
-        ['Status', <StatusPill key="s" tone={MONITORING_STATUS_TONES[cropDisplayStatus(r)] || 'slate'}>{cropDisplayStatus(r)}</StatusPill>],
+        ['Status', <CropStatus key="s" record={r} />],
         ['Est. yield (kg)', r.estimated_yield_kg ? parseFloat(r.estimated_yield_kg).toLocaleString() : '—'],
         ['Act. yield (kg)', r.actual_yield_kg ? parseFloat(r.actual_yield_kg).toLocaleString() : '—'],
         ['Logged', `${logs} activity log${logs !== 1 ? 's' : ''} · ${ops} operation${ops !== 1 ? 's' : ''}`],
@@ -158,7 +158,7 @@ function CropMonitoringSubSection({ parcelId }) {
               <td data-label="Date Planted" className="px-3 py-1.5 text-[#1A2B1A]">{fmt(r.date_planted)}</td>
               <td data-label="Exp. Harvest" className="px-3 py-1.5 text-[#1A2B1A]">{fmt(r.expected_harvest_date)}</td>
               <td data-label="Status" className="px-3 py-1.5">
-                <StatusPill tone={MONITORING_STATUS_TONES[cropDisplayStatus(r)] || 'slate'}>{cropDisplayStatus(r)}</StatusPill>
+                <CropStatus record={r} />
               </td>
               <td data-label="Est. Yield (kg)" className="px-3 py-1.5 text-[#1A2B1A]">{r.estimated_yield_kg ? parseFloat(r.estimated_yield_kg).toLocaleString() : '—'}</td>
               <td data-label="Act. Yield (kg)" className="px-3 py-1.5 text-[#1A2B1A]">{r.actual_yield_kg ? parseFloat(r.actual_yield_kg).toLocaleString() : '—'}</td>
@@ -362,7 +362,7 @@ function FarmerDetailPage() {
     setCropError('')
     try {
       // Every crop that is registered is planted and in monitoring until it is harvested, so the list opens on Planted; the
-      // stage filter (Near Harvest, Due Harvest, Ready for Harvest, Overdue, Harvested, Total Loss, All Status) changes it.
+      // stage filter (Near Harvest, Late, Harvested, Forced Harvested, Total Loss, All Status) changes it.
       const r = await api.get('/production/monitoring/', { params: farmerCropParams(id, cropStatusFilter) })
       setCropRecords(Array.isArray(r.data) ? r.data : (r.data.results || []))
     } catch {
@@ -600,7 +600,7 @@ function FarmerDetailPage() {
                         <td data-label="Date Planted" className="px-4 py-2.5 text-[13px] text-[#1A2B1A]">{fmt(r.date_planted)}</td>
                         <td data-label="Exp. Harvest" className="px-4 py-2.5 text-[13px] text-[#1A2B1A]">{fmt(r.expected_harvest_date)}</td>
                         <td data-label="Status" className="px-4 py-2.5">
-                          <StatusPill tone={MONITORING_STATUS_TONES[cropDisplayStatus(r)] || 'slate'}>{cropDisplayStatus(r)}</StatusPill>
+                          <CropStatus record={r} />
                         </td>
                         <td data-label="Est. Yield (kg)" className="px-4 py-2.5 text-[13px] text-[#1A2B1A]">{r.estimated_yield_kg ? parseFloat(r.estimated_yield_kg).toLocaleString() : '—'}</td>
                         <td data-label="Act. Yield (kg)" className="px-4 py-2.5 text-[13px] text-[#1A2B1A]">{r.actual_yield_kg ? parseFloat(r.actual_yield_kg).toLocaleString() : '—'}</td>

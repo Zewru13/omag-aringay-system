@@ -27,7 +27,8 @@ def crop(person, parcel, status='Planted', area='1.00', name=None):
         farmer=person, farm_parcel=parcel, farm_location_barangay='Alaska', land_status='Owner', crop_type=ct, season='Wet', year=date.today().year,
         date_planted=date.today() - timedelta(days=5), area_planted_ha=area, status='Planted')
     if status != 'Planted':
-        CropMonitoringRecord.objects.filter(pk=rec.pk).update(status=status)   # the model sets Planted for a crop just planted
+        # the model sets Planted for a crop just planted; a Near Harvest one also needs its expected date close
+        CropMonitoringRecord.objects.filter(pk=rec.pk).update(status=status, expected_harvest_date=date.today() + timedelta(days=3))
     return rec
 
 

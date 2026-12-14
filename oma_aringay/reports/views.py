@@ -22,6 +22,7 @@ from rest_framework.views import APIView
 from accounts.permissions import IsAdminOrEvaluator, IsStaffOrFarmer, IsStaffOrFisherfolk, farmer_scope
 from core.barangay_scope import scoped
 from core.utils import accumulate_yield_group, filter_date_range, new_yield_group, possible_factors_text
+from production.display_status import crop_display_status
 from production.forecast_filters import filter_forecast_status
 from farmers.machinery_labels import ownership_label
 from farmers.models import Farmer
@@ -2247,7 +2248,7 @@ class FarmerCropHistoryReport(APIView):
                 fmt_field(rec.crop_type.name),
                 fmt_field(rec.variety_used) if rec.variety_used else '—',
                 fmt_date(rec.date_planted),
-                rec.status,
+                crop_display_status(rec),
                 len(logs),
                 fmt_date(logs[0].date_of_activity) if logs else '—',
                 fmt_date(logs[-1].date_of_activity) if logs else '—',
@@ -2278,6 +2279,7 @@ class FarmerCropHistoryReport(APIView):
                     'expected_harvest_date': str(rec.expected_harvest_date) if rec.expected_harvest_date else None,
                     'actual_harvest_date': str(rec.actual_harvest_date) if rec.actual_harvest_date else None,
                     'status': rec.status,
+                    'display_status': crop_display_status(rec),
                     'is_total_loss': rec.status == 'Total Loss',
                     # Variance vs. the crop's own planting-time estimate — only
                     # meaningful once harvested. Reuses the model's stored

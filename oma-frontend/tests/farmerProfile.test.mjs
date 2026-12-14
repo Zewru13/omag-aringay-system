@@ -47,7 +47,7 @@ eq(plantingsOf({ ...crop, crop_name: 'Other', crop_name_other: 'Corn' }, plantin
 eq(plantingsOf(crop, []), [], 'none')
 
 // the legend of the crop statuses
-eq(STATUS_LEGEND.map((s) => s.label), ['Planted', 'Near Harvest', 'Due Harvest', 'Ready for Harvest', 'Overdue', 'Harvested', 'Total Loss'], 'every stage, in order')
+eq(STATUS_LEGEND.map((s) => s.label), ['Planted', 'Near Harvest', 'Late', 'Harvested', 'Forced Harvested', 'Total Loss'], 'every stage, in order')
 eq(STATUS_LEGEND.every((s) => s.tone && s.meaning), true, 'each has a colour and a meaning')
 
 // the screens

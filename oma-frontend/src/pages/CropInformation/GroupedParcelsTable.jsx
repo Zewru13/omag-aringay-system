@@ -8,7 +8,7 @@ import { groupChildParams } from './parcelRecords.js'
 
 // Parcel Records grouped by farmer or land ownership. The groups come from the server (GET /farmers/parcels/directory/groups/,
 // ten per page, with the page's filters and sort); opening a group loads that group's own parcels from the ordinary parcel list
-// (ten at a time, "Show more" for the rest). The page supplies renderRows(parcels) so a group's parcels look and act exactly like
+// (ten at a time, with page numbers). The page supplies renderRows(parcels) so a group's parcels look and act exactly like
 // the ones in the plain list (open for crops, the ⋮ menu).
 //   groupBy: 'farmer' | 'ownership'    filters: the list's filters and sort without the page (groupFilterParams)
 //   version: bump to reload after an action
@@ -21,7 +21,7 @@ export default function GroupedParcelsTable({ groupBy, filters, version, renderR
   // What the last answer was for: while it differs from what is asked now, the table is loading.
   const [result, setResult] = useState({ key: null, groups: [], total: 0, error: '' })
   const [open, setOpen] = useState(() => new Set())
-  const [children, setChildren] = useState({})   // group key -> { rows, count, next, loading, error }
+  const [children, setChildren] = useState({})   // group key -> { rows, count, page, loading, error }
   const seq = useRef(0)
 
   // The page gives this component a new `key` when the grouping or a filter changes, so it starts again from the first page
@@ -38,34 +38,36 @@ export default function GroupedParcelsTable({ groupBy, filters, version, renderR
       .catch(() => { if (mine === seq.current) setResult({ key: askedKey, groups: [], total: 0, error: 'Failed to load farm parcels.' }) })
   }, [groupBy, filtersKey, page, version, askedKey])
 
-  const loadChildren = useCallback(async (group, pageNumber = 1, append = false) => {
+  const loadChildren = useCallback(async (group, asked = 1) => {
     const extra = groupChildParams(groupBy, group)
     if (!extra) return
-    setChildren((prev) => ({ ...prev, [group.key]: { ...(prev[group.key] || { rows: [], count: 0, next: null }), loading: true, error: '' } }))
+    setChildren((prev) => ({ ...prev, [group.key]: { ...(prev[group.key] || { rows: [], count: 0, page: 1 }), loading: true, error: '' } }))
+    const get = (page) => api.get('/farmers/parcels/directory/', { params: { ...filters, ...extra, page } })
     try {
-      const r = await api.get('/farmers/parcels/directory/', { params: { ...filters, ...extra, page: pageNumber } })
+      let pageNumber = asked
+      const r = await get(pageNumber).catch((err) => {
+        if (pageNumber === 1 || err?.response?.status !== 404) throw err
+        pageNumber = 1   // the page is gone (a parcel left this group)
+        return get(pageNumber)
+      })
       const rows = Array.isArray(r.data) ? r.data : (r.data.results || [])
       const count = Array.isArray(r.data) ? rows.length : (r.data.count ?? rows.length)
-      const next = Array.isArray(r.data) ? null : (r.data.next ? pageNumber + 1 : null)
-      setChildren((prev) => ({
-        ...prev,
-        [group.key]: { rows: append ? [...(prev[group.key]?.rows || []), ...rows] : rows, count, next, loading: false, error: '' },
-      }))
+      setChildren((prev) => ({ ...prev, [group.key]: { rows, count, page: pageNumber, loading: false, error: '' } }))
     } catch {
-      setChildren((prev) => ({ ...prev, [group.key]: { ...(prev[group.key] || { rows: [], count: 0, next: null }), loading: false, error: 'Could not load these parcels.' } }))
+      setChildren((prev) => ({ ...prev, [group.key]: { ...(prev[group.key] || { rows: [], count: 0, page: 1 }), loading: false, error: 'Could not load these parcels.' } }))
     }
   }, [groupBy, filters])
 
   // After an action (a parcel edited, purged, forced to harvest, ...) the open groups load again so their rows are current.
   useEffect(() => {
     if (version === 0) return
-    groups.filter((g) => open.has(g.key)).forEach((g) => loadChildren(g, 1, false))
+    groups.filter((g) => open.has(g.key)).forEach((g) => loadChildren(g, children[g.key]?.page || 1))
   }, [version]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggle = (group) => {
     const willOpen = !open.has(group.key)
     setOpen((prev) => { const next = new Set(prev); if (willOpen) next.add(group.key); else next.delete(group.key); return next })
-    if (willOpen && !children[group.key]) loadChildren(group, 1, false)
+    if (willOpen && !children[group.key]) loadChildren(group, 1)
   }
 
   return (
@@ -104,14 +106,8 @@ export default function GroupedParcelsTable({ groupBy, filters, version, renderR
                       : child.rows.length === 0
                         ? <p className="px-4 py-6 text-center text-sm text-slate-500">No parcels.</p>
                         : renderRows(child.rows)}
-                    {child && child.next && (
-                      <div className="flex justify-center pt-2">
-                        <button type="button" disabled={child.loading}
-                          onClick={() => loadChildren(group, child.next, true)}
-                          className="min-h-[44px] rounded-lg border border-[#C8D5C8] bg-white px-4 text-[13px] font-semibold text-[#1B4D2E] hover:bg-[#F0F4F0] disabled:opacity-60">
-                          {child.loading ? 'Loading…' : `Show more (${Math.max(child.count - child.rows.length, 0)} left)`}
-                        </button>
-                      </div>
+                    {child && child.count > GROUP_PAGE_SIZE && (
+                      <PaginationBar page={child.page} totalCount={child.count} pageSize={GROUP_PAGE_SIZE} onPageChange={(next) => loadChildren(group, next)} />
                     )}
                   </div>
                 )}

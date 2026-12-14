@@ -60,10 +60,9 @@ eq(fish.includes('rounded-full border px-2 py-0.5 text-[11px] font-semibold tran
 eq([TIMING_SHORT.early, TIMING_SHORT.on_time, TIMING_SHORT.late], ['Early', 'On-Time', 'Late'], 'badge words')
 eq(page.includes('inline-flex items-center gap-1.5 whitespace-nowrap') && fish.includes('inline-flex items-center gap-1.5 whitespace-nowrap'), true, 'the value and its badge sit side by side with the same spacing')
 // the Status column: the same rounded pill as Crop Forecasting (StatusPill), one tone per existing status, the text itself unchanged
-eq(/status_cell: <StatusPill tone=\{FC_STATUS_TONE\[/.test(fish), true, 'the Fisheries status is a StatusPill')
+eq(/status_cell: <StatusPill tone=\{statusTone\(/.test(fish), true, 'the Fisheries status is a StatusPill in the shared colours')
 eq(fish.includes('status_text: rec.display_status || rec.status'), true, 'the status value is still the backend display_status')
-eq(/FC_STATUS_TONE = \{ Stocked: 'green', 'Near Harvest': 'amber', Late: 'rose', Harvested: 'teal', 'Total Loss': 'rose' \}/.test(fish), true, 'the tones of the existing statuses')
-eq(page.includes("harvested ? 'teal'"), true, 'Crop Forecasting shows Harvested in the same teal')
+eq(/status_cell: <CropStatus record=\{rec\} \/>/.test(page), true, 'Crop Forecasting shows the shared crop status')
 
 // ── the table: Act. Yield right after Est. Yield, Actual Harvest Date right after the expected date
 const keys = [...page.matchAll(/\{ key: '([a-z_]+)',\s+label: '([^']+)' \}/g)].map((m) => m[2])

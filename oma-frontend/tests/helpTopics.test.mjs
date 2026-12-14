@@ -73,12 +73,12 @@ eq(help.countLine(help.groupsFor('admin')), `${help.flatTopics(help.groupsFor('a
 const admin = help.groupsFor('admin')
 const hits = (query, groups = admin) => help.searchTopics(groups, query)
 ok(hits('Backup').some((h) => h.key === 'admin.backup'), 'by title')
-const filters = hits('Reset Filters')
+const filters = hits('Import Farm Parcels')
 ok(filters.length > 0, 'by a button name')
 for (const hit of filters) {
   const topic = help.findTopic(admin, hit.key)
   if (topic.kind) continue
-  ok(/reset|filters/i.test(JSON.stringify(SCREENS[topic.screens[hit.picture]])) || /reset filters/i.test(`${topic.title} ${topic.about} ${topic.tip}`), `${hit.key}: opens on the picture with it`)
+  ok(/import|parcels/i.test(JSON.stringify(SCREENS[topic.screens[hit.picture]])) || /import farm parcels/i.test(`${topic.title} ${topic.about} ${topic.tip}`), `${hit.key}: opens on the picture with it`)
 }
 eq(hits('zzzz-nothing'), [], 'no match')
 eq(hits('   '), [], 'nothing typed')

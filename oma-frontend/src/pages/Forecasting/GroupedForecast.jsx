@@ -144,7 +144,7 @@ export default function GroupedForecast({
                                   <td data-label="Land status" className="px-3 py-2 text-[#4A5E4A] md:whitespace-nowrap">{r.landStatus || '—'}</td>
                                   <td data-label={dateLabel} className="px-3 py-2 text-[#4A5E4A] md:whitespace-nowrap">{fmtDate(r.dateField)}</td>
                                   <td data-label="Status" className="px-3 py-2 text-[#4A5E4A] md:whitespace-nowrap">{r.status}</td>
-                                  <td data-label="Harvest date" className="px-3 py-2 text-[#4A5E4A] md:whitespace-nowrap">{r.status === 'Harvested' ? fmtDate(r.harvestDate) : '—'}</td>
+                                  <td data-label="Harvest date" className="px-3 py-2 text-[#4A5E4A] md:whitespace-nowrap">{r.status === 'Harvested' || r.status === 'Forced Harvested' ? fmtDate(r.harvestDate) : '—'}</td>
                                   <td data-label="Variance" className="px-3 py-2 md:whitespace-nowrap"><RecordVariance rec={r} /></td>
                                 </tr>
                               ))}

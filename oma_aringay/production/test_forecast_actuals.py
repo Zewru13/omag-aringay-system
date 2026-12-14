@@ -105,7 +105,7 @@ class ForecastActualsTests(APITestCase):
         self.assertEqual(got, {self.early.id, self.on_time.id, self.late.id, self.multi.id, self.no_start.id})
 
     def test_the_other_forecast_statuses_still_mean_growing_crops_only(self):
-        self.assertEqual(set(self.by_id(status='Planted,Near Harvest,Harvested', forecast_status='Overdue')), {self.growing.id})
+        self.assertEqual(set(self.by_id(status='Planted,Near Harvest,Harvested', forecast_status='Late')), {self.growing.id})
         self.assertEqual(set(self.by_id(status='Planted,Near Harvest,Harvested', forecast_status='Planted')), set())
 
     def test_the_forecast_order_puts_growing_crops_first_then_by_expected_date(self):

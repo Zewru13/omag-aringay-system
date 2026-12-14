@@ -66,7 +66,7 @@ const page = read('../src/pages/FisheriesRecords/AquacultureRecordsPage.jsx')
 eq(page.includes("import StartProductionCycleModal from '../Monitoring/StartProductionCycleModal.jsx'"), true, 'the existing Start Production Cycle form, not a copy')
 eq(page.includes('Start Production Cycle'), true, 'the button')
 eq(page.includes("'/fisheries/stocking/filter-options/'") && page.includes("'/fisheries/stocking/'"), true, 'existing records and their option lists from the server')
-eq(page.includes('FilterPanel') && page.includes('PaginationBar') && page.includes('DataTable') && !page.includes('Apply Filters') && page.includes('onReset'), true, 'search + Filters panel, table, pagination, Reset only (filters apply as they are picked)')
+eq(page.includes('FilterPanel') && page.includes('PaginationBar') && page.includes('DataTable') && !page.includes('Apply Filters') && !page.includes('onReset'), true, 'search + Filters panel, table, pagination, no buttons (filters apply as they are picked)')
 eq(page.includes('DateRangeFields'), true, 'the Date Stocked range')
 eq(page.includes('AQUACULTURE_PCIC_OPTIONS'), true, 'the PCIC Insured filter reuses its options')
 eq(page.includes('PcicCell'), true, 'the PCIC check is the same one the other tables show')
@@ -81,13 +81,12 @@ const cellSrc = read('../src/components/UI/OwnershipCell.jsx')
 eq(cellSrc.includes('ownerLine(') && cellSrc.includes('text-[11.5px] text-[#7A8E7A]'), true, 'the owner is smaller, secondary text under the ownership')
 eq(page.includes('<OwnershipCell') && monitoring.includes('<OwnershipCell'), true, 'both tables use it')
 
-// Aquaculture Monitoring's main table drops Organization and PCIC Insured; Aquaculture Records keeps them
+// Aquaculture Monitoring lists its columns in the same order as Crop Monitoring: what, who, barangay, cooperative ... PCIC insured, status
 const monText = monitoring.replace(/\r\n/g, '\n')
 const monCols = monText.slice(monText.indexOf('const COLUMNS = ['), monText.indexOf(']\n', monText.indexOf('const COLUMNS = [')))
 const monKeys = [...monCols.matchAll(/key: '([a-z_]+)'/g)].map((m) => m[1])
-eq(monKeys, ['ownership_cell', 'species_name_cell', 'fisherfolk_cell', 'culture_type', 'cycle_cell', 'date_stocked_fmt', 'expected_harvest_fmt', 'pond_location', 'status_cell', 'actions_cell'], 'Monitoring columns without Cooperative and PCIC INSURED')
-eq(monCols.includes('COOPERATIVE') || monCols.includes('PCIC INSURED'), false, 'their headers are gone')
-eq(/assoc_name:|pcic_cell:/.test(monitoring), false, 'and their row values')
+eq(monKeys, ['species_name_cell', 'fisherfolk_cell', 'pond_location', 'organization_cell', 'ownership_cell', 'culture_type', 'cycle_cell', 'date_stocked_fmt', 'expected_harvest_fmt', 'pcic_cell', 'status_cell', 'actions_cell'], 'Monitoring columns, in the crop table order')
+eq(monCols.includes('COOPERATIVE') && monCols.includes('PCIC INSURED'), true, 'Cooperative and PCIC Insured, as on Crop Monitoring')
 eq(RECORD_COLUMNS.some((c) => c.label === 'COOPERATIVE') && RECORD_COLUMNS.some((c) => c.label === 'PCIC INSURED'), true, 'Aquaculture Records still has both')
 // the PCIC information stays where it is still needed: the units' PCIC in the expanded rows and the cycle details
 // the expanded pond/cage section (table and phone cards) no longer has a PCIC Insured column; its other columns are unchanged

@@ -23,8 +23,7 @@ import PaginationBar from '../../components/UI/PaginationBar.jsx'
 import RowActions from '../../components/UI/RowActions.jsx'
 import PcicCell from '../../components/UI/PcicCell.jsx'
 import { PCIC_FILTER_OPTIONS } from '../../utils/pcic.js'
-import StatusPill from '../../components/UI/StatusPill.jsx'
-import ForcedHarvestPill from './ForcedHarvestPill.jsx'
+import CropStatus from './CropStatus.jsx'
 import ForceHarvestCropsModal from '../CropInformation/ForceHarvestCropsModal.jsx'
 import { canReportDisaster } from './cropDetails.js'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
@@ -47,7 +46,7 @@ import { fertilizerDefault, joinFertilizer, lateLogStep, splitFertilizer, stepFo
 import GroupedMonitoringTable from './GroupedMonitoringTable.jsx'
 import ParcelViewModal from './ParcelViewModal.jsx'
 import EditParcelModal from '../Farmers/EditParcelModal.jsx'
-import { DEFAULT_GROUP, DEFAULT_STATUS, FARMER_GROUP, GROUP_OPTIONS, cropDisplayStatus, monitoringParams } from './monitoringGroups.js'
+import { DEFAULT_GROUP, DEFAULT_STATUS, FARMER_GROUP, GROUP_OPTIONS, STATUS_FILTER_OPTIONS, monitoringParams } from './monitoringGroups.js'
 import { harvestAreaHint, harvestAreaProblem } from './harvestArea.js'
 import { harvestButton } from './cropHarvestButton.js'
 import { harvestGateInfo } from './harvestGateInfo.js'
@@ -1575,35 +1574,12 @@ export function RecordHarvestFromMonitoringModal({ record, onClose, onSuccess })
 // rejected submit). The same goes for the half-growing-time rule.
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
-// Mirrors FisheriesRecordsPage's own STATUS_TONES exactly (Stocked/Planted
-// both green as the initial active state) so the two domains' status
-// columns read as one consistent system, not two independently-invented ones.
-// 'Due Harvest'/'Ready for Harvest'/'Overdue' are NOT real backend status
-// values — see getCropDisplayStatus below — but need their own tone entries
-// since the pill renders whatever that function returns, never the raw
-// 'Near Harvest' string directly. 'Overdue' shares 'rose' with 'Ready for
-// Harvest'/'Total Loss' rather than inventing a new hue — this system
-// already relies on the text+dot to distinguish same-tone states (also
-// matches components/UI/StatusPill.jsx's own OVERDUE: TONE.rose mapping).
-const STATUS_TONES = {
-  Planted:             'green',
-  'Near Harvest':      'amber',
-  'Due Harvest':       'amber',
-  'Ready for Harvest': 'rose',
-  Overdue:             'rose',
-  Harvested:           'blue',
-  'Total Loss':        'rose',
-}
-
-// The pill's word for a record (Due Harvest / Ready for Harvest / Overdue split the real 'Near Harvest' status): see cropDisplayStatus.
-const getCropDisplayStatus = cropDisplayStatus
-
 const COLUMNS = [
   { key: 'crop_cell',       label: 'CROP' },
   { key: 'variety_col',     label: 'VARIETY' },
   { key: 'farmer_col',      label: 'FARMER' },
-  { key: 'organization_col', label: 'COOPERATIVE' },
   { key: 'location_col',    label: 'BARANGAY' },
+  { key: 'organization_col', label: 'COOPERATIVE' },
   { key: 'date_planted',    label: 'DATE PLANTED' },
   { key: 'expected_harvest_cell', label: 'EXPECTED HARVEST' },
   { key: 'logs_cell',       label: 'LOGS', center: true },
@@ -1761,8 +1737,7 @@ export default function CropMonitoringPage() {
     ),
     status_cell: (
       <span className="flex items-center gap-1.5">
-        <StatusPill tone={STATUS_TONES[getCropDisplayStatus(rec)] || 'slate'}>{getCropDisplayStatus(rec)}</StatusPill>
-        <ForcedHarvestPill forced={rec.forced_harvest} />
+        <CropStatus record={rec} />
         <DisasterIndicator disastersCount={rec.disasters_count} hasRecoveredDisaster={rec.has_recovered_disaster} />
       </span>
     ),
@@ -1806,16 +1781,16 @@ export default function CropMonitoringPage() {
         </button>
       <RowActions
         actions={[
+          { key: 'details', label: 'View Details', icon: Eye, onClick: () => setDetailsRecord(rec) },
           rec.status !== 'Total Loss' && rec.status !== 'Harvested' && {
             key: 'activity', label: 'Log Activity', icon: ClipboardList, onClick: () => setViewLogsRecord(rec),
           },
-          { key: 'details', label: 'Crop Details', icon: Eye, onClick: () => setDetailsRecord(rec) },
+          // A harvested crop has nothing left to lose: no Report Disaster for it.
+          canReportDisaster(rec) && { key: 'disaster', label: 'Report Disaster', icon: AlertTriangle, onClick: () => setDisasterRecord(rec), tone: 'rose' },
           // Force Harvest: staff only. Several crops of this farmer that are not ready yet, harvested together because of something coming.
           (isAdmin || isEvaluator) && (rec.status === 'Planted' || rec.status === 'Near Harvest') && {
             key: 'force-harvest', label: 'Force Harvest', icon: Zap, tone: 'rose', onClick: () => setForceRecord(rec),
           },
-          // A harvested crop has nothing left to lose: no Report Disaster for it.
-          canReportDisaster(rec) && { key: 'disaster', label: 'Report Disaster', icon: AlertTriangle, onClick: () => setDisasterRecord(rec), tone: 'rose' },
           isAdmin && lockStatuses[rec.id] && {
             key: 'unlock', label: `Force Unlock (${lockStatuses[rec.id].locked_by?.name || 'locked'})`, icon: Unlock,
             onClick: () => handleForceUnlock(rec.id), tone: 'amber',
@@ -1831,19 +1806,6 @@ export default function CropMonitoringPage() {
   // Inside a group the grouping column is left out: its name is the group's heading.
   const groupedColumns = columns.filter(c => !(groupBy === 'farmer' && c.key === 'farmer_col') && !(groupBy === 'crop' && c.key === 'crop_cell'))
 
-  // Reset Filters: back to how the page opens (Planted crops, no grouping); the search text stays.
-  const resetFilters = () => {
-    setStatusFilter(DEFAULT_STATUS)
-    setSeasonFilter('')
-    setYearFilter('')
-    setBarangayFilter('')
-    setCropFilter('')
-    setPcicFilter('')
-    setPlantedFrom('')
-    setPlantedTo('')
-    setGroupBy(isFarmer ? FARMER_GROUP : DEFAULT_GROUP)
-  }
-
   return (
     <PageLayout title="Crop Monitoring" subtitle={isFarmer ? 'Track activities and progress for your crops.' : 'Track activities and progress for each crop.'}>
       <div className="space-y-4">
@@ -1852,7 +1814,6 @@ export default function CropMonitoringPage() {
           onSearchChange={setSearch}
           searchPlaceholder={isFarmer ? 'Search by crop or barangay...' : 'Search by farmer, RSBSA, crop, or cooperative...'}
           activeCount={[statusFilter !== DEFAULT_STATUS, Boolean(seasonFilter), Boolean(yearFilter), Boolean(barangayFilter), Boolean(cropFilter), Boolean(pcicFilter), Boolean(plantedFrom), Boolean(plantedTo), !isFarmer && groupBy !== DEFAULT_GROUP].filter(Boolean).length}
-          onReset={resetFilters}
         >
           {/* A farmer account always sees its own farm parcels, so it has no grouping choice. */}
           {!isFarmer && (
@@ -1866,13 +1827,7 @@ export default function CropMonitoringPage() {
           </select>
           <select className={filterSelectCls} value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
             <option value="all">Every Status</option>
-            <option value="Planted">Planted</option>
-            <option value="Near Harvest">Near Harvest</option>
-            <option value="Due Harvest">Due Harvest</option>
-            <option value="Ready for Harvest">Ready for Harvest</option>
-            <option value="Overdue">Overdue</option>
-            <option value="Harvested">Harvested</option>
-            <option value="Total Loss">Total Loss</option>
+            {STATUS_FILTER_OPTIONS.filter((o) => o.value !== 'all').map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
           <select className={filterSelectCls} value={pcicFilter} onChange={e => setPcicFilter(e.target.value)} aria-label="PCIC insurance">
             {PCIC_FILTER_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}

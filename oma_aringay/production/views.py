@@ -1,6 +1,5 @@
 import json
 from collections import defaultdict
-from datetime import timedelta
 from decimal import Decimal
 from io import BytesIO
 
@@ -25,6 +24,7 @@ from core.constants import BARANGAY_CHOICES
 from core.locking import assert_not_locked_by_other
 from core.notifications import notify_staff, notify_user, resolve_owner_user
 from core.utils import accumulate_yield_group, filter_date_range, filter_people_search, is_plain_int, new_yield_group, search_tokens
+from .display_status import LABELS as DISPLAY_LABELS, crop_display_status_q
 from .forecast_filters import filter_forecast_status
 from associations.member_logging import IsStaffOwnRecordOrCooperative, is_cooperative_for, loggable_member_ids
 from associations.models import FarmersOrganizationMember
@@ -858,26 +858,18 @@ def _filter_monitoring_queryset(qs, request):
         qs = qs.filter(has_pcic_insurance=True)
     elif params.get('pcic') == 'not_insured':
         qs = qs.filter(has_pcic_insurance=False)
+    # The displayed status (production/display_status.py), one or several, comma separated: what each row says.
+    wanted = [label for label in params.get('display_status', '').split(',') if label in DISPLAY_LABELS]
     raw_status = params.get('status', '')
     if raw_status:
         statuses = [s.strip() for s in raw_status.split(',') if s.strip()]
         qs = qs.filter(status__in=statuses)
-    else:
+    elif not wanted:
         qs = qs.exclude(status=CropMonitoringRecord.Status.TOTAL_LOSS)
-    # The page splits "Near Harvest" by how far the expected date is (the same days the page used to compute itself):
-    # Due Harvest = still ahead, Ready for Harvest = today or up to 7 days past, Overdue = more than 7 days past.
-    # Forecasting's status filter: ?forecast_status=Planted | Near Harvest | Overdue (see production/forecast_filters.py).
+    # Forecasting's status filter: ?forecast_status=Planted | Near Harvest | Late | Harvested (see production/forecast_filters.py).
     qs = filter_forecast_status(qs, params.get('forecast_status'))
-    display = params.get('display_status')
-    if display in ('Due Harvest', 'Ready for Harvest', 'Overdue'):
-        today = timezone.localdate()
-        qs = qs.filter(status=CropMonitoringRecord.Status.NEAR_HARVEST)
-        if display == 'Due Harvest':
-            qs = qs.filter(expected_harvest_date__gt=today)
-        elif display == 'Ready for Harvest':
-            qs = qs.filter(expected_harvest_date__lte=today, expected_harvest_date__gte=today - timedelta(days=7))
-        else:
-            qs = qs.filter(expected_harvest_date__lt=today - timedelta(days=7))
+    if wanted:
+        qs = qs.filter(crop_display_status_q(wanted))
     if params.get('farm_parcel') == 'none':
         qs = qs.filter(farm_parcel__isnull=True)       # the records no parcel is on file for
     elif params.get('farm_parcel'):
@@ -914,7 +906,7 @@ class CropMonitoringGroupsView(APIView):
         qs = _filter_monitoring_queryset(scoped(CropMonitoringRecord.objects.all(), request.user), request)
         totals = dict(
             count=Count('id'), area=Sum('area_planted_ha'), farmers=Count('farmer_id', distinct=True),
-            near_harvest=Count('id', filter=Q(status=CropMonitoringRecord.Status.NEAR_HARVEST)),
+            near_harvest=Count('id', filter=crop_display_status_q(['Near Harvest'])),
         )
         if group_by == 'crop':
             rows = qs.values('crop_type_id', 'crop_type__name').annotate(**totals).order_by('crop_type__name', 'crop_type_id')

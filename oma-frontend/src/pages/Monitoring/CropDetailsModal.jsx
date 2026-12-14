@@ -9,7 +9,7 @@ import { DetailTable, FormSection } from '../../components/UI/FormTable.jsx'
 import { EntryCell, EntryHead, EntryRow, EntryTable, EntryTh } from '../../components/UI/EntryTable.jsx'
 import { formatDate } from '../../utils/dateFormat.js'
 import { cycleProgress } from '../../utils/cycleActivity.js'
-import ForcedHarvestPill from './ForcedHarvestPill.jsx'
+import CropStatus from './CropStatus.jsx'
 import { todayISO } from '../../utils/localDate.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { activityLine, detailActions, disasterLine, harvestManageActions, harvestRows, pestLine, summaryRows } from './cropDetails.js'
@@ -18,7 +18,6 @@ import { activityLine, detailActions, disasterLine, harvestManageActions, harves
 // disasters, harvest) and remarks. It records nothing; the buttons in the footer open the forms that do (Log Activity,
 // Record Harvest, Report Disaster) and close this window.
 
-const STATUS_TONES = { Planted: 'green', 'Near Harvest': 'amber', Harvested: 'blue', 'Total Loss': 'rose' }
 const FIRST = 5
 
 const asList = (response) => (Array.isArray(response.data) ? response.data : (response.data?.results || []))
@@ -106,8 +105,7 @@ export default function CropDetailsModal({ record, onClose, onAction, readOnly =
     >
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
-          <StatusPill tone={STATUS_TONES[record.status] || 'slate'}>{record.status}</StatusPill>
-          <ForcedHarvestPill forced={record.forced_harvest} />
+          <CropStatus record={record} />
           {record.has_disaster && <StatusPill tone="rose">Active disaster</StatusPill>}
         </div>
         {record.status !== 'Harvested' && record.status !== 'Total Loss' && cycle && <CycleDayBanner progress={cycle} stage={record.growth_stage} />}

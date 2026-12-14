@@ -64,7 +64,6 @@ export default function FisheriesDisasterTargetsTable({ stocks, selection, onCha
   const barangays = useMemo(() => barangayOptions(stocks), [stocks])
 
   const filtered = (setter) => (value) => { setter(value); setPage(1) }
-  const reset = () => { setBarangay(''); setPage(1) }
   const toggleOpen = (key) => setOpened((prev) => { const next = new Set(prev); if (next.has(key)) next.delete(key); else next.add(key); return next })
   const tick = (rows, on) => onChange(selectRows(selection, rows, on))
   // Ticking a whole cycle opens it, so the count lost in each pond/cage can be typed.
@@ -93,7 +92,6 @@ export default function FisheriesDisasterTargetsTable({ stocks, selection, onCha
         onSearchChange={filtered(setSearch)}
         searchPlaceholder="Search a fisherfolk, registration number, species, barangay, pond or cage…"
         activeCount={[barangay].filter(Boolean).length}
-        onReset={reset}
       >
         <select className={SELECT} value={barangay} onChange={(e) => filtered(setBarangay)(e.target.value)} aria-label="Barangay">
           <option value="">Barangay</option>

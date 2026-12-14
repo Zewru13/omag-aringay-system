@@ -1,6 +1,6 @@
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import useDebouncedValue from '../../hooks/useDebouncedValue.js'
-import { ChevronDown, ChevronRight, ClipboardList, Eye, Fish, HelpCircle, Layers, Lock, Pencil, Printer, Unlock, Zap } from 'lucide-react'
+import { AlertTriangle, ChevronDown, ChevronRight, ClipboardList, Eye, Fish, HelpCircle, Layers, Lock, Pencil, Printer, Unlock, Zap } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import api from '../../api/axiosInstance.js'
 import RowActions from '../../components/UI/RowActions.jsx'
@@ -22,6 +22,9 @@ import { ownershipLabel } from '../../utils/ownership.js'
 import AquacultureCycleDetailModal, { CycleInfoSummary } from '../Monitoring/AquacultureCycleDetailModal.jsx'
 import LogActivityModal from '../Monitoring/LogActivityModal.jsx'
 import CycleActivityLogsModal from '../Monitoring/CycleActivityLogsModal.jsx'
+import MultiFisherfolkDisasterModal from '../Monitoring/MultiFisherfolkDisasterModal.jsx'
+import PcicCell from '../../components/UI/PcicCell.jsx'
+import { statusTone } from '../../utils/statusTones.js'
 import LogActivityButton from './LogActivityButton.jsx'
 import { rowClickProps } from '../../utils/rowClick.js'
 import StartProductionCycleModal from '../Monitoring/StartProductionCycleModal.jsx'
@@ -46,25 +49,17 @@ const filterSelectCls =
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
-const STATUS_TONES = {
-  Stocked:         'green',
-  'In Progress':   'green',   // a cycle with some ponds / cages emergency force harvested and others still growing
-  'Forced Harvested': 'rose', // every pond / cage harvested and at least one by an emergency Force Harvest (⋮ menu)
-  'Near Harvest':  'amber',
-  Late:            'rose',    // display_status only: past the expected harvest date, not yet harvested
-  Harvested:       'blue',
-  'Total Loss':    'rose',
-}
-
 const COLUMNS = [
-  { key: 'ownership_cell',      label: 'OWNERSHIP' },
   { key: 'species_name_cell',   label: 'SPECIES' },
   { key: 'fisherfolk_cell',     label: 'FISHERFOLK' },
+  { key: 'pond_location',       label: 'BARANGAY' },
+  { key: 'organization_cell',   label: 'COOPERATIVE' },
+  { key: 'ownership_cell',      label: 'OWNERSHIP' },
   { key: 'culture_type',        label: 'CULTURE TYPE' },
   { key: 'cycle_cell',          label: 'CYCLE' },
   { key: 'date_stocked_fmt',    label: 'DATE STOCKED' },
   { key: 'expected_harvest_fmt',label: 'EXPECTED HARVEST' },
-  { key: 'pond_location',       label: 'POND LOCATION' },
+  { key: 'pcic_cell',           label: 'PCIC INSURED' },
   { key: 'status_cell',         label: 'STATUS' },
   { key: 'actions_cell',        label: 'ACTIONS' },
 ]
@@ -202,7 +197,7 @@ export function StockingDetailModal({ record, onClose, staffView = false }) {
   // What the cycle block above does not already say. The stocking's status is the one the table shows (Forced Harvested included).
   const stockStatus = cycleStatusText(record) === FORCED_UNIT_STATUS
     ? <ForcedHarvestedStatus harvestIds={(record.forced_harvests || []).map(f => f.id)} />
-    : <StatusPill tone={STATUS_TONES[cycleStatusText(record)] || 'slate'}>{cycleStatusText(record)}</StatusPill>
+    : <StatusPill tone={statusTone(cycleStatusText(record))}>{cycleStatusText(record)}</StatusPill>
   const restRows = [
     ['Category', record.category_name || '—'],
     ['Season / Year', `${record.season || '—'} ${record.year || ''}`],
@@ -270,7 +265,7 @@ export function StockingDetailModal({ record, onClose, staffView = false }) {
 // Record Harvest / Report Disaster are not repeated in it - harvest is the fishing-net button beside the menu; disasters are reported through Disaster.
 function StockingRowActions({
   rec, isAdmin, isLocked, lockedByName,
-  onViewDetails, onEdit, onActivityLogs, onPrint, onForceHarvest, onRecordHarvest, onForceUnlock,
+  onViewDetails, onEdit, onActivityLogs, onPrint, onForceHarvest, onRecordHarvest, onForceUnlock, onReportDisaster,
 }) {
   const canEdit = rec.status !== 'Harvested'
   const canHarvest = rec.status !== 'Total Loss' && rec.status !== 'Harvested'
@@ -278,13 +273,16 @@ function StockingRowActions({
 
   const actions = [
     { key: 'view', label: 'View Details', icon: Eye, onClick: onViewDetails, group: 'crud' },
-    canEdit && { key: 'edit', label: 'Edit', icon: Pencil, onClick: onEdit, group: 'crud' },
-    // The Feeding Logs and Health Logs saved for this production cycle (every role that sees the row; the logs keep their own access rules).
-    rec.production_cycle && { key: 'activity-logs', label: 'Activity Logs', icon: ClipboardList, onClick: onActivityLogs, group: 'crud' },
-    { key: 'print', label: 'Print Report', icon: Printer, onClick: onPrint, group: 'crud' },
+    // The Feeding Logs and Health Logs saved for this production cycle, with Log Activity to add one (every role that sees the row;
+    // the logs keep their own access rules).
+    rec.production_cycle && { key: 'activity-logs', label: 'Log Activity', icon: ClipboardList, onClick: onActivityLogs, group: 'crud' },
+    // Staff only, and only while there is a stock left to lose.
+    onReportDisaster && canHarvest && { key: 'disaster', label: 'Report Disaster', icon: AlertTriangle, onClick: onReportDisaster, tone: 'rose', group: 'crud' },
     // The emergency Force Harvest (reason, several cycles / ponds / cages). A separate workflow: the fishing-net button (normal
     // harvest) and the Health Log Force Harvest are unchanged.
-    canForceHarvest(rec) && { key: 'force-harvest', label: 'Force Harvest', icon: Zap, onClick: onForceHarvest, tone: 'rose', group: 'lifecycle' },
+    canForceHarvest(rec) && { key: 'force-harvest', label: 'Force Harvest', icon: Zap, onClick: onForceHarvest, tone: 'rose', group: 'crud' },
+    canEdit && { key: 'edit', label: 'Edit', icon: Pencil, onClick: onEdit, group: 'crud' },
+    { key: 'print', label: 'Print Report', icon: Printer, onClick: onPrint, group: 'crud' },
     isAdmin && isLocked && {
       key: 'unlock', label: `Force Unlock (${lockedByName || 'locked'})`, icon: Unlock, onClick: onForceUnlock,
       tone: 'amber', group: 'lifecycle',
@@ -330,7 +328,7 @@ function StockingRowActions({
 // Fisherfolk phones (< md): one card per stock instead of the wide table. Tapping the card expands its
 // ponds/cages as compact cards (same as the table row); the buttons are full-height touch targets for the
 // same actions the row menu offers (Cycle details, View Details, Edit, Record Harvest with the same gate).
-function StockingMobileCard({ row, expanded, unitsState, onToggle, onRetryUnits, onLogActivity, onOpenCycle, onViewDetails, onEdit, onPrint, onRecordHarvest, onForceHarvest }) {
+function StockingMobileCard({ row, expanded, unitsState, onToggle, onRetryUnits, onLogActivity, onOpenCycle, onViewDetails, onEdit, onPrint, onRecordHarvest, onForceHarvest, onReportDisaster }) {
   const canEdit = row.status !== 'Harvested'
   const canHarvest = row.status !== 'Total Loss' && row.status !== 'Harvested'
   const harvestGate = harvestGateInfo(row)
@@ -344,7 +342,9 @@ function StockingMobileCard({ row, expanded, unitsState, onToggle, onRetryUnits,
     ['Culture Type', row.culture_type || '—'],
     ['Date Stocked', row.date_stocked_fmt],
     ['Expected Harvest', row.expected_harvest_fmt],
-    ['Pond Location', row.pond_location],
+    ['Barangay', row.pond_location],
+    ['Cooperative', row.organization_cell],
+    ['PCIC Insured', row.pcic_cell],
   ]
   const btn = 'flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border px-2 text-[13px] font-medium transition-colors'
   return (
@@ -405,6 +405,11 @@ function StockingMobileCard({ row, expanded, unitsState, onToggle, onRetryUnits,
             >
               <FishingNetIcon size={16} /> Harvest
             </button>
+            {onReportDisaster && canHarvest && (
+              <button type="button" className={`${btn} border-red-300 text-red-600 hover:bg-red-50`} onClick={onReportDisaster}>
+                <AlertTriangle size={15} /> Report Disaster
+              </button>
+            )}
             {canForceHarvest(row) && (
               <button type="button" data-testid="card-force-harvest" className={`${btn} border-red-300 text-red-600 hover:bg-red-50`} onClick={onForceHarvest}>
                 <Zap size={15} /> Force Harvest
@@ -423,6 +428,9 @@ export default function FisheriesRecordsPage({ asTab = false }) {
   const { user, isFisherfolk } = useAuth()
   // A fisherfolk account sees only its own cycles, so its own name is not a column.
   const columns = isFisherfolk ? COLUMNS.filter(c => c.key !== 'fisherfolk_cell') : COLUMNS
+  // Report Disaster from a row is the office's Log Disaster window, so only the Admin and a Focal Person are offered it.
+  const canLogDisaster = user?.role === 'ADMIN' || user?.role === 'EVALUATOR'
+  const [disasterRec, setDisasterRec] = useState(null)   // the record whose ⋮ > Report Disaster window is open
   const [searchParams, setSearchParams] = useSearchParams()
   const { showToast } = useToast()
   const [records,      setRecords]      = useState([])
@@ -567,18 +575,6 @@ export default function FisheriesRecordsPage({ asTab = false }) {
   // A new search starts from the first page.
   useEffect(() => { setPage(1) }, [debouncedSearch, debouncedPond])
   const changeFilter = (setter) => (value) => { setter(value); setPage(1) }
-  // Reset Filters: every filter back to nothing (the search text stays).
-  const resetFilters = () => {
-    setPondFilter('')
-    setStatusFilter('All Status')
-    setSpeciesFilter('')
-    setPcicFilter('')
-    setSeasonFilter('')
-    setYearFilter('')
-    setStockedFrom('')
-    setStockedTo('')
-    setPage(1)
-  }
 
   // Lock indicators for the currently-visible page only - one batched request for all its rows.
   const [lockStatuses, setLockStatuses] = useState({})
@@ -644,6 +640,8 @@ export default function FisheriesRecordsPage({ asTab = false }) {
     ) : fmtShort(rec.date_stocked),
     expected_harvest_fmt: fmtShort(rec.expected_harvest_date),
     pond_location: rec.pond_location_barangay || '—',
+    organization_cell: rec.organization_name || '—',
+    pcic_cell: <PcicCell insured={rec.has_pcic_insurance} photos={rec.pcic_form_photos} url={rec.pcic_form_photo} />,
     status_cell: (
       <span className="flex items-center gap-1.5">
         {/* Overall cycle status is the backend's display_status (rec.status with Stocked / Near Harvest / Late
@@ -654,10 +652,10 @@ export default function FisheriesRecordsPage({ asTab = false }) {
           <ForcedHarvestedStatus harvestIds={(rec.forced_harvests || []).map(f => f.id)} />
         ) : rec.harvest_count > 0 ? (
           <button type="button" data-testid="harvested-status" title="View harvest details" onClick={() => setViewingRec(rec)}>
-            <StatusPill tone={STATUS_TONES[cycleStatusText(rec)] || 'slate'}>{cycleStatusText(rec)}</StatusPill>
+            <StatusPill tone={statusTone(cycleStatusText(rec))}>{cycleStatusText(rec)}</StatusPill>
           </button>
         ) : (
-          <StatusPill tone={STATUS_TONES[cycleStatusText(rec)] || 'slate'}>{cycleStatusText(rec)}</StatusPill>
+          <StatusPill tone={statusTone(cycleStatusText(rec))}>{cycleStatusText(rec)}</StatusPill>
         )}
         {/* The disaster notice of the cycle, right beside its status badge: shown only when a disaster was reported on it (a red alert while one
             is active, a green check once recovered); its hover text says which. */}
@@ -675,6 +673,7 @@ export default function FisheriesRecordsPage({ asTab = false }) {
         onActivityLogs={() => setActivityLogsRec(rec)}
         onPrint={() => printCycle(rec)}
         onForceHarvest={() => setForceRec(rec)}
+        onReportDisaster={canLogDisaster ? () => setDisasterRec(rec) : null}
         onRecordHarvest={() => setHarvestRec(rec)}
         onForceUnlock={() => handleForceUnlock(rec.id)}
       />
@@ -705,7 +704,6 @@ export default function FisheriesRecordsPage({ asTab = false }) {
           onSearchChange={setSearch}
           searchPlaceholder="Search by fisherfolk, RSBSA no., species, or barangay..."
           activeCount={[statusFilter !== 'All Status', Boolean(speciesFilter), Boolean(pcicFilter), Boolean(seasonFilter), Boolean(yearFilter), Boolean(stockedFrom), Boolean(stockedTo), Boolean(pondFilter.trim())].filter(Boolean).length}
-          onReset={resetFilters}
         >
           <input
             type="search"
@@ -774,6 +772,7 @@ export default function FisheriesRecordsPage({ asTab = false }) {
                 onPrint={() => printCycle(row._rec)}
                 onRecordHarvest={() => setHarvestRec(row._rec)}
                 onForceHarvest={() => setForceRec(row._rec)}
+                onReportDisaster={canLogDisaster ? () => setDisasterRec(row._rec) : null}
               />
             ))}
           </div>
@@ -900,7 +899,15 @@ export default function FisheriesRecordsPage({ asTab = false }) {
         />
       )}
 
-      {activityLogsRec && <CycleActivityLogsModal record={activityLogsRec} onClose={() => setActivityLogsRec(null)} />}
+      {activityLogsRec && (
+        <CycleActivityLogsModal record={activityLogsRec} onClose={() => setActivityLogsRec(null)}
+          onLog={(kind) => { const rec = activityLogsRec; setActivityLogsRec(null); startLogActivity(rec, kind) }} />
+      )}
+
+      {disasterRec && (
+        <MultiFisherfolkDisasterModal stockId={disasterRec.id} onClose={() => setDisasterRec(null)}
+          onSaved={() => { setDisasterRec(null); fetchRecords(page) }} />
+      )}
 
       {logging && (
         <LogActivityModal

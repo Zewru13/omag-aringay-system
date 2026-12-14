@@ -40,7 +40,7 @@ eq(page.includes("label: 'ACTUAL HARVEST'") || page.includes('actual_harvest_cel
 eq(fs.existsSync(new URL('../src/pages/Monitoring/cropActualHarvest.js', import.meta.url)), false, 'and the helper that only it used is gone')
 const pageText = page.replace(/\r\n/g, '\n')
 const monitoringKeys = [...pageText.slice(pageText.indexOf('const COLUMNS = ['), pageText.indexOf(']\n', pageText.indexOf('const COLUMNS = [')))].join('').match(/key: '[a-z_]+'/g).map((k) => k.slice(6, -1))
-eq(monitoringKeys, ['crop_cell', 'variety_col', 'farmer_col', 'organization_col', 'location_col', 'date_planted', 'expected_harvest_cell', 'logs_cell', 'pcic_cell', 'status_cell', 'actions'], 'every other column is unchanged, in the same order')
+eq(monitoringKeys, ['crop_cell', 'variety_col', 'farmer_col', 'location_col', 'organization_col', 'date_planted', 'expected_harvest_cell', 'logs_cell', 'pcic_cell', 'status_cell', 'actions'], 'every other column is unchanged, in the same order')
 eq(read('../src/pages/Forecasting/ForecastingPage.jsx').includes("label: 'ACT. YIELD (KG)'"), true, 'Crop Forecasting keeps its Act. Yield column')
 
 console.log(`ok - ${n} assertions`)

@@ -13,6 +13,7 @@ from farmers.models import FarmParcel
 from farmers.serializers import _farmer_main_membership
 from farmers.area_rules import growing_area_problem
 from fisheries.models import HARVEST_TIMING_LABELS, harvest_timing
+from .display_status import crop_display_status
 from .forced_reasons import apply_forced_reason
 from .harvest_area import harvest_area_problem
 from .unit_weights import apply_unit_weight
@@ -545,6 +546,7 @@ class CropMonitoringRecordSerializer(PcicPhotoListMixin, serializers.ModelSerial
     harvest_record_id      = serializers.SerializerMethodField()
     harvest_count          = serializers.SerializerMethodField()
     forced_harvest         = serializers.SerializerMethodField()
+    display_status         = serializers.SerializerMethodField()
     disaster_report_count  = serializers.SerializerMethodField()
     harvest_variance_days  = serializers.SerializerMethodField()
     latest_harvest_date    = serializers.SerializerMethodField()
@@ -565,7 +567,7 @@ class CropMonitoringRecordSerializer(PcicPhotoListMixin, serializers.ModelSerial
             'crop_type', 'crop_type_name', 'crop_suggested_activities', 'crop_allowed_units', 'season', 'year',
             'date_planted', 'date_planted_is_estimated', 'area_planted_ha',
             'expected_harvest_date', 'actual_harvest_date',
-            'status', 'current_growth_stage',
+            'status', 'display_status', 'current_growth_stage',
             'estimated_yield_kg', 'actual_yield_kg',
             'yield_variance_kg', 'yield_variance_pct',
             'notes', 'variety_used', 'seed_source', 'seed_source_other_specify',
@@ -683,6 +685,9 @@ class CropMonitoringRecordSerializer(PcicPhotoListMixin, serializers.ModelSerial
 
     def get_harvest_count(self, obj):
         return len(obj.harvest_records.all())
+
+    def get_display_status(self, obj):
+        return crop_display_status(obj)
 
     def get_forced_harvest(self, obj):
         """The forced harvest on this crop (the latest one), or None: { id (the harvest record), reason, label, text } where text is the readable reason."""
