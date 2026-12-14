@@ -38,8 +38,12 @@ function staffTopics(focal) {
     topic('getting-started', 'Getting started', 'Signing in, the menu, the top bar and your own account.',
       ['login', focal ? 'focal-layout' : 'admin-layout', 'admin-profile'],
       'There is no self-registration: the Admin creates every account. If you forget your password, choose Forgot password on the sign-in page.'),
-    topic('dashboard', 'Dashboard', 'The totals of the municipality and what needs attention today.', [focal ? 'focal-dashboard' : 'admin-dashboard'],
-      'A request to change a farmer\'s, fisherfolk\'s or cooperative\'s details arrives in the bell: open it to approve or reject it.'),
+    topic('dashboard', 'Dashboard',
+      focal ? 'What needs doing today in your barangays: overdue and due activities, harvests within 7 days, ongoing disasters.'
+        : 'The totals of the municipality and what needs attention today.',
+      [focal ? 'focal-dashboard' : 'admin-dashboard'],
+      focal ? 'Tap a count to open that list. The charts are in Forecasting.'
+        : 'A request to change a farmer\'s, fisherfolk\'s or cooperative\'s details arrives in the bell: open it to approve or reject it.'),
     folder('registration', 'Registration', [
       topic('farmers', 'Farmers', 'Everyone registered as a farmer, their profiles, farm parcels and crops.',
         [focal ? 'focal-farmers' : 'admin-farmers', 'admin-farmers-filters', 'admin-register-farmer', 'admin-farmer-profile', 'admin-farmer-parcels', 'admin-farmer-crop-details', 'admin-farmer-crops'],

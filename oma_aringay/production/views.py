@@ -41,7 +41,7 @@ from .dashboard_activity import (
     disaster_trends,
     month_range,
     active_disaster_rows, barangay_rows, crop_activity_status,
-    crop_yield_variance, fisheries_activity_status, fisheries_yield_variance, sector_summary,
+    crop_yield_variance, fisheries_activity_status, fisheries_yield_variance, focal_counts, sector_summary,
 )
 from .models import (
     ActivityType,
@@ -336,9 +336,10 @@ class DashboardActivityStatusView(APIView):
         user = request.user   # a Focal Person's figures are those of their barangays
         crop_totals, crop_by_brgy = crop_activity_status(user)
         fish_totals, fish_by_brgy = fisheries_activity_status(user)
+        extra = focal_counts(user)   # harvest soon and disasters not yet recovered (the Focal Person Dashboard's counts)
         return Response({
-            'crop': {**crop_totals, 'by_barangay': barangay_rows(crop_by_brgy)},
-            'fisheries': {**fish_totals, 'by_barangay': barangay_rows(fish_by_brgy)},
+            'crop': {**crop_totals, **extra['crop'], 'by_barangay': barangay_rows(crop_by_brgy)},
+            'fisheries': {**fish_totals, **extra['fisheries'], 'by_barangay': barangay_rows(fish_by_brgy)},
             'active_disasters': active_disaster_rows(user=user),
             'sectors': sector_summary(user),
             'yield_variance': crop_yield_variance(user=user),

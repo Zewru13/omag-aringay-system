@@ -1,4 +1,5 @@
 import PageLayout from '../../components/Layout/PageLayout.jsx'
+import FocalDashboard from './FocalDashboard.jsx'
 import StaffDashboard from './StaffDashboard.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 
@@ -16,7 +17,8 @@ export default function DashboardPage() {
   const { user } = useAuth()
   return (
     <PageLayout>
-      <StaffDashboard user={user} />
+      {/* A Focal Person gets the short "to do" Dashboard; the Admin keeps the full one with its charts. */}
+      {user?.role === 'EVALUATOR' ? <FocalDashboard user={user} /> : <StaffDashboard user={user} />}
     </PageLayout>
   )
 }
