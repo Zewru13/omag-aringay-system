@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import useIsPhone from '../../hooks/useIsPhone.js';
 import useDebouncedValue from "../../hooks/useDebouncedValue.js";
 import {
+  AlertTriangle,
   ChevronDown,
+  ClipboardList,
   Eye,
   FileText,
   MessageCircle,
   Pencil,
   Plus,
-  Printer,
   Upload,
   Zap,
 } from "lucide-react";
@@ -52,8 +53,12 @@ import { closeAddParcelsParams, openAddParcelsParams, readAddParcels } from "../
 import { CROP_OWNERSHIP_OPTIONS, PLANTING_MATERIALS, seedSourceLabel, seedSourceChoices, varietyChoices, canChoosePlanting, chooseCropOwnership, cropOwnershipCell, materialFor, needsLandOwner, quantityPayload, seedUnitOptions } from "./cropEntry.js";
 import {
   DEFAULT_GROUP, GROUP_OPTIONS, addCropsLockedState, cropCountLabel, directoryParams, groupFilterParams, noParcelParams, parcelLabel,
-  recordActionKeys,
+  growingCropsOf, parcelMenu, recordActionKeys,
 } from "./parcelRecords.js";
+import ParcelViewModal from "../Monitoring/ParcelViewModal.jsx";
+import LogActivityManyCropsModal from "../Monitoring/LogActivityManyCropsModal.jsx";
+import { MultiCropDisasterModal } from "../Monitoring/MultiCropDisaster.jsx";
+import { downloadSpecReport } from "../../utils/specActions.js";
 import DraftBanner from "../../components/UI/DraftBanner.jsx";
 import { seasonOf } from "../Monitoring/cropRecordForm.js";
 import useDraftForm, { useDraftField } from "../../hooks/useDraftForm.js";
@@ -1034,23 +1039,31 @@ function ParcelCrops({ parcelId, search, barangay, pcic = "", planted = NO_DATES
 
 // ─── One parcel: its details, "Add crop records", and (when opened) the crops on it ──────────────────────────────────
 
-// A parcel's ⋮ menu (labelled buttons on a phone): add crops to it, force harvest the crops that are not ready yet (a typhoon is coming),
-// print its report, or edit it.
+// A parcel's ⋮ menu (labelled buttons on a phone), from parcelMenu: View Parcel (with Edit Parcel, Print Report and Download Report inside
+// it), Add Crops, Log Activity and Report Disaster for its growing crops, and Force Harvest.
+const PARCEL_ICONS = { view: Eye, "add-crops": Plus, "log-activity": ClipboardList, "report-disaster": AlertTriangle, "force-harvest": Zap };
+const PARCEL_HANDLERS = { view: "view", "add-crops": "addCrops", "log-activity": "logActivity", "report-disaster": "reportDisaster", "force-harvest": "forceHarvest" };
 function ParcelActions({ parcel, actions }) {
   return (
     <RowActions
       menuWidthClassName="w-48"
-      actions={[
-        { key: "add-crops", label: "Add crops", icon: Plus, onClick: () => actions.addCrops(parcel) },
-        // Nothing to force harvest on a parcel with no crop records.
-        {
-          key: "force-harvest", label: "Force harvest", icon: Zap, tone: "rose", onClick: () => actions.forceHarvest(parcel),
-          disabled: !(parcel.crop_count > 0), disabledReason: "This parcel has no crops to force harvest.",
-        },
-        { key: "print", label: "Print report", icon: Printer, onClick: () => actions.print(parcel) },
-        { key: "edit", label: "Edit parcel", icon: Pencil, onClick: () => actions.edit(parcel) },
-      ]}
+      actions={parcelMenu(parcel).map((item) => ({
+        key: item.key, label: item.label, icon: PARCEL_ICONS[item.key], tone: item.tone,
+        disabled: item.disabled, disabledReason: item.reason, onClick: () => actions[PARCEL_HANDLERS[item.key]](parcel),
+      }))}
     />
+  );
+}
+
+// An opened parcel: one Log Activity for all its growing crops at once.
+function ParcelLogButton({ parcel, actions }) {
+  if (!(parcel.crop_count > 0)) return null;
+  return (
+    <div className="flex px-3 pt-3">
+      <Button type="button" size="sm" variant="outline" icon={ClipboardList} data-testid="parcel-log-activity" onClick={() => actions.logActivity(parcel)}>
+        Log Activity for All Crops
+      </Button>
+    </div>
   );
 }
 
@@ -1098,6 +1111,7 @@ function ParcelRow({ parcel, open, onToggle, actions, isPhone, ...cropProps }) {
         </div>
         {open && (
           <div id={panelId} className="border-t border-[#F0F4F0] bg-[#F9FAF9]">
+            <ParcelLogButton parcel={parcel} actions={actions} />
             <ParcelCrops parcelId={parcel.id} isPhone emptyText="No crop records on this parcel yet." {...cropProps} />
           </div>
         )}
@@ -1128,6 +1142,7 @@ function ParcelRow({ parcel, open, onToggle, actions, isPhone, ...cropProps }) {
       {open && (
         <tr id={panelId} className="border-b border-[#F0F4F0] bg-[#F9FAF9]">
           <td colSpan={PARCEL_COLUMNS.length + 1} className="p-0">
+            <ParcelLogButton parcel={parcel} actions={actions} />
             <ParcelCrops parcelId={parcel.id} isPhone={false} emptyText="No crop records on this parcel yet." {...cropProps} />
           </td>
         </tr>
@@ -1205,6 +1220,9 @@ export default function CropInformationPage() {
   const [viewingRec, setViewingRec] = useState(null);
   const [editingParcel, setEditingParcel] = useState(null);
   const [forcingParcel, setForcingParcel] = useState(null);
+  const [viewingParcel, setViewingParcel] = useState(null);   // View Parcel (Edit, Print and Download are inside it)
+  const [loggingParcel, setLoggingParcel] = useState(null);   // Log Activity for all its growing crops
+  const [disasterCrops, setDisasterCrops] = useState(null);   // Report Disaster: the parcel's growing crops
   const [isImporting, setIsImporting] = useState(false);
   const { showToast } = useToast();
   // The Add Farm Parcels window is opened by the address (?addParcels=1, &farmer=<id> for one farmer), so links can open it too.
@@ -1246,19 +1264,29 @@ export default function CropInformationPage() {
       .get(`/farmers/parcels/${parcel.id}/`)
       .then((r) => setEditingParcel(r.data))
       .catch(() => showToast("Unable to open this parcel. Please try again.", "error"));
-  // Print report: this parcel's details and every crop record on it (any status), built in the browser.
-  const printParcel = async (parcel) => {
-    try {
-      const [detail, crops] = await Promise.all([
-        api.get(`/farmers/parcels/${parcel.id}/`),
-        fetchAllRows(api, "/production/monitoring/", { farm_parcel: parcel.id, status: "Planted,Near Harvest,Harvested,Total Loss" }),
-      ]);
-      await printSpec(parcelReport({ parcel: { ...parcel, ...detail.data, farmer_name: parcel.farmer_name || detail.data.farmer_name }, crops }));
-    } catch {
-      showToast("Failed to print the report.", "error");
-    }
+  // Print Report / Download Report (inside View Parcel): this parcel's details and every crop record on it (any status). Both are the
+  // same document; Download asks the server to lay it out as a PDF.
+  const parcelSpec = async (parcel) => {
+    const [detail, crops] = await Promise.all([
+      api.get(`/farmers/parcels/${parcel.id}/`),
+      fetchAllRows(api, "/production/monitoring/", { farm_parcel: parcel.id, status: "Planted,Near Harvest,Harvested,Total Loss" }),
+    ]);
+    return parcelReport({ parcel: { ...parcel, ...detail.data, farmer_name: parcel.farmer_name || detail.data.farmer_name }, crops });
   };
-  const parcelActions = { addCrops, edit: editParcel, forceHarvest: setForcingParcel, print: printParcel };
+  const printParcel = (parcel) => parcelSpec(parcel).then(printSpec).catch(() => showToast("Failed to print the report.", "error"));
+  const downloadParcel = (parcel) => parcelSpec(parcel).then(downloadSpecReport).catch(() => showToast("Failed to download the report.", "error"));
+  // Report Disaster: the parcel's growing crops, in the crop Log Disaster window.
+  const reportParcelDisaster = (parcel) =>
+    fetchAllRows(api, "/production/monitoring/", { farm_parcel: parcel.id, status: "Planted,Near Harvest" })
+      .then((rows) => {
+        const crops = growingCropsOf(rows);
+        if (crops.length) setDisasterCrops(crops);
+        else showToast("No crop on this parcel is still growing, so there is nothing to report a disaster on.", "error");
+      })
+      .catch(() => showToast("Unable to open this parcel's crops. Please try again.", "error"));
+  const parcelActions = {
+    view: setViewingParcel, addCrops, logActivity: setLoggingParcel, reportDisaster: reportParcelDisaster, forceHarvest: setForcingParcel,
+  };
   const handlers = { view: setViewingRec, edit: setEditingRec, remarks: setRemarksRec };
   const changeFilter = (setter) => (value) => {
     setter(value);
@@ -1313,7 +1341,7 @@ export default function CropInformationPage() {
     );
 
   return (
-    <PageLayout title="Crop Records" subtitle="Farm parcels and the crops grown on them. Open a parcel to see its crops.">
+    <PageLayout title="Parcel Records" subtitle="Farm parcels and the crops grown on them. Open a parcel to see its crops.">
       <div className="space-y-4">
         <FilterPanel
           search={search}
@@ -1427,6 +1455,26 @@ export default function CropInformationPage() {
           onSaved={refresh}
           onClose={() => setSearchParams(closeAddParcelsParams(searchParams), { replace: true })}
         />
+      )}
+
+      {viewingParcel && (
+        <ParcelViewModal
+          group={{ id: viewingParcel.id, name: viewingParcel.parcel_number, farmer_name: viewingParcel.farmer_name,
+            rsbsa_number: viewingParcel.rsbsa_number, count: viewingParcel.crop_count }}
+          onClose={() => setViewingParcel(null)}
+          onEdit={() => { const parcel = viewingParcel; setViewingParcel(null); editParcel(parcel); }}
+          onPrint={() => printParcel(viewingParcel)}
+          onDownload={() => downloadParcel(viewingParcel)}
+        />
+      )}
+
+      {loggingParcel && (
+        <LogActivityManyCropsModal parcel={loggingParcel} onClose={() => setLoggingParcel(null)} onDone={() => { setLoggingParcel(null); refresh(); }} />
+      )}
+
+      {disasterCrops && (
+        <MultiCropDisasterModal crops={disasterCrops} onBack={() => setDisasterCrops(null)} onClose={() => setDisasterCrops(null)}
+          onSuccess={() => { setDisasterCrops(null); refresh(); }} />
       )}
 
       {forcingParcel && (

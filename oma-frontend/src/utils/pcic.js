@@ -80,7 +80,7 @@ export async function uploadPcicForm(api, kind, id, state) {
   return last
 }
 
-// The PCIC filter of the crop tables (Crop Records, Crop Monitoring) and the fisheries tables (Aquaculture Records, Aquaculture Monitoring):
+// The PCIC filter of the crop tables (Parcel Records, Crop Monitoring) and the fisheries tables (Aquaculture Records, Aquaculture Monitoring):
 // the value sent as ?pcic= and what the dropdown says. With nothing picked it shows its own name, "PCIC insurance".
 export const PCIC_FILTER_OPTIONS = [
   { value: '', label: 'PCIC insurance' },

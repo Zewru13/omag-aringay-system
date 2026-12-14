@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { MapPinned } from 'lucide-react'
+import { Download, MapPinned, Pencil, Printer } from 'lucide-react'
+import Button from '../../components/UI/Button.jsx'
 import api from '../../api/axiosInstance.js'
 import ModalShell from '../../components/UI/ModalShell.jsx'
 import { parcelLabel } from '../CropInformation/parcelRecords.js'
@@ -29,7 +30,10 @@ function Heading({ children }) {
   return <h3 className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-[#4A5E4A]">{children}</h3>
 }
 
-export default function ParcelViewModal({ group, onClose }) {
+// onEdit / onPrint / onDownload (Parcel Records): the parcel's own buttons in the window's footer. Without them it is read-only.
+export default function ParcelViewModal({ group, onClose, onEdit, onPrint, onDownload }) {
+  const [busy, setBusy] = useState('')
+  const run = (which, work) => { setBusy(which); Promise.resolve(work()).finally(() => setBusy('')) }
   const [state, setState] = useState({ id: null, parcel: null, failed: false })
   useEffect(() => {
     let alive = true
@@ -46,10 +50,17 @@ export default function ParcelViewModal({ group, onClose }) {
   return (
     <ModalShell
       title={`Farm Parcel — ${title}`}
-      subtitle={`${group.farmer_name || 'Farmer'} · Read-only detail view`}
+      subtitle={`${group.farmer_name || 'Farmer'}${onEdit ? '' : ' · Read-only detail view'}`}
       icon={MapPinned}
       onClose={onClose}
       maxWidth="max-w-2xl"
+      footer={onEdit || onPrint || onDownload ? (
+        <div className="flex w-full flex-wrap justify-end gap-2">
+          {onPrint && <Button type="button" variant="outline" icon={Printer} isLoading={busy === 'print'} onClick={() => run('print', onPrint)}>Print Report</Button>}
+          {onDownload && <Button type="button" variant="outline" icon={Download} isLoading={busy === 'download'} onClick={() => run('download', onDownload)}>Download Report</Button>}
+          {onEdit && <Button type="button" icon={Pencil} onClick={onEdit}>Edit Parcel</Button>}
+        </div>
+      ) : null}
     >
       {loading ? (
         <p className="py-8 text-center text-sm text-slate-500">Loading…</p>
@@ -79,8 +90,9 @@ export default function ParcelViewModal({ group, onClose }) {
             <Heading>Crop records on it</Heading>
             <Rows rows={[
               ['Records', String(group.count ?? 0)],
-              ['Area planted (ha)', Number(group.area_planted_ha || 0).toFixed(2)],
-              ['Near harvest', String(group.near_harvest ?? 0)],
+              // Only Crop Monitoring's group row knows these two; elsewhere they are left out rather than shown as 0.
+              ...(group.area_planted_ha === undefined ? [] : [['Area planted (ha)', Number(group.area_planted_ha || 0).toFixed(2)]]),
+              ...(group.near_harvest === undefined ? [] : [['Near harvest', String(group.near_harvest ?? 0)]]),
             ]} />
           </section>
 

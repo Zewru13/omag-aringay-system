@@ -47,12 +47,12 @@ export const SECTIONS = [
         a: 'The crops growing on a parcel together cannot be more than the parcel\'s area. Harvested crops and total losses no longer count. Fix the area of the crop, or the area of the parcel from Edit parcel.',
       },
       {
-        q: 'What do the ⋮ menus on Crop Records do?',
-        a: 'On a parcel: Add crops, Force harvest, Print report and Edit parcel. Opening a farmer\'s profile shows their parcels and the crops they planted.',
+        q: 'What do the ⋮ menus on Parcel Records do?',
+        a: 'On a parcel: View Parcel (its details, with Edit Parcel, Print Report and Download Report), Add Crops, Log Activity (one activity for all its growing crops), Report Disaster (for its growing crops) and Force Harvest. An opened parcel also has a Log Activity for All Crops button above its crops. Opening a farmer\'s profile shows their parcels and the crops they planted.',
       },
       {
         q: 'What do the rows of Group by show?',
-        a: 'Crop Records and Crop Monitoring can group their rows (Filters > Group by). A group row has columns just like the table. A farmer group shows the farmer\'s RSBSA No., Barangay and Contact No. with its totals (parcels, area and crops in Crop Records; records, area planted and near harvest in Crop Monitoring). A land ownership or crop group shows how many farmers it holds with its totals. Click a row to open what is inside it. Forecasting\'s Group by farmer and Group by fisherfolk views show the RSBSA No., Barangay and Contact No. as well. On a phone the same facts are stacked inside the row.',
+        a: 'Parcel Records and Crop Monitoring can group their rows (Filters > Group by). A group row has columns just like the table. A farmer group shows the farmer\'s RSBSA No., Barangay and Contact No. with its totals (parcels, area and crops in Parcel Records; records, area planted and near harvest in Crop Monitoring). A land ownership or crop group shows how many farmers it holds with its totals. Click a row to open what is inside it. Forecasting\'s Group by farmer and Group by fisherfolk views show the RSBSA No., Barangay and Contact No. as well. On a phone the same facts are stacked inside the row.',
       },
     ],
   },
@@ -81,7 +81,7 @@ export const SECTIONS = [
       },
       {
         q: 'What is a forced harvest?',
-        a: 'Harvesting a crop (or all the crops of a parcel) before it is ready, for a reason such as an upcoming typhoon or drought. Use Force harvest on the parcel\'s ⋮ menu in Crop Records.',
+        a: 'Harvesting a crop (or all the crops of a parcel) before it is ready, for a reason such as an upcoming typhoon or drought. Use Force Harvest on the parcel\'s ⋮ menu in Parcel Records.',
       },
       {
         q: 'How do I log one disaster for many fisherfolk?',
@@ -224,19 +224,19 @@ export const SECTIONS = [
       },
       {
         q: 'How do I force harvest crops before a typhoon?',
-        a: 'From Crop Monitoring, open the menu of one of the crops and choose Force Harvest. The window lists the crops of that farmer that are not ready yet, on every parcel, with the crop you chose already ticked. Choose the harvested date and the reason, tick the crops, type the area of each one and its quantity in the Qty / Unit box, picking the unit it was counted in (kg, sacks, cavan or whatever that crop allows; the kg it comes to shows under it), then press Review Force Harvest, check the tables and press Confirm Force Harvest. On Crop Records the menu of a parcel does the same for that parcel only. The red FORCED HARVEST label on a harvested crop opens the saved details.',
+        a: 'From Crop Monitoring, open the menu of one of the crops and choose Force Harvest. The window lists the crops of that farmer that are not ready yet, on every parcel, with the crop you chose already ticked. Choose the harvested date and the reason, tick the crops, type the area of each one and its quantity in the Qty / Unit box, picking the unit it was counted in (kg, sacks, cavan or whatever that crop allows; the kg it comes to shows under it), then press Review Force Harvest, check the tables and press Confirm Force Harvest. On Parcel Records the menu of a parcel does the same for that parcel only. The red FORCED HARVEST label on a harvested crop opens the saved details.',
       },
       {
         q: 'Can I print one parcel or one production cycle?',
-        a: 'A parcel: yes. On Crop Records, open its ⋮ menu and choose Print report; it prints the details of that parcel and its crop records. A production cycle: yes. On a computer, in Aquaculture Monitoring, open the cycle\'s ⋮ menu and choose Print Report; on a phone, press Print on its card. It prints the cycle\'s details and its ponds or cages, not its feeding and health logs.',
+        a: 'A parcel: yes. On Parcel Records, open its ⋮ menu, choose View Parcel, then Print Report or Download Report; it has the details of that parcel and its crop records. A production cycle: yes. On a computer, in Aquaculture Monitoring, open the cycle\'s ⋮ menu and choose Print Report; on a phone, press Print on its card. It prints the cycle\'s details and its ponds or cages, not its feeding and health logs.',
       },
       {
         q: 'Can I print or download the crop and fisheries tables?',
-        a: 'Yes, on Capture Monitoring. Crop Records, Crop Monitoring and Aquaculture Monitoring no longer have these two buttons above the table (one parcel and one production cycle still print from their three-dot menus); for the other lists use Reports. On Capture Monitoring, Print Report prints, and Download Report saves as a PDF, every row that the search and filters match, not only the page on screen, with the filters and date range written under the title. Both give the same report, so set the filters first.',
+        a: 'Yes, on Capture Monitoring. Parcel Records, Crop Monitoring and Aquaculture Monitoring no longer have these two buttons above the table (one parcel and one production cycle still print from their three-dot menus); for the other lists use Reports. On Capture Monitoring, Print Report prints, and Download Report saves as a PDF, every row that the search and filters match, not only the page on screen, with the filters and date range written under the title. Both give the same report, so set the filters first.',
       },
       {
         q: 'How do I filter by date?',
-        a: 'Open Filters and use the From and To dates: Planted on Crop Records and Crop Monitoring, Stocked on Aquaculture Monitoring, Trip on Capture Monitoring, and Registered on the farmers, fisherfolk and cooperative tables. Both ends are included and either can be left empty. The To date cannot be before the From date.',
+        a: 'Open Filters and use the From and To dates: Planted on Parcel Records and Crop Monitoring, Stocked on Aquaculture Monitoring, Trip on Capture Monitoring, and Registered on the farmers, fisherfolk and cooperative tables. Both ends are included and either can be left empty. The To date cannot be before the From date.',
       },
       {
         q: 'Can I print or download the farmer, fisherfolk or cooperative list?',

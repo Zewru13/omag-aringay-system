@@ -23,7 +23,7 @@ const PAGE_SIZE = 25
 
 // Shared "Import File" modal — Upload -> Preview -> Confirm, used across
 // every create-new-records Excel import in the app (Organizations,
-// Assistance, Crop Records, Fisheries Monitoring): one component, one visual
+// Assistance, Parcel Records, Fisheries Monitoring): one component, one visual
 // language, driven entirely by which endpoint it's pointed at. Every one of
 // those endpoints shares the same request/response contract (`dry_run`
 // multipart field; `{created, summary, rows}` response, rows shaped as

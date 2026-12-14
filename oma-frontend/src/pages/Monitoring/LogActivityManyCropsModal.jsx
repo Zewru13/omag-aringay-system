@@ -28,11 +28,12 @@ const GROWING_STATUSES = 'Planted,Near Harvest'
 const BOX = 'h-5 w-5 shrink-0 cursor-pointer rounded border-slate-300 accent-[#1B4D2E] focus:ring-[#1B4D2E]/30'
 const listOf = (data) => (Array.isArray(data) ? data : data?.results || [])
 
-export default function LogActivityManyCropsModal({ onClose, onDone, forMembers = false }) {
+// `parcel` (Parcel Records): only that parcel's growing crops, all ticked to start with.
+export default function LogActivityManyCropsModal({ onClose, onDone, forMembers = false, parcel = null }) {
   const { showToast } = useToast()
   const today = todayISO()
   // What is typed is a draft: still here when the window is opened again (see hooks/useDraftForm.js).
-  const draft = useDraftForm(forMembers ? 'crop-log-members' : 'crop-log-many')
+  const draft = useDraftForm(forMembers ? 'crop-log-members' : parcel ? `crop-log-parcel:${parcel.id}` : 'crop-log-many')
   const [activity, setActivity] = useDraftField(draft, 'activity', '')
   const [activityOther, setActivityOther] = useDraftField(draft, 'activityOther', '')
   const [date, setDate] = useDraftField(draft, 'date', today)
@@ -59,9 +60,15 @@ export default function LogActivityManyCropsModal({ onClose, onDone, forMembers 
     let alive = true
     const rowsWanted = forMembers
       ? api.get(MEMBER_CROPS_URL).then((r) => { if (alive) setMemberCount(r.data.member_count); return r.data.records })
-      : fetchAllPages('/production/monitoring/', { status: GROWING_STATUSES })
+      : fetchAllPages('/production/monitoring/', { status: GROWING_STATUSES, ...(parcel ? { farm_parcel: parcel.id } : {}) })
     rowsWanted
-      .then((rows) => alive && setCrops(growingCrops(rows)))
+      .then((rows) => {
+        if (!alive) return
+        const growing = growingCrops(rows)
+        setCrops(growing)
+        // A parcel's crops start ticked (unless a draft already says which).
+        if (parcel) setPicked((p) => (Object.keys(p).length ? p : Object.fromEntries(growing.map((c) => [c.id, true]))))
+      })
       .catch(() => alive && setCrops(false))
     api.get('/production/activity-types/')
       .then((r) => alive && setActivityNames(listOf(r.data).map((t) => t.name)))
@@ -70,7 +77,7 @@ export default function LogActivityManyCropsModal({ onClose, onDone, forMembers 
       .then((r) => alive && setFertilizerNames(listOf(r.data).filter((t) => t.input_type === 'Fertilizer' && t.is_active).map((t) => t.name)))
       .catch(() => alive && setFertilizerNames([]))
     return () => { alive = false }
-  }, [forMembers])
+  }, [forMembers, parcel]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const available = useMemo(() => (Array.isArray(crops) ? crops : []), [crops])
   const shown = useMemo(() => filterCrops(available, search), [available, search])
@@ -113,7 +120,7 @@ export default function LogActivityManyCropsModal({ onClose, onDone, forMembers 
   const failed = crops === false
   return (
     <ModalShell
-      title={forMembers ? 'Log Activity for Members' : 'Log Activity on Many Crops'}
+      title={forMembers ? 'Log Activity for Members' : parcel ? `Log Activity on ${parcel.parcel_number || `Parcel #${parcel.id}`}` : 'Log Activity on Many Crops'}
       subtitle={forMembers ? WHO_APPEARS : 'Done the same thing on several crops? Log it once and tick the crops.'}
       icon={ClipboardList}
       onClose={onClose}

@@ -355,7 +355,7 @@ function FarmerDetailPage() {
   // own "Details" expansion). A crop monitoring record's farm_parcel link
   // is optional, so a farmer with real crop records but zero registered
   // parcels previously had no code path on this page that could ever show
-  // them, even though the main Crop Records list (which queries by status/
+  // them, even though the main Parcel Records list (which queries by status/
   // season/barangay, not by parcel) found them fine.
   const fetchCropRecords = async () => {
     setIsLoadingCrops(true)
