@@ -51,7 +51,8 @@ class FocalCountTests(APITestCase):
 
     def test_harvested_total_loss_and_recovered_are_not_counted(self):
         CropMonitoringRecord.objects.filter(pk=self.inside['planting'].pk).update(status='Total Loss')
-        CropDisasterReport.objects.filter(pk=self.inside['disaster'].pk).update(status='Recovered')
+        # by the crop, not by inside['disaster']: that name holds the fisheries report, whose number only sometimes matches
+        CropDisasterReport.objects.filter(monitoring_record=self.inside['planting']).update(status='Recovered')
         StockingRecord.objects.filter(pk=self.inside['stocking'].pk).update(status='Harvested')
         self.assertEqual(counts(self.client, self.both), {'crop': (0, 0), 'fisheries': (0, 2)})
 
