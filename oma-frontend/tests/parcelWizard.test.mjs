@@ -110,6 +110,6 @@ const app = read('../src/App.jsx')
 eq(/AddFarmParcelsPage/.test(app), false, 'no route renders the old page')
 eq([/path="\/farmers\/:id\/add-parcels"/.test(app), /path="\/crop-records\/add-parcels"/.test(app), /<OldAddParcelsAddress \/>/.test(app)], [true, true, true], 'the old addresses still lead to the window')
 eq(/addParcelsAddress\(\{ profileId: created\.id \}\)/.test(read('../src/pages/Farmers/AddFarmerModal.jsx')), true, 'Register Farmer goes on to the window')
-eq(/addParcelsAddress\(\{ farmerId: farmerInfo\.farmer_id \}\)/.test(read('../src/pages/Monitoring/AddCropMonitoringPage.jsx')), true, 'so does the link in Add Crop')
+eq(/addParcelsAddress\(\{ farmerId: farmerInfo\.farmer_id \}\)/.test(read('../src/pages/CropInformation/AddCropsWindow.jsx')), true, 'so does the link in Add Crops')
 
 console.log(`parcelWizard: ${n} checks passed`)

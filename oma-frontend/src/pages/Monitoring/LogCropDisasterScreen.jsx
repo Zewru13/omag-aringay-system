@@ -9,6 +9,7 @@ import DecimalInput from '../../components/UI/DecimalInput.jsx'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { FormCell, FormRow, FormRows, FormSection } from '../../components/UI/FormTable.jsx'
 import ModalShell from '../../components/UI/ModalShell.jsx'
+import { ACTION_WINDOW } from '../../components/UI/modalSizes.js'
 import PaginationBar from '../../components/UI/PaginationBar.jsx'
 import useDebouncedValue from '../../hooks/useDebouncedValue.js'
 import CropDisasterEventReport from './CropDisasterEventReport.jsx'
@@ -223,7 +224,7 @@ export default function LogCropDisasterScreen({ onClose, onSuccess }) {
         iconBg="bg-rose-100"
         iconColor="text-rose-600"
         onClose={onClose}
-        maxWidth="max-w-5xl"
+        maxWidth={ACTION_WINDOW}
         footer={<>
           <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
           <Button type="button" onClick={handleSubmitClick} isLoading={isSubmitting}>

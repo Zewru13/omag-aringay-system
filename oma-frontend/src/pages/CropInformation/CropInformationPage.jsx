@@ -13,7 +13,7 @@ import {
   Upload,
   Zap,
 } from "lucide-react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import BARANGAYS from "../../constants/barangays.js";
 import { DetailTable, FormCell, FormRow, FormRows, FormSection, FormValue } from "../../components/UI/FormTable.jsx";
 import { formatDate } from "../../utils/dateFormat.js";
@@ -39,6 +39,7 @@ import HarvestVarianceBadge from "../../components/UI/HarvestVarianceBadge.jsx";
 import FormField, { baseInputClasses } from "../../components/UI/FormField.jsx";
 import DecimalInput from '../../components/UI/DecimalInput.jsx'
 import ModalShell from "../../components/UI/ModalShell.jsx";
+import { ACTION_WINDOW } from "../../components/UI/modalSizes.js";
 import PaginationBar from "../../components/UI/PaginationBar.jsx";
 import PcicCell from "../../components/UI/PcicCell.jsx";
 import { useToast } from "../../context/ToastContext.jsx";
@@ -50,6 +51,7 @@ import GroupedParcelsTable from "./GroupedParcelsTable.jsx";
 import CropStatus from "../Monitoring/CropStatus.jsx";
 import { cropDisplayStatus } from "../Monitoring/monitoringGroups.js";
 import AddFarmParcelsWindow from "./AddFarmParcelsWindow.jsx";
+import AddCropsWindow from "./AddCropsWindow.jsx";
 import { closeAddParcelsParams, openAddParcelsParams, readAddParcels } from "../../utils/parcelWindowAddress.js";
 import { CROP_OWNERSHIP_OPTIONS, PLANTING_MATERIALS, seedSourceLabel, seedSourceChoices, varietyChoices, canChoosePlanting, chooseCropOwnership, cropOwnershipCell, materialFor, needsLandOwner, quantityPayload, seedUnitOptions } from "./cropEntry.js";
 import {
@@ -229,7 +231,7 @@ function RemarksModal({ record, onClose }) {
       <ModalShell
         title={`Crop Remarks — ${record.crop_type_name}`}
         onClose={onClose}
-        maxWidth="max-w-4xl"
+        maxWidth={ACTION_WINDOW}
       >
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {/* LEFT: Crop Details */}
@@ -518,7 +520,7 @@ function EditCropModal({ record, onClose, onSaved }) {
       subtitle="Update crop record details."
       icon={Pencil}
       onClose={onClose}
-      maxWidth="max-w-3xl"
+      maxWidth={ACTION_WINDOW}
       footer={
         <>
           <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
@@ -1150,7 +1152,6 @@ function NoParcelGroup({ search, barangay, pcic = "", planted = NO_DATES, versio
 export default function CropInformationPage() {
   const myBarangays = useBarangayChoices()
   const isPhone = useIsPhone();
-  const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [barangay, setBarangay] = useState("");
   const [pcic, setPcic] = useState("");
@@ -1167,6 +1168,7 @@ export default function CropInformationPage() {
   const [editingParcel, setEditingParcel] = useState(null);
   const [forcingParcel, setForcingParcel] = useState(null);
   const [viewingParcel, setViewingParcel] = useState(null);   // View Parcel (Edit, Print and Download are inside it)
+  const [addingCrops, setAddingCrops] = useState(null);   // Add Crops: the parcel's prefill (addCropsLockedState)
   const [loggingParcel, setLoggingParcel] = useState(null);   // Log Activity for all its growing crops
   const [disasterCrops, setDisasterCrops] = useState(null);   // Report Disaster: the parcel's growing crops
   const [isImporting, setIsImporting] = useState(false);
@@ -1203,7 +1205,7 @@ export default function CropInformationPage() {
   const isLoading = result.key !== requestKey;
   const refresh = () => setVersion((v) => v + 1);
   const toggle = (id) => setOpenIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
-  const addCrops = (parcel) => navigate("/crop-records/add", { state: addCropsLockedState(parcel) });
+  const addCrops = (parcel) => setAddingCrops(addCropsLockedState(parcel).prefill);   // a floating table form, locked to this parcel
   // The Edit Parcel window needs the whole parcel (its crops decide whether it has a cropping schedule), so it is fetched first.
   const editParcel = (parcel) =>
     api
@@ -1404,6 +1406,9 @@ export default function CropInformationPage() {
         />
       )}
 
+      {addingCrops && (
+        <AddCropsWindow prefill={addingCrops} onClose={() => setAddingCrops(null)} onSaved={() => { setAddingCrops(null); refresh(); }} />
+      )}
       {loggingParcel && (
         <LogActivityManyCropsModal parcel={loggingParcel} onClose={() => setLoggingParcel(null)} onDone={() => { setLoggingParcel(null); refresh(); }} />
       )}
