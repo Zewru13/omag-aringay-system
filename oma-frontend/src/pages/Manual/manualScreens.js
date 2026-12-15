@@ -1196,7 +1196,7 @@ export default {
    {
     "n": 1,
     "label": "Add crops",
-    "desc": "Opens the Add Crops to Parcel table with this parcel already chosen. Every crop recorded is planted and is monitored until it is harvested."
+    "desc": "Opens the Add Crops to Parcel window, a table form, with this parcel already chosen. Every crop recorded is planted and is monitored until it is harvested."
    },
    {
     "n": 2,

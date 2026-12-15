@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AlertTriangle, ArrowLeft, CheckCircle2, Info, Plus } from 'lucide-react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { AlertTriangle, CheckCircle2, Info, Plus } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { sameCrop } from '../../utils/cropNames.js'
-import { ownerParcelFill, parcelProblem } from '../CropInformation/parcelRecords.js'
+import { ownerParcelFill, parcelProblem } from './parcelRecords.js'
 import { addParcelsAddress } from '../../utils/parcelWindowAddress.js'
-import { areaProblem, defaultPlantingMaterial, needsLandOwner, withParcelStatus } from '../CropInformation/cropEntry.js'
-import CropRecordsTable from './CropRecordsTable.jsx'
-import { buildCropRecordPayload, cropRecordProblem, makeCropRecord } from './cropRecordForm.js'
-import { useCropFormLookups } from './useCropFormLookups.js'
+import { areaProblem, defaultPlantingMaterial, needsLandOwner, withParcelStatus } from './cropEntry.js'
+import CropRecordsTable from '../Monitoring/CropRecordsTable.jsx'
+import { buildCropRecordPayload, cropRecordProblem, makeCropRecord } from '../Monitoring/cropRecordForm.js'
+import { useCropFormLookups } from '../Monitoring/useCropFormLookups.js'
 import api from '../../api/axiosInstance.js'
 import FarmerSearchInput from '../../components/FarmerSearchInput.jsx'
 import Button from '../../components/UI/Button.jsx'
 import ModalShell from '../../components/UI/ModalShell.jsx'
-import PageLayout from '../../components/Layout/PageLayout.jsx'
+import { ACTION_WINDOW } from '../../components/UI/modalSizes.js'
 import { useToast } from '../../context/ToastContext.jsx'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftState from '../../hooks/useDraftState.js'
@@ -103,14 +103,12 @@ function ConfirmSubmissionModal({ records, cropTypes, farmerFullName, isSubmitti
   )
 }
 
-// ─── Main Page ──────────────────────────────────────────────────────────────
+// ─── The window ─────────────────────────────────────────────────────────────
 
-export default function AddCropMonitoringPage() {
-  const navigate = useNavigate()
-  // Arriving from a farmer's profile ("Start monitoring" on a declared parcel
-  // crop) carries the farmer, parcel, crop and area to start the first row from.
-  // The planting date is left for staff: a declared crop has none.
-  const prefill = useLocation().state?.prefill || null
+// Add Crops in a parcel's ⋮ menu (Parcel Records): a floating table form, the same size as the other windows of the parcel and crop actions.
+// `prefill` (addCropsLockedState) carries the farmer, parcel, crop and area to start the first row from; the planting date is left for staff.
+// `onClose` leaves it, `onSaved` runs once the records are saved.
+export default function AddCropsWindow({ prefill = null, onClose, onSaved }) {
   // "Add crops" in a parcel's ⋮ menu (Parcel Records) locks the page to that parcel: its farmer and parcel cannot be changed.
   const lockedParcel = prefill?.lockParcel ? prefill.parcel : null
   const prefillApplied = useRef(false)
@@ -158,7 +156,7 @@ export default function AddCropMonitoringPage() {
     }).catch(() => {})
   }, [prefill, setFarmerInfo])
 
-  const goBack = () => navigate('/crop-records')
+  const goBack = onClose
 
   useEffect(() => {
     setRecords(r => r.map(x => ({ ...x, farm_parcel: '' })))
@@ -263,7 +261,7 @@ export default function AddCropMonitoringPage() {
       }
       showToast(`${records.length} crop monitoring record${records.length > 1 ? 's' : ''} added.`, 'success')
       draft.clear()
-      navigate('/crop-records')
+      onSaved?.()
     } catch (err) {
       setShowConfirm(false)
       const data = err?.response?.data
@@ -290,22 +288,27 @@ export default function AddCropMonitoringPage() {
     }
   }
 
+  const title = lockedParcel ? 'Add Crops to Parcel' : 'Add Crop Monitoring Records'
   return (
-    <PageLayout
-      title={lockedParcel ? 'Add Crops to Parcel' : 'Add Crop Monitoring Records'}
+    <>
+    <ModalShell
+      title={title}
       subtitle={lockedParcel
         ? `Every row is a crop recorded on parcel ${prefill.parcelLabel}. Fill all required fields before submitting.`
         : 'Each row is one crop record for this reporting period. Fill all required fields before submitting.'}
+      icon={Plus}
+      onClose={onClose}
+      maxWidth={ACTION_WINDOW}
+      footer={(
+        <>
+          <Button type="button" variant="outline" onClick={goBack}>Cancel</Button>
+          <Button type="submit" form="add-crops-form" disabled={isSubmitting} variant="primary">
+            {isSubmitting ? 'Submitting…' : `Submit ${records.length > 1 ? `${records.length} Records` : 'Record'}`}
+          </Button>
+        </>
+      )}
     >
-      <button
-        type="button"
-        onClick={goBack}
-        className="mb-4 inline-flex items-center gap-1 text-[13px] text-[#1B4D2E] hover:underline max-md:min-h-[40px]"
-      >
-        <ArrowLeft size={14} /> Back to Parcel Records
-      </button>
-
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form id="add-crops-form" onSubmit={handleSubmit} className="space-y-5">
         <DraftBanner draft={draft} />
         <RequiredOptionalLegend />
 
@@ -403,17 +406,8 @@ export default function AddCropMonitoringPage() {
             {error}
           </p>
         )}
-
-        <div className="flex justify-end gap-3 border-t border-[#F0F4F0] pt-4">
-          <button type="button" onClick={goBack}
-            className="rounded-lg border border-[#C8D5C8] px-5 py-2 text-sm font-medium text-[#4A5E4A] hover:bg-[#F5F7F5] transition-colors">
-            Cancel
-          </button>
-          <Button type="submit" disabled={isSubmitting} variant="primary">
-            {isSubmitting ? 'Submitting…' : `Submit ${records.length > 1 ? `${records.length} Records` : 'Record'}`}
-          </Button>
-        </div>
       </form>
+    </ModalShell>
 
       {showConfirm && (
         <ConfirmSubmissionModal
@@ -425,6 +419,6 @@ export default function AddCropMonitoringPage() {
           onCancel={() => setShowConfirm(false)}
         />
       )}
-    </PageLayout>
+    </>
   )
 }

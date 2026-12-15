@@ -9,6 +9,7 @@ import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { FormCell, FormRow, FormRows, FormSection, FormValue } from '../../components/UI/FormTable.jsx'
 import IdNumberInput from '../../components/UI/IdNumberInput.jsx'
 import ModalShell from '../../components/UI/ModalShell.jsx'
+import { ACTION_WINDOW } from '../../components/UI/modalSizes.js'
 import SelectWithOther from '../../components/UI/SelectWithOther.jsx'
 import useRememberedChoices from '../../hooks/useRememberedChoices.js'
 import { withAdded } from '../../utils/rememberedChoices.js'
@@ -69,7 +70,7 @@ function EditParcelModal({ parcel, onClose, onSuccess }) {
       subtitle={parcel.parcel_number ? `Parcel ${parcel.parcel_number}` : `Parcel #${parcel.id}`}
       icon={MapPinned}
       onClose={onClose}
-      maxWidth="max-w-3xl"
+      maxWidth={ACTION_WINDOW}
       footer={(
         <>
           <Button onClick={onClose} type="button" variant="outline">Cancel</Button>

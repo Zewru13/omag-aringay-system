@@ -9,6 +9,7 @@ import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { FormCell, FormRow, FormRows, FormSection } from '../../components/UI/FormTable.jsx'
 import { EntryCell, EntryHead, EntryRow, EntryTable, EntryTh } from '../../components/UI/EntryTable.jsx'
 import ModalShell from '../../components/UI/ModalShell.jsx'
+import { ACTION_WINDOW } from '../../components/UI/modalSizes.js'
 import PhotoListField from '../../components/UI/PhotoListField.jsx'
 import usePhotoList from '../../hooks/usePhotoList.js'
 import { useToast } from '../../context/ToastContext.jsx'
@@ -47,7 +48,7 @@ export function ChooseCropsModal({ title = 'Log Disaster', subtitle, crops, bloc
   const chosen = (crops || []).filter((c) => selected.has(c.id))
 
   return (
-    <ModalShell title={title} subtitle={subtitle} icon={AlertTriangle} onClose={onClose} maxWidth={inline ? 'max-w-2xl' : 'max-w-md'} inline={inline}
+    <ModalShell title={title} subtitle={subtitle} icon={AlertTriangle} onClose={onClose} maxWidth={inline ? 'max-w-2xl' : ACTION_WINDOW} inline={inline}
       footer={(
         <>
           {!(inline && !onBack) && <Button type="button" variant="outline" onClick={onBack || onClose}>{onBack ? 'Back' : 'Cancel'}</Button>}
@@ -156,7 +157,7 @@ export function MultiCropDisasterModal({ crops, onBack, onClose, onSuccess, inli
         iconBg="bg-rose-100"
         iconColor="text-rose-600"
         onClose={onClose}
-        maxWidth={inline ? 'max-w-2xl' : 'max-w-lg'}
+        maxWidth={inline ? 'max-w-2xl' : ACTION_WINDOW}
         inline={inline}
         footer={(
           <>

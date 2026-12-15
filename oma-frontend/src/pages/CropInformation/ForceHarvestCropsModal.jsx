@@ -6,6 +6,7 @@ import DecimalInput from '../../components/UI/DecimalInput.jsx'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { FormCell, FormRow, FormRows, FormSection } from '../../components/UI/FormTable.jsx'
 import ModalShell from '../../components/UI/ModalShell.jsx'
+import { ACTION_WINDOW } from '../../components/UI/modalSizes.js'
 import useIsPhone from '../../hooks/useIsPhone.js'
 import { useToast } from '../../context/ToastContext.jsx'
 import { todayISO } from '../../utils/localDate.js'
@@ -142,7 +143,7 @@ export default function ForceHarvestCropsModal({ parcel = null, farmer = null, p
         iconBg="bg-rose-100"
         iconColor="text-rose-600"
         onClose={onClose}
-        maxWidth="max-w-7xl"
+        maxWidth={ACTION_WINDOW}
         footer={step === 'review' ? (
           <>
             <p className="mr-auto self-center text-[12.5px] text-[#4A5E4A]" role="status">{countLine(rows.length)} · {fmtTotal(rowsTotalKg(rows, weights))} kg in all</p>

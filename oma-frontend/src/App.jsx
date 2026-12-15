@@ -40,7 +40,6 @@ const ReportsPage = lazy(() => import("./pages/Reports/ReportsPage.jsx"));
 const CropsRoute = lazy(() => import("./pages/Account/accountRoutes.jsx").then((m) => ({ default: m.CropsRoute })));
 const ForecastRoute = lazy(() => import("./pages/Account/accountRoutes.jsx").then((m) => ({ default: m.ForecastRoute })));
 const CropInformationPage = lazy(() => import("./pages/CropInformation/CropInformationPage.jsx"));
-const AddCropMonitoringPage = lazy(() => import("./pages/Monitoring/AddCropMonitoringPage.jsx"));
 const CropSettingsHub = lazy(() => import("./pages/CropSettings/CropSettingsHub.jsx"));
 const ActivitySettingsHub = lazy(() => import("./pages/ActivitySettings/ActivitySettingsHub.jsx"));
 const UserManagementPage = lazy(() => import("./pages/Users/UserManagementPage.jsx"));
@@ -423,17 +422,8 @@ function App() {
               </ProtectedRoute>
             }
           />
-          {/* Full-screen bulk-entry page — was a floating modal, moved to its
-              own route so the table gets the full viewport instead of a
-              max-w-6xl dialog box. */}
-          <Route
-            path="/crop-records/add"
-            element={
-              <ProtectedRoute allowedRoles={["ADMIN", "EVALUATOR"]}>
-                <AddCropMonitoringPage />
-              </ProtectedRoute>
-            }
-          />
+          {/* Add Crops is a floating window of Parcel Records now; an old link to the page opens Parcel Records */}
+          <Route path="/crop-records/add" element={<Navigate to="/crop-records" replace />} />
           <Route
             path="/crop-records/add-parcels"
             element={

@@ -8,6 +8,7 @@ import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { FormCell, FormRow, FormRows, FormSection } from '../../components/UI/FormTable.jsx'
 import ModalShell from '../../components/UI/ModalShell.jsx'
+import { ACTION_WINDOW } from '../../components/UI/modalSizes.js'
 import { useToast } from '../../context/ToastContext.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 import { formatDate } from '../../utils/dateFormat.js'
@@ -124,7 +125,7 @@ export default function LogActivityManyCropsModal({ onClose, onDone, forMembers 
       subtitle={forMembers ? WHO_APPEARS : 'Done the same thing on several crops? Log it once and tick the crops.'}
       icon={ClipboardList}
       onClose={onClose}
-      maxWidth="max-w-3xl"
+      maxWidth={ACTION_WINDOW}
       footer={(
         <>
           <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
