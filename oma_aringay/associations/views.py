@@ -23,6 +23,7 @@ from accounts.utils import (
 from farmers.models import Farmer
 from farmers.rsbsa_import import normalize_barangay
 from core.barangay_scope import ELSEWHERE, is_outside, require_in_scope, scoped
+from core.remembered_choices import remember
 from core.utils import build_name_search_q, build_text_search_q, filter_date_range, filter_people_search, is_plain_int
 from core.validators import normalize_contact_number
 from fisheries.models import Fisherfolk
@@ -492,6 +493,12 @@ def end_term_reason(data):
     return None, 'Choose one of the listed reasons: ' + ', '.join(END_TERM_REASONS + (END_TERM_OTHER,)) + '.'
 
 
+def remember_end_term_reason(reason, user):
+    """A reason written out under Others joins the reasons the End Term window offers (staff only, like every typed Other)."""
+    if reason.startswith(f'{END_TERM_OTHER}: '):
+        remember('end_term_reason', reason[len(END_TERM_OTHER) + 2:], user)
+
+
 class OrganizationOfficerEndTermView(APIView):
     """
     Replaces the old plain-removal (hard delete) flow. Requires a reason
@@ -514,6 +521,7 @@ class OrganizationOfficerEndTermView(APIView):
             return Response({'detail': problem}, status=status.HTTP_400_BAD_REQUEST)
         if not officer.is_active:
             return Response({'detail': 'This officer term has already ended.'}, status=status.HTTP_400_BAD_REQUEST)
+        remember_end_term_reason(reason, request.user)
         officer.is_active = False
         officer.term_end_date = timezone.localdate()
         officer.early_exit_reason = reason
@@ -827,6 +835,7 @@ class FisherfolkOrganizationOfficerEndTermView(APIView):
             return Response({'detail': problem}, status=status.HTTP_400_BAD_REQUEST)
         if not officer.is_active:
             return Response({'detail': 'This officer term has already ended.'}, status=status.HTTP_400_BAD_REQUEST)
+        remember_end_term_reason(reason, request.user)
         officer.is_active = False
         officer.term_end_date = timezone.localdate()
         officer.early_exit_reason = reason

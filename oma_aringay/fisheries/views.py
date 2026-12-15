@@ -2088,7 +2088,7 @@ class TripSpeciesEntryListCreateView(APIView):
 
     def post(self, request, trip_id):
         trip = get_object_or_404(_trip_queryset(request.user), pk=trip_id)
-        serializer = TripSpeciesEntrySerializer(data=request.data)
+        serializer = TripSpeciesEntrySerializer(data=request.data, context={'request': request})
         serializer.is_valid(raise_exception=True)
         serializer.save(fishing_trip=trip)
         return Response(serializer.data, status=201)

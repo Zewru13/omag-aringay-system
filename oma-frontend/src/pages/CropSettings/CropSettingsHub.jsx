@@ -50,6 +50,8 @@ function CropSettingsHub() {
           <AddedNamesCard kind="farm_type" title="Farm Types" />
           <AddedNamesCard kind="crop_disaster" title="Disaster Types" />
           <AddedNamesCard kind="registration_agency" title="Registration Agencies" />
+          <AddedNamesCard kind="land_status" title="Crop Status (Land Status)" />
+          <AddedNamesCard kind="end_term_reason" title="Reasons a Term Ended" />
         </div>
       )}
     </PageLayout>

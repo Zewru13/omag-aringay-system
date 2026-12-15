@@ -15,7 +15,37 @@ STAFF_ROLES = ('ADMIN', 'EVALUATOR')
 # typed to say there is nothing to name; never worth listing
 NOT_A_NAME = {'other', 'others', 'na', 'none', 'nil'}
 EQUIPMENT_LISTS = {'crop_equipment': 'crop', 'fisheries_equipment': 'fisheries'}
+# Lists that already live in Settings: a typed name becomes a row there, so the dropdown (which reads that list) offers it from then on.
+# key -> (app, model, extra fields of the new row, longest name)
+MODEL_LISTS = {
+    'crop_activity': ('production', 'ActivityType', {}, 150),
+    'crop_fertilizer': ('production', 'CropInputType', {'input_type': 'Fertilizer'}, 100),
+    'fish_activity': ('fisheries', 'FisheriesActivityType', {}, 150),
+}
 NAME_LENGTH = RememberedChoice._meta.get_field('name').max_length
+
+
+# The names the dropdowns of these kinds always offer (the screens' own lists), so a typed name that is already one of them is not added again.
+BUILT_IN_NAMES = {
+    'land_status': ('Owner', 'Lessee', 'Tenant'),
+    'fishing_ground': (
+        'Beach', 'Municipal Waters', 'Coastal Waters', 'Nearshore Waters', 'Offshore Waters', 'Open Sea', 'River', 'Lake', 'Fishpond',
+        'Fish Cage Area', 'Fish Pen Area', 'Mangrove Area', 'Estuary', 'Brackish Water', 'Freshwater Area', 'Irrigation Canal', 'Reservoir',
+    ),
+    'fishing_gear': (
+        'Hook and Line', 'Gill Net', 'Cast Net', 'Fish Trap', 'Crab Trap', 'Spear Fishing', 'Long Line', 'Seine Net', 'Lift Net', 'Handline',
+        'Multiple Hook and Line', 'Net',
+    ),
+    'catch_species': (
+        'Bangus', 'Tilapia', 'Galunggong', 'Tamban', 'Tulingan', 'Maya-maya', 'Lapu-lapu', 'Dalagang Bukid', 'Alumahan', 'Bisugo', 'Hito', 'Dalag',
+        'Hipon', 'Alimango', 'Tahong', 'Talaba', 'Squid',
+    ),
+    'health_observation': (
+        'Fish Mortality', 'Bacterial Infection', 'Fungal Infection', 'Fin Rot', 'Gill Disease', 'White Spot (Ich)', 'Parasites',
+        'Poor Water Quality', 'Low Dissolved Oxygen', 'Weak Swimming', 'Feeding Issue', 'Injury', 'Predator Attack',
+    ),
+    'end_term_reason': ('Migrated', 'Transferred Registration'),
+}
 
 
 def built_in(kind):
@@ -24,6 +54,8 @@ def built_in(kind):
     from farmers.models import FarmParcel
     from fisheries.models import FisheriesDisasterReport
     from production.models import CropDisasterReport
+    if kind in BUILT_IN_NAMES:
+        return list(BUILT_IN_NAMES[kind])
     choices = {
         'farm_type': FarmParcel.FARM_TYPE_CHOICES,
         'registration_agency': FarmersOrganization.REGISTRATION_AGENCY_CHOICES + FisherfolkOrganization.REGISTRATION_AGENCY_CHOICES,
@@ -44,7 +76,7 @@ def listed_spelling(kind, name):
 
 
 def remember(key, name, user):
-    """Add `name` to the list `key` (a RememberedChoice kind or one of EQUIPMENT_LISTS) if `user` is staff and it is a new name."""
+    """Add `name` to the list `key` (a RememberedChoice kind, one of EQUIPMENT_LISTS or one of MODEL_LISTS) if `user` is staff and it is a new name."""
     name = tidy_name(name)
     bare = normalize_name(name)
     if getattr(user, 'role', None) not in STAFF_ROLES or not bare or bare in NOT_A_NAME:
@@ -56,6 +88,13 @@ def remember(key, name, user):
         # An empty list means the dropdowns offer the built-in names; one added name would replace them all.
         if len(name) <= 150 and existing.exists():
             _add(AssistanceOption, existing, name, domain=domain, kind='equipment')
+        return
+    if key in MODEL_LISTS:
+        from django.apps import apps
+        app, model_name, where, longest = MODEL_LISTS[key]
+        model = apps.get_model(app, model_name)
+        if len(name) <= longest:
+            _add(model, model.objects.all(), name, **where)
         return
     if len(name) <= NAME_LENGTH and not any(normalize_name(other) == bare for other in built_in(key)):
         _add(RememberedChoice, RememberedChoice.objects.filter(kind=key), name, kind=key)

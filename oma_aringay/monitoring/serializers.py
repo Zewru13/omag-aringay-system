@@ -3,6 +3,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from django.db import transaction
 from rest_framework import serializers
 from core.pcic import PcicPhotoListMixin, photo_list
+from core.remembered_choices import RemembersTypedNames
 
 from core.seasons import season_for_date
 from core.validators import validate_not_future_date
@@ -126,8 +127,11 @@ class AquacultureFeedingLogSerializer(serializers.ModelSerializer):
         return super().update(instance, validated_data)
 
 
-class AquacultureHealthLogSerializer(serializers.ModelSerializer):
+class AquacultureHealthLogSerializer(RemembersTypedNames, serializers.ModelSerializer):
     unit_label = serializers.SerializerMethodField()
+
+    def typed_names(self, record):
+        return {'health_observation': record.observation}
 
     class Meta:
         model = AquacultureHealthLog

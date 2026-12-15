@@ -176,11 +176,11 @@ function LogCatchModal({ record = null, onClose, onSuccess }) {
               </FormRow>
               <FormRow>
                 <FormCell label="Fishing Ground" required>
-                  <ComboboxWithOther options={FISHING_GROUNDS} value={form.fishing_ground} otherValue={form.fishing_ground_other}
+                  <ComboboxWithOther options={FISHING_GROUNDS} kind="fishing_ground" value={form.fishing_ground} otherValue={form.fishing_ground_other}
                     onChange={(v) => set('fishing_ground', v)} onOtherChange={(v) => set('fishing_ground_other', v)} placeholder="Select Fishing Ground" />
                 </FormCell>
                 <FormCell label="Gear Used" required>
-                  <ComboboxWithOther options={GEARS} value={form.gear_used} otherValue={form.gear_used_other}
+                  <ComboboxWithOther options={GEARS} kind="fishing_gear" value={form.gear_used} otherValue={form.gear_used_other}
                     onChange={(v) => set('gear_used', v)} onOtherChange={(v) => set('gear_used_other', v)} placeholder="Select Gear Used" />
                 </FormCell>
               </FormRow>
@@ -212,7 +212,7 @@ function LogCatchModal({ record = null, onClose, onSuccess }) {
                   {speciesRows.map((row, i) => (
                     <EntryRow key={row.id ?? `new-${i}`}>
                       <EntryCell label="Species Name *">
-                        <ComboboxWithOther options={SPECIES_NAMES} value={row.species_name} otherValue={row.species_name_other || ''}
+                        <ComboboxWithOther options={SPECIES_NAMES} kind="catch_species" value={row.species_name} otherValue={row.species_name_other || ''}
                           onChange={(v) => setRow(i, 'species_name', v)} onOtherChange={(v) => setRow(i, 'species_name_other', v)} placeholder="Select Species" />
                       </EntryCell>
                       <EntryCell label="Volume (kg) *">

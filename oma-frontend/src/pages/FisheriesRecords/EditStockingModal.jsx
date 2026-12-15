@@ -435,7 +435,7 @@ function EditForm({
               <FormRow>
                 <FormCell label="Land Status" wide>
                   <div className="md:max-w-[24rem]">
-                    <ComboboxWithOther options={LAND_STATUSES} value={form.land_status} otherValue={form.land_status_other} placeholder="Select…"
+                    <ComboboxWithOther options={LAND_STATUSES} kind="land_status" value={form.land_status} otherValue={form.land_status_other} placeholder="Select…"
                       onChange={(v) => set('land_status', v)} onOtherChange={(v) => set('land_status_other', v)} />
                   </div>
                 </FormCell>

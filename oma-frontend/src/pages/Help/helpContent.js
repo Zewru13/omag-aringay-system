@@ -23,6 +23,10 @@ export const SECTIONS = [
         a: 'You do not. A crop has no Crop Status column: its status is the Land Ownership of the farm parcel it is grown on (Owner, Lessee or Tenant), and a Tenant or Lessee crop carries the land owner named on that parcel. To change it, change the land ownership of the parcel.',
       },
       {
+        q: 'What happens to a name I type under Other?',
+        a: 'When an Admin or Focal Person types a name in the box that opens under Other (a land status, a fishing ground, a fishing gear, a species caught, a pond health observation, a reason a term ended, an activity, a fertilizer, a disaster type and the like) and saves, the name joins that dropdown, so the next person picks it from the list instead of typing it again. A name that is already in the list is not added twice. An Admin can rename or remove an added name under Admin > Crop Settings or Fisheries Settings > Added Names; records already saved keep the name they were saved with.',
+      },
+      {
         q: 'Where do I record a farmer\'s machinery?',
         a: 'Machinery belongs to the farmer and not to any one parcel. Enter it in the Agricultural Machinery section of Register Farmer (Add machinery, or Import machinery from a spreadsheet), or later from the farmer\'s profile with Add machinery. Each line has the machinery, how many, and whose it is (Owned, Borrowed, Rented or Organization-Owned). Remove a line from the profile\'s table.',
       },

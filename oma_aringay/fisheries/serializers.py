@@ -524,8 +524,11 @@ class SpeciesOptionSerializer(serializers.ModelSerializer):
 
 # ─── Stocking Record ──────────────────────────────────────────────────────────
 
-class FisheriesActivityLogSerializer(serializers.ModelSerializer):
+class FisheriesActivityLogSerializer(RemembersTypedNames, serializers.ModelSerializer):
     logged_by_name = serializers.SerializerMethodField()
+
+    def typed_names(self, record):
+        return {'fish_activity': record.activity_other_specify if record.activity == 'Other' else ''}
     disease_type_name = serializers.CharField(source='disease_type.name', read_only=True, default=None)
 
     class Meta:
@@ -1127,8 +1130,11 @@ class StockingRecordListSerializer(serializers.ListSerializer):
             self.child._list_context = None
 
 
-class StockingRecordSerializer(PcicPhotoListMixin, serializers.ModelSerializer):
+class StockingRecordSerializer(RemembersTypedNames, PcicPhotoListMixin, serializers.ModelSerializer):
     pcic_form_photos = serializers.SerializerMethodField()
+
+    def typed_names(self, record):
+        return {'land_status': record.land_status_other_specify if record.land_status == 'Other' else ''}
 
     fisherfolk_name  = serializers.SerializerMethodField()
     # The fisherfolk's own facts, for the Fisheries Forecasting group rows (RSBSA No., Barangay, Contact No.).
@@ -1488,14 +1494,20 @@ class StockingRecordDetailSerializer(StockingRecordSerializer):
 # ─── Legacy Capture Fishing / Vessel / Assistance serializers ─────────────────
 # Relocated from monitoring app (Phase 3 of the fisheries merge).
 
-class TripSpeciesEntrySerializer(serializers.ModelSerializer):
+class TripSpeciesEntrySerializer(RemembersTypedNames, serializers.ModelSerializer):
+    def typed_names(self, record):
+        return {'catch_species': record.species_name}
+
     class Meta:
         model = TripSpeciesEntry
         fields = ['id', 'fishing_trip', 'species_name', 'volume_kg', 'notes']
         read_only_fields = ['id', 'fishing_trip']
 
 
-class FishingTripLogSerializer(serializers.ModelSerializer):
+class FishingTripLogSerializer(RemembersTypedNames, serializers.ModelSerializer):
+    def typed_names(self, record):
+        return {'fishing_ground': record.fishing_ground, 'fishing_gear': record.gear_used}
+
     fisherfolk_name = serializers.CharField(source='fisherfolk.full_name', read_only=True)
     fisherfolk_type = serializers.CharField(source='fisherfolk.fisherfolk_type', read_only=True)
     fisherfolk_barangay = serializers.CharField(source='fisherfolk.barangay', read_only=True)

@@ -719,6 +719,7 @@ export function EndTermModal({ type, officer, onClose, onSuccess }) {
               <FormCell label="Reason" required wide>
                 <ComboboxWithOther
                   options={END_TERM_REASONS}
+                  kind="end_term_reason"
                   value={reason}
                   otherValue={reasonOther}
                   otherLabel={END_TERM_OTHER_LABEL}

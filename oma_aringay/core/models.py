@@ -315,10 +315,15 @@ class ImportBatchItem(models.Model):
 class RememberedChoice(models.Model):
     """A name typed under "Other" by staff, offered from then on in that dropdown (core.remembered_choices). Records keep the name they
     were saved with, so renaming or deleting one here never changes a saved record."""
-    KINDS = [('farm_type', 'Farm type'), ('registration_agency', 'Registration agency'),
-             ('crop_disaster', 'Crop disaster type'), ('fisheries_disaster', 'Fisheries disaster type')]
+    # The dropdowns that remember what is typed under Other. Kept as a plain list (not field choices) so a new dropdown never needs a migration.
+    KINDS = [
+        ('farm_type', 'Farm type'), ('registration_agency', 'Registration agency'),
+        ('crop_disaster', 'Crop disaster type'), ('fisheries_disaster', 'Fisheries disaster type'),
+        ('land_status', 'Crop status / land status'), ('fishing_ground', 'Fishing ground'), ('fishing_gear', 'Fishing gear'),
+        ('catch_species', 'Species caught'), ('health_observation', 'Pond health observation'), ('end_term_reason', 'Reason a term ended'),
+    ]
 
-    kind = models.CharField(max_length=20, choices=KINDS)
+    kind = models.CharField(max_length=20)
     name = models.CharField(max_length=100)
 
     class Meta:
