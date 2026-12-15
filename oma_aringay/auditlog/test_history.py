@@ -78,9 +78,8 @@ class FarmerHistoryTests(HistoryTestBase):
             farmer=cls.farmer, farm_parcel=parcel, crop_type=rice, season='Wet', year=2026, farm_location_barangay='Alaska',
             land_status='Owner', area_planted_ha='1.50', status='Planted', date_planted=d(2, 1), variety_used='')
         CropActivityLog.objects.create(monitoring_record=crop, activity_type='Weeding', date_of_activity=d(2, 10))
-        report = CropDisasterReport.objects.create(monitoring_record=crop, disaster_type='Typhoon', date_of_occurrence=d(3, 1),
+        CropDisasterReport.objects.create(monitoring_record=crop, disaster_type='Typhoon', date_of_occurrence=d(3, 1),
                                                    estimated_damage='x')
-        CropDisasterReport.objects.filter(pk=report.pk).update(recovered_date=d(3, 20))
         HarvestRecord.objects.create(farm_parcel=parcel, season='Wet', year=2026, crop_name='History Rice', area_harvested_hectares='1.50',
                                      volume_kg='1250.00', harvest_end_date=d(5, 1), monitoring_record=None)
         BeneficiaryRecord.objects.create(farmer=cls.farmer, assistance_type='Seeds', seed_type='Hybrid', quantity='2 sacks',
@@ -115,7 +114,6 @@ class FarmerHistoryTests(HistoryTestBase):
             ('2026-05-20', 'Farm visit: Check the field', 'Registration'),
             ('2026-05-10', 'Assistance: Seeds Hybrid, 2 sacks', 'Assistance'),
             ('2026-05-01', 'Harvested History Rice: 1,250 kg', 'Crop Management'),
-            ('2026-03-20', 'History Rice recovered from Typhoon', 'Disaster'),
             ('2026-03-01', 'Disaster on History Rice: Typhoon', 'Disaster'),
             ('2026-02-10', 'Weeding on History Rice', 'Crop Management'),
             ('2026-02-01', 'Planted History Rice (Dry 2026), 1.5 ha', 'Crop Management'),
@@ -169,7 +167,7 @@ class FarmerHistoryTests(HistoryTestBase):
     def test_ten_to_a_page(self):
         first = self.client.get(url('farmer', self.farmer.id)).data
         second = self.client.get(url('farmer', self.farmer.id), {'page': 2}).data
-        self.assertEqual((first['count'], len(first['results']), len(second['results'])), (16, 10, 6))
+        self.assertEqual((first['count'], len(first['results']), len(second['results'])), (15, 10, 5))
 
     def test_only_an_admin_reads_it(self):
         for user in (make_staff('hi-focal', 'EVALUATOR'), make_citizen('hi-farmer', 'FARMER', self.farmer.id)):
@@ -206,9 +204,8 @@ class FisherfolkHistoryTests(HistoryTestBase):
                                                  date_stocked=d(3, 1), number_of_fingerlings=5000, season='Dry', year=2026)
         FisheriesActivityLog.objects.create(stocking_record=stocking, activity='Sampling', date_of_activity=d(3, 10))
         FisheriesHarvestRecord.objects.create(stocking_record=stocking, harvest_date=d(4, 1), quantity_kg='300.50')
-        report = FisheriesDisasterReport.objects.create(stocking_record=stocking, fisherfolk=cls.fisher, disaster_type='Flood',
+        FisheriesDisasterReport.objects.create(stocking_record=stocking, fisherfolk=cls.fisher, disaster_type='Flood',
                                                         date_of_occurrence=d(4, 10))
-        FisheriesDisasterReport.objects.filter(pk=report.pk).update(recovered_date=d(4, 20))
         FisheriesDisasterReport.objects.create(fisherfolk=cls.fisher, disaster_type='Typhoon', date_of_occurrence=d(5, 6))
         FishingTripLog.objects.create(fisherfolk=cls.fisher, trip_date=d(5, 10), fishing_ground='Bay', gear_used='Net', total_catch_kg='12.00')
         FisherfolkBeneficiaryRecord.objects.create(fisherfolk=cls.fisher, assistance_type='Fishing Gear', item_type='Gill Net',
@@ -231,7 +228,6 @@ class FisherfolkHistoryTests(HistoryTestBase):
             ('2026-05-10', 'Fishing trip to Bay: 12 kg', 'Fisheries Management'),
             ('2026-05-06', 'Disaster on Fisheries: Typhoon', 'Disaster'),
             ('2026-05-05', 'Cycle Cycle A harvested', 'Fisheries Management'),
-            ('2026-04-20', 'History Bangus recovered from Flood', 'Disaster'),
             ('2026-04-10', 'Disaster on History Bangus: Flood', 'Disaster'),
             ('2026-04-01', 'Harvested 300.5 kg of History Bangus', 'Fisheries Management'),
             ('2026-03-10', 'Sampling on History Bangus', 'Fisheries Management'),

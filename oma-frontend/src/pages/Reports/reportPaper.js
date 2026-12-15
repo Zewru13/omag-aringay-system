@@ -10,8 +10,8 @@ export const REPORT_TYPES = [
   { id: 'harvested', label: 'Crop Records Harvested', description: 'Harvested crop records with their yield, by farmer, crop, barangay and season.' },
   { id: 'fisheries', label: 'Fisheries Production Harvested', description: 'Harvested aquaculture production, by fisherfolk, species, barangay and season.' },
   { id: 'aquaculture_records', label: 'Aquaculture Records', description: 'The production cycles listed in Aquaculture Records, by fisherfolk, species, barangay, ownership, culture type and PCIC insurance.' },
-  { id: 'disaster_fisheries', label: 'Fisheries Disaster Reports', description: 'Disasters logged against fisherfolk and their stocks, with the volume lost and recovery status.' },
-  { id: 'disaster_crops', label: 'Crop / Parcel Disaster Reports', description: 'Disasters logged against crops and farm parcels, with the area affected and recovery status.' },
+  { id: 'disaster_fisheries', label: 'Fisheries Disaster Reports', description: 'Disasters logged against fisherfolk and their stocks, with the volume lost.' },
+  { id: 'disaster_crops', label: 'Crop / Parcel Disaster Reports', description: 'Disasters logged against crops and farm parcels, with the area affected.' },
   { id: 'organization_assistance', label: 'Cooperative Assistance', description: 'Assistance cooperatives gave to their members, for one cooperative or all, with who received it; and assistance given directly to individual farmers or fisherfolk.' },
 ]
 

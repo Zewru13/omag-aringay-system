@@ -1,23 +1,18 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CheckCircle2, Download, History, Printer } from 'lucide-react'
+import { Download, History, Printer } from 'lucide-react'
 import api from '../../api/axiosInstance.js'
 import PageLayout from '../../components/Layout/PageLayout.jsx'
 import Button from '../../components/UI/Button.jsx'
 import ErrorMessage from '../../components/UI/ErrorMessage.jsx'
-import FormField, { baseInputClasses } from '../../components/UI/FormField.jsx'
-import ModalShell from '../../components/UI/ModalShell.jsx'
 import RowActions from '../../components/UI/RowActions.jsx'
 import StatusPill from '../../components/UI/StatusPill.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
-import { canRecoverDisaster, disasterStatusLabel } from './disasterRecovery.js'
 import { fmtLong } from '../FisheriesRecords/stockingHelpers.js'
 import { ChooseCropsModal, MultiCropDisasterModal } from './MultiCropDisaster.jsx'
 import DisasterLogDetailsModal from './DisasterLogDetailsModal.jsx'
 import DisasterHistoryModal from './DisasterHistoryModal.jsx'
 import { FARMER_LOG, downloadLog, printLog } from './disasterReportDocument.js'
-import DraftBanner from '../../components/UI/DraftBanner.jsx'
-import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 
 // DISASTER (farmer accounts): My Logged Disasters + Log Disaster, the farmer counterpart of
 // FisherfolkDisasterPage. Own logs come from GET /production/disaster-logs/ (the backend limits it to this
@@ -26,48 +21,10 @@ import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 // is disabled with the reason instead of opening a form.
 
 const ACTIVE_CROPS = 'Planted,Near Harvest'
-const STATUS_TONES = { Active: 'amber', Recovered: 'green' }
 
 const fmtDateTime = (v) => (v ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(v)) : '—')
 const listOf = (data) => (Array.isArray(data) ? data : (data?.results || []))
 const cropLabel = (c) => `${c.crop_type_name || 'Crop'}${c.season ? ` · ${c.season} ${c.year}` : ''} — planted ${fmtLong(c.date_planted)}${c.farm_location_barangay ? ` · ${c.farm_location_barangay}` : ''}`
-
-// Also used by the farmer's own Disasters page (pages/Account/MyDisastersPage.jsx).
-export function MarkRecoveredModal({ row, onClose, onDone }) {
-  const { showToast } = useToast()
-  // What is typed is a draft: still here when the form is opened again (see hooks/useDraftForm.js).
-  const draft = useDraftForm(`farmer-mark-recovered:${row.id}`)
-  const [note, setNote] = useDraftField(draft, 'note', '')
-  const [saving, setSaving] = useState(false)
-  const submit = async (e) => {
-    e.preventDefault()
-    if (!note.trim()) { showToast('A recovery note is required.', 'error'); return }
-    setSaving(true)
-    try {
-      await api.post(`/production/disasters/${row.id}/resolve/`, { recovery_note: note.trim() })
-      showToast('Disaster marked as recovered.', 'success')
-      draft.clear()
-      onDone()
-    } catch (err) {
-      showToast(err?.response?.data?.detail || 'Failed to mark as recovered.', 'error')
-    } finally { setSaving(false) }
-  }
-  return (
-    <ModalShell title="Mark Recovered" subtitle={`${row.disaster_type_label} · ${row.crop || 'Crop'}`} icon={CheckCircle2} onClose={onClose} maxWidth="max-w-md"
-      footer={<>
-        <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
-        <Button type="submit" form="farmer-mark-recovered" isLoading={saving} disabled={saving}>Mark Recovered</Button>
-      </>}>
-      <form id="farmer-mark-recovered" onSubmit={submit}>
-        <DraftBanner draft={draft} />
-        <FormField label="Recovery Note" required>
-          <textarea rows={3} className={`${baseInputClasses} resize-none`} value={note} onChange={e => setNote(e.target.value)}
-            placeholder="How did the crop recover? What was done?" />
-        </FormField>
-      </form>
-    </ModalShell>
-  )
-}
 
 export default function FarmerDisasterPage() {
   const { showToast } = useToast()
@@ -80,7 +37,6 @@ export default function FarmerDisasterPage() {
   const [loggingOn, setLoggingOn] = useState(null)   // the crops chosen for the disaster (null = still choosing)
   const [historyOpen, setHistoryOpen] = useState(false)
   const [viewingId, setViewingId] = useState(null)
-  const [recovering, setRecovering] = useState(null)
   const [busyId, setBusyId] = useState(null)
   // ?crop=<id> (from the phone home): log a disaster on that crop straight away.
   const [searchParams, setSearchParams] = useSearchParams()
@@ -112,7 +68,7 @@ export default function FarmerDisasterPage() {
     ...r,
     date_fmt: fmtLong(r.date_of_occurrence),
     area_fmt: r.area_affected_ha != null ? `${Number(r.area_affected_ha).toLocaleString()} ha` : '—',
-    status_cell: <StatusPill tone={r.status === 'Active' && !canRecoverDisaster(r) ? 'slate' : (STATUS_TONES[r.status] || 'slate')}>{disasterStatusLabel(r)}</StatusPill>,
+    loss_cell: r.is_total_loss ? <StatusPill tone="rose">Total loss</StatusPill> : '—',
     logged_fmt: fmtDateTime(r.date_reported),
     actions_cell: (
       // View Details is the row itself (onRowClick below), so the menu keeps only the other actions.
@@ -121,7 +77,6 @@ export default function FarmerDisasterPage() {
           onClick: () => act(r.id, () => printLog(FARMER_LOG, r.id), 'The disaster log could not be printed.') },
         { key: 'download', label: 'Download Disaster Log', icon: Download, disabled: busyId === r.id,
           onClick: () => act(r.id, () => downloadLog(FARMER_LOG, r.id, r.pdf_filename), 'The PDF could not be generated.') },
-        canRecoverDisaster(r) && { key: 'recover', label: 'Mark Recovered', icon: CheckCircle2, group: 'lifecycle', onClick: () => setRecovering(r) },
       ]} />
     ),
   })), [rows, busyId]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -136,7 +91,7 @@ export default function FarmerDisasterPage() {
     { key: 'disaster_type_label', label: 'Disaster Type' },
     { key: 'date_fmt', label: 'Date of Occurrence' },
     { key: 'area_fmt', label: 'Area Affected', align: 'right' },
-    { key: 'status_cell', label: 'Status' },
+    { key: 'loss_cell', label: 'Total Loss' },
     { key: 'logged_fmt', label: 'Date Logged' },
   ]
 
@@ -178,7 +133,6 @@ export default function FarmerDisasterPage() {
         />
       )}
       {viewingId && <DisasterLogDetailsModal key={viewingId} kind="farmer" logId={viewingId} onClose={() => setViewingId(null)} />}
-      {recovering && <MarkRecoveredModal row={recovering} onClose={() => setRecovering(null)} onDone={() => { setRecovering(null); reload() }} />}
     </PageLayout>
   )
 }

@@ -110,7 +110,6 @@ def change_request_events(record_type, number):
 def disaster_events(report, what):
     kind = chosen(report, 'disaster_type')
     yield event(report.date_of_occurrence, f'Disaster on {what}: {kind}', DISASTER)
-    yield event(report.recovered_date, f'{what} recovered from {kind}', DISASTER)
 
 
 # ── the three histories; the order of the parts settles the order of events of the same day ──

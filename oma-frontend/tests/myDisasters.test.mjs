@@ -2,23 +2,12 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 
 // The farmer's Disasters page: the reports first, and Report a disaster as a window.
-const { DISASTER_SECTIONS, disasterTone, reportBlock, disasterText, sortDisasters, cropChoiceLabel } =
+const { reportBlock, disasterText, sortDisasters, cropChoiceLabel } =
   await import(new URL('../src/pages/Account/myDisasters.js', import.meta.url).href)
 let n = 0
 const eq = (a, e, label) => { assert.deepEqual(a, e, `${label}: got ${JSON.stringify(a)}, wanted ${JSON.stringify(e)}`); n++ }
 const ok = (v, label) => { assert.ok(v, label); n++ }
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n')
-
-eq(DISASTER_SECTIONS.map((s) => s.label), ['Ongoing', 'Recovered'], 'two sections')
-const sectionOf = (row) => DISASTER_SECTIONS.find((s) => s.match(row)).label
-eq(sectionOf({ status: 'Active' }), 'Ongoing', 'an active report is ongoing')
-eq(sectionOf({ status: 'Recovered' }), 'Recovered', 'a recovered one')
-eq(sectionOf({ status: 'Odd' }), 'Recovered', 'anything else is still listed')
-
-eq(disasterTone({ status: 'Active', can_recover: true }), 'amber', 'ongoing and can still be marked recovered')
-eq(disasterTone({ status: 'Active', can_recover: false }), 'grey', 'ongoing but nothing more can be done')
-eq(disasterTone({ status: 'Active', is_total_loss: true, can_recover: false }), 'red', 'a total loss')
-eq(disasterTone({ status: 'Recovered', can_recover: false }), 'green', 'recovered')
 
 eq(reportBlock([]), 'You can only report a disaster on a crop you have on record.', 'no active crop: the reason')
 eq(reportBlock([{ id: 1 }]), null, 'an active crop: the report can open')
@@ -33,11 +22,10 @@ const label = cropChoiceLabel({ crop_type_name: 'Ginger', season: 'Wet', year: 2
 for (const word of ['Ginger', 'Wet 2026', 'Aug 13, 2026', 'Santa Cecilia']) ok(label.includes(word), `a crop to choose names ${word}`)
 
 const page = read('../src/pages/Account/MyDisastersPage.jsx')
-for (const piece of ['RecordList', 'ChooseCropsModal', 'MultiCropDisasterModal', 'DisasterLogDetailsModal', 'MarkRecoveredModal', "searchParams.get('crop')", 'Report a disaster', 'Mark recovered', 'onRetry={retry}', "'/production/disaster-logs/'"]) {
+for (const piece of ['RecordList', 'ChooseCropsModal', 'MultiCropDisasterModal', 'DisasterLogDetailsModal', "searchParams.get('crop')", 'Report a disaster', 'Total loss', 'onRetry={retry}', "'/production/disaster-logs/'"]) {
   ok(page.includes(piece), `Disasters uses ${piece}`)
 }
 ok(!/\binline\b/.test(page), 'the report opens as a window, not as the page')
 const router = read('../src/pages/Monitoring/DisasterPage.jsx')
 ok(router.includes('if (isFarmer) return <MyDisastersPage />') && router.includes('<AdminDisasterPage />'), 'a farmer gets the new page; the office keeps its own')
-ok(/export function MarkRecoveredModal\(/.test(read('../src/pages/Monitoring/FarmerDisasterPage.jsx')), 'Mark Recovered can be imported')
 console.log(`ok - ${n} assertions`)

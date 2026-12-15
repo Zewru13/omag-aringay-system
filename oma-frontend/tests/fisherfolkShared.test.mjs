@@ -19,7 +19,6 @@ eq(stockingHarvestGate({ ...base, force_harvest: true, date_stocked_is_estimated
 const records = read('../src/pages/FisheriesRecords/FisheriesRecordsPage.jsx')
 ok(records.includes("from './stockingHarvestGate.js'") && !/^function harvestGateInfo/m.test(records), 'the gate lives in its own file')
 ok(/export function StockingDetailModal\(/.test(records), 'the stocking details window can be imported')
-ok(/export function MarkRecoveredModal\(/.test(read('../src/pages/Monitoring/FisherfolkDisasterPage.jsx')), 'the fisherfolk Mark Recovered window can be imported')
 const forecast = read('../src/pages/Monitoring/FisheriesForecastingTab.jsx')
 ok(/export function StockingForecastDetailModal\(/.test(forecast), 'the forecast details window can be imported')
 ok(/export default function ForecastingTab\(\{ asTab = false, view \}\)/.test(forecast) && forecast.includes("view === 'yield'"), 'the forecast page can show only its yield analysis')

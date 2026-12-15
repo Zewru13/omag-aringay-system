@@ -6,18 +6,16 @@ import api from '../../api/axiosInstance.js'
 import Button from '../../components/UI/Button.jsx'
 import { formatDate } from '../../utils/dateFormat.js'
 import DisasterLogDetailsModal from '../Monitoring/DisasterLogDetailsModal.jsx'
-import { canRecoverDisaster, disasterStatusLabel } from '../Monitoring/disasterRecovery.js'
-import { MarkRecoveredModal } from '../Monitoring/FarmerDisasterPage.jsx'
 import { ChooseCropsModal, MultiCropDisasterModal } from '../Monitoring/MultiCropDisaster.jsx'
 import AccountPage from './AccountPage.jsx'
 import { searchRows } from './accountSearch.js'
 import ListTools from './ListTools.jsx'
 import { listOf, settleAll } from './loadState.js'
-import { DISASTER_SECTIONS, cropChoiceLabel, disasterText, disasterTone, reportBlock, sortDisasters } from './myDisasters.js'
+import { cropChoiceLabel, disasterText, reportBlock, sortDisasters } from './myDisasters.js'
 import RecordList from './RecordList.jsx'
 import StatusBadge from './StatusBadge.jsx'
 
-// The farmer's Disasters page: the damage they reported on their crops, ongoing reports first. Report a disaster opens the two
+// The farmer's Disasters page: the damage they reported on their crops, newest first. Report a disaster opens the two
 // existing steps as windows (choose the affected crops, then one form for all of them; one report is saved for each crop). Details
 // is the existing disaster log window, which also prints and downloads it. The backend limits both lists to the farmer's own crops.
 
@@ -28,7 +26,7 @@ const COLUMNS = [
   { key: 'crop', label: 'Crop' },
   { key: 'date', label: 'Date', render: (r) => formatDate(r.date_of_occurrence) },
   { key: 'area', label: 'Area affected', align: 'right', phone: 'hide', render: (r) => (r.area_affected_ha != null ? `${Number(r.area_affected_ha).toLocaleString()} ha` : null) },
-  { key: 'status', label: 'Status', phone: 'badge', render: (r) => <StatusBadge tone={disasterTone(r)}>{r.status === 'Active' && canRecoverDisaster(r) ? 'Ongoing' : disasterStatusLabel(r)}</StatusBadge> },
+  { key: 'loss', label: 'Total loss', phone: 'badge', render: (r) => (r.is_total_loss ? <StatusBadge tone="red">Total loss</StatusBadge> : null) },
 ]
 
 export default function MyDisastersPage() {
@@ -39,7 +37,7 @@ export default function MyDisastersPage() {
   const [state, setState] = useState('loading')
   const [version, setVersion] = useState(0)
   const [search, setSearch] = useState('')
-  const [open, setOpen] = useState(null)        // { kind: 'choose' } | { kind: 'report', crops } | { kind: 'details', id } | { kind: 'recover', row }
+  const [open, setOpen] = useState(null)        // { kind: 'choose' } | { kind: 'report', crops } | { kind: 'details', id }
 
   const reload = useCallback(() => setVersion((v) => v + 1), [])
   const retry = () => { setState('loading'); reload() }
@@ -68,7 +66,6 @@ export default function MyDisastersPage() {
   const blocked = reportBlock(crops)
   const rows = useMemo(() => sortDisasters(searchRows(reports, search, disasterText)), [reports, search])
   const actions = (row) => [
-    canRecoverDisaster(row) && { label: 'Mark recovered', primary: true, onClick: () => setOpen({ kind: 'recover', row }) },
     { label: 'Details', onClick: () => setOpen({ kind: 'details', id: row.id }) },
   ].filter(Boolean)
   const close = () => { endLink(); setOpen(null) }
@@ -91,7 +88,6 @@ export default function MyDisastersPage() {
       <RecordList
         columns={COLUMNS}
         rows={rows}
-        sections={DISASTER_SECTIONS}
         state={state}
         onRetry={retry}
         what={actingFor ? 'these disaster reports' : 'your disaster reports'}
@@ -114,7 +110,6 @@ export default function MyDisastersPage() {
         <MultiCropDisasterModal crops={reporting} onBack={() => { endLink(); setOpen({ kind: 'choose' }) }} onClose={close} onSuccess={reload} />
       )}
       {open?.kind === 'details' && <DisasterLogDetailsModal key={open.id} kind="farmer" logId={open.id} onClose={close} />}
-      {open?.kind === 'recover' && <MarkRecoveredModal row={open.row} onClose={close} onDone={() => { close(); reload() }} />}
     </AccountPage>
   )
 }

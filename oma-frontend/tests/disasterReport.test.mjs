@@ -8,13 +8,13 @@ const eq = (actual, expected, label) => { assert.deepEqual(actual, expected, `${
 const table = { search: ' flood ', barangay: 'Alaska', type: 'Typhoon', status: 'Active', year: '2026', dateFrom: '2026-05-01', dateTo: '2026-05-31' }
 
 // the table's filters become the report's filters, so the printed report holds exactly what the table shows
-eq(disasterReportParams(table), { search: 'flood', barangay: 'Alaska', disaster_type: 'Typhoon', status: 'Active', year: '2026', date_from: '2026-05-01', date_to: '2026-05-31' }, 'every filter, under the names the report takes')
+eq(disasterReportParams(table), { search: 'flood', barangay: 'Alaska', disaster_type: 'Typhoon', year: '2026', date_from: '2026-05-01', date_to: '2026-05-31' }, 'every filter, under the names the report takes')
 eq(disasterReportParams({}), {}, 'no filters')
 eq(disasterReportParams({ search: '  ', barangay: '', type: '', status: '', year: '' }), {}, 'blank filters are left out')
 eq(disasterReportParams({ dateFrom: '2026-06-01', dateTo: '2026-05-01' }), {}, 'a reversed date range is not sent')
 
 // the list of the table asks with the same names (plus its page)
-eq(disasterListParams({ ...table, page: 2 }), { search: 'flood', barangay: 'Alaska', disaster_type: 'Typhoon', status: 'Active', year: '2026', date_from: '2026-05-01', date_to: '2026-05-31', page: 2 }, 'the table request')
+eq(disasterListParams({ ...table, page: 2 }), { search: 'flood', barangay: 'Alaska', disaster_type: 'Typhoon', year: '2026', date_from: '2026-05-01', date_to: '2026-05-31', page: 2 }, 'the table request')
 
 // one person's report: their id joins the table's filters
 eq(disasterReportParams(table, { kind: 'farmer', id: 7 }).farmer, 7, 'a farmer')
@@ -23,7 +23,7 @@ eq(disasterReportParams({}, { kind: 'farmer', id: null }), {}, 'no id, nothing a
 
 // the address
 assert.equal(disasterReportUrl('crops', {}, null, 'pdf'), '/reports/disasters/crops/?format=pdf'); n++
-assert.equal(disasterReportUrl('fisheries', { status: 'Recovered', dateFrom: '2026-01-01' }, null, 'json'), '/reports/disasters/fisheries/?format=json&status=Recovered&date_from=2026-01-01'); n++
+assert.equal(disasterReportUrl('fisheries', { dateFrom: '2026-01-01' }, null, 'json'), '/reports/disasters/fisheries/?format=json&date_from=2026-01-01'); n++
 assert.match(disasterReportUrl('crops', {}, { kind: 'farmer', id: 7 }, 'pdf'), /farmer=7/); n++
 
 // the file name

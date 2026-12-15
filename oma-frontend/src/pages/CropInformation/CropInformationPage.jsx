@@ -623,7 +623,7 @@ function EditCropModal({ record, onClose, onSaved }) {
                   onChange={(e) => set("date_planted", e.target.value)}
                 />
               </FormCell>
-              <FormCell label="Season">
+              <FormCell label="Season Planted">
                 <FormValue>
                   <span data-testid="season-auto">
                     {seasonOf(form.date_planted) ? `${seasonOf(form.date_planted)} season` : "Chosen from the date planted"}

@@ -31,7 +31,7 @@ ok(read('src/pages/Monitoring/DisasterPage.jsx').includes('MemberDisastersPage')
 ok(/path="\/disaster"[\s\S]{0,260}allowOrg=\{\['FARMERS_ORG', 'FISHERFOLK_ORG'\]\}/.test(read('src/App.jsx')), 'the address lets cooperatives in')
 const page = read('src/pages/Account/MemberDisastersPage.jsx')
 for (const piece of ["'/production/monitoring/member-crops/'", "'/fisheries/disaster-reports/member-targets/'", "'/production/disaster-logs/'", "'/fisheries/disaster-reports/'",
-  'ChooseMemberWindow', 'ChooseCropsModal', 'MultiCropDisasterModal', 'FisherfolkStockDisasterModal', 'linkedOnly', 'DisasterLogDetailsModal', 'Mark recovered', 'Report a disaster']) {
+  'ChooseMemberWindow', 'ChooseCropsModal', 'MultiCropDisasterModal', 'FisherfolkStockDisasterModal', 'linkedOnly', 'DisasterLogDetailsModal', 'Total loss', 'Report a disaster']) {
   ok(page.includes(piece), `the page uses ${piece}`)
 }
 const modal = read('src/pages/Monitoring/FisherfolkStockDisasterModal.jsx')

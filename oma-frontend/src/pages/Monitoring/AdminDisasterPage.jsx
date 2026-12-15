@@ -7,7 +7,6 @@ import PageLayout from '../../components/Layout/PageLayout.jsx'
 import BarangaySelect from '../../components/UI/BarangaySelect.jsx'
 import Button from '../../components/UI/Button.jsx'
 import GroupedDisasterTable from './GroupedDisasterTable.jsx'
-import { disasterStatusLabel } from './disasterRecovery.js'
 import { groupDisasterRows } from './disasterGroups.js'
 import ErrorMessage from '../../components/UI/ErrorMessage.jsx'
 import DateRangeFields from '../../components/UI/DateRangeFields.jsx'
@@ -40,8 +39,6 @@ import { printPdf } from '../../utils/printPdf.js'
 const CURRENT_YEAR = new Date().getFullYear()
 const YEARS = Array.from({ length: 6 }, (_, i) => CURRENT_YEAR - i)
 const CROP_TYPES = ['Drought', 'Flood', 'Typhoon', 'Strong Winds', 'Pest Outbreak', 'Other']
-const SUBMISSION_TONES = { SUBMITTED: 'green', DRAFT: 'amber' }
-const STATUS_TONES = { Active: 'amber', Recovered: 'green' }
 
 const fmtDateTime = (v) => (v ? new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(v)) : '—')
 
@@ -65,23 +62,18 @@ function usePagedLogs(url, filters, version) {
   return state
 }
 
-function Filters({ search, setSearch, barangay, setBarangay, type, setType, types, status, setStatus, year, setYear, dateFrom, setDateFrom, dateTo, setDateTo, placeholder, actions }) {
+function Filters({ search, setSearch, barangay, setBarangay, type, setType, types, year, setYear, dateFrom, setDateFrom, dateTo, setDateTo, placeholder, actions }) {
   return (
     <FilterPanel
       className=""
       search={search} onSearchChange={setSearch} searchPlaceholder={placeholder}
       actions={actions}
-      activeCount={[barangay, type, status, year, dateFrom, dateTo].filter(Boolean).length}
+      activeCount={[barangay, type, year, dateFrom, dateTo].filter(Boolean).length}
     >
         <div className="w-48"><BarangaySelect value={barangay} onChange={e => setBarangay(e.target.value)} includeAllOption /></div>
         <select className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" value={type} onChange={e => setType(e.target.value)} aria-label="Disaster type">
           <option value="">All Disaster Types</option>
           {types.map(t => <option key={t} value={t}>{t}</option>)}
-        </select>
-        <select className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" value={status} onChange={e => setStatus(e.target.value)} aria-label="Status">
-          <option value="">All Statuses</option>
-          <option value="Active">Active</option>
-          <option value="Recovered">Recovered</option>
         </select>
         <select className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm" value={year} onChange={e => setYear(e.target.value)} aria-label="Year">
           <option value="">All Years</option>
@@ -111,14 +103,13 @@ function FisheriesDisasterTab({ openLog }) {
   const [search, setSearch] = useState('')
   const [barangay, setBarangay] = useState('')
   const [type, setType] = useState('')
-  const [status, setStatus] = useState('')
   const [year, setYear] = useState('')
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
   const [page, setPage] = useState(1)
   const [version, setVersion] = useState(0)
   const debounced = useDebounced(search)
-  const filters = useMemo(() => ({ search: debounced, barangay, type, status, year, dateFrom, dateTo }), [debounced, barangay, type, status, year, dateFrom, dateTo])
+  const filters = useMemo(() => ({ search: debounced, barangay, type, year, dateFrom, dateTo }), [debounced, barangay, type, year, dateFrom, dateTo])
   const { rows, count, isLoading, error } = usePagedLogs('/fisheries/disaster-reports/', disasterListParams({ ...filters, page }), version)
   const [busyId, setBusyId] = useState(null)
   const [personReport, setPersonReport] = useState(null)   // the fisherfolk whose report is open
@@ -138,12 +129,7 @@ function FisheriesDisasterTab({ openLog }) {
     stock_cell: r.affected_stock || <span className="text-slate-400">Not linked to a stock</span>,
     date_fmt: fmtLong(r.date_of_occurrence),
     volume_fmt: r.volume_lost_kg != null ? `${Number(r.volume_lost_kg).toLocaleString()} kg` : '—',
-    status_cell: (
-      <span className="flex flex-col items-start gap-1">
-        <StatusPill tone={SUBMISSION_TONES[r.submission_status] || 'slate'}>{r.submission_label}</StatusPill>
-        <span className={`text-[11px] font-semibold ${r.status === 'Active' && r.can_recover !== false ? 'text-amber-700' : r.status === 'Active' ? 'text-slate-600' : 'text-green-700'}`} title={r.recovery_block_reason || undefined}>{disasterStatusLabel(r)}</span>
-      </span>
-    ),
+    loss_cell: r.is_total_loss ? <StatusPill tone="rose">Total loss</StatusPill> : '—',
     logged_fmt: fmtDateTime(r.submitted_at || r.date_reported),
     actions_cell: (
       <RowActions actions={[
@@ -162,7 +148,7 @@ function FisheriesDisasterTab({ openLog }) {
         <p className="text-xs text-slate-500">All fisherfolk aquaculture disaster logs, including those fisherfolk submit when they log.</p>
       </div>
       <Filters search={search} setSearch={setFilter(setSearch)} barangay={barangay} setBarangay={setFilter(setBarangay)}
-        type={type} setType={setFilter(setType)} types={FISHERFOLK_DISASTER_TYPES} status={status} setStatus={setFilter(setStatus)}
+        type={type} setType={setFilter(setType)} types={FISHERFOLK_DISASTER_TYPES} 
         year={year} setYear={setFilter(setYear)} dateFrom={dateFrom} setDateFrom={setFilter(setDateFrom)} dateTo={dateTo} setDateTo={setFilter(setDateTo)}
         placeholder="Search fisherfolk, species, disaster or reference no.…"
         actions={(
@@ -181,7 +167,7 @@ function FisheriesDisasterTab({ openLog }) {
             columns={[
               { key: 'report_number', label: 'Reference No.' }, { key: 'stock_cell', label: 'Affected Stock / Pond' }, { key: 'date_fmt', label: 'Date' },
               { key: 'disaster_type_label', label: 'Disaster' }, { key: 'volume_fmt', label: 'Volume Lost' },
-              { key: 'status_cell', label: 'Status' }, { key: 'logged_fmt', label: 'Logged / Submitted' }, { key: 'actions_cell', label: 'Actions' },
+              { key: 'loss_cell', label: 'Total Loss' }, { key: 'logged_fmt', label: 'Logged / Submitted' }, { key: 'actions_cell', label: 'Actions' },
             ]} />
           <PaginationBar page={page} totalCount={count} pageSize={20} onPageChange={setPage} />
         </>
@@ -200,14 +186,13 @@ function FarmerDisasterTab() {
   const [search, setSearch] = useState('')
   const [barangay, setBarangay] = useState('')
   const [type, setType] = useState('')
-  const [status, setStatus] = useState('')
   const [year, setYear] = useState('')
   const [dateFrom, setDateFrom] = useState('')
   const [dateTo, setDateTo] = useState('')
   const [page, setPage] = useState(1)
   const [version, setVersion] = useState(0)
   const debounced = useDebounced(search)
-  const filters = useMemo(() => ({ search: debounced, barangay, type, status, year, dateFrom, dateTo }), [debounced, barangay, type, status, year, dateFrom, dateTo])
+  const filters = useMemo(() => ({ search: debounced, barangay, type, year, dateFrom, dateTo }), [debounced, barangay, type, year, dateFrom, dateTo])
   const { rows, count, isLoading, error } = usePagedLogs('/production/disaster-logs/', disasterListParams({ ...filters, page }), version)
   const [busyId, setBusyId] = useState(null)
   const [viewingId, setViewingId] = useState(null)
@@ -224,7 +209,7 @@ function FarmerDisasterTab() {
     ...r,
     date_fmt: fmtLong(r.date_of_occurrence),
     area_fmt: r.area_affected_ha != null ? `${Number(r.area_affected_ha).toLocaleString()} ha` : '—',
-    status_cell: <span title={r.recovery_block_reason || undefined}><StatusPill tone={r.status === 'Active' && r.can_recover === false ? 'slate' : (STATUS_TONES[r.status] || 'slate')}>{disasterStatusLabel(r)}</StatusPill></span>,
+    loss_cell: r.is_total_loss ? <StatusPill tone="rose">Total loss</StatusPill> : '—',
     logged_fmt: fmtDateTime(r.date_reported),
     actions_cell: (
       <RowActions actions={[
@@ -243,7 +228,7 @@ function FarmerDisasterTab() {
         <p className="text-xs text-slate-500">All disaster logs on farmers' crop records.</p>
       </div>
       <Filters search={search} setSearch={setFilter(setSearch)} barangay={barangay} setBarangay={setFilter(setBarangay)}
-        type={type} setType={setFilter(setType)} types={CROP_TYPES} status={status} setStatus={setFilter(setStatus)}
+        type={type} setType={setFilter(setType)} types={CROP_TYPES} 
         year={year} setYear={setFilter(setYear)} dateFrom={dateFrom} setDateFrom={setFilter(setDateFrom)} dateTo={dateTo} setDateTo={setFilter(setDateTo)}
         placeholder="Search farmer, crop, disaster or reference no.…"
         actions={(
@@ -262,7 +247,7 @@ function FarmerDisasterTab() {
             columns={[
               { key: 'report_number', label: 'Reference No.' }, { key: 'crop', label: 'Crop' },
               { key: 'location', label: 'Location' }, { key: 'date_fmt', label: 'Date' }, { key: 'disaster_type_label', label: 'Disaster' },
-              { key: 'area_fmt', label: 'Area Affected' }, { key: 'status_cell', label: 'Status' }, { key: 'logged_fmt', label: 'Date Logged' },
+              { key: 'area_fmt', label: 'Area Affected' }, { key: 'loss_cell', label: 'Total Loss' }, { key: 'logged_fmt', label: 'Date Logged' },
               { key: 'actions_cell', label: 'Actions' },
             ]} />
           <PaginationBar page={page} totalCount={count} pageSize={20} onPageChange={setPage} />

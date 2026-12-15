@@ -5,7 +5,6 @@ GET /api/reports/disasters/fisheries/   and   GET /api/reports/disasters/crops/
     date_from / date_to   disaster occurred on or after / on or before this date (YYYY-MM-DD)
     barangay              the fisherfolk's / crop's barangay
     disaster_type         one of the disaster types of that kind
-    status                Active | Recovered
     year                  disaster occurred in this year (the Disaster tables' Year filter)
     farmer / fisherfolk   the report of one person (their id), used by the ⋮ menu of the Disaster tables
     search                name, species / crop, disaster type, reference no.
@@ -65,9 +64,6 @@ class Filters:
         self.disaster_type = q.get('disaster_type', '').strip()
         if self.disaster_type and self.disaster_type not in valid_types:
             raise ValidationError({'disaster_type': ['Not a disaster type.']})
-        self.status = q.get('status', '').strip()
-        if self.status not in ('', 'Active', 'Recovered'):
-            raise ValidationError({'status': ['Use Active or Recovered.']})
         self.search = q.get('search', '').strip()
         self.year = self._whole_number(q, 'year')
         self.farmer_id = self._whole_number(q, 'farmer')
@@ -92,8 +88,6 @@ class Filters:
             qs = qs.filter(date_of_occurrence__year=self.year)
         if self.disaster_type:
             qs = qs.filter(disaster_type=self.disaster_type)
-        if self.status:
-            qs = qs.filter(status=self.status)
         return qs
 
     def subtitle(self, dates=True):
@@ -109,8 +103,6 @@ class Filters:
             parts.append(f'Barangay: {self.barangay}')
         if self.disaster_type:
             parts.append(f'Type: {self.disaster_type}')
-        if self.status:
-            parts.append(f'Status: {self.status}')
         if self.search:
             parts.append(f'Search: "{self.search}"')
         return ' · '.join(parts) or 'All disaster reports'
@@ -118,10 +110,6 @@ class Filters:
 
 def _count(rows, index, value):
     return sum(1 for row in rows if row[index] == value)
-
-
-def _status(report):
-    return report.status
 
 
 def _logged(report):
@@ -135,7 +123,7 @@ def _yes_no(flag):
 # ─── Fisheries ────────────────────────────────────────────────────────────────
 
 FISHERIES_HEADERS = ['Reference No.', 'Fisherfolk', 'Barangay', 'Stock / Cycle', 'Disaster Type', 'Date of Occurrence',
-                     'Volume Lost (kg)', 'Total Loss', 'Status', 'Date Logged']
+                     'Volume Lost (kg)', 'Total Loss', 'Date Logged']
 
 
 def fisheries_document(filters):
@@ -165,10 +153,9 @@ def fisheries_document(filters):
             report.report_number, owner.full_name if owner else '—', owner.barangay if owner else '—',
             disaster_reports.affected_stocks_label(report) or 'General (no stock)',
             disaster_reports.disaster_type_label(report), text(report.date_of_occurrence),
-            f'{lost:.2f}' if lost is not None else '—', _yes_no(report.is_total_loss), _status(report), _logged(report),
+            f'{lost:.2f}' if lost is not None else '—', _yes_no(report.is_total_loss), _logged(report),
         ])
-    stats = [['Total Reports', len(rows)], ['Active', _count(rows, 8, 'Active')], ['Recovered', _count(rows, 8, 'Recovered')],
-             ['Total Losses', _count(rows, 7, 'Yes')], ['Volume Lost (kg)', f'{volume:.2f}']]
+    stats = [['Total Reports', len(rows)], ['Total Losses', _count(rows, 7, 'Yes')], ['Volume Lost (kg)', f'{volume:.2f}']]
     return make_document('Fisheries Disaster Reports', filters.subtitle(), stats,
                          [{'title': 'Disaster Reports', 'headers': FISHERIES_HEADERS, 'rows': rows,
                            'empty': 'No fisheries disaster reports match these filters.'}],
@@ -179,7 +166,7 @@ def fisheries_document(filters):
 # ─── Crops / parcels ──────────────────────────────────────────────────────────
 
 CROP_HEADERS = ['Reference No.', 'Farmer', 'Barangay', 'Crop', 'Farm Parcel', 'Disaster Type', 'Date of Occurrence',
-                'Area Affected (ha)', 'Total Loss', 'Status', 'Date Logged']
+                'Area Affected (ha)', 'Total Loss', 'Date Logged']
 
 
 def crops_document(filters):
@@ -210,11 +197,10 @@ def crops_document(filters):
             crop_disaster_logs.reference_number(report), crop_disaster_logs.owner_name(record) or '—',
             crop_disaster_logs.location(record) or '—', record.crop_type.name, parcel,
             crop_disaster_logs.type_label(report), text(report.date_of_occurrence),
-            f'{affected:.2f}' if affected is not None else '—', _yes_no(report.is_total_loss), _status(report),
+            f'{affected:.2f}' if affected is not None else '—', _yes_no(report.is_total_loss),
             _logged(report),
         ])
-    stats = [['Total Reports', len(rows)], ['Active', _count(rows, 9, 'Active')], ['Recovered', _count(rows, 9, 'Recovered')],
-             ['Total Losses', _count(rows, 8, 'Yes')], ['Area Affected (ha)', f'{area:.2f}']]
+    stats = [['Total Reports', len(rows)], ['Total Losses', _count(rows, 8, 'Yes')], ['Area Affected (ha)', f'{area:.2f}']]
     return make_document('Crop / Parcel Disaster Reports', filters.subtitle(), stats,
                          [{'title': 'Disaster Reports', 'headers': CROP_HEADERS, 'rows': rows,
                            'empty': 'No crop disaster reports match these filters.'}],

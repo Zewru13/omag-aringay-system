@@ -30,7 +30,7 @@ const KINDS = {
   },
 }
 
-const NO_FILTERS = { date_from: '', date_to: '', barangay: '', disaster_type: '', status: '', search: '' }
+const NO_FILTERS = { date_from: '', date_to: '', barangay: '', disaster_type: '', search: '' }
 
 // Reports 4 and 5: the disaster reports already logged (Admin > Disaster), as one filtered document. `kind` is
 // 'fisheries' or 'crops'.
@@ -38,7 +38,7 @@ export default function DisasterReportTab({ kind }) {
   const config = KINDS[kind]
   const [filters, setFilters] = useState(NO_FILTERS)
   const set = (k, v) => setFilters(f => ({ ...f, [k]: v }))
-  const activeCount = ['date_from', 'date_to', 'barangay', 'disaster_type', 'status'].filter(k => filters[k]).length
+  const activeCount = ['date_from', 'date_to', 'barangay', 'disaster_type'].filter(k => filters[k]).length
 
   return (
     <DocumentReport
@@ -73,14 +73,6 @@ export default function DisasterReportTab({ kind }) {
               <select className={baseInputClasses} value={filters.disaster_type} onChange={e => set('disaster_type', e.target.value)}>
                 <option value="">All Types</option>
                 {config.types.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select>
-            </div>
-            <div className="max-md:w-full">
-              <label className={labelCls}>Status</label>
-              <select className={baseInputClasses} value={filters.status} onChange={e => set('status', e.target.value)}>
-                <option value="">All</option>
-                <option value="Active">Active</option>
-                <option value="Recovered">Recovered</option>
               </select>
             </div>
           </FilterPanel>

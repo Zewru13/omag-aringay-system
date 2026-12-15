@@ -24,7 +24,7 @@ eq(b.filterCrops(list, 'zzz'), [], 'nothing matches')
 eq([b.showsFertilizer('Fertilizer Application'), b.showsFertilizer('Weeding')], [true, false], 'fertilizer boxes')
 eq([b.showsPest('Pest Control'), b.showsPest('Disease Control'), b.showsPest('Weeding')], [true, true, false], 'pest boxes')
 
-// the activities offered: not the work done before a crop is added, and not Disaster Remedy (it belongs to one crop's disaster)
+// the activities offered: not the work done before a crop is added, and never Disaster Remedy (a disaster is only recorded)
 eq(b.offeredActivities(['Land Preparation', 'Planting', 'Weeding', 'Disaster Remedy', 'Other', 'Pest Control']), ['Weeding', 'Pest Control'], 'the activities a farmer can log on many crops')
 // Pre-Harvest Inspection and Harvesting open from half way through the season (as on a single crop), so only when EVERY ticked crop is there
 const steps = ['Weeding', 'Pre-Harvest Inspection', 'Harvesting']

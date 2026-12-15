@@ -1,3 +1,5 @@
+import { formatDate } from './dateFormat.js'
+
 // Shared by ForecastingPage.jsx (crop) and FisheriesForecastingTab.jsx
 // (fisheries) so the Yield Analysis "Possible Factors" wording can't quietly
 // diverge between the two pages the way it did before this file existed —
@@ -23,7 +25,24 @@ const NO_SCHEDULE_NOUN = {
  * activity gaps. A record that met or beat its estimate, or one with no
  * comparable estimate at all, gets neutral, non-causal wording instead.
  */
+// "Disaster: Typhoon (Jul 1, 2026); Flood (Aug 2, 2026, total loss)" from the record's disasters.
+const disasterFactorText = (disasters) => `Disaster: ${disasters.map((d) => {
+  const details = [d.date ? formatDate(d.date) : '', d.is_total_loss ? 'total loss' : ''].filter(Boolean).join(', ')
+  return details ? `${d.type} (${details})` : d.type
+}).join('; ')}`
+
+// A disaster on record comes first: it is what explains a low harvest. The activity wording follows, except where it would only say
+// there is no schedule, or point outside the system for a shortfall the disaster already explains.
 export function possibleFactorsText(rec, domain = 'crop') {
+  const disasters = rec.disasters || []
+  if (!disasters.length) return activityFactorsText(rec, domain)
+  const lead = `${disasterFactorText(disasters)}.`
+  const hasGaps = Boolean(rec.missed_high_priority && rec.missed_high_priority.length > 0)
+  if (rec.activities_total_count === 0 || (rec.variance_pct < 0 && !hasGaps)) return lead
+  return `${lead} ${activityFactorsText(rec, domain)}`
+}
+
+function activityFactorsText(rec, domain) {
   if (rec.activities_total_count === 0) {
     const noun = NO_SCHEDULE_NOUN[domain] || 'record'
     return `No activity schedule defined for this ${noun}.`

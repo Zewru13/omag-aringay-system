@@ -106,7 +106,7 @@ export default function CropDetailsModal({ record, onClose, onAction, readOnly =
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <CropStatus record={record} />
-          {record.has_disaster && <StatusPill tone="rose">Active disaster</StatusPill>}
+          {record.has_disaster && <StatusPill tone="rose">Disaster recorded</StatusPill>}
         </div>
         {record.status !== 'Harvested' && record.status !== 'Total Loss' && cycle && <CycleDayBanner progress={cycle} stage={record.growth_stage} />}
 

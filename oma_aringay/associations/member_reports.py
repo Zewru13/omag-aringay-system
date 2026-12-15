@@ -156,12 +156,12 @@ def _losses(scope):
     if scope.farm:
         reports = crop_disaster_logs.crop_queryset().filter(monitoring_record__farmer_id__in=scope.member_ids).filter(
             _on_a_crop_that_counts('monitoring_record__'))
-        headers = ['Member', 'Crop', 'Disaster', 'Date', 'Area Affected (ha)', 'Total Loss', 'Status']
+        headers = ['Member', 'Crop', 'Disaster', 'Date', 'Area Affected (ha)', 'Total Loss']
     else:
         # A report with no stock (nets, boats) is the member's loss too.
         reports = fish_disasters.report_queryset().filter(
             Q(stocking_record__fisherfolk_id__in=scope.member_ids) | Q(fisherfolk_id__in=scope.member_ids))
-        headers = ['Member', 'Stock / Cycle', 'Disaster', 'Date', 'Volume Lost (kg)', 'Total Loss', 'Status']
+        headers = ['Member', 'Stock / Cycle', 'Disaster', 'Date', 'Volume Lost (kg)', 'Total Loss']
     rows = []
     for report in reports.order_by('-date_of_occurrence', '-id'):
         if not scope.covers(report.date_of_occurrence):
@@ -174,9 +174,8 @@ def _losses(scope):
             who = report.owner_fisherfolk.full_name
             what = fish_disasters.affected_stocks_label(report) or 'General (no stock)'
             label, amount = fish_disasters.disaster_type_label(report), _kg(report.volume_lost_kg)
-        rows.append([who, what, label, _day_text(report.date_of_occurrence), amount, _yes_no(report.is_total_loss), report.status])
-    stats = [['Reports', len(rows)], ['Active', sum(r[6] == 'Active' for r in rows)],
-             ['Recovered', sum(r[6] == 'Recovered' for r in rows)], ['Total Losses', sum(r[5] == 'Yes' for r in rows)]]
+        rows.append([who, what, label, _day_text(report.date_of_occurrence), amount, _yes_no(report.is_total_loss)])
+    stats = [['Reports', len(rows)], ['Total Losses', sum(r[5] == 'Yes' for r in rows)]]
     return 'Losses and Disasters', stats, [_table(headers, rows, 'No disasters or losses.')]
 
 

@@ -49,7 +49,7 @@ const COLUMNS = [
     render: (r) => (
       <span className="inline-flex items-center gap-1.5">
         <StatusBadge status={cycleStatusText(r)}>{cycleStatusLabel(r)}</StatusBadge>
-        <DisasterIndicator disastersCount={r.disaster_count} hasRecoveredDisaster={r.has_recovered_disaster} />
+        <DisasterIndicator disastersCount={r.disaster_count} />
       </span>
     ),
   },

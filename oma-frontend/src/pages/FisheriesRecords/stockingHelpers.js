@@ -1,5 +1,6 @@
 // Small pure helpers shared by FisheriesRecordsPage.jsx (the list view and EditStockingModal) and
 // StartProductionCycleModal.jsx.
+import { seasonOf } from '../../utils/season.js'
 import { formatDate } from '../../utils/dateFormat.js'
 
 // Whole calendar days from YYYY-MM-DD `a` to `b` (UTC arithmetic, so no timezone/DST drift).
@@ -48,13 +49,8 @@ export function fmtActualHarvestKg(rec) {
   return Number(rec.total_harvested_kg || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
 
-// Wet = Jun–Nov, Dry = Dec–May. Mirrors oma_aringay/core/seasons.py (the authoritative rule).
-export function detectSeason(dateStr) {
-  if (!dateStr) return 'Wet'
-  // Month is read from the YYYY-MM-DD string so the browser timezone can't shift boundary dates.
-  const month = Number(String(dateStr).slice(5, 7))
-  return month >= 6 && month <= 11 ? 'Wet' : 'Dry'
-}
+// The season of a stocking date, by the one rule (utils/season.js); Wet while there is no date yet.
+export const detectSeason = (dateStr) => seasonOf(dateStr) || 'Wet'
 
 export function computeHarvestPreview(species, dateStocked, fingerlings, survivalRate, avgWeight) {
   if (!species || !dateStocked) return null

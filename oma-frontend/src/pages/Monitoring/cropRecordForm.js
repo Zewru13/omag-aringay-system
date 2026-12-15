@@ -3,13 +3,8 @@
 import { EMPTY_PCIC, pcicError, pcicPayload } from '../../utils/pcic.js'
 import { areaProblem, materialFor, needsLandOwner, quantityPayload } from '../CropInformation/cropEntry.js'
 
-// Wet (June - November) or Dry (December - May) from a YYYY-MM-DD date; '' while there is no date. The server works it out the same way
-// (core/seasons.py) and ignores any season a form sends, so the season is shown, never typed.
-export function seasonOf(dateStr) {
-  const month = Number(String(dateStr || '').slice(5, 7))
-  if (!month) return ''
-  return month >= 6 && month <= 11 ? 'Wet' : 'Dry'
-}
+// Wet or Dry from the date planted (utils/season.js); the server works it out the same way and ignores any season a form sends.
+export { seasonOf } from '../../utils/season.js'
 
 export const makeCropRecord = (n) => ({
   _id: n,

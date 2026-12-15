@@ -1,6 +1,6 @@
 """A fisherfolk cooperative reports disasters for its members: the ponds/cages of one member's stocks at a time, saved under the member, with the
 cooperative as the one who logged it, and submitted to the Admin like a fisherfolk's own report. It can then open those members' reports and mark
-them recovered. Every current member counts, with or without an account of their own; once a member leaves, the cooperative can no longer see or
+them. Every current member counts, with or without an account of their own; once a member leaves, the cooperative can no longer see or
 change anything of theirs.
 
 Run ONLY against an isolated test database (never the shared Supabase database)."""
@@ -154,8 +154,8 @@ class CooperativeFisheriesDisasterTests(APITestCase):
         self.client.force_authenticate(self.farm_coop)
         self.assertEqual(self.client.get(url.format(self.a.id)).status_code, 403)
 
-    # ── seeing and recovering
-    def test_the_cooperative_lists_opens_and_recovers_only_those_members_stock_reports(self):
+    # ── seeing
+    def test_the_cooperative_lists_and_opens_only_those_members_stock_reports(self):
         mine, hers, theirs = self.office_log(self.a), self.office_log(self.c), self.office_log(self.o)
         FisheriesDisasterReport.objects.create(fisherfolk=self.ana, disaster_type='Flood', date_of_occurrence=timezone.localdate(),
                                                reported_by=self.admin)   # equipment only: not part of what a cooperative handles
@@ -164,12 +164,6 @@ class CooperativeFisheriesDisasterTests(APITestCase):
         for other in (theirs,):
             self.assertEqual(self.client.get(f'{BASE}{other.id}/').status_code, 404)
             self.assertEqual(self.client.get(f'{BASE}{other.id}/pdf/').status_code, 404)
-        resolve = '/api/fisheries/disasters/{}/resolve/'
-        self.assertEqual(self.client.post(resolve.format(theirs.id), {'recovery_note': 'No'}, format='json').status_code, 403)
-        r = self.client.post(resolve.format(mine.id), {'recovery_note': 'Dike repaired'}, format='json')
-        self.assertEqual(r.status_code, 200, r.content)
-        mine.refresh_from_db()
-        self.assertEqual((mine.status, mine.recovered_by_id), ('Recovered', self.coop.id))
 
     def test_access_ends_when_the_member_leaves(self):
         self.office_log(self.a)

@@ -23,7 +23,7 @@ eq(window_.includes('title="Log Activity"'), true, 'the window title')
 eq(window_.includes('maxWidth="max-w-5xl"'), true, 'a wide floating window')
 eq(window_.includes('<LogTable label="Activity details"'), true, 'the activity is a table')
 eq(/<LogTh required[^>]*>Date<\/LogTh>/.test(window_) && /<LogTh required[^>]*>Activity<\/LogTh>/.test(window_), true, 'one labelled column per field')
-eq(window_.includes('crop-log-fertilizer-table') && window_.includes('crop-log-pest-table') && window_.includes('crop-log-remedy-table'), true, 'the fertilizer, pest/disease and remedy details are tables too')
+eq(window_.includes('crop-log-fertilizer-table') && window_.includes('crop-log-pest-table'), true, 'the fertilizer and pest/disease details are tables too')
 
 // ── opens filled in: no Get Suggestions step, no "are you sure" pop-up before saving
 eq(/Get Suggestions/.test(page), false, 'no Get Suggestions button')
@@ -33,8 +33,8 @@ eq(window_.includes('Use Suggested Activity'), true, 'a link back to the suggest
 eq(/title="Confirm Action"/.test(window_), false, 'no confirmation before saving a log')
 eq(window_.includes('onLogAdded()') && window_.includes('onClose()'), true, 'a saved log closes the window')
 
-// ── a disaster can still be marked recovered from the history
-eq(window_.includes('Mark as Recovered'), true, 'and Mark as Recovered stays')
+// ── a disaster in the history is a record: nothing to recover or remedy
+eq(/Recovered|remedy/i.test(window_), false, 'no recovery, no remedy')
 
 // ── the type of fertilizer: a dropdown of the Fertilizer entries of Crop Settings, with Other
 eq(window_.includes("/production/input-types/"), true, 'the list comes from Crop Settings > Input Types')

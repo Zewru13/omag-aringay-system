@@ -96,7 +96,7 @@ class FisheriesScopeTests(APITestCase):
         calls = [
             ('patch', f'fisheries/stocking/{stocking}/', {'remarks': 'hacked'}), ('post', f'fisheries/stocking/{stocking}/logs/', {}),
             ('post', f'fisheries/stocking/{stocking}/harvests/', {}), ('post', f'fisheries/stocking/{stocking}/disasters/', {}),
-            ('delete', f"fisheries/stocking/logs/{x['activity'].id}/", None), ('post', f"fisheries/disasters/{x['disaster'].id}/resolve/", {}),
+            ('delete', f"fisheries/stocking/logs/{x['activity'].id}/", None),
             ('delete', f"fisheries/fishing-trips/{x['trip'].id}/", None), ('delete', f"fisheries/fishing-trips/species/{x['entry'].id}/", None),
             ('patch', f'monitoring/aquaculture-cycles/{cycle}/', {'cycle_name': 'hacked'}), ('post', f'monitoring/aquaculture-cycles/{cycle}/feeding/', {}),
             ('delete', f"monitoring/aquaculture-cycles/feeding/{x['feeding'].id}/", None),

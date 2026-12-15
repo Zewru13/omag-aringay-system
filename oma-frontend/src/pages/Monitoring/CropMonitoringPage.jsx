@@ -24,6 +24,7 @@ import RowActions from '../../components/UI/RowActions.jsx'
 import PcicCell from '../../components/UI/PcicCell.jsx'
 import { PCIC_FILTER_OPTIONS } from '../../utils/pcic.js'
 import CropStatus from './CropStatus.jsx'
+import { seasonOf } from '../../utils/season.js'
 import ForceHarvestCropsModal from '../CropInformation/ForceHarvestCropsModal.jsx'
 import { canReportDisaster } from './cropDetails.js'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
@@ -157,11 +158,6 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
   const [notesTouched,      setNotesTouched]      = useDraftField(draft, 'notesTouched', false)
   const [fertilizerTouched, setFertilizerTouched] = useDraftField(draft, 'fertilizerTouched', false)
 
-  const [remedyDisasterId, setRemedyDisasterId] = useDraftField(draft, 'remedyDisasterId', '')
-  // The crop recovered because of the remedy: tick it on the form (saved together with the log) or use the button on a saved remedy.
-  const [recoveredAfterRemedy, setRecoveredAfterRemedy] = useDraftField(draft, 'recoveredAfterRemedy', false)
-  const [recoverTarget, setRecoverTarget] = useState(null)   // { disaster, note } while the recovery dialog is open
-  const [isRecovering, setIsRecovering] = useState(false)
 
   // The schedule, the activities and the fertilizers the form offers.
   const [activityStages, setActivityStages] = useState([])
@@ -181,8 +177,6 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
 
   const showFertilizerFields = activityShown === 'Fertilizer Application'
   const showPestFields = activityShown === 'Pest Control' || activityShown === 'Disease Control'
-  const showRemedyFields = activityShown === 'Disaster Remedy'
-  const activeDisasters = disasters.filter(d => d.status === 'Active')
   const plantedArea = record.area_planted_ha ? Number(record.area_planted_ha) : null
 
   const validateAreaAffected = (value) => {
@@ -276,8 +270,6 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
   const resetForm = () => {
     setActivityDate(todayISO()); setPlantCondition('')
     setQuantityApplied(''); setQuantityUnit('kg')
-    setRemedyDisasterId('')
-    setRecoveredAfterRemedy(false)
     setPestDiseaseName(''); setAreaAffected(''); setAreaAffectedError(''); setSeverity('')
     setEditingLogId(null)
     backToSuggested()
@@ -300,20 +292,6 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
     setAreaAffectedError('')
     setSeverity(log.severity || '')
     setNotes(log.notes || ''); setNotesTouched(true)
-    setRemedyDisasterId(log.disaster_report ? String(log.disaster_report) : '')
-  }
-
-  const confirmRecovered = async () => {
-    if (!recoverTarget) return
-    setIsRecovering(true)
-    try {
-      await api.post(`/production/disasters/${recoverTarget.disaster.id}/resolve/`, { recovery_note: recoverTarget.note.trim() })
-      showToast('Disaster marked as recovered.', 'success')
-      setRecoverTarget(null)
-      await fetchLogs(); onLogAdded()
-    } catch (err) {
-      showToast(err?.response?.data?.detail || 'Failed to mark the disaster as recovered.', 'error')
-    } finally { setIsRecovering(false) }
   }
 
   const handleSubmit = async () => {
@@ -324,10 +302,6 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
     if (showPestFields) {
       const err = validateAreaAffected(areaAffected)
       if (err) { setAreaAffectedError(err); showToast(err, 'error'); return }
-    }
-    if (showRemedyFields) {
-      if (!remedyDisasterId) { showToast('Please select the related disaster.', 'error'); return }
-      if (!notesShown.trim()) { showToast('Please describe the remedy performed.', 'error'); return }
     }
     setIsSubmitting(true)
     try {
@@ -352,18 +326,10 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
           ...payload,
           // A late log is tied to the activity's earliest overdue step (its target day), whether it was suggested or picked.
           target_day: overdueStepDay(activityShown, scheduleSteps),
-          disaster_report: showRemedyFields ? parseInt(remedyDisasterId, 10) : null,
+          disaster_report: null,
         })
       }
       showToast(editingLogId ? 'Activity log updated.' : 'Activity log added.', 'success')
-      if (!editingLogId && showRemedyFields && recoveredAfterRemedy) {
-        try {
-          await api.post(`/production/disasters/${remedyDisasterId}/resolve/`, { recovery_note: notesShown.trim() })
-          showToast('Disaster marked as recovered.', 'success')
-        } catch (err) {
-          showToast(err?.response?.data?.detail || 'The remedy was saved, but the disaster could not be marked as recovered.', 'error')
-        }
-      }
       resetForm()
       draft.clear()   // last: resetForm's changes would otherwise start the draft again, and closing the window would keep it
       onLogAdded()
@@ -390,11 +356,10 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
   const assocLabel = record.organization_name || record.farmer_name || '—'
   const growthInfo = getGrowthStageLabel(record.date_planted)
   const cycle = cycleProgress(record.date_planted, record.expected_harvest_date, localToday())
-  // Disaster Remedy needs a disaster report; Pre-Harvest Inspection and Harvesting open from half way through the season. The suggested
-  // activity always stays on the list.
+  // Pre-Harvest Inspection and Harvesting open from half way through the season. The suggested activity always stays on the list.
   const activityChoices = filterCycleActivities(
     [...suggestedActivityOptions, ...otherActivityOptions].filter(o => o !== 'Other'),
-    { hasDisaster: activeDisasters.length > 0, halfway: cycle ? cycle.halfway : true, keep: editingLogType || (activityTouched ? '' : (suggested?.activity_name || '')) },
+    { halfway: cycle ? cycle.halfway : true, keep: editingLogType || (activityTouched ? '' : (suggested?.activity_name || '')) },
   )
   const recommendedFertilizer = fertilizerNames.includes(record.recommended_input_type_name) ? record.recommended_input_type_name : ''
   // Late only when the DATE picked is past the activity's deadline (the server's rule), so it follows the date picker.
@@ -487,7 +452,7 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
                 <LogTh required className="md:w-[13.5rem]">Date</LogTh>
                 <LogTh required className="md:w-[20rem]">Activity</LogTh>
                 {!isPrePlanting && <LogTh className="md:w-[11rem]">Plant Condition</LogTh>}
-                <LogTh required={showRemedyFields}>{showRemedyFields ? 'Remedy Performed' : 'Recommendations'}</LogTh>
+                <LogTh>Recommendations</LogTh>
               </LogHead>
               <tbody>
                 <LogRow>
@@ -528,9 +493,9 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
                       </select>
                     </LogCell>
                   )}
-                  <LogCell label={showRemedyFields ? 'Remedy Performed *' : 'Recommendations'}>
-                    <textarea rows={3} className={`${baseInputClasses} resize-none`} aria-label={showRemedyFields ? 'Remedy Performed' : 'Recommendations'}
-                      placeholder={showRemedyFields ? 'Describe the remedy performed' : 'Recommendations (optional)'}
+                  <LogCell label="Recommendations">
+                    <textarea rows={3} className={`${baseInputClasses} resize-none`} aria-label="Recommendations"
+                      placeholder="Recommendations (optional)"
                       value={notesShown} onChange={e => { setNotesTouched(true); setNotes(e.target.value) }} />
                   </LogCell>
                 </LogRow>
@@ -646,47 +611,6 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
               </div>
             )}
 
-            {showRemedyFields && (
-              <div className="space-y-1.5">
-                <p className="flex items-center gap-1 px-1 text-xs font-semibold text-rose-800"><AlertTriangle className="h-3.5 w-3.5" /> Disaster Remedy Details</p>
-                <LogTable label="Disaster remedy details" testId="crop-log-remedy-table">
-                  <LogHead>
-                    <LogTh required>Related Disaster</LogTh>
-                    {!editingLogId && <LogTh>Recovered</LogTh>}
-                  </LogHead>
-                  <tbody>
-                    <LogRow>
-                      <LogCell label="Related Disaster *">
-                        <select className={baseInputClasses} value={remedyDisasterId} aria-label="Related Disaster"
-                          onChange={e => setRemedyDisasterId(e.target.value)}>
-                          <option value="">Select disaster</option>
-                          {activeDisasters.map(d => (
-                            <option key={d.id} value={d.id}>
-                              {otherLabel(d.disaster_type, d.disaster_type_other_specify)} — reported {fmtDate(d.date_of_occurrence)}
-                            </option>
-                          ))}
-                        </select>
-                        {activeDisasters.length === 0 && (
-                          <p className="mt-1 text-[11px] text-rose-600">No active disaster reports on this record.</p>
-                        )}
-                      </LogCell>
-                      {!editingLogId && (
-                        <LogCell label="Recovered">
-                          <label className="flex cursor-pointer items-start gap-2 text-xs font-medium text-emerald-800">
-                            <input
-                              type="checkbox" className="mt-0.5" checked={recoveredAfterRemedy} disabled={!remedyDisasterId}
-                              onChange={(e) => setRecoveredAfterRemedy(e.target.checked)}
-                            />
-                            <span>The crop has recovered because of this remedy — also mark the disaster as Recovered.</span>
-                          </label>
-                        </LogCell>
-                      )}
-                    </LogRow>
-                  </tbody>
-                </LogTable>
-              </div>
-            )}
-
             <div className="flex justify-end gap-2">
               <Button type="button" size="sm" variant="ghost" onClick={() => { draft.discard(); onClose() }}>Cancel</Button>
               <Button type="button" size="sm" isLoading={isSubmitting} onClick={handleSubmit}>{editingLogId ? 'Save Changes' : 'Save'}</Button>
@@ -722,7 +646,6 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
               if (event._type === 'disaster') {
                 const isExpanded = expandedDisasters.has(event.id)
                 const hasDetails = event.area_affected_ha || event.estimated_damage || event.production_loss || event.photo || event.photos?.length
-                const isRecovered = event.status === 'Recovered'
                 return (
                   <div key={`d-${event.id}`} className="py-3">
                     <button
@@ -736,59 +659,41 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
                       })}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <span className={`flex items-center gap-1.5 text-sm font-semibold ${isRecovered ? 'text-emerald-700' : 'text-rose-700'}`}>
+                        <span className="flex items-center gap-1.5 text-sm font-semibold text-rose-700">
                           <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" /> {otherLabel(event.disaster_type, event.disaster_type_other_specify)} — Disaster Report
-                          {isRecovered ? (
-                            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Recovered</span>
-                          ) : (
-                            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">Active</span>
-                          )}
                         </span>
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className={`text-xs ${isRecovered ? 'text-emerald-500' : 'text-rose-400'}`}>{fmtDate(event.date_of_occurrence)}</span>
+                          <span className="text-xs text-rose-400">{fmtDate(event.date_of_occurrence)}</span>
                           {hasDetails && (
-                            <span className={`text-xs ${isRecovered ? 'text-emerald-400' : 'text-rose-300'}`}>
+                            <span className="text-xs text-rose-300">
                               {isExpanded ? '▲' : '▼'}
                             </span>
                           )}
                         </div>
                       </div>
-                      {isRecovered && event.recovered_date && (
-                        <p className="text-xs text-emerald-600 mt-0.5">
-                          Recovered on {fmtDate(event.recovered_date)}{event.recovered_by_name ? ` by ${event.recovered_by_name}` : ''}
-                        </p>
-                      )}
                       {!isExpanded && event.area_affected_ha && (
-                        <p className={`text-xs mt-0.5 ${isRecovered ? 'text-emerald-500' : 'text-rose-500'}`}>Area: {event.area_affected_ha} ha</p>
+                        <p className="text-xs mt-0.5 text-rose-500">Area: {event.area_affected_ha} ha</p>
                       )}
                     </button>
                     {isExpanded && (
-                      <div className={`mt-1.5 rounded-lg border px-3 py-2 space-y-1 ${
-                        isRecovered ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-100'
-                      }`}>
-                        {isRecovered && event.recovered_date && (
-                          <p className="text-xs text-emerald-700"><span className="font-medium">Recovered on:</span> {fmtDate(event.recovered_date)}{event.recovered_by_name ? ` by ${event.recovered_by_name}` : ''}</p>
-                        )}
-                        {isRecovered && event.recovery_note && (
-                          <p className="text-xs text-emerald-700"><span className="font-medium">Recovery note:</span> {event.recovery_note}</p>
-                        )}
+                      <div className="mt-1.5 rounded-lg border border-rose-100 bg-rose-50 px-3 py-2 space-y-1">
                         {event.area_affected_ha && (
-                          <p className={`text-xs ${isRecovered ? 'text-emerald-700' : 'text-rose-700'}`}><span className="font-medium">Area affected:</span> {event.area_affected_ha} ha</p>
+                          <p className="text-xs text-rose-700"><span className="font-medium">Area affected:</span> {event.area_affected_ha} ha</p>
                         )}
                         {event.estimated_damage && (
-                          <p className={`text-xs ${isRecovered ? 'text-emerald-700' : 'text-rose-700'}`}><span className="font-medium">Damage:</span> {event.estimated_damage}</p>
+                          <p className="text-xs text-rose-700"><span className="font-medium">Damage:</span> {event.estimated_damage}</p>
                         )}
                         {event.production_loss && (
-                          <p className={`text-xs ${isRecovered ? 'text-emerald-700' : 'text-rose-700'}`}><span className="font-medium">Production loss:</span> {event.production_loss}</p>
+                          <p className="text-xs text-rose-700"><span className="font-medium">Production loss:</span> {event.production_loss}</p>
                         )}
                         {(event.photo || event.photos?.length > 0) && (
-                          <div className={`text-xs ${isRecovered ? 'text-emerald-700' : 'text-rose-700'}`}>
+                          <div className="text-xs text-rose-700">
                             <span className="font-medium">Photos:</span>
                             <PhotoLinks photos={event.photos} legacy={event.photo} className="mt-1" />
                           </div>
                         )}
                         {!hasDetails && (
-                          <p className={`text-xs italic ${isRecovered ? 'text-emerald-400' : 'text-rose-400'}`}>No additional details recorded.</p>
+                          <p className="text-xs italic text-rose-400">No additional details recorded.</p>
                         )}
                       </div>
                     )}
@@ -796,20 +701,12 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
                 )
               }
               const log = event
-              const remedyDisaster = log.activity_type === 'Disaster Remedy' && log.disaster_report
-                ? disasters.find(d => d.id === log.disaster_report)
-                : null
               return (
-                <div key={`l-${log.id}`} className={`py-3 ${remedyDisaster ? 'border-l-2 border-rose-300 pl-3 -ml-px' : ''}`}>
+                <div key={`l-${log.id}`} className="py-3">
                   <div className="flex items-start justify-between gap-2">
                     <span className="text-sm font-medium text-slate-900">{otherLabel(log.activity_type, log.activity_type_other_specify)}</span>
                     <span className="shrink-0 text-xs text-slate-400">{fmtDate(log.date_of_activity)}</span>
                   </div>
-                  {remedyDisaster && (
-                    <p className="text-xs text-rose-600 mt-0.5">
-                      Remedy for: {otherLabel(remedyDisaster.disaster_type, remedyDisaster.disaster_type_other_specify)} reported {fmtDate(remedyDisaster.date_of_occurrence)}
-                    </p>
-                  )}
                   {log.plant_condition && (
                     <span className={`text-xs font-medium px-2 py-0.5 rounded-full mt-1 inline-block ${
                       log.plant_condition === 'Good' ? 'bg-green-100 text-green-700'
@@ -838,20 +735,6 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
                   )}
                   {log.notes && <p className="mt-0.5 text-xs text-slate-500">{log.notes}</p>}
                   {log.logged_by_name && <p className="mt-0.5 text-xs text-slate-400">{log.logged_by_name}</p>}
-                  {remedyDisaster && remedyDisaster.status === 'Recovered' && (
-                    <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700">
-                      <CheckCircle2 className="w-3 h-3" /> Recovered{remedyDisaster.recovered_date ? ` on ${fmtDate(remedyDisaster.recovered_date)}` : ''}
-                    </p>
-                  )}
-                  {remedyDisaster && remedyDisaster.status === 'Active' && remedyDisaster.can_recover !== false && !remedyDisaster.is_total_loss && !isHarvested && !isTotalLoss && (
-                    <button
-                      type="button"
-                      onClick={() => setRecoverTarget({ disaster: remedyDisaster, note: log.notes || '' })}
-                      className="mt-1.5 inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Mark as Recovered
-                    </button>
-                  )}
                   {isFarmer && !isHarvested && !isTotalLoss && (
                     <button type="button" onClick={() => startEdit(log)}
                       className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-[#1B4D2E] hover:underline">
@@ -864,21 +747,6 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
           </div>
         ))}
       </ModalShell>
-
-      {recoverTarget && (
-        <ConfirmDialog
-          title="Mark this disaster as Recovered?"
-          message={`The crop recovered after the remedy for ${otherLabel(recoverTarget.disaster.disaster_type, recoverTarget.disaster.disaster_type_other_specify)}. Say how it recovered; this note is kept with the disaster.`}
-          confirmLabel={isRecovering ? 'Saving...' : 'Mark as Recovered'}
-          variant="primary" danger={false} icon={CheckCircle2} iconBg="#DCFCE7" iconColor="#15803D"
-          showReasonInput reasonLabel="How it recovered (required)"
-          reasonValue={recoverTarget.note}
-          onReasonChange={(v) => setRecoverTarget((cur) => ({ ...cur, note: v }))}
-          onConfirm={() => { if (recoverTarget.note.trim() && !isRecovering) confirmRecovered() }}
-          onCancel={() => { if (!isRecovering) setRecoverTarget(null) }}
-        />
-      )}
-
 
       {harvestDeleteConfirm && (
         <ConfirmDialog
@@ -1316,8 +1184,7 @@ export function RecordHarvestFromMonitoringModal({ record, onClose, onSuccess })
     setShowConfirm(false)
     setIsSubmitting(true)
     try {
-      const month  = new Date(harvestStartDate).getMonth() + 1
-      const season = (month >= 6 && month <= 11) ? 'Wet' : 'Dry'
+      const season = seasonOf(harvestStartDate)
       const year   = new Date(harvestStartDate).getFullYear()
 
       const res = await api.post('/production/create/', {
@@ -1738,7 +1605,7 @@ export default function CropMonitoringPage() {
     status_cell: (
       <span className="flex items-center gap-1.5">
         <CropStatus record={rec} />
-        <DisasterIndicator disastersCount={rec.disasters_count} hasRecoveredDisaster={rec.has_recovered_disaster} />
+        <DisasterIndicator disastersCount={rec.disasters_count} />
       </span>
     ),
     farmer_col: rec.farmer_name || rec.farmer_full_name

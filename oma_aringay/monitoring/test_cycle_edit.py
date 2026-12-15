@@ -88,7 +88,7 @@ class CycleEditTests(ProductionCycleBase):
         self.refreshed(cycle, record)
         self.assertEqual((cycle.stocking_date, record.date_stocked, record.year), (new, new, new.year))
         self.assertEqual(record.expected_harvest_date, new + timedelta(days=120))
-        self.assertEqual(record.season, 'Wet' if new.month in (6, 7, 8, 9, 10, 11) else 'Dry')
+        self.assertEqual(record.season, 'Wet' if new.month in (5, 6, 7, 8, 9, 10) else 'Dry')
 
     def test_a_stocking_date_in_the_future_is_refused(self):
         _, record = self.make()

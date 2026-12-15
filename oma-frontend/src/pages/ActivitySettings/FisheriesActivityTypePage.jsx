@@ -4,7 +4,7 @@ import ActivityTypePageBase from './ActivityTypePageBase.jsx'
 // kept in sync manually since that logic is string-matched, not data-driven.
 const BUILT_IN_NAMES = [
   'Pond Preparation', 'Stocking', 'Feed Monitoring', 'Water Quality Check',
-  'Sampling', 'Disease Control', 'Pre-Harvest Inspection', 'Harvesting', 'Disaster Remedy',
+  'Sampling', 'Disease Control', 'Pre-Harvest Inspection', 'Harvesting',
 ]
 
 export default function FisheriesActivityTypePage({ asTab = false }) {

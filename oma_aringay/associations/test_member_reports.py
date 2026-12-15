@@ -76,9 +76,9 @@ class MemberReportTests(ReportSetup):
 
     def test_losses_and_disasters(self):
         doc = self.report(self.farm_coop, 'losses')
-        self.assertEqual(doc['sections'][0]['headers'], ['Member', 'Crop', 'Disaster', 'Date', 'Area Affected (ha)', 'Total Loss', 'Status'])
-        self.assertEqual(doc['sections'][0]['rows'], [[self.mine['farmer'].full_name, 'Scope Crop', 'Typhoon', 'Jul 01, 2026', '0.50', 'No', 'Active']])
-        self.assertEqual(doc['stats'], [['Reports', 1], ['Active', 1], ['Recovered', 0], ['Total Losses', 0]])
+        self.assertEqual(doc['sections'][0]['headers'], ['Member', 'Crop', 'Disaster', 'Date', 'Area Affected (ha)', 'Total Loss'])
+        self.assertEqual(doc['sections'][0]['rows'], [[self.mine['farmer'].full_name, 'Scope Crop', 'Typhoon', 'Jul 01, 2026', '0.50', 'No']])
+        self.assertEqual(doc['stats'], [['Reports', 1], ['Total Losses', 0]])
         fish = self.rows(self.fish_coop, 'losses')
         name = self.mine['fisher'].full_name
         # a report with no stock (nets, boats) is the member's loss too

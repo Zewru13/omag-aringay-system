@@ -15,7 +15,7 @@ eq(stockLabel({ affected_stock: 'Tilapia #1' }), 'Tilapia #1', 'the stock it was
 eq(stockLabel({ affected_stock: '' }), 'Not linked to a stock', 'a report not on a stock says so')
 
 const page = read('../src/pages/Account/MyFisheriesDisastersPage.jsx')
-for (const piece of ['RecordList', 'ListTools', 'FisherfolkStockDisasterModal', 'DisasterLogDetailsModal', 'MarkRecoveredModal', "'/fisheries/disaster-reports/'", "'/monitoring/fisherfolk-disasters/eligibility/'", 'fetchAllStocks', "searchParams.get('stock')", 'Report a disaster', 'Mark recovered', 'kind="fisheries"', 'onRetry={retry}', 'eligibility.message']) {
+for (const piece of ['RecordList', 'ListTools', 'FisherfolkStockDisasterModal', 'DisasterLogDetailsModal', 'Total loss', "'/fisheries/disaster-reports/'", "'/monitoring/fisherfolk-disasters/eligibility/'", 'fetchAllStocks', "searchParams.get('stock')", 'Report a disaster', 'kind="fisheries"', 'onRetry={retry}', 'eligibility.message']) {
   ok(page.includes(piece), `Disasters uses ${piece}`)
 }
 ok(!/\binline\b/.test(page), 'the report opens as a window, not as the page')

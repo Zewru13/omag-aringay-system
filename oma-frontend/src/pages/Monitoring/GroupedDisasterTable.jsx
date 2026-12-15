@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import RowActions from '../../components/UI/RowActions.jsx'
 
 // Disaster logs grouped by person: one row per farmer or fisherfolk (name, barangay, how many disasters and how many
-// are active or recovered). Clicking the row opens it onto that person's crops or ponds, one line each; clicking a line
+// were a total loss). Clicking the row opens it onto that person's crops or ponds, one line each; clicking a line
 // opens that disaster's details. Several disasters for one person no longer fill the table with repeats.
 //   groups: groupDisasterRows(...) output. columns: [{ key, label }] for the lines under a person; the line's cells
 //   are row[key] (already formatted). onOpen(row): what clicking a line does. personLabel: 'Farmer' | 'Fisherfolk'.
@@ -25,7 +25,7 @@ export default function GroupedDisasterTable({ groups, columns, isLoading, onOpe
           <span>{personLabel}</span>
           <span>Barangay</span>
           <span>Disasters</span>
-          <span>Status</span>
+          <span>Total loss</span>
           <span />
         </div>
         {groupActions && <span className="w-20 flex-none py-3 text-center">Actions</span>}

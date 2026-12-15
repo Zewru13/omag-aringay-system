@@ -6,19 +6,17 @@ import api from '../../api/axiosInstance.js'
 import Button from '../../components/UI/Button.jsx'
 import { formatDate } from '../../utils/dateFormat.js'
 import DisasterLogDetailsModal from '../Monitoring/DisasterLogDetailsModal.jsx'
-import { canRecoverDisaster, disasterStatusLabel } from '../Monitoring/disasterRecovery.js'
 import { fetchAllStocks } from '../Monitoring/disasterReportDocument.js'
-import { MarkRecoveredModal } from '../Monitoring/FisherfolkDisasterPage.jsx'
 import FisherfolkStockDisasterModal from '../Monitoring/FisherfolkStockDisasterModal.jsx'
 import AccountPage from './AccountPage.jsx'
 import { searchRows } from './accountSearch.js'
 import ListTools from './ListTools.jsx'
 import { listOf, settleAll } from './loadState.js'
-import { DISASTER_SECTIONS, disasterText, disasterTone, sortDisasters, stockLabel } from './myDisasters.js'
+import { disasterText, sortDisasters, stockLabel } from './myDisasters.js'
 import RecordList from './RecordList.jsx'
 import StatusBadge from './StatusBadge.jsx'
 
-// The fisherfolk's Disasters page: the damage they reported on their ponds and cages, ongoing reports first. Report a disaster opens
+// The fisherfolk's Disasters page: the damage they reported on their ponds and cages, newest first. Report a disaster opens
 // the existing form as a window (it starts with a table of every pond and cage to tick, and saving also sends it to the office).
 // Details is the existing disaster log window, which also prints and downloads it. Reporting needs a pond or cage on record: the
 // server says when it cannot be done and why (eligibility). The backend limits every list here to the fisherfolk's own records.
@@ -30,7 +28,7 @@ const COLUMNS = [
   { key: 'stock', label: 'Stock', render: stockLabel },
   { key: 'date', label: 'Date', render: (r) => formatDate(r.date_of_occurrence) },
   { key: 'volume', label: 'Volume lost', align: 'right', phone: 'hide', render: (r) => (r.volume_lost_kg != null ? `${Number(r.volume_lost_kg).toLocaleString()} kg` : null) },
-  { key: 'status', label: 'Status', phone: 'badge', render: (r) => <StatusBadge tone={disasterTone(r)}>{r.status === 'Active' && canRecoverDisaster(r) ? 'Ongoing' : disasterStatusLabel(r)}</StatusBadge> },
+  { key: 'loss', label: 'Total loss', phone: 'badge', render: (r) => (r.is_total_loss ? <StatusBadge tone="red">Total loss</StatusBadge> : null) },
 ]
 
 export default function MyFisheriesDisastersPage() {
@@ -42,7 +40,7 @@ export default function MyFisheriesDisastersPage() {
   const [state, setState] = useState('loading')
   const [version, setVersion] = useState(0)
   const [search, setSearch] = useState('')
-  const [open, setOpen] = useState(null)              // { kind: 'report' | 'details' | 'recover', ... }
+  const [open, setOpen] = useState(null)              // { kind: 'report' | 'details', ... }
 
   const reload = useCallback(() => setVersion((v) => v + 1), [])
   const retry = () => { setState('loading'); reload() }
@@ -77,7 +75,6 @@ export default function MyFisheriesDisastersPage() {
 
   const rows = useMemo(() => sortDisasters(searchRows(reports, search, disasterText)), [reports, search])
   const actions = (row) => [
-    canRecoverDisaster(row) && { label: 'Mark recovered', primary: true, onClick: () => setOpen({ kind: 'recover', row }) },
     { label: 'Details', onClick: () => setOpen({ kind: 'details', id: row.id }) },
   ].filter(Boolean)
 
@@ -98,7 +95,6 @@ export default function MyFisheriesDisastersPage() {
       <RecordList
         columns={COLUMNS}
         rows={rows}
-        sections={DISASTER_SECTIONS}
         state={state}
         onRetry={retry}
         what={actingFor ? 'these disaster reports' : 'your disaster reports'}
@@ -118,7 +114,6 @@ export default function MyFisheriesDisastersPage() {
         />
       )}
       {open?.kind === 'details' && <DisasterLogDetailsModal key={open.id} kind="fisheries" logId={open.id} onClose={close} />}
-      {open?.kind === 'recover' && <MarkRecoveredModal row={open.row} onClose={close} onDone={() => { close(); reload() }} />}
     </AccountPage>
   )
 }

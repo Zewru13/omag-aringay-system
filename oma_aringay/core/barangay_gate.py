@@ -73,7 +73,6 @@ GATES = {
     'production/remarks/<int:pk>/': {'pk': 'production.CropRemark'},
     'production/disaster-logs/<int:pk>/': {'pk': 'production.CropDisasterReport'},
     'production/disaster-logs/<int:pk>/pdf/': {'pk': 'production.CropDisasterReport'},
-    'production/disasters/<int:pk>/resolve/': {'pk': 'production.CropDisasterReport'},
     'production/monitoring/<int:pk>/': {'pk': 'production.CropMonitoringRecord'},
     'production/monitoring/<int:pk>/pcic-form/': {'pk': 'production.CropMonitoringRecord'},
     **{f'production/monitoring/<int:monitoring_id>/{tail}/': {'monitoring_id': 'production.CropMonitoringRecord'}
@@ -85,7 +84,6 @@ GATES = {
     'production/monitoring/pest-disease/<int:pk>/': {'pk': 'production.PestDiseaseReport'},
 
     **{f'fisheries/disaster-reports/<int:pk>/{tail}': {'pk': 'fisheries.FisheriesDisasterReport'} for tail in ('', 'pdf/')},
-    'fisheries/disasters/<int:pk>/resolve/': {'pk': 'fisheries.FisheriesDisasterReport'},
     'fisheries/fishing-trips/<int:pk>/': {'pk': 'fisheries.FishingTripLog'},
     'fisheries/fishing-trips/<int:trip_id>/species/': {'trip_id': 'fisheries.FishingTripLog'},
     'fisheries/fishing-trips/species/<int:pk>/': {'pk': 'fisheries.TripSpeciesEntry'},

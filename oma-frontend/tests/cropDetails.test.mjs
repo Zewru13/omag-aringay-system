@@ -45,9 +45,9 @@ eq(activityLine({ activity_type: 'Fertilizer Application', date_of_activity: '20
   { title: 'Fertilizer Application', date: '2026-06-01', meta: 'Good', note: 'Urea' }, 'activity')
 eq(activityLine({ activity_type: 'Other', activity_type_other_specify: 'Weeding', date_of_activity: '2026-06-02' }).title, 'Weeding', 'other activity uses the typed name')
 eq(disasterLine({ disaster_type: 'Typhoon', date_of_occurrence: '2026-07-01', area_affected_ha: '0.5', status: 'Active' }),
-  { title: 'Typhoon', date: '2026-07-01', meta: '0.5 ha affected · Active' }, 'disaster')
-eq(disasterLine({ disaster_type: 'Other', disaster_type_other_specify: 'Landslide', date_of_occurrence: '2026-07-01', area_affected_ha: null, status: 'Recovered' }),
-  { title: 'Landslide', date: '2026-07-01', meta: 'Recovered' }, 'other disaster')
+  { title: 'Typhoon', date: '2026-07-01', meta: '0.5 ha affected' }, 'disaster, no status')
+eq(disasterLine({ disaster_type: 'Other', disaster_type_other_specify: 'Landslide', date_of_occurrence: '2026-07-01', area_affected_ha: null, is_total_loss: true }),
+  { title: 'Landslide', date: '2026-07-01', meta: 'Total loss' }, 'other disaster, a total loss')
 eq(pestLine({ pest_disease_name: 'Stem borer', report_date: '2026-06-10', severity: 'High', action_taken: 'Sprayed' }),
   { title: 'Stem borer', date: '2026-06-10', meta: 'High', note: 'Sprayed' }, 'pest')
 

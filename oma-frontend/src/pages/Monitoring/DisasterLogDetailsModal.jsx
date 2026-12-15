@@ -17,7 +17,6 @@ import {
 // Disaster Log - both read-only. The backend refuses another fisherfolk's log whatever id is asked for.
 
 const SUBMISSION_TONES = { SUBMITTED: 'green', DRAFT: 'amber' }
-const STATUS_TONES = { Active: 'amber', Recovered: 'green' }
 
 // A titled section holding free content (a list, a paragraph, photos); `flush` for a table that brings its own cells.
 function Section({ title, children, flush = false }) {
@@ -100,8 +99,7 @@ function FisheriesBody({ doc }) {
       </Section>
       <Section title="Description of Damage">
         {/* Optional on the form: a blank description reads "Not provided." */}
-        <Paragraphs empty="Not provided." items={[doc.description, doc.production_loss && `Estimated production loss: ${doc.production_loss}`,
-          doc.status === 'Recovered' && doc.recovery_note && `Recovery note: ${doc.recovery_note}`].filter(Boolean)} />
+        <Paragraphs empty="Not provided." items={[doc.description, doc.production_loss && `Estimated production loss: ${doc.production_loss}`].filter(Boolean)} />
       </Section>
       <Photos urls={allPhotoUrls(doc)} />
     </>
