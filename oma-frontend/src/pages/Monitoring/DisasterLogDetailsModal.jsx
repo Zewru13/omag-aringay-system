@@ -79,7 +79,6 @@ function FisheriesBody({ doc }) {
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-[13px] font-semibold text-[#1A2B1A]">Reference No. {doc.report_number}</span>
         <StatusPill tone={SUBMISSION_TONES[doc.submission_status] || 'slate'}>{doc.submission_label}</StatusPill>
-        <StatusPill tone={STATUS_TONES[doc.status] || 'slate'}>{doc.status}</StatusPill>
       </div>
       {doc.submission_status === 'SUBMITTED' && (
         <p className="rounded-lg border border-green-200 bg-[#f0f7f0] px-3 py-2 text-[13px] text-[#1E4620]">
@@ -112,7 +111,6 @@ function FarmerBody({ doc }) {
     <>
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-[13px] font-semibold text-[#1A2B1A]">Reference No. {doc.report_number}</span>
-        <StatusPill tone={STATUS_TONES[doc.status] || 'slate'}>{doc.status}</StatusPill>
       </div>
       <DetailTable title="Disaster Log" fields={asFields(s.header)} />
       <DetailTable title="Farmer" fields={asFields(s.farmer)} />
