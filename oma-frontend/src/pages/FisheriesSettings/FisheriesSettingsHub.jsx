@@ -47,7 +47,16 @@ function FisheriesSettingsHub() {
       {activeTab === 'fingerling-sources' && <FingerlingSourcePage asTab />}
       {activeTab === 'equipment-types' && <AssistanceOptionsTab domain="fisheries" kind="equipment" title="Equipment Types" singular="Equipment Type" example="Aerator" />}
       {activeTab === 'fishing-gear' && <AssistanceOptionsTab domain="fisheries" kind="gear" title="Fishing Gear" singular="Fishing Gear" example="Gill Net" />}
-      {activeTab === 'added-names' && <AddedNamesCard kind="fisheries_disaster" title="Disaster Types" />}
+      {activeTab === 'added-names' && (
+        <div className="space-y-4">
+          <AddedNamesCard kind="fisheries_disaster" title="Disaster Types" />
+          <AddedNamesCard kind="land_status" title="Land Status" />
+          <AddedNamesCard kind="fishing_ground" title="Fishing Grounds" />
+          <AddedNamesCard kind="fishing_gear" title="Fishing Gear Used on Trips" />
+          <AddedNamesCard kind="catch_species" title="Species Caught" />
+          <AddedNamesCard kind="health_observation" title="Pond Health Observations" />
+        </div>
+      )}
     </PageLayout>
   )
 }

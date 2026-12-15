@@ -576,6 +576,7 @@ function EditCropModal({ record, onClose, onSaved }) {
               <FormCell label="Crop Status" required error={fieldErrors.land_status} wide={!needsLandOwner(form.land_status)}>
                 <ComboboxWithOther
                   options={CROP_OWNERSHIP_OPTIONS}
+                  kind="land_status"
                   value={form.land_status}
                   otherValue={form.land_status_other_specify}
                   onChange={(v) => setForm((f) => ({ ...f, ...chooseCropOwnership(f, v) }))}

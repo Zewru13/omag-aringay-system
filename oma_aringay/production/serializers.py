@@ -312,8 +312,12 @@ class LaborOperationLogSerializer(serializers.ModelSerializer):
         return None
 
 
-class CropActivityLogSerializer(serializers.ModelSerializer):
+class CropActivityLogSerializer(RemembersTypedNames, serializers.ModelSerializer):
     logged_by_name = serializers.SerializerMethodField()
+
+    def typed_names(self, record):
+        # a typed activity joins Activity Settings, a typed fertilizer joins the Crop Settings input types
+        return {'crop_activity': record.activity_type_other_specify if record.activity_type == 'Other' else '', 'crop_fertilizer': record.fertilizer_type}
 
     class Meta:
         model = CropActivityLog
@@ -512,7 +516,7 @@ class PestDiseaseReportSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'recorded_by']
 
 
-class CropMonitoringRecordSerializer(PcicPhotoListMixin, serializers.ModelSerializer):
+class CropMonitoringRecordSerializer(RemembersTypedNames, PcicPhotoListMixin, serializers.ModelSerializer):
     pcic_form_photos = serializers.SerializerMethodField()
 
     farmer_name            = serializers.SerializerMethodField()
@@ -871,6 +875,9 @@ class CropMonitoringRecordSerializer(PcicPhotoListMixin, serializers.ModelSerial
                     'crop_type': duplicate_message(found[0], record_crop, record_barangay, bool(record_parcel)),
                 })
         return data
+
+    def typed_names(self, record):
+        return {'land_status': record.land_status_other_specify if record.land_status == 'Other' else ''}
 
     # Every way of saving a crop record comes through here: a typed "Other" variety or seed source is added to the lists of Crop
     # Settings in the same transaction, so a refused or failed save adds nothing.

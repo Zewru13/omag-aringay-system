@@ -2,6 +2,8 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown } from 'lucide-react'
 import { baseInputClasses } from './FormField.jsx'
+import useRememberedChoices from '../../hooks/useRememberedChoices.js'
+import { addedChoices } from '../../utils/rememberedChoices.js'
 
 // Batch B: replaces every "select with an Other option that reveals a
 // second textbox elsewhere on the page" pattern with a single inline
@@ -57,7 +59,11 @@ function ComboboxWithOther({
   // usages, which simply don't pass them and keep baseInputClasses.
   inputClassName = baseInputClasses,
   chevronSize = 14,
+  // The list of names typed under "Other" on earlier records (core.RememberedChoice kind). They are offered before "Other"; picking one
+  // sets value to "Other" and otherValue to that name, so the form saves it exactly as if it had been typed.
+  kind = null,
 }) {
+  const remembered = useRememberedChoices(kind)
   const baseId = useId()
   const listboxId = `${baseId}-listbox`
   const optionId = (i) => `${baseId}-opt-${i}`
@@ -74,7 +80,7 @@ function ComboboxWithOther({
   const otherInputRef = useRef(null)
   const listRef = useRef(null)
 
-  const allOptions = [...options.map(normalizeOption), { value: OTHER_SENTINEL, label: otherLabel }]
+  const allOptions = [...addedChoices(options.map(normalizeOption), remembered), { value: OTHER_SENTINEL, label: otherLabel }]
   const isOtherMode = value === OTHER_SENTINEL
 
   useEffect(() => {
@@ -152,6 +158,9 @@ function ComboboxWithOther({
   const selectOption = (opt) => {
     if (opt.value === OTHER_SENTINEL) {
       onChange(OTHER_SENTINEL)
+    } else if (opt.added) {
+      onChange(OTHER_SENTINEL)
+      onOtherChange?.(opt.value)
     } else {
       if (isOtherMode) onOtherChange?.('')
       onChange(opt.value)

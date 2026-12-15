@@ -12,6 +12,16 @@ export function withAdded(builtIn, added) {
   return builtIn.includes(OTHER) ? [...names, OTHER] : names
 }
 
+// A dropdown's choices followed by the remembered names that are not among them (compared without regard to capitals or spacing), each marked
+// `added` so the dropdown knows to send "Other" with that name. choices: [{ value, label }].
+export function addedChoices(choices, added) {
+  const out = [...choices]
+  for (const name of added || []) {
+    if (!out.some((c) => same(c.value, name) || same(c.label, name))) out.push({ value: name, label: name, added: true })
+  }
+  return out
+}
+
 // The server stores a fixed list of disaster types, so an added name is sent as Other with that name.
 export function disasterFields(type, other, builtIn) {
   if (type === OTHER) return { disaster_type: OTHER, disaster_type_other_specify: String(other || '').trim() }

@@ -805,6 +805,7 @@ export function HealthLogTab({ cycleId, units = [], onChanged, formOnly = false,
                               <div className="space-y-1">
                                 <ComboboxWithOther
                                   options={HEALTH_OBSERVATION_OPTIONS.filter(o => o !== 'Other')}
+                                  kind="health_observation"
                                   value={e.observation}
                                   otherValue={e.observation_other}
                                   onChange={(obs) => chooseUnitObservation(u.id, obs)}
@@ -865,6 +866,7 @@ export function HealthLogTab({ cycleId, units = [], onChanged, formOnly = false,
                   <LogCell label="Observation *" className="md:w-[30%]">
                     <ComboboxWithOther
                       options={HEALTH_OBSERVATION_OPTIONS.filter(o => o !== 'Other')}
+                      kind="health_observation"
                       value={form.observation}
                       otherValue={form.observation_other}
                       onChange={(selectedObservation) => {
