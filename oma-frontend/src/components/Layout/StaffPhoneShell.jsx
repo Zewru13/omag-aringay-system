@@ -177,7 +177,7 @@ export default function StaffPhoneShell({ title, action, children }) {
 
   const tabs = buildPhoneTabs({
     dashboard: DASHBOARD_ITEM, groups: menuFor(staffGroups(GROUPS, { isFocal: user?.role === 'EVALUATOR', barangays: BARANGAY_GROUP }), user?.sector_limit), disaster: menuFor([DISASTER_GROUP], user?.sector_limit)[0],
-    reports: REPORTS_GROUP, admin: ADMIN_GROUP,
+    reports: menuFor([REPORTS_GROUP], user?.sector_limit)[0], admin: ADMIN_GROUP,
     isAdmin: user?.role === 'ADMIN',
   })
   const openTab = tabs.find((t) => t.key === sheetKey)

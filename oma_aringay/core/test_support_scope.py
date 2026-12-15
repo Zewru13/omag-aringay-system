@@ -24,6 +24,10 @@ def user(username, role, barangays=None):
     if barangays is not None:
         account.barangays = barangays
         account.save(update_fields=['barangays'])
+    if role == 'EVALUATOR':
+        # A Focal Person works with a sector only once the Admin assigns one; these tests are about barangays, so they monitor both.
+        account.monitoring_sector = 'BOTH'
+        account.save(update_fields=['monitoring_sector'])
     return account
 
 

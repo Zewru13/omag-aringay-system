@@ -20,7 +20,8 @@ ON = override_settings(FOCAL_SCOPE_ENABLED=True)
 
 
 def make_user(username, role, barangays=None):
-    user = User.objects.create_user(username=username, password='pw', role=role, email=f'{username}@x.test')
+    user = User.objects.create_user(username=username, password='pw', role=role, email=f'{username}@x.test',
+                                    monitoring_sector='BOTH' if role == 'EVALUATOR' else '')   # barangay tests: a Focal Person who works with both
     if barangays is not None:
         user.barangays = barangays
         user.save(update_fields=['barangays'])

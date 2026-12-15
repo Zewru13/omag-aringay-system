@@ -29,7 +29,8 @@ class CooperativeAccountListTests(APITestCase):
         cls.admin = User.objects.create_user(username='co-admin', password='pw', role='ADMIN', email='co-admin@x.test')
         cls.focal = User.objects.create_user(username='co-focal', password='pw', role='EVALUATOR', email='co-focal@x.test')
         cls.focal.barangays = ['Samara']
-        cls.focal.save(update_fields=['barangays'])
+        cls.focal.monitoring_sector = 'BOTH'   # a Focal Person with no sector assigned sees neither sector
+        cls.focal.save(update_fields=['barangays', 'monitoring_sector'])
         cls.rice = cooperative(FarmersOrganization, 'Rice Growers', 'Samara')
         cls.corn = cooperative(FarmersOrganization, 'Corn Growers', 'Dulao')
         cls.never = cooperative(FarmersOrganization, 'Never Set Up')

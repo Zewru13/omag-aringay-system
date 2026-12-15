@@ -434,9 +434,9 @@ function Sidebar({ isOpen, onClose, isCollapsed }) {
                   : <NavGroup key={group.key} group={group} isCollapsed={isCollapsed} />
               ))}
 
-              <NavGroup group={menuFor([DISASTER_GROUP], user?.sector_limit)[0]} isCollapsed={isCollapsed} />
+              {menuFor([DISASTER_GROUP], user?.sector_limit).map((group) => <NavGroup key={group.key} group={group} isCollapsed={isCollapsed} />)}
 
-              <GroupLink {...REPORTS_ITEM} isCollapsed={isCollapsed} />
+              {menuFor([REPORTS_GROUP], user?.sector_limit).length > 0 && <GroupLink {...REPORTS_ITEM} isCollapsed={isCollapsed} />}
 
               {isAdmin && (
                 <>
