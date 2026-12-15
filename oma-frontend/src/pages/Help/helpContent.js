@@ -24,7 +24,7 @@ export const SECTIONS = [
       },
       {
         q: 'What happens to a name I type under Other?',
-        a: 'When an Admin or Focal Person types a name in the box that opens under Other (a land status, a fishing ground, a fishing gear, a species caught, a pond health observation, a reason a term ended, an activity, a fertilizer, a disaster type and the like) and saves, the name joins that dropdown, so the next person picks it from the list instead of typing it again. A name that is already in the list is not added twice. An Admin can rename or remove an added name under Admin > Crop Settings or Fisheries Settings > Added Names; records already saved keep the name they were saved with.',
+        a: 'When an Admin or Focal Person types a name in the box that opens under Other (a land status, a fishing ground, a fishing gear, a species caught, a pond health observation, a reason a term ended, an activity, a fertilizer, a feed name typed under Custom Feed in a Feeding Log, a disaster type and the like) and saves, the name joins that dropdown, so the next person picks it from the list instead of typing it again. A name that is already in the list is not added twice. An Admin can rename or remove an added name under Admin > Crop Settings or Fisheries Settings > Added Names; records already saved keep the name they were saved with.',
       },
       {
         q: 'Where do I record a farmer\'s machinery?',

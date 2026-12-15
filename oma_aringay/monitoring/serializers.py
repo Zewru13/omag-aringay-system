@@ -72,10 +72,14 @@ class AquacultureFeedingLogUnitSerializer(serializers.ModelSerializer):
         return f'{obj.production_unit.get_unit_type_display()} {obj.production_unit.unit_number}'
 
 
-class AquacultureFeedingLogSerializer(serializers.ModelSerializer):
+class AquacultureFeedingLogSerializer(RemembersTypedNames, serializers.ModelSerializer):
     # Optional per-pond/cage breakdown. When sent, quantity_kg (the total) is always recomputed here
     # as the sum - a client-supplied total is ignored. Without it the plain single quantity_kg is used.
     unit_quantities = AquacultureFeedingLogUnitSerializer(many=True, required=False)
+
+    def typed_names(self, record):
+        # The feed is plain text, so a name typed under Custom Feed is any feed the Feeding Log does not offer by itself.
+        return {'feed_name': record.feed_type}
 
     class Meta:
         model = AquacultureFeedingLog

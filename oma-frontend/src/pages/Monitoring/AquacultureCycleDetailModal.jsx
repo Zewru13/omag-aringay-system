@@ -23,13 +23,14 @@ import { resolveMediaUrl } from '../../utils/mediaUrl.js'
 import { ForcedHarvestedStatus } from '../FisheriesRecords/ForcedHarvestDetails.jsx'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
+import useRememberedChoices from '../../hooks/useRememberedChoices.js'
 import { LogCell, LogHead, LogRow, LogTable, LogTh } from './LogFormTable.jsx'
 import { choiceStates, daysRunning, feedChoices, stageSuggestion } from './feedStages.js'
 import AddFeedTypeModal from './AddFeedTypeModal.jsx'
 import { ADD_FEED_TYPE, canAddFeedType, withFeedType } from './feedTypeAdd.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import {
-  HEALTH_OBSERVATION_OPTIONS, HEALTH_RECOMMENDED_TREATMENT, HEALTH_TREATMENT_OPTIONS, OTHER_FEED_OPTIONS, isForceObservation, unitEntryNeeds,
+  HEALTH_OBSERVATION_OPTIONS, HEALTH_RECOMMENDED_TREATMENT, HEALTH_TREATMENT_OPTIONS, isForceObservation, otherFeedChoices, unitEntryNeeds,
   unitLabel, validateUnitEntry,
 } from './cycleLogForms.js'
 
@@ -239,6 +240,8 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
   // feeding date (stocking date to feeding date) says which feed it is on and which it has outgrown: the finished ones are disabled.
   // Hito keeps its own crumble/pellet rule, so nothing is disabled for it. Until the durations are set the earlier suggestion applies.
   const [feedTypes, setFeedTypes] = useState([])
+  // The feed names staff typed under Custom Feed before: offered in the Other Feed Type box.
+  const rememberedFeeds = useRememberedChoices('feed_name')
   useEffect(() => {
     api.get('/fisheries/feed-types/')
       .then(r => setFeedTypes(Array.isArray(r.data) ? r.data : (r.data.results || [])))
@@ -402,7 +405,7 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
                     <select className={baseInputClasses} required value={form.feed_type_other} aria-label="Other Feed Type"
                       onChange={e => setForm(f => ({ ...f, feed_type_other: e.target.value, feed_custom: '' }))}>
                       <option value="" disabled>Select Other Feed Type</option>
-                      {OTHER_FEED_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}
+                      {otherFeedChoices(rememberedFeeds, form.feed_type_other).map(o => <option key={o} value={o}>{o}</option>)}
                     </select>
                   </LogCell>
                 )}

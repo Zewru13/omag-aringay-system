@@ -53,6 +53,14 @@ BUILT_IN_NAMES = {
         'Feed Storage Container', 'Scoop / Handling Net', 'Water Quality Testing Kit', 'Dissolved Oxygen Meter', 'pH Meter', 'Salinity Meter',
         'Weighing Scale', 'Generator', 'Electrical Control Panel', 'Feeds', 'Fingerlings',
     ),
+    # Every feed the Feeding Log offers or suggests by itself (monitoring/cycleLogForms.js, AquacultureCycleDetailModal.jsx); the Feed Types
+    # of Fisheries Settings are added to these when asked for (built_in).
+    'feed_name': (
+        'Starter/Fingerling Feed', 'Grower Feed', 'Production Feed', 'Finisher Feed', 'Natural Pond Food', 'Others',
+        'Formulated Crumble', 'Formulated Pellet',
+        'Rice Bran', 'Cooked Broken Rice', 'Trash Fish', 'Chopped/Blanched Chicken Entrails + Rice Bran', 'Stale Bread/Bakery Waste',
+        'Corn Bran', 'Natural Pond Food/Algae', 'Plant/Leaf Meal', 'Custom Feed',
+    ),
 }
 
 
@@ -62,6 +70,9 @@ def built_in(kind):
     from farmers.models import FarmParcel
     from fisheries.models import FisheriesDisasterReport
     from production.models import CropDisasterReport
+    if kind == 'feed_name':   # a Feed Type of Fisheries Settings is already one of the Feeding Log's own choices
+        from fisheries.models import FeedType
+        return list(BUILT_IN_NAMES[kind]) + list(FeedType.objects.values_list('name', flat=True))
     if kind in BUILT_IN_NAMES:
         return list(BUILT_IN_NAMES[kind])
     if kind == 'pond_location':   # the barangays are the dropdown's own choices; a place typed under Other is what is remembered

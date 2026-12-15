@@ -55,6 +55,7 @@ function FisheriesSettingsHub() {
           <AddedNamesCard kind="fishing_gear" title="Fishing Gear Used on Trips" />
           <AddedNamesCard kind="catch_species" title="Species Caught" />
           <AddedNamesCard kind="health_observation" title="Pond Health Observations" />
+          <AddedNamesCard kind="feed_name" title="Feed Names (Custom Feed)" />
           <AddedNamesCard kind="culture_phase" title="Culture Phases" />
           <AddedNamesCard kind="water_source" title="Water Sources" />
           <AddedNamesCard kind="pond_location" title="Pond Locations" />

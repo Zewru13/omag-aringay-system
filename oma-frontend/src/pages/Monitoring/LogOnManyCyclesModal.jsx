@@ -9,6 +9,7 @@ import { FormCell, FormRow, FormRows, FormSection } from '../../components/UI/Fo
 import ModalShell from '../../components/UI/ModalShell.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
+import useRememberedChoices from '../../hooks/useRememberedChoices.js'
 import { todayISO } from '../../utils/localDate.js'
 import {
   activeCycles, buildFeedingPayload, buildHealthPayload, cycleTickState, doneMessage, feedTotal, feedingProblem, fillAll, filterCycles, healthProblem,
@@ -16,7 +17,7 @@ import {
 } from './bulkCycleLog.js'
 import { feedChoices, feedLabel } from './feedStages.js'
 import {
-  HEALTH_OBSERVATION_OPTIONS, HEALTH_RECOMMENDED_TREATMENT, HEALTH_TREATMENT_OPTIONS, LOG_ACTIVITY_OPTIONS, OTHER_FEED_OPTIONS, isForceObservation,
+  HEALTH_OBSERVATION_OPTIONS, HEALTH_RECOMMENDED_TREATMENT, HEALTH_TREATMENT_OPTIONS, LOG_ACTIVITY_OPTIONS, isForceObservation, otherFeedChoices,
 } from './cycleLogForms.js'
 import { MEMBER_CYCLES_URL, WHO_APPEARS, asMemberCycles, nothingToLogText } from './memberLogging.js'
 
@@ -52,6 +53,7 @@ export default function LogOnManyCyclesModal({ onClose, onDone, forMembers = fal
   // The Feed Types of Fisheries Settings, each shown with its duration. One feed is logged for several cycles of different ages, so nothing is
   // disabled by age here.
   const [feedTypes, setFeedTypes] = useState([])
+  const rememberedFeeds = useRememberedChoices('feed_name')   // the feed names staff typed under Custom Feed before
   useEffect(() => {
     let alive = true
     api.get('/fisheries/feed-types/')
@@ -176,7 +178,7 @@ export default function LogOnManyCyclesModal({ onClose, onDone, forMembers = fal
                   <FormCell label="Other Feed Type" required>
                     <select className={baseInputClasses} aria-label="Other Feed Type" value={feedForm.feedOther} onChange={(e) => setFeedForm((f) => ({ ...f, feedOther: e.target.value, feedCustom: '' }))}>
                       <option value="" disabled>Select Other Feed Type</option>
-                      {OTHER_FEED_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
+                      {otherFeedChoices(rememberedFeeds, feedForm.feedOther).map((o) => <option key={o} value={o}>{o}</option>)}
                     </select>
                   </FormCell>
                   {feedForm.feedOther === 'Custom Feed' && (
