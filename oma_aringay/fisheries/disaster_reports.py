@@ -429,11 +429,6 @@ def report_document(report, request=None):
         'production_loss': report.production_loss or '',
         'photos': photos,
         'legacy_photo': legacy_photo,
-        'status': report.status,
-        'can_recover': report.status == 'Active' and recovery_block_reason(report) is None,
-        'recovery_block_reason': recovery_block_reason(report) if report.status == 'Active' else None,
-        'recovered_date': report.recovered_date,
-        'recovery_note': report.recovery_note or '',
         'reported_by_name': _user_name(report.reported_by),
         'date_reported': report.date_reported,
         'submission_status': report.submission_status,
@@ -442,34 +437,6 @@ def report_document(report, request=None):
         'submitted_by_name': _user_name(report.submitted_by),
         'pdf_filename': pdf_filename(report),
     }
-
-
-def recovery_block_reason(report):
-    """Why this disaster cannot be marked Recovered, or None when it can. It cannot once every stock and pond it
-    affected is harvested or a total loss (nothing is left to recover): it stays in the history only. Logs not linked
-    to a stock are unaffected."""
-    if report.status == 'Recovered':
-        return 'This disaster is already marked as recovered.'
-    if report.is_total_loss:
-        return 'A total loss cannot be marked as recovered.'
-
-    def closed(stock):
-        return stock.status in (StockingRecord.Status.HARVESTED, StockingRecord.Status.TOTAL_LOSS)
-
-    rows = list(report.stock_losses.all())
-    if rows:
-        everything_closed = all(
-            row.is_total_loss or closed(row.stocking_record)
-            or (row.production_unit_id is not None and len(row.production_unit.harvest_quantities.all()) > 0)
-            for row in rows
-        )
-    else:
-        stock = report.stocking_record if report.stocking_record_id else None
-        everything_closed = stock is not None and closed(stock)
-    if everything_closed:
-        return ('Every stock and pond in this disaster is already harvested or a total loss, so it stays in the '
-                'history and cannot be marked as recovered.')
-    return None
 
 
 def report_list_row(report):
@@ -489,9 +456,6 @@ def report_list_row(report):
         'disaster_type_label': disaster_type_label(report),
         'volume_lost_kg': report.volume_lost_kg,
         'is_total_loss': report.is_total_loss,
-        'status': report.status,
-        'can_recover': report.status == 'Active' and recovery_block_reason(report) is None,
-        'recovery_block_reason': recovery_block_reason(report) if report.status == 'Active' else None,
         'submission_status': report.submission_status,
         'submission_label': submission_label(report),
         'submitted_at': report.submitted_at,
@@ -562,15 +526,12 @@ def build_report_pdf(report, doc):
             ('Volume Lost', fmt_number(doc['volume_lost_kg'], ' kg') or 'Not recorded'),
             ('Area Affected', fmt_number(doc['area_affected_ha'], ' ha')),
             ('Total Loss', 'Yes — stock completely destroyed' if doc['is_total_loss'] else None),
-            ('Disaster Status', doc['status']),
-            ('Recovered On', fmt_date(doc['recovered_date']) if doc['recovered_date'] else None),
         ]},
         {'title': 'EQUIPMENT DAMAGED', 'bullets': doc['equipment_damaged'], 'empty': 'No equipment recorded as damaged.'},
         # Description of Damage is optional on the form: a blank one reads "Not provided." (never an empty box).
         {'title': 'DESCRIPTION OF DAMAGE', 'empty': 'Not provided.', 'paragraphs': [
             doc['description'],
             doc['production_loss'] and f'Estimated production loss: {doc["production_loss"]}',
-            doc['status'] == 'Recovered' and doc['recovery_note'] and f'Recovery note: {doc["recovery_note"]}',
         ]},
     ]
     # Every SAVED photo of the log (its own photo rows, same order as on screen, max 10) plus an older log's

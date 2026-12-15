@@ -6,9 +6,6 @@ import Button from '../../components/UI/Button.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { formatDate } from '../../utils/dateFormat.js'
 import DisasterLogDetailsModal from '../Monitoring/DisasterLogDetailsModal.jsx'
-import { canRecoverDisaster, disasterStatusLabel } from '../Monitoring/disasterRecovery.js'
-import { MarkRecoveredModal as MarkCropRecovered } from '../Monitoring/FarmerDisasterPage.jsx'
-import { MarkRecoveredModal as MarkStockRecovered } from '../Monitoring/FisherfolkDisasterPage.jsx'
 import FisherfolkStockDisasterModal from '../Monitoring/FisherfolkStockDisasterModal.jsx'
 import { ChooseCropsModal, MultiCropDisasterModal } from '../Monitoring/MultiCropDisaster.jsx'
 import AccountPage from './AccountPage.jsx'
@@ -17,7 +14,7 @@ import ChooseMemberWindow from './ChooseMemberWindow.jsx'
 import ListTools from './ListTools.jsx'
 import { listOf, settleAll } from './loadState.js'
 import { membersWithRecords, nothingToReportText, recordsOf, reportedText } from './memberDisasters.js'
-import { DISASTER_SECTIONS, cropChoiceLabel, disasterTone, sortDisasters, stockLabel } from './myDisasters.js'
+import { cropChoiceLabel, sortDisasters, stockLabel } from './myDisasters.js'
 import RecordList from './RecordList.jsx'
 import StatusBadge from './StatusBadge.jsx'
 
@@ -25,22 +22,21 @@ import StatusBadge from './StatusBadge.jsx'
 // Report a disaster asks whose it is, then opens the farmer's own two steps (or the fisherfolk's own form, ponds and cages only), so the
 // fields, photos and rules are the same. Details also prints and downloads. The server limits everything here to those members.
 
-const statusColumn = {
-  key: 'status', label: 'Status', phone: 'badge',
-  render: (r) => <StatusBadge tone={disasterTone(r)}>{r.status === 'Active' && canRecoverDisaster(r) ? 'Ongoing' : disasterStatusLabel(r)}</StatusBadge>,
-}
+const lossColumn = {
+  key: 'loss', label: 'Total loss', phone: 'badge',
+  render: (r) => (r.is_total_loss ? <StatusBadge tone="red">Total loss</StatusBadge> : null) }
 const dateColumn = { key: 'date', label: 'Date', render: (r) => formatDate(r.date_of_occurrence) }
 
 const COOPERATIVES = {
   FARMERS_ORG: {
     logsUrl: '/production/disaster-logs/', targetsUrl: '/production/monitoring/member-crops/', targetsKey: 'records',
-    noun: 'crop', what: 'a growing crop', detailsKind: 'farmer', Recover: MarkCropRecovered,
-    columns: [{ key: 'farmer_name', label: 'Member', phone: 'title' }, { key: 'disaster_type_label', label: 'Disaster' }, { key: 'crop', label: 'Crop' }, dateColumn, statusColumn],
+    noun: 'crop', what: 'a growing crop', detailsKind: 'farmer',
+    columns: [{ key: 'farmer_name', label: 'Member', phone: 'title' }, { key: 'disaster_type_label', label: 'Disaster' }, { key: 'crop', label: 'Crop' }, dateColumn, lossColumn],
   },
   FISHERFOLK_ORG: {
     logsUrl: '/fisheries/disaster-reports/', targetsUrl: '/fisheries/disaster-reports/member-targets/', targetsKey: 'stocks',
-    noun: 'stock', what: 'a stocked pond or cage', detailsKind: 'fisheries', Recover: MarkStockRecovered,
-    columns: [{ key: 'fisherfolk_name', label: 'Member', phone: 'title' }, { key: 'disaster_type_label', label: 'Disaster' }, { key: 'stock', label: 'Stock', render: stockLabel }, dateColumn, statusColumn],
+    noun: 'stock', what: 'a stocked pond or cage', detailsKind: 'fisheries',
+    columns: [{ key: 'fisherfolk_name', label: 'Member', phone: 'title' }, { key: 'disaster_type_label', label: 'Disaster' }, { key: 'stock', label: 'Stock', render: stockLabel }, dateColumn, lossColumn],
   },
 }
 
@@ -54,7 +50,7 @@ export default function MemberDisastersPage() {
   const [state, setState] = useState('loading')
   const [version, setVersion] = useState(0)
   const [search, setSearch] = useState('')
-  const [open, setOpen] = useState(null)             // { kind: 'member' | 'crops' | 'form' | 'details' | 'recover', ... }
+  const [open, setOpen] = useState(null)             // { kind: 'member' | 'crops' | 'form' | 'details', ... }
 
   const reload = useCallback(() => setVersion((v) => v + 1), [])
   const retry = () => { setState('loading'); reload() }
@@ -81,7 +77,6 @@ export default function MemberDisastersPage() {
   const members = useMemo(() => (targets ? membersWithRecords(targets.records) : null), [targets])
   const rows = useMemo(() => sortDisasters(searchRows(reports, search, reportedText)), [reports, search])
   const actions = (row) => [
-    canRecoverDisaster(row) && { label: 'Mark recovered', primary: true, onClick: () => setOpen({ kind: 'recover', row }) },
     { label: 'Details', onClick: () => setOpen({ kind: 'details', id: row.id }) },
   ].filter(Boolean)
   const cropsOf = (member) => recordsOf(targets?.records, member.id).map((crop) => ({ ...crop, label: cropChoiceLabel(crop) }))
@@ -96,7 +91,6 @@ export default function MemberDisastersPage() {
       <RecordList
         columns={coop.columns}
         rows={rows}
-        sections={DISASTER_SECTIONS}
         state={state}
         onRetry={retry}
         what="your members' disaster reports"
@@ -138,7 +132,6 @@ export default function MemberDisastersPage() {
         />
       )}
       {open?.kind === 'details' && <DisasterLogDetailsModal key={open.id} kind={coop.detailsKind} logId={open.id} onClose={close} />}
-      {open?.kind === 'recover' && <coop.Recover row={open.row} onClose={close} onDone={() => { close(); reload() }} />}
     </AccountPage>
   )
 }

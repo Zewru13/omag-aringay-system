@@ -107,16 +107,13 @@ class MemberTotalsView(APIView):
 
     def get(self, request):
         kind, member_ids = _kind_and_members(request.user)
-        # "Ongoing" is what the Member disasters page calls so: still Active and still possible to mark recovered.
         if kind == 'FARMER':
-            reports = crop_disaster_logs.crop_queryset().filter(monitoring_record__farmer_id__in=member_ids, status='Active')
-            ongoing = sum(1 for report in reports if report.can_recover)
+            disasters = crop_disaster_logs.crop_queryset().filter(monitoring_record__farmer_id__in=member_ids).count()
             assistance = BeneficiaryRecord.objects.filter(farmer_id__in=member_ids)
             equipment = FarmersOrganizationEquipment
         else:
-            reports = fish_disasters.report_queryset().filter(stocking_record__fisherfolk_id__in=member_ids, status='Active')
-            ongoing = sum(1 for report in reports if fish_disasters.recovery_block_reason(report) is None)
+            disasters = fish_disasters.report_queryset().filter(stocking_record__fisherfolk_id__in=member_ids).count()
             assistance = FisherfolkBeneficiaryRecord.objects.filter(fisherfolk_id__in=member_ids)
             equipment = FisherfolkOrganizationEquipment
         units = equipment.objects.filter(organization_id=request.user.linked_record_id).aggregate(total=Sum('quantity'))['total']
-        return Response({'open_disasters': ongoing, 'assistance': assistance.count(), 'equipment_units': units or 0})
+        return Response({'disasters': disasters, 'assistance': assistance.count(), 'equipment_units': units or 0})

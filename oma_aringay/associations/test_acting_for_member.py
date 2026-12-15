@@ -78,7 +78,7 @@ class ActingTests(Setup):
         self.assertEqual(response.status_code, 400, response.content)
         self.assertFalse(Notification.objects.filter(recipient=self.member_account).exists())
 
-    def test_a_disaster_on_a_member_and_its_recovery(self):
+    def test_a_disaster_on_a_member(self):
         self.as_(self.farm_coop)
         member = self.mine['farmer'].id
         response = self.call('post', 'production/disasters/multi/', member,
@@ -87,8 +87,6 @@ class ActingTests(Setup):
         self.assertEqual(response.status_code, 201, response.content)
         report = CropDisasterReport.objects.order_by('-id').first()
         self.assertEqual(report.reported_by_id, self.farm_coop.id)
-        response = self.call('post', f'production/disasters/{report.id}/resolve/', member, {'recovery_note': 'Replanted'})
-        self.assertEqual(response.status_code, 200, response.content)
 
     def test_a_member_without_an_account_works_the_same(self):
         self.as_(self.fish_coop)

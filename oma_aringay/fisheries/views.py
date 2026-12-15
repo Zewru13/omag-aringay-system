@@ -253,7 +253,7 @@ class SpeciesCategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
 class FisheriesActivityTypeListCreateView(generics.ListCreateAPIView):
     serializer_class = FisheriesActivityTypeSerializer
     pagination_class = None
-    queryset = FisheriesActivityType.objects.all().order_by('name')
+    queryset = FisheriesActivityType.objects.exclude(name='Disaster Remedy').order_by('name')   # a disaster is only recorded
 
     def get_permissions(self):
         # GET is read by every activity-logging surface, staff and citizen
@@ -1194,49 +1194,6 @@ class MemberDisasterTargetsView(APIView):
         return Response({'member_count': len(members), 'stocks': stocks})
 
 
-class FisheriesDisasterResolveView(APIView):
-    """
-    Mark a disaster Recovered. A recovery note saying how it recovered is always required. Total Loss is terminal and can
-    never be marked Recovered.
-
-    CITIZEN may resolve a disaster on their own record, like CropDisasterResolveView in production/views.py: a plain
-    APIView, so the ownership check below is explicit.
-    """
-    permission_classes = [IsAuthenticated, IsStaffOwnRecordOrCooperative]
-    owner_record_type = 'FISHERFOLK'   # owner ids here are Fisherfolk pks - a Farmer-linked citizen never passes
-
-    def post(self, request, pk):
-        disaster = get_object_or_404(FisheriesDisasterReport, pk=pk)
-
-        if request.user.role == 'CITIZEN':
-            owner_fisherfolk_id = disaster.stocking_record.fisherfolk_id if disaster.stocking_record_id else None
-            if is_cooperative_for(request.user, 'FISHERFOLK'):
-                if owner_fisherfolk_id not in loggable_member_ids(request.user, 'FISHERFOLK'):
-                    return Response({'detail': 'You do not have permission to perform this action.'}, status=403)
-            elif request.user.linked_record_type != 'FISHERFOLK' or request.user.linked_record_id != owner_fisherfolk_id:
-                return Response({'detail': 'You do not have permission to perform this action.'}, status=403)
-
-        if disaster.status == 'Recovered':
-            return Response({'detail': 'Disaster is already marked as recovered.'}, status=400)
-        if disaster.is_total_loss:
-            return Response({'detail': 'A Total Loss record cannot be marked as recovered.'}, status=400)
-        blocked = disaster_reports.recovery_block_reason(disaster)      # everything affected is harvested or a total loss
-        if blocked:
-            return Response({'detail': blocked}, status=400)
-
-        recovery_note = (request.data.get('recovery_note') or '').strip()
-        if not recovery_note:
-            return Response({'detail': 'Add a recovery note saying how it recovered.'}, status=400)
-
-        disaster.status = 'Recovered'
-        disaster.recovered_date = date.today()
-        disaster.recovered_by = request.user
-        disaster.recovery_note = recovery_note
-        disaster.save(update_fields=['status', 'recovered_date', 'recovered_by', 'recovery_note'])
-        serializer = FisheriesDisasterReportSerializer(disaster)
-        return Response(serializer.data, status=200)
-
-
 class StockingDisasterReportDeleteView(generics.DestroyAPIView):
     queryset = FisheriesDisasterReport.objects.all()
     permission_classes = [IsAuthenticated, IsAdmin]
@@ -1290,10 +1247,6 @@ def _general_disaster_data(request):
 # Fisherfolk accounts report aquaculture disasters only: no Disease Outbreak (disease goes through the
 # Health Log / Force Harvest). Staff keep every FisheriesDisasterReport type.
 FISHERFOLK_DISASTER_TYPES = ('Typhoon', 'Flooding', 'Storm Surge', 'El Nino Drought', 'Red Tide', 'Other')
-
-
-# A fisherfolk may only record recovery on a logged disaster, never change its content.
-FISHERFOLK_RECOVERY_FIELDS = ('status', 'recovery_note')
 
 
 def _reports_for_the_water(user):
@@ -1465,12 +1418,8 @@ class GeneralDisasterReportDetailView(generics.RetrieveUpdateDestroyAPIView):
         partial = kwargs.pop('partial', False)
         instance = self.get_object()
         if is_fisherfolk_citizen(request.user):
-            # A fisherfolk's log is submitted to Admin when it is logged, so its content is read-only to
-            # them. Only the disaster's recovery lifecycle (status / recovery_note - what Mark Recovered
-            # does for stock logs) may move. Office staff keep full edit rights.
-            changed = [k for k in request.data.keys() if k not in FISHERFOLK_RECOVERY_FIELDS]
-            if changed or getattr(request, 'FILES', None):
-                return Response({'detail': disaster_reports.READ_ONLY_MESSAGE}, status=drf_status.HTTP_403_FORBIDDEN)
+            # A fisherfolk's log is submitted to Admin when it is logged, so it is read-only to them. Office staff keep full edit rights.
+            return Response({'detail': disaster_reports.READ_ONLY_MESSAGE}, status=drf_status.HTTP_403_FORBIDDEN)
         serializer = self.get_serializer(instance, data=_general_disaster_data(request), partial=partial)
         serializer.is_valid(raise_exception=True)
         self.perform_update(serializer)
@@ -1483,21 +1432,6 @@ class GeneralDisasterReportDetailView(generics.RetrieveUpdateDestroyAPIView):
                 status=drf_status.HTTP_403_FORBIDDEN,
             )
         return super().destroy(request, *args, **kwargs)
-
-    def perform_update(self, serializer):
-        # No stocking cycle means no species/activity logs to check
-        # response-rule completeness against, so — unlike
-        # FisheriesDisasterResolveView — reaching Recovered here always
-        # needs a manual recovery_note, with no auto-complete path.
-        instance = serializer.instance
-        new_status = serializer.validated_data.get('status', instance.status)
-        if new_status == 'Recovered' and instance.status != 'Recovered':
-            recovery_note = (serializer.validated_data.get('recovery_note') or '').strip()
-            if not recovery_note:
-                raise ValidationError({'recovery_note': 'A recovery note is required to mark this Recovered.'})
-            serializer.save(recovered_date=date.today(), recovered_by=self.request.user)
-        else:
-            serializer.save()
 
 
 # ─── Disaster Logs (list / details / PDF) ──────────────────────────────────────
@@ -1517,7 +1451,7 @@ def _scoped_disaster_reports(user):
 
 class FisheriesDisasterReportListView(APIView):
     """Disaster log rows. Fisherfolk: their own. Staff: every fisherfolk's (Admin > Disaster > Fisheries).
-    Filters: search (fisherfolk, species, type, reference no.), barangay, disaster_type, status, year,
+    Filters: search (fisherfolk, species, type, reference no.), barangay, disaster_type, year,
     date_from / date_to (the date it occurred), submission. With ?page= the response is paginated ({count, page, page_size, results}); without it, a
     plain list."""
     permission_classes = [IsAuthenticated, IsStaffFisherfolkOrCooperative]
@@ -1531,10 +1465,11 @@ class FisheriesDisasterReportListView(APIView):
             qs = qs.filter(submission_status=submission)
         if params.get('disaster_type'):
             qs = qs.filter(disaster_type=params['disaster_type'])
-        if params.get('status') in ('Active', 'Recovered'):
-            qs = qs.filter(status=params['status'])
         if is_plain_int(params.get('year', '')):
             qs = qs.filter(date_of_occurrence__year=int(params['year']))
+        if is_plain_int(params.get('stocking', '')):       # the disasters of one stock (its View Details)
+            stocking = int(params['stocking'])
+            qs = qs.filter(Q(stocking_record_id=stocking) | Q(stock_losses__stocking_record_id=stocking)).distinct()
         qs = filter_date_range(qs, 'date_of_occurrence', params, 'date_from', 'date_to')
         if params.get('barangay'):
             b = params['barangay']
@@ -2389,7 +2324,7 @@ def _fisheries_yield_analysis_queryset(request):
     qs = scoped(StockingRecord.objects.all(), request.user).filter(
         status__in=[StockingRecord.Status.HARVESTED, StockingRecord.Status.TOTAL_LOSS],
     ).select_related('fisherfolk', 'species', 'species__category', 'production_cycle').prefetch_related(
-        'logs', 'harvests', 'production_cycle__units',
+        'logs', 'harvests', 'production_cycle__units', 'disaster_reports', 'disaster_losses__disaster_report',
         'production_cycle__feeding_logs__unit_quantities__production_unit', 'production_cycle__health_logs__production_unit',
     )
     if request.user.role == 'CITIZEN':
@@ -2527,9 +2462,18 @@ def _analyze_stocking(rec, context=None, light=False):
         'activities_total_count': total,
         'missed_high_priority': missed_high,
         'activity_breakdown': breakdown,
+        'disasters': _stock_disasters(rec),
         # The cycle's saved Feeding / Health Logs (not in the light aggregate pass): see fisheries.yield_cycle_logs.
         **({} if light else {'cycle_activity': cycle_activity(rec)}),
     }
+
+
+def _stock_disasters(rec):
+    """The disasters on record for this stock, oldest first: reports attached to it and reports over several stocks that include it."""
+    reports = {d.pk: d for d in rec.disaster_reports.all()}
+    reports.update({loss.disaster_report_id: loss.disaster_report for loss in rec.disaster_losses.all()})
+    return [{'type': disaster_reports.disaster_type_label(d), 'date': d.date_of_occurrence.isoformat(), 'is_total_loss': d.is_total_loss}
+            for d in sorted(reports.values(), key=lambda d: (d.date_of_occurrence, d.pk))]
 
 
 def _cycle_trend_note(analyzed):

@@ -29,6 +29,7 @@ from accounts.permissions import IsStaffOrFarmer, scope_to_farmer
 from core.locking import assert_not_locked_by_other
 from core.notifications import _safe_bulk, build_owner_and_staff_notifications
 
+from core.seasons import season_for_date
 from .forced_reasons import forced_problem
 from .models import FORCE_HARVEST_REASON_LABELS, CropMonitoringRecord, HarvestRecord
 from .serializers import HarvestRecordCreateSerializer, HarvestRecordSerializer
@@ -128,7 +129,7 @@ class ForcedHarvestMultiCreateView(APIView):
             payload = {
                 'monitoring_record': record.id,
                 'farm_parcel': record.farm_parcel_id,
-                'season': 'Wet' if 6 <= harvest_date.month <= 11 else 'Dry',
+                'season': season_for_date(harvest_date),
                 'year': harvest_date.year,
                 'crop_name': record.crop_type.name if record.crop_type_id else '',
                 'harvest_start_date': harvest_date.isoformat(),

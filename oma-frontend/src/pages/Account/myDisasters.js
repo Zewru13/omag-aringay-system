@@ -1,21 +1,5 @@
-// The rules of the farmer's Disasters page (MyDisastersPage.jsx draws them): the sections, the tone of a report's badge, when a
-// report cannot be started, and the order of the list. No screen and no network, so they can be tested on their own.
+// The rules of the farmer's Disasters page (MyDisastersPage.jsx draws them): when a report cannot be started, and the order of the list. No screen and no network, so they can be tested on their own.
 import { formatDate } from '../../utils/dateFormat.js'
-import { canRecoverDisaster } from '../Monitoring/disasterRecovery.js'
-
-// Ongoing reports first; everything else (recovered, or a status the page does not know) stays listed under Recovered.
-export const DISASTER_SECTIONS = [
-  { key: 'ongoing', label: 'Ongoing', match: (row) => row.status === 'Active' },
-  { key: 'recovered', label: 'Recovered', match: (row) => row.status !== 'Active' },
-]
-
-// The badge tone: a total loss is a problem, an ongoing report that can still be marked recovered waits on the farmer, one that
-// cannot (its crop is already harvested) is only a record, and a recovered one is done.
-export function disasterTone(row) {
-  if (row.is_total_loss) return 'red'
-  if (row.status !== 'Active') return 'green'
-  return canRecoverDisaster(row) ? 'amber' : 'grey'
-}
 
 // Why Report a disaster cannot open: a farmer with no crop in the field has nothing to report on. `crops` is the farmer's active
 // crops (null while they are still loading, when there is no reason yet).

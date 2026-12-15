@@ -94,20 +94,16 @@ class MemberHarvestFigureTests(Setup):
         assistance_side(self.other, 'Other')
         for account in (self.farm_coop, self.fish_coop):
             self.as_(account)
-            self.assertEqual(self.client.get(TOTALS).json(), {'open_disasters': 1, 'assistance': 2, 'equipment_units': 2})
+            self.assertEqual(self.client.get(TOTALS).json(), {'disasters': 1, 'assistance': 2, 'equipment_units': 2})
         FarmersOrganizationMember.objects.filter(organization=self.mine['farm_org']).update(is_active=False)
         self.as_(self.farm_coop)
-        self.assertEqual(self.client.get(TOTALS).json(), {'open_disasters': 0, 'assistance': 0, 'equipment_units': 2})
+        self.assertEqual(self.client.get(TOTALS).json(), {'disasters': 0, 'assistance': 0, 'equipment_units': 2})
 
-    def test_a_disaster_is_ongoing_only_while_it_can_still_be_recovered(self):
-        from production.models import CropMonitoringRecord, CropDisasterReport
-        report = self.mine['disaster']
+    def test_every_disaster_recorded_is_counted_whatever_became_of_the_crop(self):
+        from production.models import CropMonitoringRecord
         self.as_(self.farm_coop)
         CropMonitoringRecord.objects.filter(pk=self.mine['planting'].pk).update(status='Harvested')
-        self.assertEqual(self.client.get(TOTALS).json()['open_disasters'], 0)
-        CropMonitoringRecord.objects.filter(pk=self.mine['planting'].pk).update(status='Planted')
-        CropDisasterReport.objects.filter(pk=report.pk).update(status='Recovered')
-        self.assertEqual(self.client.get(TOTALS).json()['open_disasters'], 0)
+        self.assertEqual(self.client.get(TOTALS).json()['disasters'], 1)
 
     def test_only_a_cooperative_account_reads_the_totals(self):
         for account in (self.admin, self.member_account):

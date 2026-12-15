@@ -322,7 +322,6 @@ class IdCollisionAndParcelTests(APITestCase):
             self.assertEqual(self.client.get(url).status_code, 403, url)
         harvest = {'monitoring_record': a, 'harvest_start_date': '2026-09-20', 'volume_kg': '100', 'unit_of_measure': 'kg', 'early_late_reason': 'Weather'}
         self.assertEqual(self.client.post('/api/production/create/', harvest, format='json').status_code, 403)
-        self.assertEqual(self.client.post(f'/api/production/disasters/0/resolve/', {}, format='json').status_code, 403)
 
     def test_farmer_cannot_attach_another_farmers_parcel_to_a_harvest(self):
         self.client.force_authenticate(self.user_a)

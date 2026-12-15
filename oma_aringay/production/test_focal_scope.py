@@ -99,7 +99,6 @@ class CropScopeTests(APITestCase):
             ('delete', f"monitoring/inputs/{x['input'].id}/", None),
             ('post', 'disasters/multi/', {'disaster_type': 'Flood', 'date_of_occurrence': '2026-07-02',
                                           'crops': [{'monitoring_record': mine.id, 'area_affected_ha': '0.10'}, {'monitoring_record': planting.id, 'area_affected_ha': '0.10'}]}),
-            ('post', f"disasters/{x['disaster'].id}/resolve/", {'recovery_note': 'x'}),
             ('post', 'forced-harvest/', {'reason': 'Typhoon', 'harvest_date': '2026-07-05', 'crops': [{'monitoring_record': planting.id}]}),
             ('post', 'create/', {'monitoring_record': planting.id, 'volume_kg': '10', 'area_harvested_hectares': '0.5', 'harvest_date': '2026-07-05',
                                  'season': 'Wet', 'year': 2026, 'crop_name': 'X'}),

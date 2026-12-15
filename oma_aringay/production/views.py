@@ -24,6 +24,8 @@ from core.constants import BARANGAY_CHOICES
 from core.locking import assert_not_locked_by_other
 from core.notifications import notify_staff, notify_user, resolve_owner_user
 from core.utils import accumulate_yield_group, filter_date_range, filter_people_search, is_plain_int, new_yield_group, search_tokens
+from core.seasons import season_for_date
+from . import crop_disaster_logs
 from .display_status import LABELS as DISPLAY_LABELS, crop_display_status_q
 from .forecast_filters import filter_forecast_status
 from associations.member_logging import IsStaffOwnRecordOrCooperative, is_cooperative_for, loggable_member_ids
@@ -40,7 +42,7 @@ from core.barangay_scope import limit_of, require_in_scope, scoped
 from .dashboard_activity import (
     disaster_trends,
     month_range,
-    active_disaster_rows, barangay_rows, crop_activity_status,
+    recent_disaster_rows, barangay_rows, crop_activity_status,
     crop_yield_variance, fisheries_activity_status, fisheries_yield_variance, focal_counts, sector_summary,
 )
 from .models import (
@@ -336,11 +338,11 @@ class DashboardActivityStatusView(APIView):
         user = request.user   # a Focal Person's figures are those of their barangays
         crop_totals, crop_by_brgy = crop_activity_status(user)
         fish_totals, fish_by_brgy = fisheries_activity_status(user)
-        extra = focal_counts(user)   # harvest soon and disasters not yet recovered (the Focal Person Dashboard's counts)
+        extra = focal_counts(user)   # harvest soon (the Focal Person Dashboard's count)
         return Response({
             'crop': {**crop_totals, **extra['crop'], 'by_barangay': barangay_rows(crop_by_brgy)},
             'fisheries': {**fish_totals, **extra['fisheries'], 'by_barangay': barangay_rows(fish_by_brgy)},
-            'active_disasters': active_disaster_rows(user=user),
+            'recent_disasters': recent_disaster_rows(user=user),
             'sectors': sector_summary(user),
             'yield_variance': crop_yield_variance(user=user),
             'fisheries_yield_variance': fisheries_yield_variance(user=user),
@@ -987,7 +989,7 @@ class CropMonitoringListCreateView(generics.ListCreateAPIView):
         qs = qs.annotate(
             has_disaster=Exists(
                 CropDisasterReport.objects.filter(
-                    monitoring_record=OuterRef('pk'), status='Active',
+                    monitoring_record=OuterRef('pk'),
                 )
             )
         )
@@ -1255,7 +1257,7 @@ def _yield_analysis_queryset(request):
         'farmer__id', 'farmer__first_name', 'farmer__middle_name', 'farmer__last_name', 'farmer__barangay',
         'crop_type__id', 'crop_type__name',
     ).prefetch_related(
-        'activity_logs', 'harvest_records',
+        'activity_logs', 'harvest_records', 'disaster_reports',
     )
     if request.user.role == 'CITIZEN':
         # Batch 11: a citizen only ever sees their own record-level yield
@@ -1397,6 +1399,9 @@ def _analyze_crop(rec, stages_by_crop=None, light=False):
         'activities_total_count': total,
         'missed_high_priority': missed_high,
         'activity_breakdown': breakdown,
+        # The disasters on record for this crop, oldest first: part of Possible Factors.
+        'disasters': [{'type': crop_disaster_logs.type_label(d), 'date': d.date_of_occurrence.isoformat(), 'is_total_loss': d.is_total_loss}
+                      for d in sorted(rec.disaster_reports.all(), key=lambda d: (d.date_of_occurrence, d.pk))],
     }
 
 
@@ -1889,55 +1894,6 @@ class CropDisasterReportMultiCreateView(APIView):
         return Response(response_data, status=drf_status.HTTP_201_CREATED)
 
 
-class CropDisasterResolveView(APIView):
-    """
-    Mark a disaster Recovered. A recovery note saying how it recovered is always required. Total Loss is terminal and can
-    never be marked Recovered.
-
-    Evaluator-parity batch: CITIZEN may resolve a disaster on their own
-    record. This is a plain APIView (no queryset for DRF's object-level
-    permission machinery to hook into), so the ownership check below is
-    explicit rather than delegated to IsStaffOrOwnRecordCitizen's
-    has_object_permission — same rule (own linked Farmer record only),
-    just applied by hand. The recovery logic itself below is completely
-    unchanged for every role.
-    """
-    permission_classes = [IsAuthenticated, IsStaffOwnRecordOrCooperative]
-    owner_record_type = 'FARMER'   # owner ids here are Farmer pks - a Fisherfolk-linked citizen never passes
-
-    def post(self, request, pk):
-        from datetime import date as _date
-        disaster = get_object_or_404(CropDisasterReport, pk=pk)
-
-        if request.user.role == 'CITIZEN':
-            owner_farmer_id = disaster.monitoring_record.farmer_id if disaster.monitoring_record_id else None
-            if is_cooperative_for(request.user, 'FARMER'):
-                if owner_farmer_id not in loggable_member_ids(request.user, 'FARMER'):
-                    return Response({'detail': 'You do not have permission to perform this action.'}, status=403)
-            elif request.user.linked_record_type != 'FARMER' or request.user.linked_record_id != owner_farmer_id:
-                return Response({'detail': 'You do not have permission to perform this action.'}, status=403)
-
-        if disaster.status == 'Recovered':
-            return Response({'detail': 'Disaster is already marked as recovered.'}, status=400)
-        if disaster.is_total_loss:
-            return Response({'detail': 'A Total Loss record cannot be marked as recovered.'}, status=400)
-        blocked = disaster.recovery_block_reason          # a harvested or total-loss crop: the disaster stays in the history
-        if blocked:
-            return Response({'detail': blocked}, status=400)
-
-        recovery_note = (request.data.get('recovery_note') or '').strip()
-        if not recovery_note:
-            return Response({'detail': 'Add a recovery note saying how it recovered.'}, status=400)
-
-        disaster.status = 'Recovered'
-        disaster.recovered_date = _date.today()
-        disaster.recovered_by = request.user
-        disaster.recovery_note = recovery_note
-        disaster.save(update_fields=['status', 'recovered_date', 'recovered_by', 'recovery_note'])
-        serializer = CropDisasterReportSerializer(disaster)
-        return Response(serializer.data, status=200)
-
-
 class CropDisasterReportDeleteView(generics.DestroyAPIView):
     queryset = CropDisasterReport.objects.all()
     permission_classes = [IsAuthenticated, IsAdmin]
@@ -2141,8 +2097,7 @@ class MunicipalityCropDashboardView(APIView):
     def get(self, request):
         import datetime
         today = datetime.date.today()
-        month = today.month
-        default_season = 'Wet' if 6 <= month <= 11 else 'Dry'
+        default_season = season_for_date(today)
         season = request.query_params.get('season', default_season)
         year = int(request.query_params.get('year', today.year))
 
@@ -2454,7 +2409,7 @@ class ActivityTypeListCreateView(generics.ListCreateAPIView):
     serializer_class = ActivityTypeSerializer
     pagination_class = None
     # Newest-first — see CropTypeListView's own comment.
-    queryset = ActivityType.objects.all().order_by('-id')
+    queryset = ActivityType.objects.exclude(name='Disaster Remedy').order_by('-id')   # a disaster is only recorded
 
     def get_permissions(self):
         # GET is read by every activity-logging surface, staff and citizen
@@ -2653,8 +2608,8 @@ class CropDisasterLogListView(APIView):
         params = request.query_params
         if params.get('disaster_type'):
             qs = qs.filter(disaster_type=params['disaster_type'])
-        if params.get('status') in ('Active', 'Recovered'):
-            qs = qs.filter(status=params['status'])
+        if is_plain_int(params.get('farm_parcel', '')):       # the disasters of one parcel's crops (View Parcel)
+            qs = qs.filter(monitoring_record__farm_parcel_id=int(params['farm_parcel']))
         if is_plain_int(params.get('year', '')):
             qs = qs.filter(date_of_occurrence__year=int(params['year']))
         qs = filter_date_range(qs, 'date_of_occurrence', params, 'date_from', 'date_to')

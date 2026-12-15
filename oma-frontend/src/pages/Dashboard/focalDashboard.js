@@ -16,13 +16,11 @@ const PAGES = {
   overdue: MONITORING,
   due_today: MONITORING,
   harvest_soon: { crop: '/crop-monitoring?filter=for_harvest', fisheries: '/fisheries-monitoring?tab=stocking' },
-  active_disasters: { crop: '/disaster?tab=farmer', fisheries: '/disaster?tab=fisheries' },
 }
 const TILES = [
   { key: 'overdue', field: 'overdue', label: 'Overdue activities', tone: 'critical' },
   { key: 'due_today', field: 'due_today', label: 'Due today', tone: 'warn' },
   { key: 'harvest_soon', field: 'harvest_soon', label: 'Harvest within 7 days', tone: 'neutral' },
-  { key: 'disasters', field: 'active_disasters', label: 'Disasters not yet recovered', tone: 'disaster' },
 ]
 const LABEL = { crop: 'Crop', fisheries: 'Fisheries' }
 
@@ -36,10 +34,10 @@ export function focalTiles(board, limit) {
   }))
 }
 
-// The newest ongoing disasters of the person's sectors, each with where it opens.
-export function ongoingDisasters(board, limit, max = 5) {
+// The newest disasters recorded in the person's sectors, each with where it opens.
+export function recentDisasters(board, limit, max = 5) {
   const sectors = sectorsOf(limit)
-  return (board?.active_disasters || [])
+  return (board?.recent_disasters || [])
     .filter((d) => sectors.includes(d.domain))
     .slice(0, max)
     .map((d) => ({ ...d, to: d.domain === 'crop' ? (d.record_id ? `/crop-monitoring?record=${d.record_id}` : '/disaster?tab=farmer') : `/disaster?report=${d.id}` }))

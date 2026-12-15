@@ -83,6 +83,6 @@ export function memberFigures(kind, { records, totals }, today = todayISO()) {
     figure('Due for harvest', (r) => isDue(r, today)),
     figure('Harvested', (r) => r.status === 'Harvested'),
     figure('Total losses', (r) => r.status === 'Total Loss'),
-    { label: 'Ongoing disasters', value: totals ? totals.open_disasters : null },
+    { label: 'Disasters recorded', value: totals ? totals.disasters : null },
   ]
 }

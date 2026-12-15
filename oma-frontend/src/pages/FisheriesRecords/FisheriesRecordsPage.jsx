@@ -24,6 +24,7 @@ import LogActivityModal from '../Monitoring/LogActivityModal.jsx'
 import CycleActivityLogsModal from '../Monitoring/CycleActivityLogsModal.jsx'
 import MultiFisherfolkDisasterModal from '../Monitoring/MultiFisherfolkDisasterModal.jsx'
 import PcicCell from '../../components/UI/PcicCell.jsx'
+import DisasterList from '../../components/UI/DisasterList.jsx'
 import { statusTone } from '../../utils/statusTones.js'
 import LogActivityButton from './LogActivityButton.jsx'
 import { rowClickProps } from '../../utils/rowClick.js'
@@ -233,6 +234,11 @@ export function StockingDetailModal({ record, onClose, staffView = false }) {
         )}
 
         <HarvestDetailsSection record={record} />
+
+        <section>
+          <h3 className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-[#4A5E4A]">Disasters recorded</h3>
+          <DisasterList url="/fisheries/disaster-reports/" params={{ stocking: record.id }} />
+        </section>
 
         <div className="grid grid-cols-3 gap-3">
           <div className="rounded-xl border border-[#E2E8E2] bg-[#F9FAF9] p-3 text-center">
@@ -657,9 +663,8 @@ export default function FisheriesRecordsPage({ asTab = false }) {
         ) : (
           <StatusPill tone={statusTone(cycleStatusText(rec))}>{cycleStatusText(rec)}</StatusPill>
         )}
-        {/* The disaster notice of the cycle, right beside its status badge: shown only when a disaster was reported on it (a red alert while one
-            is active, a green check once recovered); its hover text says which. */}
-        <DisasterIndicator disastersCount={rec.disaster_count} hasRecoveredDisaster={rec.has_recovered_disaster} />
+        {/* The disaster notice of the cycle, right beside its status badge: a red alert, shown only when a disaster is on record; its hover text says how many. */}
+        <DisasterIndicator disastersCount={rec.disaster_count} />
       </span>
     ),
     actions_cell: (

@@ -19,7 +19,7 @@ def crop_queryset():
     return CropDisasterReport.objects.select_related(
         'monitoring_record__farmer', 'monitoring_record__farm_parcel__farmer',
         'monitoring_record__farmers_organization', 'monitoring_record__crop_type',
-        'reported_by', 'recovered_by',
+        'reported_by',
     ).prefetch_related('photos')
 
 
@@ -77,9 +77,6 @@ def list_row(report):
         'disaster_type_label': type_label(report),
         'area_affected_ha': report.area_affected_ha,
         'is_total_loss': report.is_total_loss,
-        'status': report.status,
-        'can_recover': report.can_recover,
-        'recovery_block_reason': report.recovery_block_reason if report.status == 'Active' else None,
         'date_reported': report.date_reported,
         'reported_by_name': _user_name(report.reported_by),
         'pdf_filename': pdf_filename(report),
@@ -121,8 +118,6 @@ def document(report, request=None):
         'production_loss': report.production_loss or '',
         'photo': photo,
         'photos': photos,
-        'recovered_date': report.recovered_date,
-        'recovery_note': report.recovery_note or '',
     }
 
 
@@ -139,7 +134,6 @@ def _build_pdf(report, doc, crop, farmer, photo_paths):
         title='FARMER DISASTER REPORT',
         header_rows=[
             ('Reference No.', doc['report_number']),
-            ('Disaster Status', doc['status']),
             ('Date/Time Logged', fmt_datetime(doc['date_reported'])),
             ('Logged By', doc['reported_by_name']),
         ],
@@ -157,12 +151,10 @@ def _build_pdf(report, doc, crop, farmer, photo_paths):
                 ('Area Affected', fmt_number(doc['area_affected_ha'], ' ha')),
                 ('Severity', doc['severity']),
                 ('Total Loss', 'Yes — crop completely destroyed' if doc['is_total_loss'] else None),
-                ('Recovered On', fmt_date(doc['recovered_date']) if doc['recovered_date'] else None),
             ]},
             {'title': 'DESCRIPTION OF DAMAGE', 'empty': 'No description recorded.', 'paragraphs': [
                 doc['description'],
                 doc['production_loss'] and f'Estimated production loss: {doc["production_loss"]}',
-                doc['status'] == 'Recovered' and doc['recovery_note'] and f'Recovery note: {doc["recovery_note"]}',
             ]},
         ],
         photo_paths=photo_paths,

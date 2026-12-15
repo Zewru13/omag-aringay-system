@@ -22,14 +22,13 @@ export const cycleProgress = (start, end, today) => {
   return { day, total, halfway: day >= total / 2, percent: Math.min(100, Math.round((day / total) * 100)) }
 }
 
-const REMEDY = 'Disaster Remedy'
+const REMEDY = 'Disaster Remedy'   // no longer logged; an older log keeps it while it is edited
 const HARVEST_STEPS = ['Pre-Harvest Inspection', 'Harvesting']
 
-// The picker's activities: Disaster Remedy only when the record has a disaster report, and the pre-harvest steps only
-// from half way through the season. `keep` (the activity of a log being edited) is always left in.
-export const filterCycleActivities = (options, { hasDisaster, halfway, keep = '' }) => (Array.isArray(options) ? options : []).filter((name) => {
+// The picker's activities: the pre-harvest steps only from half way through the season. `keep` (the activity of a log being edited) is always left in.
+export const filterCycleActivities = (options, { halfway, keep = '' }) => (Array.isArray(options) ? options : []).filter((name) => {
   if (name === keep) return true
-  if (name === REMEDY) return Boolean(hasDisaster)
+  if (name === REMEDY) return false
   if (HARVEST_STEPS.includes(name)) return Boolean(halfway)
   return true
 })

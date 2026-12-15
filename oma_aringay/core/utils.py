@@ -3,6 +3,7 @@ import datetime
 import io
 import math
 import re
+from datetime import date
 from decimal import Decimal
 
 from django.db.models import Q, Value
@@ -419,8 +420,30 @@ _YIELD_NO_SCHEDULE_NOUN = {
 }
 
 
+def disaster_factor_text(disasters):
+    """'Disaster: Typhoon (Jul 01, 2026); Flood (Aug 02, 2026, total loss)' from [{type, date 'YYYY-MM-DD', is_total_loss}]."""
+    named = []
+    for d in disasters:
+        day = date.fromisoformat(d['date']).strftime('%b %d, %Y') if d.get('date') else ''
+        details = ', '.join(x for x in (day, 'total loss' if d.get('is_total_loss') else '') if x)
+        named.append(f"{d['type']} ({details})" if details else d['type'])
+    return 'Disaster: ' + '; '.join(named)
+
+
 def possible_factors_text(variance_pct, missed_high_priority, activities_completed_count,
-                           activities_total_count, domain='crop'):
+                           activities_total_count, domain='crop', disasters=()):
+    """A disaster on record comes first: it is what explains a low harvest. The activity wording follows, except where it would only
+    say there is no schedule, or point outside the system for a shortfall the disaster already explains."""
+    if not disasters:
+        return _activity_factors_text(variance_pct, missed_high_priority, activities_completed_count, activities_total_count, domain)
+    lead = disaster_factor_text(disasters) + '.'
+    if activities_total_count == 0 or (variance_pct is not None and variance_pct < 0 and not missed_high_priority):
+        return lead
+    return f'{lead} {_activity_factors_text(variance_pct, missed_high_priority, activities_completed_count, activities_total_count, domain)}'
+
+
+def _activity_factors_text(variance_pct, missed_high_priority, activities_completed_count,
+                           activities_total_count, domain):
     """
     "Possible Factors" text for one Yield Analysis record. Causal-adjacent
     "Missed: ..." wording is reserved for the one case it's actually

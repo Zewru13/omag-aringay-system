@@ -82,7 +82,9 @@ class MonitoringGroupsTests(APITestCase):
     def test_search_barangay_season_and_year_filters_apply(self):
         self.assertEqual({g['name']: g['count'] for g in self.groups(search='Ana')['results']}, {'Grp Rice': 2, 'Grp Corn': 1})
         self.assertEqual({g['name']: g['count'] for g in self.groups(barangay='Basca')['results']}, {'Grp Corn': 1})
-        self.assertEqual(self.groups(season='Dry')['count'], 0)
+        # the season follows the date planted, which here is counted back from today
+        dry = CropMonitoringRecord.objects.filter(season='Dry', status__in=('Planted', 'Near Harvest')).values('crop_type_id').distinct().count()
+        self.assertEqual(self.groups(season='Dry')['count'], dry)
         self.assertEqual(self.groups(year='2019')['count'], 0)
 
     def test_a_crop_filter_narrows_to_that_crop(self):

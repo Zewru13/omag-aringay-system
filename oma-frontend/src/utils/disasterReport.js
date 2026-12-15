@@ -8,7 +8,7 @@ const PATH = { crops: '/reports/disasters/crops/', fisheries: '/reports/disaster
 const STEM = { crops: 'crop_disaster_report', fisheries: 'fisheries_disaster_report' }
 const text = (value) => (typeof value === 'string' ? value.trim() : (value == null ? '' : String(value).trim()))
 
-// `filters` is the page's state: search, barangay, type, status, year, dateFrom, dateTo. Returns the request's params under the names the
+// `filters` is the page's state: search, barangay, type, year, dateFrom, dateTo. Returns the request's params under the names the
 // backend takes (date_from / date_to, disaster_type); blank filters are left out, and so is a reversed date range.
 export function disasterListParams(filters = {}) {
   const params = {}
@@ -16,7 +16,6 @@ export function disasterListParams(filters = {}) {
   add('search', filters.search)
   add('barangay', filters.barangay)
   add('disaster_type', filters.type)
-  add('status', filters.status)
   add('year', filters.year)
   Object.assign(params, dateRangeParams(text(filters.dateFrom), text(filters.dateTo), 'date_from', 'date_to'))
   if (filters.page) params.page = filters.page

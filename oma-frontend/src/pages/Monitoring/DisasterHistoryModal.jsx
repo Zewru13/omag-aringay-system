@@ -6,7 +6,7 @@ import { EntryCell, EntryHead, EntryRow, EntryTable, EntryTh } from '../../compo
 
 // "Disaster history" (the button in the header of the farmer and fisherfolk Disaster pages): a table of every disaster the account
 // has reported, in a popup. `columns` = [{ key, label, align? }] and each row carries a value (or element) under every column's key;
-// `actionsFor(row)` is the row's menu (print, download, mark recovered). A row, or its View button, opens the saved details.
+// `actionsFor(row)` is the row's menu (print, download). A row, or its View button, opens the saved details.
 
 export default function DisasterHistoryModal({ title = 'Disaster history', subtitle, columns, rows, isLoading = false, error = '', actionsFor, onView, onClose }) {
   const span = columns.length + 1

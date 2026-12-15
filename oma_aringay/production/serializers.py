@@ -362,6 +362,9 @@ class CropActivityLogSerializer(serializers.ModelSerializer):
             })
 
         activity_type = data.get('activity_type', '')
+        # A disaster is only recorded; there is no remedy to log. Older remedy logs stay as they are.
+        if activity_type == 'Disaster Remedy' and self.instance is None:
+            raise serializers.ValidationError({'activity_type': 'Disaster Remedy is no longer logged. A disaster is only recorded.'})
         if date_of_activity and monitoring_record and monitoring_record.date_planted:
             if date_of_activity < monitoring_record.date_planted:
                 allows_pre_planting = CropActivityStage.objects.filter(
@@ -406,13 +409,9 @@ class CropActivityLogSerializer(serializers.ModelSerializer):
 
 class CropDisasterReportSerializer(RemembersTypedNames, serializers.ModelSerializer):
     reported_by_name = serializers.SerializerMethodField()
-    recovered_by_name = serializers.SerializerMethodField()
     # The damage photos (CropDisasterReportPhoto rows, 0-10); they arrive as the multipart `photos` files of the
     # create request (see CropDisasterReportListCreateView). `photo` below is the older single photo, kept as is.
     photos = serializers.SerializerMethodField()
-    # Whether the Recovered action is offered: not for a harvested or total-loss crop (it stays in the history only).
-    can_recover = serializers.BooleanField(read_only=True)
-    recovery_block_reason = serializers.SerializerMethodField()
 
     class Meta:
         model = CropDisasterReport
@@ -421,12 +420,10 @@ class CropDisasterReportSerializer(RemembersTypedNames, serializers.ModelSeriali
             'area_affected_ha', 'estimated_damage', 'production_loss', 'photo', 'photos',
             'severity',
             'is_total_loss',
-            'status', 'can_recover', 'recovery_block_reason', 'recovered_date', 'recovered_by', 'recovered_by_name', 'recovery_note',
             'reported_by', 'reported_by_name', 'date_reported',
         ]
         read_only_fields = [
-            'id', 'monitoring_record', 'status', 'recovered_date',
-            'recovered_by', 'recovered_by_name', 'recovery_note',
+            'id', 'monitoring_record',
             'reported_by', 'reported_by_name', 'date_reported',
         ]
 
@@ -444,17 +441,9 @@ class CropDisasterReportSerializer(RemembersTypedNames, serializers.ModelSeriali
             for p in obj.photos.all()
         ]
 
-    def get_recovery_block_reason(self, obj):
-        return obj.recovery_block_reason if obj.status == 'Active' else None
-
     def get_reported_by_name(self, obj):
         if obj.reported_by:
             return getattr(obj.reported_by, 'full_name', str(obj.reported_by))
-        return None
-
-    def get_recovered_by_name(self, obj):
-        if obj.recovered_by:
-            return getattr(obj.recovered_by, 'full_name', str(obj.recovered_by))
         return None
 
     def validate_date_of_occurrence(self, value):
@@ -541,7 +530,6 @@ class CropMonitoringRecordSerializer(PcicPhotoListMixin, serializers.ModelSerial
     labor_log_count        = serializers.SerializerMethodField()
     has_disaster           = serializers.BooleanField(read_only=True, default=False)
     disasters_count        = serializers.SerializerMethodField()
-    has_recovered_disaster = serializers.SerializerMethodField()
     has_harvest            = serializers.SerializerMethodField()
     harvest_record_id      = serializers.SerializerMethodField()
     harvest_count          = serializers.SerializerMethodField()
@@ -574,7 +562,7 @@ class CropMonitoringRecordSerializer(PcicPhotoListMixin, serializers.ModelSerial
             'quantity_of_seeds', 'seed_quantity_unit', 'planting_material', 'quantity_of_trees',
             'recorded_by', 'date_recorded',
             'is_near_harvest', 'latest_condition', 'log_count', 'labor_log_count',
-            'has_disaster', 'disasters_count', 'has_recovered_disaster',
+            'has_disaster', 'disasters_count',
             'has_harvest', 'harvest_record_id', 'harvest_count', 'forced_harvest', 'disaster_report_count',
             'harvest_variance_days',
             'latest_harvest_date', 'actual_harvest_timing', 'actual_harvest_timing_label', 'actual_harvest_timing_days',
@@ -590,7 +578,7 @@ class CropMonitoringRecordSerializer(PcicPhotoListMixin, serializers.ModelSerial
             'yield_variance_kg', 'yield_variance_pct',
             'recorded_by', 'date_recorded',
             'is_near_harvest', 'latest_condition', 'log_count', 'labor_log_count',
-            'has_disaster', 'disasters_count', 'has_recovered_disaster',
+            'has_disaster', 'disasters_count',
             'has_harvest', 'harvest_record_id', 'harvest_count', 'forced_harvest', 'disaster_report_count',
             'harvest_variance_days',
             'growth_stage', 'recommended_input_type_id', 'recommended_input_type_name',
@@ -667,10 +655,7 @@ class CropMonitoringRecordSerializer(PcicPhotoListMixin, serializers.ModelSerial
         return len(obj.labor_logs.all())
 
     def get_disasters_count(self, obj):
-        return sum(1 for d in obj.disaster_reports.all() if d.status == 'Active')
-
-    def get_has_recovered_disaster(self, obj):
-        return any(d.status == 'Recovered' for d in obj.disaster_reports.all())
+        return len(obj.disaster_reports.all())   # every disaster recorded on the crop
 
     def _first_harvest(self, obj):
         harvests = sorted(obj.harvest_records.all(), key=lambda h: h.pk)

@@ -88,7 +88,6 @@ class DisasterReportsTests(APITestCase):
     def test_bad_filters_are_a_400(self):
         for url in (FISH, CROP):
             self.assertEqual(self.client.get(url, {'date_from': 'soon'}).status_code, 400)
-            self.assertEqual(self.client.get(url, {'status': 'Maybe'}).status_code, 400)
             self.assertEqual(self.client.get(url, {'disaster_type': 'Earthquake'}).status_code, 400)
             self.assertEqual(self.client.get(url, {'date_from': '2030-01-02', 'date_to': '2030-01-01'}).status_code, 400)
 
@@ -139,8 +138,7 @@ class DisasterReportsTests(APITestCase):
         self.assertEqual(fishers(fisherfolk=self.ana.id), ['Ana Sea'])
         self.assertIn('Fisherfolk: Pedro Sea', self.get(FISH, fisherfolk=self.pedro.id)['subtitle'])
         # combined with the table's other filters, and refused when it is not an id
-        self.assertEqual(farmers(farmer=self.farmer.id, status='Recovered'), ['Maria Santos'])
-        self.assertEqual(len(self.rows(self.get(CROP, farmer=self.farmer.id, status='Recovered'))), 1)
+        self.assertEqual(len(self.rows(self.get(CROP, farmer=self.farmer.id, disaster_type='Flood'))), 1)
         self.assertEqual(self.client.get(CROP, {'farmer': 'abc'}).status_code, 400)
         self.assertEqual(self.client.get(FISH, {'fisherfolk': 'abc'}).status_code, 400)
 
@@ -152,16 +150,15 @@ class DisasterReportsTests(APITestCase):
         self.assertEqual([r[0] for r in rows], [self.fd_stock.report_number, self.fd_general.report_number])
         stock_row, general_row = rows
         self.assertEqual(stock_row[1:5], ['Pedro Sea', 'Alaska', 'Rpt Tilapia', 'Typhoon'])
-        self.assertEqual(stock_row[6:9], ['120.50', 'Yes', 'Active'])
+        self.assertEqual(stock_row[6:8], ['120.50', 'Yes'])
         self.assertEqual(general_row[1:5], ['Ana Sea', 'Baracbac', 'General (no stock)', 'Other — Oil spill'])
-        self.assertEqual(general_row[6:9], ['—', 'No', 'Recovered'])
+        self.assertEqual(general_row[6:8], ['—', 'No'])
         self.assertEqual(dict(map(tuple, doc['stats'])), {
-            'Total Reports': 2, 'Active': 1, 'Recovered': 1, 'Total Losses': 1, 'Volume Lost (kg)': '120.50'})
+            'Total Reports': 2, 'Total Losses': 1, 'Volume Lost (kg)': '120.50'})
 
     def test_fisheries_filters(self):
         names = lambda **p: [r[1] for r in self.rows(self.get(FISH, **p))]
         self.assertEqual(names(barangay='Baracbac'), ['Ana Sea'])
-        self.assertEqual(names(status='Active'), ['Pedro Sea'])
         self.assertEqual(names(disaster_type='Typhoon'), ['Pedro Sea'])
         self.assertEqual(names(date_from=str(self.today - timedelta(days=10))), ['Pedro Sea'])
         self.assertEqual(names(date_to=str(self.today - timedelta(days=30))), ['Ana Sea'])
@@ -183,17 +180,17 @@ class DisasterReportsTests(APITestCase):
         a, b = rows
         self.assertTrue(a[0].startswith('CDR-'))
         self.assertEqual(a[1:8], ['Maria Santos', 'Alaska', self.crop_type.name, 'P-7', 'Flood', text_date(self.today - timedelta(days=3)), '0.75'])
-        self.assertEqual(a[8:10], ['No', 'Active'])
+        self.assertEqual(a[8], 'No')
+        self.assertNotIn('Status', doc['sections'][0]['headers'])
         self.assertEqual(b[2:5], ['Baracbac', self.crop_type.name, '—'])
         self.assertEqual(b[5], 'Other — Hail')
         self.assertEqual(dict(map(tuple, doc['stats'])), {
-            'Total Reports': 2, 'Active': 1, 'Recovered': 1, 'Total Losses': 0, 'Area Affected (ha)': '1.75'})
+            'Total Reports': 2, 'Total Losses': 0, 'Area Affected (ha)': '1.75'})
 
     def test_crop_filters(self):
         farmers = lambda **p: [r[5] for r in self.rows(self.get(CROP, **p))]
         self.assertEqual(farmers(barangay='Baracbac'), ['Other — Hail'])
         self.assertEqual(farmers(barangay='alaska'), ['Flood'])
-        self.assertEqual(farmers(status='Recovered'), ['Other — Hail'])
         self.assertEqual(farmers(disaster_type='Flood'), ['Flood'])
         self.assertEqual(farmers(date_to=str(self.today - timedelta(days=30))), ['Other — Hail'])
         self.assertEqual(farmers(search='santos'), ['Flood', 'Other — Hail'])

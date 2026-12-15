@@ -3,6 +3,7 @@ import { Download, MapPinned, Pencil, Printer } from 'lucide-react'
 import Button from '../../components/UI/Button.jsx'
 import api from '../../api/axiosInstance.js'
 import ModalShell from '../../components/UI/ModalShell.jsx'
+import DisasterList from '../../components/UI/DisasterList.jsx'
 import { parcelLabel } from '../CropInformation/parcelRecords.js'
 import { isTenure, machineryOwnershipLabel } from '../Farmers/parcelRows.js'
 
@@ -94,6 +95,11 @@ export default function ParcelViewModal({ group, onClose, onEdit, onPrint, onDow
               ...(group.area_planted_ha === undefined ? [] : [['Area planted (ha)', Number(group.area_planted_ha || 0).toFixed(2)]]),
               ...(group.near_harvest === undefined ? [] : [['Near harvest', String(group.near_harvest ?? 0)]]),
             ]} />
+          </section>
+
+          <section>
+            <Heading>Disasters recorded</Heading>
+            <DisasterList url="/production/disaster-logs/" params={{ farm_parcel: group.id }} />
           </section>
 
           <section>

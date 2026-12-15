@@ -55,7 +55,7 @@ export const activityLine = (log) => ({
 export const disasterLine = (report) => ({
   title: report.disaster_type === 'Other' && report.disaster_type_other_specify ? report.disaster_type_other_specify : report.disaster_type,
   date: report.date_of_occurrence,
-  meta: joinMeta(report.area_affected_ha ? `${number(report.area_affected_ha, 4)} ha affected` : '', report.status),
+  meta: joinMeta(report.area_affected_ha ? `${number(report.area_affected_ha, 4)} ha affected` : '', report.is_total_loss ? 'Total loss' : ''),
 })
 
 export const pestLine = (report) => ({

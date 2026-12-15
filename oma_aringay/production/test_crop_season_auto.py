@@ -1,4 +1,4 @@
-"""A crop record's Wet / Dry season follows its Date Planted (Wet: June 1 - November 30, Dry: December 1 - May 31) - whatever the form
+"""A crop record's Wet / Dry season follows its Date Planted (Wet: May 1 - October 31, Dry: November 1 - April 30) - whatever the form
 sends - and is worked out again whenever the date changes.
 
 Run ONLY against an isolated test database (never the shared Supabase database)."""
@@ -25,7 +25,7 @@ class CropSeasonAutoTests(APITestCase):
         self.client.force_authenticate(self.admin)
 
     def test_the_season_boundaries(self):
-        wanted = {date(2026, 5, 31): 'Dry', date(2026, 6, 1): 'Wet', date(2026, 11, 30): 'Wet', date(2026, 12, 1): 'Dry', date(2026, 1, 15): 'Dry',
+        wanted = {date(2026, 4, 30): 'Dry', date(2026, 5, 1): 'Wet', date(2026, 10, 31): 'Wet', date(2026, 11, 1): 'Dry', date(2026, 1, 15): 'Dry',
                   date(2026, 8, 20): 'Wet'}
         for planted, season in wanted.items():
             # the record is made with the OPPOSITE season on purpose: saving must put the right one back

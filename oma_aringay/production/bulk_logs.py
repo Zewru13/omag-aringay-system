@@ -125,7 +125,7 @@ class CropActivityBulkLogView(APIView):
             raise ValidationError({'record_ids': 'The same crop is listed twice.'})
         activity_type = (body.get('activity_type') or '').strip()
         if activity_type == 'Disaster Remedy':
-            raise ValidationError({'activity_type': 'Disaster Remedy is logged on the crop itself, because it belongs to that crop\'s disaster report.'})
+            raise ValidationError({'activity_type': 'Disaster Remedy is no longer logged. A disaster is only recorded.'})
 
         # Any id this account may not log on is simply missing from this lookup.
         records = {r.id: r for r in _reachable_crops(request.user).select_related('crop_type', 'farmer').filter(pk__in=ids)}

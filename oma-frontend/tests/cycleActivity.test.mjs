@@ -18,11 +18,10 @@ eq(cycleProgress('2026-12-01', '2026-12-30', '2026-10-10'), null, 'not started y
 
 // ── filterCycleActivities: which activities the picker offers ──
 const all = ['Land Preparation', 'Fertilizer Application', 'Disaster Remedy', 'Pre-Harvest Inspection', 'Harvesting', 'Other']
-eq(filterCycleActivities(all, { hasDisaster: false, halfway: false }), ['Land Preparation', 'Fertilizer Application', 'Other'], 'no disaster and before half: remedy and harvest steps hidden')
-eq(filterCycleActivities(all, { hasDisaster: true, halfway: false }), ['Land Preparation', 'Fertilizer Application', 'Disaster Remedy', 'Other'], 'a disaster report shows the remedy')
-eq(filterCycleActivities(all, { hasDisaster: false, halfway: true }), ['Land Preparation', 'Fertilizer Application', 'Pre-Harvest Inspection', 'Harvesting', 'Other'], 'half way shows the harvest steps')
-eq(filterCycleActivities(all, { hasDisaster: true, halfway: true }), all, 'both: everything')
-eq(filterCycleActivities(all, { hasDisaster: false, halfway: false, keep: 'Harvesting' }), ['Land Preparation', 'Fertilizer Application', 'Harvesting', 'Other'], 'the activity of a log being edited stays selectable')
-eq(filterCycleActivities(undefined, { hasDisaster: false, halfway: false }), [], 'missing list tolerated')
+eq(filterCycleActivities(all, { halfway: false }), ['Land Preparation', 'Fertilizer Application', 'Other'], 'before half: the harvest steps and the retired remedy are hidden')
+eq(filterCycleActivities(all, { halfway: false, keep: 'Disaster Remedy' }), ['Land Preparation', 'Fertilizer Application', 'Disaster Remedy', 'Other'], 'an older remedy log keeps its activity while it is edited')
+eq(filterCycleActivities(all, { halfway: true }), ['Land Preparation', 'Fertilizer Application', 'Pre-Harvest Inspection', 'Harvesting', 'Other'], 'half way shows the harvest steps')
+eq(filterCycleActivities(all, { halfway: false, keep: 'Harvesting' }), ['Land Preparation', 'Fertilizer Application', 'Harvesting', 'Other'], 'the activity of a log being edited stays selectable')
+eq(filterCycleActivities(undefined, { halfway: false }), [], 'missing list tolerated')
 
 console.log(`ok - ${n} assertions`)

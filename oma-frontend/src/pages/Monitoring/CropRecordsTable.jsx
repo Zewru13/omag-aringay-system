@@ -191,7 +191,7 @@ function CropRecordRow({ rec, index, total, cropTypes, seedSources, varieties, f
             onChange={v => set('area_planted_ha', v)} />
           {areaError && <p className="mt-1.5 text-[11px] leading-snug text-rose-600" role="alert">{areaError}</p>}
         </td>
-        <td data-label="Season" className="px-3 py-3 overflow-hidden max-md:block max-md:w-full! max-md:px-0 max-md:py-1.5 max-md:text-left max-md:before:mb-1 max-md:before:block max-md:before:text-[11px] max-md:before:font-semibold max-md:before:uppercase max-md:before:tracking-wide max-md:before:text-[#7A8E7A] max-md:before:content-[attr(data-label)]" style={{ width: COL_WIDTH.season }}>
+        <td data-label="Season Planted" className="px-3 py-3 overflow-hidden max-md:block max-md:w-full! max-md:px-0 max-md:py-1.5 max-md:text-left max-md:before:mb-1 max-md:before:block max-md:before:text-[11px] max-md:before:font-semibold max-md:before:uppercase max-md:before:tracking-wide max-md:before:text-[#7A8E7A] max-md:before:content-[attr(data-label)]" style={{ width: COL_WIDTH.season }}>
           <span className="block text-[13px] text-[#1A2B1A]" data-testid="season-auto">{seasonOf(rec.date_planted) || '—'}</span>
         </td>
         <td data-label="Variety" className="px-3 py-3 overflow-hidden max-md:block max-md:w-full! max-md:px-0 max-md:py-1.5 max-md:text-left max-md:before:mb-1 max-md:before:block max-md:before:text-[11px] max-md:before:font-semibold max-md:before:uppercase max-md:before:tracking-wide max-md:before:text-[#7A8E7A] max-md:before:content-[attr(data-label)]" style={{ width: COL_WIDTH.variety }}>
@@ -320,7 +320,7 @@ export default function CropRecordsTable({
             <th className={`${bulkThClasses} overflow-hidden`} style={{ width: COL_WIDTH.cropType }}>Crop Type <span className="text-white/70">*</span></th>
             <th className={`${bulkThClasses} overflow-hidden`} style={{ width: COL_WIDTH.datePlanted }}>Date Planted <span className="text-white/70">*</span></th>
             <th className={`${bulkThClasses} overflow-hidden`} style={{ width: COL_WIDTH.area }}>Area (ha) <span className="text-white/70">*</span></th>
-            <th className={`${bulkThClasses} overflow-hidden`} style={{ width: COL_WIDTH.season }}>Season <span className="font-normal normal-case text-white/70">(auto)</span></th>
+            <th className={`${bulkThClasses} overflow-hidden`} style={{ width: COL_WIDTH.season }}>Season Planted <span className="font-normal normal-case text-white/70">(auto)</span></th>
             <th className={`${bulkThClasses} overflow-hidden`} style={{ width: COL_WIDTH.variety }}>Variety <span className="text-white/70">*</span></th>
             <th className={`${bulkThClasses} overflow-hidden`} style={{ width: COL_WIDTH.seedSource }}>Seed Source<OptBadge /></th>
             <th className={bulkThClasses} style={{ width: COL_WIDTH.qtySeeds }}>

@@ -186,7 +186,7 @@ export default {
    {
     "n": 7,
     "label": "Totals above the chart",
-    "desc": "How many reports there are in the period, how many are still active (not yet recovered), and how many are on crops and on fisheries."
+    "desc": "How many reports there are in the period, and how many are on crops and on fisheries."
    },
    {
     "n": 8,
@@ -1326,7 +1326,7 @@ export default {
    {
     "n": 8,
     "label": "Season",
-    "desc": "Filled in for you from the date planted: Wet (June to November) or Dry (December to May). It cannot be typed."
+    "desc": "Filled in for you from the date planted: Wet (May to October) or Dry (November to April). It cannot be typed."
    },
    {
     "n": 9,
@@ -1441,7 +1441,7 @@ export default {
    {
     "n": 3,
     "label": "Columns",
-    "desc": "Crop, variety, farmer, cooperative, barangay, date planted, expected harvest, Logs (how many activities were recorded), PCIC insured, status and Actions. Beside the status, a red triangle means a disaster is still open on the crop, and a green check means it recovered."
+    "desc": "Crop, variety, farmer, cooperative, barangay, date planted, expected harvest, Logs (how many activities were recorded), PCIC insured, status and Actions. Beside the status, a red triangle means a disaster is on record for the crop."
    },
    {
     "n": 4,
@@ -1566,7 +1566,7 @@ export default {
    {
     "n": 4,
     "label": "Disasters",
-    "desc": "Disasters reported on the crop, with their status (Active or Recovered)."
+    "desc": "Disasters recorded on the crop."
    },
    {
     "n": 5,
@@ -1721,7 +1721,7 @@ export default {
    {
     "n": 6,
     "label": "Report Disaster",
-    "desc": "Saves the disaster log. The office is notified, and the crop shows the disaster as Active until it recovers."
+    "desc": "Saves the disaster log. The office is notified, and the crop shows that a disaster is on record."
    }
   ]
  },
@@ -1830,16 +1830,11 @@ export default {
    },
    {
     "n": 3,
-    "label": "Status",
-    "desc": "Active (not yet recovered) or Recovered."
-   },
-   {
-    "n": 4,
     "label": "Year",
     "desc": "The year it occurred."
    },
    {
-    "n": 5,
+    "n": 4,
     "label": "Occurred From / To",
     "desc": "The first and last date it occurred. Either can be left empty."
    }
@@ -1856,7 +1851,7 @@ export default {
    {
     "n": 1,
     "label": "Disaster log",
-    "desc": "The reference number, the date it was logged and its status (Active or Recovered)."
+    "desc": "The reference number and the date it was logged."
    },
    {
     "n": 2,
@@ -1961,7 +1956,7 @@ export default {
    {
     "n": 3,
     "label": "Columns",
-    "desc": "Ownership (Tenant, Lease or Owner), species, fisherfolk, culture type (pond or cage), cycle number, date stocked, expected harvest, cooperative, pond location, status (a small red alert icon beside it means a disaster is still active on the cycle, a green check means it recovered) and Actions. The estimated and actual harvest of each pond or cage are in the row that opens when you click it."
+    "desc": "Ownership (Tenant, Lease or Owner), species, fisherfolk, culture type (pond or cage), cycle number, date stocked, expected harvest, cooperative, pond location, status (a small red alert icon beside it means a disaster is on record for the cycle) and Actions. The estimated and actual harvest of each pond or cage are in the row that opens when you click it."
    },
    {
     "n": 4,
@@ -4745,7 +4740,7 @@ export default {
  "farmer-disasters": {
   "audience": "farmer",
   "title": "Disasters (Farmer)",
-  "purpose": "Damage you reported, ongoing first.",
+  "purpose": "Damage you reported, newest first.",
   "image": "/manual/farmer/disasters.png",
   "width": 1280,
   "height": 800,
@@ -4763,12 +4758,12 @@ export default {
    {
     "n": 3,
     "label": "Columns",
-    "desc": "The disaster, the crop, the date, the area affected and the status."
+    "desc": "The disaster, the crop, the date, the area affected and whether it was a total loss."
    },
    {
     "n": 4,
-    "label": "Sections",
-    "desc": "Ongoing, then Recovered. An ongoing report also has Mark recovered."
+    "label": "List",
+    "desc": "Your reports, newest first."
    },
    {
     "n": 5,
@@ -4962,8 +4957,8 @@ export default {
    },
    {
     "n": 4,
-    "label": "Sections",
-    "desc": "Ongoing, then Recovered."
+    "label": "List",
+    "desc": "Your reports, newest first."
    },
    {
     "n": 5,
@@ -5091,7 +5086,7 @@ export default {
    {
     "n": 2,
     "label": "A report",
-    "desc": "The disaster, the stock and the date, with Mark recovered and Details."
+    "desc": "The disaster, the stock and the date, with Details."
    },
    {
     "n": 3,

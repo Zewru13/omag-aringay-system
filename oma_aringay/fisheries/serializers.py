@@ -579,6 +579,8 @@ class FisheriesActivityLogSerializer(serializers.ModelSerializer):
             })
 
         activity = data.get('activity', '')
+        if activity == 'Disaster Remedy' and self.instance is None:
+            raise serializers.ValidationError({'activity': 'Disaster Remedy is no longer logged. A disaster is only recorded.'})
         if date_of_activity and stocking_record and stocking_record.date_stocked:
             if date_of_activity < stocking_record.date_stocked:
                 allows_pre_planting = SpeciesActivityStage.objects.filter(
@@ -650,7 +652,6 @@ class DisasterReportSubmissionFieldsMixin(serializers.Serializer):
 
 class FisheriesDisasterReportSerializer(RemembersTypedNames, DisasterReportSubmissionFieldsMixin, serializers.ModelSerializer):
     reported_by_name = serializers.SerializerMethodField()
-    recovered_by_name = serializers.SerializerMethodField()
 
     class Meta:
         model  = FisheriesDisasterReport
@@ -661,12 +662,10 @@ class FisheriesDisasterReportSerializer(RemembersTypedNames, DisasterReportSubmi
             'volume_lost_kg', 'equipment_damaged',
             'severity',
             'is_total_loss',
-            'status', 'recovered_date', 'recovered_by', 'recovered_by_name', 'recovery_note',
             'reported_by', 'reported_by_name', 'date_reported',
         ] + DisasterReportSubmissionFieldsMixin.SUBMISSION_FIELDS
         read_only_fields = [
-            'id', 'stocking_record', 'status', 'recovered_date',
-            'recovered_by', 'recovered_by_name', 'recovery_note',
+            'id', 'stocking_record',
             'reported_by', 'reported_by_name', 'date_reported',
         ]
 
@@ -685,11 +684,6 @@ class FisheriesDisasterReportSerializer(RemembersTypedNames, DisasterReportSubmi
     def get_reported_by_name(self, obj):
         if obj.reported_by:
             return getattr(obj.reported_by, 'full_name', str(obj.reported_by))
-        return None
-
-    def get_recovered_by_name(self, obj):
-        if obj.recovered_by:
-            return getattr(obj.recovered_by, 'full_name', str(obj.recovered_by))
         return None
 
     def validate_date_of_occurrence(self, value):
@@ -756,7 +750,6 @@ class GeneralDisasterReportSerializer(RemembersTypedNames, DisasterReportSubmiss
     fisherfolk_name = serializers.CharField(source='fisherfolk.full_name', read_only=True)
     fisherfolk_barangay = serializers.CharField(source='fisherfolk.barangay', read_only=True)
     reported_by_name = serializers.SerializerMethodField()
-    recovered_by_name = serializers.SerializerMethodField()
 
     class Meta:
         model  = FisheriesDisasterReport
@@ -764,12 +757,10 @@ class GeneralDisasterReportSerializer(RemembersTypedNames, DisasterReportSubmiss
             'id', 'fisherfolk', 'fisherfolk_name', 'fisherfolk_barangay', 'disaster_type', 'disaster_type_other_specify',
             'date_of_occurrence', 'area_affected_ha', 'estimated_damage', 'production_loss', 'photo',
             'volume_lost_kg', 'equipment_damaged',
-            'status', 'recovered_date', 'recovered_by', 'recovered_by_name', 'recovery_note',
             'reported_by', 'reported_by_name', 'date_reported',
         ] + DisasterReportSubmissionFieldsMixin.SUBMISSION_FIELDS
         read_only_fields = [
-            'id', 'fisherfolk_name', 'fisherfolk_barangay', 'recovered_date',
-            'recovered_by', 'recovered_by_name',
+            'id', 'fisherfolk_name', 'fisherfolk_barangay',
             'reported_by', 'reported_by_name', 'date_reported',
         ]
 
@@ -783,11 +774,6 @@ class GeneralDisasterReportSerializer(RemembersTypedNames, DisasterReportSubmiss
     def get_reported_by_name(self, obj):
         if obj.reported_by:
             return getattr(obj.reported_by, 'full_name', str(obj.reported_by))
-        return None
-
-    def get_recovered_by_name(self, obj):
-        if obj.recovered_by:
-            return getattr(obj.recovered_by, 'full_name', str(obj.recovered_by))
         return None
 
     def validate_date_of_occurrence(self, value):
@@ -1159,7 +1145,6 @@ class StockingRecordSerializer(PcicPhotoListMixin, serializers.ModelSerializer):
     log_count        = serializers.SerializerMethodField()
     disaster_count   = serializers.SerializerMethodField()
     disaster_report_count = serializers.SerializerMethodField()
-    has_recovered_disaster = serializers.SerializerMethodField()
     # True when the linked production cycle's Health Log records fish mortality or a disease.
     force_harvest = serializers.SerializerMethodField()
     # Per pond/cage of the cycle: {id, label, force_harvest, reasons, harvested} - drives Record Harvest.
@@ -1224,7 +1209,7 @@ class StockingRecordSerializer(PcicPhotoListMixin, serializers.ModelSerializer):
             'expected_harvest_date', 'estimated_harvest_kg',
             'notes', 'recorded_by', 'date_recorded',
             'is_near_harvest', 'log_count', 'disaster_count', 'disaster_report_count',
-            'has_recovered_disaster', 'force_harvest', 'harvest_units', 'forced_harvests',
+            'force_harvest', 'harvest_units', 'forced_harvests',
             'total_harvested_kg', 'harvest_count', 'harvest_variance_days',
             'final_harvest_date', 'actual_harvest_date',
             'actual_harvest_timing', 'actual_harvest_timing_label', 'actual_harvest_timing_days',
@@ -1239,7 +1224,7 @@ class StockingRecordSerializer(PcicPhotoListMixin, serializers.ModelSerializer):
             'expected_harvest_date', 'estimated_harvest_kg',
             'recorded_by', 'date_recorded', 'display_status',
             'is_near_harvest', 'log_count', 'disaster_count', 'disaster_report_count',
-            'has_recovered_disaster', 'force_harvest', 'harvest_units', 'forced_harvests',
+            'force_harvest', 'harvest_units', 'forced_harvests',
             'total_harvested_kg', 'harvest_count', 'harvest_variance_days', 'actual_harvest_date',
             'actual_harvest_timing', 'actual_harvest_timing_label', 'actual_harvest_timing_days',
             'stocking_density', 'production_cycle_no', 'next_feeding_date',
@@ -1269,8 +1254,8 @@ class StockingRecordSerializer(PcicPhotoListMixin, serializers.ModelSerializer):
     def get_disaster_count(self, obj):
         reports = _prefetched(obj, 'disaster_reports')
         if reports is not None:
-            return sum(1 for d in reports if d.status == 'Active')
-        return obj.disaster_reports.filter(status='Active').count()
+            return len(reports)   # every disaster recorded on the stock
+        return obj.disaster_reports.count()
 
     def get_disaster_report_count(self, obj):
         return obj.disaster_reports.count()
@@ -1308,12 +1293,6 @@ class StockingRecordSerializer(PcicPhotoListMixin, serializers.ModelSerializer):
 
     def get_actual_harvest_timing_days(self, obj):
         return self._actual_timing(obj)[1]
-
-    def get_has_recovered_disaster(self, obj):
-        reports = _prefetched(obj, 'disaster_reports')
-        if reports is not None:
-            return any(d.status == 'Recovered' for d in reports)
-        return obj.disaster_reports.filter(status='Recovered').exists()
 
     def get_force_harvest(self, obj):
         # Still awaiting harvest: an affected pond/cage not yet harvested (or a legacy log tied to no unit).

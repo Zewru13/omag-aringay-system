@@ -159,23 +159,18 @@ HARVEST_SOON_DAYS = 7
 
 
 def focal_counts(user=None):
-    """The Focal Person Dashboard's two extra counts, per sector: records still growing whose expected harvest date is within
-    HARVEST_SOON_DAYS or already past, and disaster reports still Active. Narrowed like everything else here."""
+    """The Focal Person Dashboard's extra count, per sector: records still growing whose expected harvest date is within
+    HARVEST_SOON_DAYS or already past. Narrowed like everything else here."""
     Crop = apps.get_model('production', 'CropMonitoringRecord')
     Stock = apps.get_model('fisheries', 'StockingRecord')
-    CropDisaster = apps.get_model('production', 'CropDisasterReport')
-    FishDisaster = apps.get_model('fisheries', 'FisheriesDisasterReport')
     soon = timezone.localdate() + timedelta(days=HARVEST_SOON_DAYS)
 
     def harvest_soon(model):
         return scoped(model.objects.all(), user).exclude(status__in=_CLOSED).filter(expected_harvest_date__lte=soon).count()
 
-    def active(model):
-        return scoped(model.objects.all(), user).filter(status='Active').count()
-
     return {
-        'crop': {'harvest_soon': harvest_soon(Crop), 'active_disasters': active(CropDisaster)},
-        'fisheries': {'harvest_soon': harvest_soon(Stock), 'active_disasters': active(FishDisaster)},
+        'crop': {'harvest_soon': harvest_soon(Crop)},
+        'fisheries': {'harvest_soon': harvest_soon(Stock)},
     }
 
 
@@ -189,10 +184,10 @@ def barangay_rows(by_barangay):
     return rows
 
 
-def active_disaster_rows(limit=12, user=None):
-    """Active disaster reports across BOTH domains, newest first.
+def recent_disaster_rows(limit=12, user=None):
+    """The disasters recorded in BOTH domains, newest first.
 
-    The reference draws one "Active Disaster Reports" panel carrying a CROP or
+    The reference draws one disaster reports panel carrying a CROP or
     FISH pill per row, so this merges the two models rather than making the
     frontend call two endpoints and interleave them itself.
 
@@ -209,7 +204,7 @@ def active_disaster_rows(limit=12, user=None):
     rows = []
 
     for d in (
-        scoped(Crop.objects.all(), user).filter(status='Active')
+        scoped(Crop.objects.all(), user)
         .select_related('monitoring_record', 'monitoring_record__farmer')
         .order_by('-date_of_occurrence')[:limit]
     ):
@@ -228,7 +223,7 @@ def active_disaster_rows(limit=12, user=None):
         })
 
     for d in (
-        scoped(Fish.objects.all(), user).filter(status='Active')
+        scoped(Fish.objects.all(), user)
         .select_related('stocking_record', 'stocking_record__fisherfolk', 'fisherfolk')
         .order_by('-date_of_occurrence')[:limit]
     ):

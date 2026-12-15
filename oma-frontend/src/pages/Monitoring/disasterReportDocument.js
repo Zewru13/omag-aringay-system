@@ -98,8 +98,6 @@ export function reportSections(doc) {
       ['Volume Lost', fmtNumber(doc.volume_lost_kg, ' kg') || 'Not recorded'],
       ['Area Affected', fmtNumber(doc.area_affected_ha, ' ha')],
       ['Total Loss', doc.is_total_loss ? 'Yes — stock completely destroyed' : null],
-      ['Disaster Status', doc.status],
-      ['Recovered On', fmtDate(doc.recovered_date)],
     ]),
   }
 }
@@ -112,7 +110,6 @@ function damageParagraphs(doc) {
   return [
     doc.description,
     doc.production_loss && `Estimated production loss: ${doc.production_loss}`,
-    doc.status === 'Recovered' && doc.recovery_note && `Recovery note: ${doc.recovery_note}`,
   ].filter(Boolean)
 }
 
@@ -146,7 +143,6 @@ export function cropSections(doc) {
   return {
     header: keep([
       ['Reference No.', doc.report_number],
-      ['Disaster Status', doc.status],
       ['Date/Time Logged', fmtDateTime(doc.date_reported)],
       ['Logged By', doc.reported_by_name],
     ]),
@@ -163,7 +159,6 @@ export function cropSections(doc) {
       ['Area Affected', fmtNumber(doc.area_affected_ha, ' ha')],
       ['Severity', doc.severity],
       ['Total Loss', doc.is_total_loss ? 'Yes — crop completely destroyed' : null],
-      ['Recovered On', fmtDate(doc.recovered_date)],
     ]),
     paragraphs: damageParagraphs(doc),
   }

@@ -896,13 +896,13 @@ class ProductionCycleOrganizationTests(ProductionCycleBase):
 
 
 class ProductionCycleSeasonTests(ProductionCycleBase):
-    """Season is derived from stocking_date by core.seasons (Wet Jun-Nov, Dry Dec-May), never client-supplied."""
+    """Season is derived from stocking_date by core.seasons (Wet May-Oct, Dry Nov-Apr), never client-supplied."""
 
     def test_season_by_date_including_boundaries(self):
         cases = {
             date(2025, 9, 21): 'Wet', date(2026, 2, 15): 'Dry',
-            date(2025, 5, 31): 'Dry', date(2025, 6, 1): 'Wet',
-            date(2025, 11, 30): 'Wet', date(2025, 12, 1): 'Dry',
+            date(2025, 4, 30): 'Dry', date(2025, 5, 1): 'Wet',
+            date(2025, 10, 31): 'Wet', date(2025, 11, 1): 'Dry',
         }
         for d, expected in cases.items():
             r = self.post(stocking_date=str(d))

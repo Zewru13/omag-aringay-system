@@ -65,8 +65,7 @@ class MonitoringListQueryCountTests(APITestCase):
         row = next(r for r in rows if r['id'] == record.id)
         self.assertEqual(row['log_count'], 2)
         self.assertEqual(row['latest_condition'], 'Good')
-        self.assertEqual(row['disasters_count'], 1)               # only the Active one
-        self.assertTrue(row['has_recovered_disaster'])
+        self.assertEqual(row['disasters_count'], 2)               # every disaster recorded
         self.assertEqual(row['disaster_report_count'], 2)
         self.assertEqual(row['harvest_count'], 0)
         self.assertIsNone(row['harvest_record_id'])

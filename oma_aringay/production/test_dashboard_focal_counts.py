@@ -1,5 +1,4 @@
-"""The two counts the Focal Person Dashboard adds: harvests within 7 days (or late) and disasters not yet recovered, per sector, within the
-person's barangays and sector.
+"""The count the Focal Person Dashboard adds: harvests within 7 days (or late), per sector, within the person's barangays and sector.
 
 Run ONLY against an isolated test database (never the shared Supabase database)."""
 from datetime import timedelta
@@ -11,7 +10,7 @@ from rest_framework.test import APITestCase
 from core.test_focal_scope_sweep import everything
 from core.test_support_scope import INSIDE, OUTSIDE, user
 from fisheries.models import StockingRecord
-from production.models import CropDisasterReport, CropMonitoringRecord
+from production.models import CropMonitoringRecord
 
 URL = '/api/production/dashboard/activity-status/'
 
@@ -19,7 +18,7 @@ URL = '/api/production/dashboard/activity-status/'
 def counts(client, account):
     client.force_authenticate(account)
     data = client.get(URL).json()
-    return {s: (data[s]['harvest_soon'], data[s]['active_disasters']) for s in ('crop', 'fisheries')}
+    return {s: data[s]['harvest_soon'] for s in ('crop', 'fisheries')}
 
 
 @override_settings(FOCAL_SCOPE_ENABLED=True)
@@ -44,18 +43,16 @@ class FocalCountTests(APITestCase):
             StockingRecord.objects.filter(fisherfolk=x['fisher']).exclude(pk=x['stocking'].pk).update(expected_harvest_date=today + timedelta(days=60))
 
     def test_counts_growing_records_due_within_seven_days_or_late(self):
-        self.assertEqual(counts(self.client, self.both), {'crop': (1, 1), 'fisheries': (1, 2)})
+        self.assertEqual(counts(self.client, self.both), {'crop': 1, 'fisheries': 1})
         later = timezone.localdate() + timedelta(days=8)
         CropMonitoringRecord.objects.filter(pk=self.inside['planting'].pk).update(expected_harvest_date=later)
-        self.assertEqual(counts(self.client, self.both)['crop'][0], 0)
+        self.assertEqual(counts(self.client, self.both)['crop'], 0)
 
-    def test_harvested_total_loss_and_recovered_are_not_counted(self):
+    def test_harvested_and_total_loss_are_not_counted(self):
         CropMonitoringRecord.objects.filter(pk=self.inside['planting'].pk).update(status='Total Loss')
-        # by the crop, not by inside['disaster']: that name holds the fisheries report, whose number only sometimes matches
-        CropDisasterReport.objects.filter(monitoring_record=self.inside['planting']).update(status='Recovered')
         StockingRecord.objects.filter(pk=self.inside['stocking'].pk).update(status='Harvested')
-        self.assertEqual(counts(self.client, self.both), {'crop': (0, 0), 'fisheries': (0, 2)})
+        self.assertEqual(counts(self.client, self.both), {'crop': 0, 'fisheries': 0})
 
     def test_only_the_focal_persons_barangays_and_sector(self):
-        self.assertEqual(counts(self.client, self.fish), {'crop': (0, 0), 'fisheries': (1, 2)})
-        self.assertEqual(counts(self.client, self.admin), {'crop': (2, 2), 'fisheries': (2, 4)})
+        self.assertEqual(counts(self.client, self.fish), {'crop': 0, 'fisheries': 1})
+        self.assertEqual(counts(self.client, self.admin), {'crop': 2, 'fisheries': 2})

@@ -5,7 +5,7 @@ import ActivityTypePageBase from './ActivityTypePageBase.jsx'
 const BUILT_IN_NAMES = [
   'Land Preparation', 'Planting', 'Fertilizer Application', 'Irrigation / Watering',
   'Weeding', 'Pest Control', 'Disease Control', 'Field Monitoring',
-  'Pre-Harvest Inspection', 'Harvesting', 'Disaster Remedy',
+  'Pre-Harvest Inspection', 'Harvesting',
 ]
 
 export default function CropActivityTypePage({ asTab = false }) {

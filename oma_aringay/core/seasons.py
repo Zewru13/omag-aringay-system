@@ -1,14 +1,14 @@
 """Single authoritative Wet/Dry season rule (aquaculture stocking and crop records: season follows the date stocked / planted).
 
 Philippine (Aringay) convention already used across the project:
-    Wet season: June 1 - November 30  (months 6-11)
-    Dry season: December 1 - May 31   (months 12, 1-5)
+    Wet season: May 1 - October 31    (months 5-10)
+    Dry season: November 1 - April 30 (months 11, 12, 1-4)
 
-The frontend mirror is `detectSeason` in
-oma-frontend/src/pages/FisheriesRecords/stockingHelpers.js - keep both in sync.
+The frontend mirror is `seasonOf` in
+oma-frontend/src/utils/season.js - keep both in sync.
 """
 
-WET_MONTHS = frozenset({6, 7, 8, 9, 10, 11})
+WET_MONTHS = frozenset({5, 6, 7, 8, 9, 10})
 
 
 def season_for_date(d):

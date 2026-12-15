@@ -41,12 +41,12 @@ eq(done[0].difference, { text: '-10%', tone: 'red' }, 'compared only where both 
 eq(done[0].records.map((r) => r.id), [7, 6], 'the latest harvest first')
 eq(harvestedGroups([record(11, { status: 'Harvested', estimated_kg: null, actual_kg: null })])[0].difference, null, 'nothing to compare')
 
-eq(memberFigures('orgFarm', { records, totals: { open_disasters: 3 } }, TODAY), [
+eq(memberFigures('orgFarm', { records, totals: { disasters: 3 } }, TODAY), [
   { label: 'Crops planted', value: 8 }, { label: 'Growing', value: 5 }, { label: 'Due for harvest', value: 2 },
-  { label: 'Harvested', value: 2 }, { label: 'Total losses', value: 1 }, { label: 'Ongoing disasters', value: 3 },
+  { label: 'Harvested', value: 2 }, { label: 'Total losses', value: 1 }, { label: 'Disasters recorded', value: 3 },
 ], 'a farmers cooperative')
 eq(memberFigures('orgFish', { records: null, totals: null }, TODAY).map((f) => [f.label, f.value]),
-  [['Stocked', null], ['Growing', null], ['Due for harvest', null], ['Harvested', null], ['Total losses', null], ['Ongoing disasters', null]],
+  [['Stocked', null], ['Growing', null], ['Due for harvest', null], ['Harvested', null], ['Total losses', null], ['Disasters recorded', null]],
   'what could not be loaded is unknown, not zero')
 
 for (const kind of ['orgFarm', 'orgFish']) {

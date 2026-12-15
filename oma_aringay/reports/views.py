@@ -2462,7 +2462,7 @@ class YieldAnalysisReport(APIView):
                 possible_factors_text(
                     a['variance_pct'], a['missed_high_priority'],
                     a['activities_completed_count'], a['activities_total_count'],
-                    domain='crop',
+                    domain='crop', disasters=a['disasters'],
                 ),
             ]
 
@@ -2683,7 +2683,7 @@ class FisheriesYieldAnalysisReport(APIView):
                 possible_factors_text(
                     a['variance_pct'], a['missed_high_priority'],
                     a['activities_completed_count'], a['activities_total_count'],
-                    domain='fisheries',
+                    domain='fisheries', disasters=a['disasters'],
                 ),
             ]
 

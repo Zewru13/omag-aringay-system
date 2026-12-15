@@ -46,7 +46,6 @@ _FARM = {
     'production/forced-harvest/': 'POST',
     'production/forced-harvest/<int:pk>/': 'GET',
     'production/disasters/multi/': 'POST',
-    'production/disasters/<int:pk>/resolve/': 'POST',
     'production/disaster-logs/': 'GET',
     'production/disaster-logs/<int:pk>/': 'GET',
     'production/disaster-logs/<int:pk>/pdf/': 'GET',
@@ -75,7 +74,6 @@ _FISH = {
     'fisheries/stocking/<int:stocking_id>/suggestions/': 'GET',
     'fisheries/stocking/<int:pk>/variance-details/': 'GET',
     'fisheries/stocking/<int:pk>/production-units/': 'GET',
-    'fisheries/disasters/<int:pk>/resolve/': 'POST',
     'fisheries/disaster-reports/': 'GET',
     'fisheries/disaster-reports/stocks/': 'POST',
     'fisheries/disaster-reports/<int:pk>/': 'GET',
@@ -130,7 +128,7 @@ ALLOWED = _table()   # address -> {method: the kinds of member it may be done fo
 # How the member is told what was done: (part of the address, words). The first match; anything else is "updated your records".
 _DONE = (
     ('forced-harvest', 'recorded a forced harvest'), ('force-harvest', 'recorded a force harvest'),
-    ('resolve', 'marked a disaster recovered'), ('disaster', 'reported a disaster'),
+    ('disaster', 'reported a disaster'),
     ('harvests', 'recorded a harvest'), ('production/create', 'recorded a harvest'),
     ('logs', 'logged an activity'), ('feeding', 'logged a feeding'), ('health', 'logged a health check'),
     ('pcic', 'updated crop insurance details'), ('aquaculture-cycles/', 'started or changed a production cycle'),

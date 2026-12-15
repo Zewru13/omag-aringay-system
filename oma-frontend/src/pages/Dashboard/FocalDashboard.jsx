@@ -6,7 +6,7 @@ import WelcomeBand from '../../components/dashboard/WelcomeBand.jsx'
 import { formatDate, formatDateWithWeekday } from '../../utils/dateFormat.js'
 import BarangayActivityPanel from './BarangayActivityPanel.jsx'
 import DashPanel from './DashPanel.jsx'
-import { areaLine, focalTiles, ongoingDisasters, sectorsOf } from './focalDashboard.js'
+import { areaLine, focalTiles, recentDisasters, sectorsOf } from './focalDashboard.js'
 
 // A Focal Person's Dashboard: only what needs doing in their own barangays and sector. Four counts that open the matching list, the
 // activity table of their barangays, and the newest ongoing disasters. The trend charts stay on the Admin's Dashboard and in Forecasting.
@@ -61,22 +61,22 @@ export default function FocalDashboard({ user }) {
   }, [])
 
   const limit = user?.sector_limit || null
-  const disasters = ongoingDisasters(board, limit)
+  const disasters = recentDisasters(board, limit)
   const subtitle = `${formatDateWithWeekday(new Date())} · ${areaLine(user)}`
 
   return (
     <div className="flex flex-col gap-4 lg:gap-5">
       <WelcomeBand title="What needs attention today" subtitle={subtitle} theme="staff" />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-5">
         {focalTiles(board, limit).map((tile) => <Tile key={tile.key} tile={tile} />)}
       </div>
 
       <BarangayActivityPanel board={board} isLoading={isLoading} domains={sectorsOf(limit)} title="My barangays" />
 
-      <DashPanel title="Ongoing disasters" icon={AlertTriangle} tone="disaster" subtitle="Not yet marked recovered, newest first">
+      <DashPanel title="Recent disasters" icon={AlertTriangle} tone="disaster" subtitle="Newest first">
         {disasters.length === 0 ? (
-          <p className="px-5 py-6 text-[13px] italic text-text-muted">{isLoading ? 'Loading…' : 'No ongoing disasters.'}</p>
+          <p className="px-5 py-6 text-[13px] italic text-text-muted">{isLoading ? 'Loading…' : 'No disasters recorded.'}</p>
         ) : (
           <ul className="divide-y divide-border">
             {disasters.map((d) => (

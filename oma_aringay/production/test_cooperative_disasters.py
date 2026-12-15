@@ -1,5 +1,5 @@
 """A farmers' cooperative reports disasters for its members: one member's crops at a time, saved under the member, with the cooperative as the one
-who logged it. It can then open those members' disaster logs and mark them recovered. Every current member counts, with or without an account of
+who logged it. It can then open those members' disaster logs. Every current member counts, with or without an account of
 their own; once a member leaves, the cooperative can no longer see or change anything of theirs.
 
 Run ONLY against an isolated test database (never the shared Supabase database)."""
@@ -98,7 +98,7 @@ class CooperativeCropDisasterTests(APITestCase):
         self.assertEqual(r.status_code, 400, r.content)
         self.assertEqual(CropDisasterReport.objects.count(), 0)
 
-    # ── seeing and recovering
+    # ── seeing
     def test_the_cooperative_lists_and_opens_the_disasters_of_those_members_only(self):
         mine, office, hers = self.office_log(self.b1), self.office_log(self.a1), self.office_log(self.c1)
         self.office_log(self.o1)
@@ -107,18 +107,8 @@ class CooperativeCropDisasterTests(APITestCase):
         self.assertEqual(self.client.get(f'{LOGS}{office.id}/').status_code, 200)
         self.assertEqual(self.client.get(f'{LOGS}{hers.id}/').status_code, 200)
 
-    def test_the_cooperative_marks_a_members_disaster_recovered(self):
-        log = self.office_log(self.a1)
-        r = self.client.post(f'/api/production/disasters/{log.id}/resolve/', {'recovery_note': 'Replanted'}, format='json')
-        self.assertEqual(r.status_code, 200, r.content)
-        log.refresh_from_db()
-        self.assertEqual((log.status, log.recovered_by_id), ('Recovered', self.coop.id))
-        hers = self.office_log(self.o1)
-        r = self.client.post(f'/api/production/disasters/{hers.id}/resolve/', {'recovery_note': 'No'}, format='json')
-        self.assertEqual(r.status_code, 403, r.content)
+    def test_an_account_of_the_other_kind_is_refused_the_list(self):
         self.client.force_authenticate(self.fish_coop)
-        r = self.client.post(f'/api/production/disasters/{self.office_log(self.a2).id}/resolve/', {'recovery_note': 'No'}, format='json')
-        self.assertEqual(r.status_code, 403, r.content)
         self.assertEqual(self.client.get(LOGS).status_code, 403)
 
     def test_access_ends_when_the_member_leaves(self):
