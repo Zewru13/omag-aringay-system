@@ -2,12 +2,12 @@
 reports (ground, gear, species), a pond health observation and the reason an officer's term ended. Staff only; a built-in name is never added.
 
 Run ONLY against an isolated test database (never the shared Supabase database)."""
-from datetime import date
+from datetime import date, timedelta
 
 from core import test_support_scope as support
 from core.models import RememberedChoice
 from core.test_remembered_choices import RememberedChoiceCase
-from fisheries.models import FisheriesActivityType
+from fisheries.models import FingerlingSource, FisheriesActivityType, SpeciesOption
 from production.models import ActivityType, CropInputType
 
 
@@ -124,3 +124,50 @@ class SettingsListTests(RememberedChoiceCase):
         self.client.post(f'/api/production/monitoring/{self.crop["planting"].id}/logs/', {
             'activity_type': 'Other', 'activity_type_other_specify': 'Citizen Idea', 'date_of_activity': str(date(2026, 6, 12)), 'notes': 'x'}, format='json')
         self.assertFalse(ActivityType.objects.filter(name='Citizen Idea').exists())
+
+
+class CycleAndDisasterListsTests(RememberedChoiceCase):
+    """Water source, pond location and culture phase typed on a cycle, and the equipment named in a fisheries disaster."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.fish = support.fish_side(cls.mine, 'Inside', support.INSIDE)
+        FingerlingSource.objects.get_or_create(name='BFAR')
+        cls.species = SpeciesOption.objects.get(species_name='Scope Tilapia')
+
+    def start(self, **over):
+        body = {
+            'fisherfolk': self.mine['fisher'].id, 'cycle_name': 'Grow-out Phase', 'species_farmed': 'Tilapia', 'species_option': self.species.id,
+            'fingerling_source': 'BFAR', 'ownership': 'Owner', 'target_harvest_date': str(date.today() + timedelta(days=90)), 'culture_system': 'Fishpond',
+            'pond_location_barangay': support.INSIDE, 'water_source': 'River', 'stocking_date': str(date.today() - timedelta(days=1)),
+            'units': [{'length_m': 4, 'width_m': 2, 'fingerling_count': 20}],
+        }
+        body.update(over)
+        return self.ok(self.client.post('/api/monitoring/aquaculture-cycles/', body, format='json'))
+
+    def test_a_started_cycle_remembers_its_typed_phase_water_source_and_pond_location(self):
+        self.start(cycle_name='Rearing Phase', water_source='Other', water_source_other_specify='Irrigation Canal',
+                   pond_location_barangay='Other', pond_location_other_specify='Sitio Riverside')
+        self.assertEqual((self.names('culture_phase'), self.names('water_source'), self.names('pond_location')),
+                         (['Rearing Phase'], ['Irrigation Canal'], ['Sitio Riverside']))
+        # the built-in phase, source and a barangay are never added, and a repeat adds nothing
+        self.start(cycle_name='Nursery Phase', water_source='River', pond_location_barangay=support.INSIDE)
+        self.start(cycle_name='rearing  phase', water_source='Other', water_source_other_specify='irrigation canal')
+        self.assertEqual((self.names('culture_phase'), self.names('water_source'), self.names('pond_location')),
+                         (['Rearing Phase'], ['Irrigation Canal'], ['Sitio Riverside']))
+
+    def test_editing_a_pond_record_remembers_only_what_changed(self):
+        url = f'/api/fisheries/stocking/{self.fish["stocking"].id}/'
+        self.ok(self.client.patch(url, {'water_source': 'Other', 'water_source_other_specify': 'Creek', 'pond_location_barangay': 'Sitio Creekside'}, format='json'))
+        self.assertEqual((self.names('water_source'), self.names('pond_location')), (['Creek'], ['Sitio Creekside']))
+        RememberedChoice.objects.all().delete()
+        self.ok(self.client.patch(url, {'notes': 'unrelated'}, format='json'))
+        self.assertEqual((self.names('water_source'), self.names('pond_location')), ([], []))
+
+    def test_equipment_named_in_a_fisheries_disaster_is_remembered_one_by_one(self):
+        stocking = self.fish['stocking']
+        self.ok(self.client.post(f'/api/fisheries/stocking/{stocking.id}/disasters/', {
+            'disaster_type': 'Typhoon', 'date_of_occurrence': str(date(2026, 5, 3)),
+            'equipment_damaged': 'Fish Cage, Hand Net, Weighing Scale, Bamboo Raft'}, format='json'))
+        self.assertEqual(self.names('disaster_equipment'), ['Bamboo Raft', 'Hand Net'])

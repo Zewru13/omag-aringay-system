@@ -45,6 +45,14 @@ BUILT_IN_NAMES = {
         'Poor Water Quality', 'Low Dissolved Oxygen', 'Weak Swimming', 'Feeding Issue', 'Injury', 'Predator Attack',
     ),
     'end_term_reason': ('Migrated', 'Transferred Registration'),
+    'water_source': ('River', 'Spring', 'Rain-fed', 'Deep Well'),
+    'culture_phase': ('Nursery Phase', 'Stocking Phase', 'Grow-out Phase', 'Harvest Phase', 'Post-Harvest Phase'),
+    'disaster_equipment': (
+        'Fishpond Dike', 'Pond Gate', 'Pond Inlet / Outlet Pipe', 'Water Pump', 'Paddlewheel Aerator', 'Air Pump / Blower', 'Aeration Diffuser / Air Stone',
+        'Fish Cage', 'Cage Net', 'Cage Frame / Floats', 'Mooring / Anchor', 'Fish Pen', 'Hapa Net', 'Feeding Platform', 'Feeding Tray',
+        'Feed Storage Container', 'Scoop / Handling Net', 'Water Quality Testing Kit', 'Dissolved Oxygen Meter', 'pH Meter', 'Salinity Meter',
+        'Weighing Scale', 'Generator', 'Electrical Control Panel', 'Feeds', 'Fingerlings',
+    ),
 }
 
 
@@ -56,6 +64,9 @@ def built_in(kind):
     from production.models import CropDisasterReport
     if kind in BUILT_IN_NAMES:
         return list(BUILT_IN_NAMES[kind])
+    if kind == 'pond_location':   # the barangays are the dropdown's own choices; a place typed under Other is what is remembered
+        from core.constants import BARANGAY_CHOICES
+        return [value for value, _ in BARANGAY_CHOICES]
     choices = {
         'farm_type': FarmParcel.FARM_TYPE_CHOICES,
         'registration_agency': FarmersOrganization.REGISTRATION_AGENCY_CHOICES + FisherfolkOrganization.REGISTRATION_AGENCY_CHOICES,
@@ -126,13 +137,26 @@ class RemembersTypedNames:
     from the record's earlier one is added, so a name an Admin deleted does not come back with an unrelated change."""
 
     def typed_names(self, record):
+        """{list: name} (or {list: [names]} when one field holds several, such as a damaged-equipment text)."""
         raise NotImplementedError
 
     def save(self, **kwargs):
-        before = self.typed_names(self.instance) if self.instance is not None else {}
+        before = {key: _names(value) for key, value in self.typed_names(self.instance).items()} if self.instance is not None else {}
         record = super().save(**kwargs)
         user = getattr(self.context.get('request'), 'user', None)
-        for key, name in self.typed_names(record).items():
-            if normalize_name(name or '') != normalize_name(before.get(key) or ''):
-                remember(key, name, user)
+        for key, value in self.typed_names(record).items():
+            earlier = {normalize_name(n) for n in before.get(key, [])}
+            for name in _names(value):
+                if normalize_name(name) not in earlier:
+                    remember(key, name, user)
         return record
+
+
+def _names(value):
+    """One name or a list of names as a list of non-empty names."""
+    return [n for n in ([value] if isinstance(value, str) or value is None else list(value)) if n and str(n).strip()]
+
+
+def split_names(text):
+    """The comma-separated names of a text field ("Fish Cage, Weighing Scale, Hand Net")."""
+    return [part.strip() for part in str(text or '').split(',') if part.strip()]

@@ -6,6 +6,7 @@ import ComboboxWithOther from '../../components/UI/ComboboxWithOther.jsx'
 import ConfirmDialog from '../../components/UI/ConfirmDialog.jsx'
 import DecimalInput from '../../components/UI/DecimalInput.jsx'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
+import OtherSelect from '../../components/UI/OtherSelect.jsx'
 import { EntryCell, EntryHead, EntryRow, EntryTable, EntryTh } from '../../components/UI/EntryTable.jsx'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { FormCell, FormRow, FormRows, FormSection, FormValue } from '../../components/UI/FormTable.jsx'
@@ -235,15 +236,9 @@ function EditForm({
               <FormRow>
                 {cycle ? (
                   <FormCell label="Culture Phase" required>
-                    <select className={baseInputClasses} required value={form.cycle_name} aria-label="Culture Phase"
-                      onChange={(e) => { set('cycle_name', e.target.value); if (e.target.value !== 'Other') set('cycle_name_other', '') }}>
-                      <option value="">Select Culture Phase</option>
-                      {CULTURE_PHASES.map((p) => <option key={p} value={p}>{p}</option>)}
-                    </select>
-                    {form.cycle_name === 'Other' && (
-                      <input className={`${baseInputClasses} mt-2`} required value={form.cycle_name_other} aria-label="Specify Culture Phase" placeholder="Specify Culture Phase"
-                        onChange={(e) => set('cycle_name_other', e.target.value)} />
-                    )}
+                    <OtherSelect kind="culture_phase" options={CULTURE_PHASES} value={form.cycle_name} otherValue={form.cycle_name_other} required
+                      ariaLabel="Culture Phase" placeholder="Select Culture Phase" otherPlaceholder="Specify Culture Phase"
+                      onChange={(v) => { set('cycle_name', v); if (v !== 'Other') set('cycle_name_other', '') }} onOtherChange={(v) => set('cycle_name_other', v)} />
                   </FormCell>
                 ) : <FormCell label="Culture Phase"><FormValue>{record.culture_phase}</FormValue></FormCell>}
                 <FormCell label="Species Farmed" required hint={locks.species ? hint('Locked: activity has been recorded for this cycle.') : null}>
@@ -261,15 +256,10 @@ function EditForm({
                 <FormCell label="Water Source" required hint={hasPond ? hint('Taken from the linked pond.') : null}>
                   {hasPond ? <FormValue>{record.water_source}</FormValue> : (
                     <>
-                      <select className={baseInputClasses} required value={form.water_source} aria-label="Water Source"
-                        onChange={(e) => { set('water_source', e.target.value); if (e.target.value !== 'Other') set('water_source_other', '') }}>
-                        <option value="" disabled>Select Water Source</option>
-                        {(waterSources.length ? waterSources : ['River', 'Spring', 'Rain-fed', 'Deep Well', 'Other']).map((o) => <option key={o} value={o}>{o}</option>)}
-                      </select>
-                      {form.water_source === 'Other' && (
-                        <input className={`${baseInputClasses} mt-2`} required value={form.water_source_other} aria-label="Specify Water Source" placeholder="Specify Water Source"
-                          onChange={(e) => set('water_source_other', e.target.value)} />
-                      )}
+                      <OtherSelect kind="water_source" options={waterSources.length ? waterSources : ['River', 'Spring', 'Rain-fed', 'Deep Well']}
+                        value={form.water_source} otherValue={form.water_source_other} required ariaLabel="Water Source" placeholder="Select Water Source"
+                        otherPlaceholder="Specify Water Source" disabledPlaceholder
+                        onChange={(v) => { set('water_source', v); if (v !== 'Other') set('water_source_other', '') }} onOtherChange={(v) => set('water_source_other', v)} />
                     </>
                   )}
                 </FormCell>
@@ -282,16 +272,9 @@ function EditForm({
                 <FormCell label="Pond Location" required hint={hasPond ? hint('Taken from the linked pond.') : null}>
                   {hasPond ? <FormValue>{record.pond_location_barangay}</FormValue> : (
                     <>
-                      <select className={baseInputClasses} required value={form.pond_location} aria-label="Pond Location"
-                        onChange={(e) => { set('pond_location', e.target.value); if (e.target.value !== 'Other') set('pond_location_other', '') }}>
-                        <option value="" disabled>Select Barangay</option>
-                        {barangays.map((b) => <option key={b} value={b}>{b}</option>)}
-                        <option value="Other">Other</option>
-                      </select>
-                      {form.pond_location === 'Other' && (
-                        <input className={`${baseInputClasses} mt-2`} required maxLength={100} value={form.pond_location_other} aria-label="Specify Pond Location"
-                          placeholder="Enter pond location" onChange={(e) => set('pond_location_other', e.target.value)} />
-                      )}
+                      <OtherSelect kind="pond_location" options={barangays} value={form.pond_location} otherValue={form.pond_location_other} required maxLength={100}
+                        ariaLabel="Pond Location" otherAriaLabel="Specify Pond Location" placeholder="Select Barangay" otherPlaceholder="Enter pond location" disabledPlaceholder
+                        onChange={(v) => { set('pond_location', v); if (v !== 'Other') set('pond_location_other', '') }} onOtherChange={(v) => set('pond_location_other', v)} />
                     </>
                   )}
                 </FormCell>

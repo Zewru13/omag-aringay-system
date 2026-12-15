@@ -7,7 +7,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 from accounts.login_email import validate_record_email
 from core.pcic import PcicPhotoListMixin, photo_list
-from core.remembered_choices import RemembersTypedNames
+from core.remembered_choices import RemembersTypedNames, split_names
 
 from accounts.models import User
 from accounts.utils import citizen_account_info
@@ -678,7 +678,8 @@ class FisheriesDisasterReportSerializer(RemembersTypedNames, DisasterReportSubmi
         return value
 
     def typed_names(self, record):
-        return {'fisheries_disaster': record.disaster_type_other_specify if record.disaster_type == 'Other' else ''}
+        return {'fisheries_disaster': record.disaster_type_other_specify if record.disaster_type == 'Other' else '',
+                'disaster_equipment': split_names(record.equipment_damaged)}
 
     def validate_photo(self, value):
         validate_uploaded_image(value)
@@ -768,7 +769,8 @@ class GeneralDisasterReportSerializer(RemembersTypedNames, DisasterReportSubmiss
         ]
 
     def typed_names(self, record):
-        return {'fisheries_disaster': record.disaster_type_other_specify if record.disaster_type == 'Other' else ''}
+        return {'fisheries_disaster': record.disaster_type_other_specify if record.disaster_type == 'Other' else '',
+                'disaster_equipment': split_names(record.equipment_damaged)}
 
     def validate_photo(self, value):
         validate_uploaded_image(value)
@@ -1134,7 +1136,13 @@ class StockingRecordSerializer(RemembersTypedNames, PcicPhotoListMixin, serializ
     pcic_form_photos = serializers.SerializerMethodField()
 
     def typed_names(self, record):
-        return {'land_status': record.land_status_other_specify if record.land_status == 'Other' else ''}
+        cycle = record.production_cycle
+        return {
+            'land_status': record.land_status_other_specify if record.land_status == 'Other' else '',
+            'water_source': record.water_source_other_specify if record.water_source == 'Other' else '',
+            'pond_location': record.pond_location_barangay,
+            'culture_phase': cycle.cycle_name if cycle else '',
+        }
 
     fisherfolk_name  = serializers.SerializerMethodField()
     # The fisherfolk's own facts, for the Fisheries Forecasting group rows (RSBSA No., Barangay, Contact No.).

@@ -46,6 +46,20 @@ export function saveErrorMessage(err, fallback = 'Failed to save the disaster re
   return firstApiError(err.response.data, fallback)
 }
 
+// The checklist groups with the remembered names that are not already on it, as a group of their own just before "Other".
+export function withAddedEquipment(groups, added) {
+  const known = new Set(groups.flatMap((g) => g.options).map((o) => o.trim().toLowerCase()))
+  const extra = []
+  for (const name of added || []) {
+    const key = name.trim().toLowerCase()
+    if (key && !known.has(key)) { known.add(key); extra.push(name) }
+  }
+  if (!extra.length) return groups
+  const at = groups.findIndex((g) => g.options.includes('Other'))
+  const group = { label: 'Added by staff', options: extra }
+  return at < 0 ? [...groups, group] : [...groups.slice(0, at), group, ...groups.slice(at)]
+}
+
 // "Equipment Damaged" selections are stored as one comma-separated text ("Other" -> its specified text).
 export function equipmentPayload(selected, otherText) {
   return selected.map(item => (item === 'Other' ? otherText.trim() : item)).filter(Boolean).join(', ')

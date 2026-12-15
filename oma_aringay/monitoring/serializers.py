@@ -282,7 +282,14 @@ class _StockingFingerlingSource(serializers.CharField):
         return record.fingerling_source if record else ''
 
 
-class AquacultureProductionCycleSerializer(serializers.ModelSerializer):
+class AquacultureProductionCycleSerializer(RemembersTypedNames, serializers.ModelSerializer):
+    def typed_names(self, record):
+        # the culture phase is the cycle's name; the water source and pond location are typed on the form and kept on the stocking it starts
+        data = getattr(self, '_validated_data', None) or {}
+        typed = lambda choice, field: (data.get(field) or '').strip() if data.get(choice) == 'Other' else ''
+        return {'culture_phase': record.cycle_name, 'water_source': typed('water_source', 'water_source_other_specify'),
+                'pond_location': typed('pond_location_barangay', 'pond_location_other_specify')}
+
     fisherfolk_name = serializers.CharField(source='fisherfolk.full_name', read_only=True)
     fisherfolk_barangay = serializers.CharField(source='fisherfolk.barangay', read_only=True)
     organization_name = serializers.CharField(source='organization.name', read_only=True, default=None)
