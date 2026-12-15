@@ -1,4 +1,4 @@
-// Phone-size pictures (390 x 844) of the Farmer, Fisherfolk and Cooperative accounts, with the sign-in page.
+// Phone-size pictures (390 x 844) of the Farmer, Fisherfolk and Organization accounts, with the sign-in page.
 import { FA, FI, O } from './common.mjs'
 
 const NAV = { css: 'nav[aria-label="Main navigation"]' }
@@ -66,24 +66,24 @@ export const PHONE = [
   FI({ id: 'fisherfolk-p-disasters', phone: true, file: 'fisherfolk/phone-disasters.png', url: '/disaster', wait: 7000, title: 'Disasters on a phone (Fisherfolk)', purpose: 'Report by the pond, with the phone camera.',
     callouts: [
       { find: { text: 'Report a disaster', tag: 'button', exact: true }, label: 'Report a disaster', desc: 'Opens the report; Take Photo uses the phone camera.' },
-      ROW1('A report', 'The disaster, the stock and the date, with Mark recovered and Details.'),
+      ROW1('A report', 'The disaster, the stock and the date, with Details.'),
       BOTTOM('Home, Cycles, Assistance, Disasters and More.'),
     ] }),
 
-  // ───────────────────────────── Cooperative ─────────────────────────────
-  O({ id: 'org-p-home', phone: true, file: 'org/phone-home.png', url: '/my-account', wait: 7000, title: 'Home on a phone (Cooperative)', purpose: 'The same Home, with the menu along the bottom.',
+  // ───────────────────────────── Organization ─────────────────────────────
+  O({ id: 'org-p-home', phone: true, file: 'org/phone-home.png', url: '/my-account', wait: 7000, title: 'Home on a phone (Organization)', purpose: 'The same Home, with the menu along the bottom.',
     callouts: [
       BELL, TODO,
       BOTTOM('Home, Members, Assistance, Equipment and More.'),
     ] }),
-  O({ id: 'org-p-members', phone: true, file: 'org/phone-members.png', url: '/my-organization', wait: 6000, title: 'Members on a phone (Cooperative)', purpose: 'One card per member.',
+  O({ id: 'org-p-members', phone: true, file: 'org/phone-members.png', url: '/my-organization', wait: 6000, title: 'Members on a phone (Organization)', purpose: 'One card per member.',
     callouts: [
       { find: { text: 'Log activity', tag: 'button', exact: true }, label: 'Log activity', desc: 'Records farm work for members who have no activated account: choose it once, then tick their crops or cycles.' },
       { find: [{ text: 'Import', tag: 'button', exact: true }, { text: 'Add member', tag: 'button', exact: true }], label: 'Import / Add member', desc: 'Add several members at once by searching and picking each, or from a spreadsheet.' },
       ROW1('A member', 'The name, the position and the date joined.'),
       BOTTOM('Home, Members, Assistance, Equipment and More.'),
     ] }),
-  O({ id: 'org-p-equipment', phone: true, file: 'org/phone-equipment.png', url: '/my-organization?tab=borrowed', wait: 6000, title: 'Equipment on a phone (Cooperative)', purpose: 'Answer borrow requests with one tap.',
+  O({ id: 'org-p-equipment', phone: true, file: 'org/phone-equipment.png', url: '/my-organization?tab=borrowed', wait: 6000, title: 'Equipment on a phone (Organization)', purpose: 'Answer borrow requests with one tap.',
     callouts: [
       { find: { css: 'main [role=tablist]' }, label: 'Items / Loans', desc: 'The number on Loans is how many requests wait.' },
       ROW1('A loan', 'Approve or Reject a request; Mark returned when the units come back.'),

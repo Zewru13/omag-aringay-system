@@ -46,7 +46,7 @@ function staffTopics(focal) {
         : 'A request to change a farmer\'s, fisherfolk\'s or organization\'s details arrives in the bell: open it to approve or reject it.'),
     topic('barangay-management', 'Barangay Management',
       'A Focal Person\'s barangays, one row each, with the farmers or fisherfolk, organizations and accounts of their sector.',
-      [focal ? 'focal-farmers' : 'admin-farmers'],
+      [focal ? 'focal-barangays' : 'admin-farmers'],
       'It takes the place of Registration and Organizations in a Focal Person\'s menu. Open a count to see that list for the barangay, then register, import or edit there as before.'),
     folder('registration', 'Registration', [
       topic('farmers', 'Farmers', 'Everyone registered as a farmer, their profiles, farm parcels and crops.',
@@ -55,7 +55,7 @@ function staffTopics(focal) {
       topic('fisherfolk', 'Fisherfolk', 'Everyone registered as a fisherfolk, their profiles, ponds and stocking records.',
         ['admin-fisherfolk', 'admin-register-fisherfolk', 'admin-fisherfolk-profile', 'admin-fisherfolk-ponds'],
         'Every fisherfolk is registered as Aquaculture. The RSBSA number is required; the FishR and PhilSys numbers are optional.'),
-      topic('citizen-accounts', 'Citizen Accounts', 'The farmers and fisherfolk who already have an activated account.', [focal ? 'focal-farmers' : 'admin-farmers'],
+      topic('citizen-accounts', 'Citizen Accounts', 'The farmers and fisherfolk who already have an activated account.', ['admin-citizen-accounts'],
         'Open Registration, then Citizen Accounts. Waiting to sign in means they have the temporary password but have not used it yet. A row opens the profile.'),
     ]),
     folder('cooperatives', 'Organizations', [
@@ -64,7 +64,7 @@ function staffTopics(focal) {
         'A member can hold one officer position at a time: end that term before giving them another.'),
       topic('fisherfolk-cooperatives', 'Fisherfolk Organizations', 'The same for the organizations of fisherfolk.', ['admin-fisherfolk-orgs'],
         'They work like Farmers Organizations, with fisherfolk as members.'),
-      topic('cooperative-accounts', 'Organization Accounts', 'The organizations that already have an activated account.', ['admin-organizations'],
+      topic('cooperative-accounts', 'Organization Accounts', 'The organizations that already have an activated account.', ['admin-org-accounts'],
         'Open Organizations, then Organization Accounts. Waiting to sign in means they have the temporary password but have not used it yet. A row opens the organization.'),
     ]),
     folder('crop-management', 'Crop Management', [
@@ -107,7 +107,7 @@ function staffTopics(focal) {
         'One form makes a log for each fisherfolk, all together or not at all, and each is notified.'),
     ]),
     topic('reports', 'Reports', 'The official reports: choose one, set its filters and signatories, then print or download it.',
-      ['admin-reports', 'admin-report-registered', 'admin-report-individual', 'admin-report-crop', 'admin-report-fisheries-production', 'admin-report-fisheries-disaster', 'admin-report-org-assistance'],
+      ['admin-reports', 'admin-report-registered', 'admin-report-accounts', 'admin-report-all-crops', 'admin-report-individual', 'admin-report-crop', 'admin-report-fisheries-production', 'admin-report-aquaculture-records', 'admin-report-fisheries-disaster', 'admin-report-org-assistance'],
       'What the preview shows is what prints, with the signature lines. Registered Accounts lists who has an activated account and who does not; All Crops lists every crop record, whatever its status.'),
     ...(focal ? [] : [folder('admin', 'Admin', [
       topic('crop-settings', 'Crop Settings', 'The lists the crop forms use.', ['admin-crop-settings', 'admin-crop-settings-add', 'admin-crop-settings-edit'],

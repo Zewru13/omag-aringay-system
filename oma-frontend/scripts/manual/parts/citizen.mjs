@@ -1,4 +1,4 @@
-// Screens of the Farmer, Fisherfolk and Cooperative accounts on a computer (the phone pictures are in phone.mjs). They show the account
+// Screens of the Farmer, Fisherfolk and Organization accounts on a computer (the phone pictures are in phone.mjs). They show the account
 // pages of pages/Account: the five-entry menu (Home, then the account's lists, More), a heading and one line under it, the list (rows on a
 // phone, a table on a computer) and the existing windows the buttons open.
 import { FA, FI, O, click, SIDEBAR, MENU_TOGGLE } from './common.mjs'
@@ -24,7 +24,7 @@ const TODO = { find: { text: 'To do today', tag: 'h2', closest: 'section' }, lab
 const SUMMARY = { find: { text: 'Summary', tag: 'h2', closest: 'section' }, label: 'Summary', desc: 'Three figures. A dash means that figure could not be read; Try again at the top reloads it.' }
 
 const PROFILE = (who) => [
-  { find: { css: 'main section', nth: 0 }, label: 'Your name and picture', desc: `${who}, with the picture of your kind of account (a man or a woman for a farmer or fisherfolk, a group for a cooperative). It is set by the system and cannot be changed.` },
+  { find: { css: 'main section', nth: 0 }, label: 'Your name and picture', desc: `${who}, with the picture of your kind of account (a man or a woman for a farmer or fisherfolk, a group for an organization). It is set by the system and cannot be changed.` },
   { find: { css: 'main section', nth: 1 }, label: 'Details you can change', desc: 'Edit saves at once. Request change sends the new value to the office, and the row shows Waiting for approval until it is decided.' },
   { find: { css: 'main section', nth: 2 }, label: 'Fixed details', desc: 'The padlock means only the office can correct it.' },
   { find: { text: 'Your change requests', tag: 'h2', closest: 'section' }, label: 'Your change requests', desc: 'Everything you asked to change: what it was, what you asked for, and whether it was approved or rejected (with the reason).' },
@@ -59,18 +59,17 @@ export const CITIZEN = [
     ] }),
   FA({ id: 'farmer-assistance', file: 'farmer/assistance.png', url: '/crop-assistance', wait: 6000, title: 'Assistance (Farmer)', purpose: 'Help recorded for you.',
     callouts: [
-      TITLE('Help recorded for you by the office or your cooperative.'),
+      TITLE('Help recorded for you by the office or your organization.'),
       SEARCH_BOX('one kind of assistance'),
       COLUMNS('What was given, how much, from which agency, the date, time and place, and the status.'),
       SECTIONS('Scheduled first: what you can still claim. History is what has passed.'),
       STATUS_BADGE,
     ] }),
-  FA({ id: 'farmer-disasters', file: 'farmer/disasters.png', url: '/disaster', wait: 6000, title: 'Disasters (Farmer)', purpose: 'Damage you reported, ongoing first.',
+  FA({ id: 'farmer-disasters', file: 'farmer/disasters.png', url: '/disaster', wait: 6000, title: 'Disasters (Farmer)', purpose: 'Damage you reported, newest first.',
     callouts: [
       TITLE('Every disaster you reported on your crops.'),
       { find: btn('Report a disaster'), label: 'Report a disaster', desc: 'Starts a new report (see the next picture).' },
-      COLUMNS('The disaster, the crop, the date, the area affected and the status.'),
-      SECTIONS('Ongoing, then Recovered. An ongoing report also has Mark recovered.'),
+      COLUMNS('The disaster, the crop, the date, the area affected and whether the crop was a total loss.'),
       { find: btn('Details'), label: 'Details', desc: 'The report as it was saved, with Print and Download.' },
     ] }),
   FA({ id: 'farmer-report-disaster', file: 'farmer/report-disaster.png', url: '/disaster', wait: 6000, js: click('Report a disaster'), after: 2000, title: 'Report a disaster (Farmer)', purpose: 'First choose the crops that were hit.',
@@ -84,14 +83,14 @@ export const CITIZEN = [
       { find: SECTION_ROW, label: 'Growing / Harvested', desc: 'A harvested crop shows the difference from its estimate: green when more, red when less.' },
       { find: btn('Details'), label: 'Details', desc: 'How the estimate was made, and the office\'s remarks.' },
     ] }),
-  FA({ id: 'farmer-equipment', file: 'farmer/equipment.png', url: '/my-equipment', wait: 6000, title: 'Borrow equipment (Farmer)', purpose: 'Equipment your cooperative lends, under More.',
+  FA({ id: 'farmer-equipment', file: 'farmer/equipment.png', url: '/my-equipment', wait: 6000, title: 'Borrow equipment (Farmer)', purpose: 'Equipment your organization lends, under More.',
     callouts: [
-      { find: { text: 'Available to borrow', tag: 'h3, h2, p', up: 1 }, label: 'Available to borrow', desc: 'Your cooperative\'s equipment with units free now. Open one to ask for it: how many units and when you will return it.' },
+      { find: { text: 'Available to borrow', tag: 'h3, h2, p', up: 1 }, label: 'Available to borrow', desc: 'Your organization\'s equipment with units free now. Open one to ask for it: how many units and when you will return it.' },
       { find: { text: 'My loans', tag: 'h3, h2, p', up: 1 }, label: 'My loans', desc: 'What you asked for or borrowed, and its status. Cancel request, or I returned it when you bring it back.' },
     ] }),
   FA({ id: 'farmer-more', file: 'farmer/more.png', url: '/more', wait: 5000, title: 'More (Farmer)', purpose: 'The rest of your account.',
     callouts: [
-      { find: { css: 'main ul' }, label: 'Pages', desc: 'Forecast, Borrow equipment (when you belong to a cooperative), My profile, Help, and Log out.' },
+      { find: { css: 'main ul' }, label: 'Pages', desc: 'Forecast, Borrow equipment (when you belong to an organization), My profile, Help, and Log out.' },
     ] }),
   FA({ id: 'farmer-profile', file: 'farmer/profile.png', url: '/my-profile', wait: 6000, height: 1600, title: 'My profile (Farmer)', purpose: 'What the office has on record about you.',
     callouts: PROFILE('Your name, Farmer, and your RSBSA number') }),
@@ -127,7 +126,7 @@ export const CITIZEN = [
     ] }),
   FI({ id: 'fisherfolk-assistance', file: 'fisherfolk/assistance.png', url: '/fisheries-assistance', wait: 6000, title: 'Assistance (Fisherfolk)', purpose: 'Help recorded for you.',
     callouts: [
-      TITLE('Help recorded for you by the office or your cooperative.'),
+      TITLE('Help recorded for you by the office or your organization.'),
       COLUMNS('What was given, how much, from which agency, the date, time and place, and the status.'),
       SECTIONS('Scheduled first: what you can still claim. History is what has passed.'),
       STATUS_BADGE,
@@ -136,8 +135,7 @@ export const CITIZEN = [
     callouts: [
       TITLE('Every disaster you reported.'),
       { find: btn('Report a disaster'), label: 'Report a disaster', desc: 'Opens the report: the date and type, the ponds or cages hit, the fish lost, equipment damage and photos.' },
-      COLUMNS('The disaster, the stock it hit, the date, the volume lost and the status.'),
-      SECTIONS('Ongoing, then Recovered.'),
+      COLUMNS('The disaster, the stock it hit, the date, the volume lost and whether it was a total loss.'),
       { find: btn('Details'), label: 'Details', desc: 'The report as it was saved, with Print and Download.' },
     ] }),
   FI({ id: 'fisherfolk-forecast', file: 'fisherfolk/forecast.png', url: '/fisheries-forecasting', wait: 6000, title: 'Forecast (Fisherfolk)', purpose: 'When each cycle should be ready, and how past harvests compared.',
@@ -149,69 +147,63 @@ export const CITIZEN = [
   FI({ id: 'fisherfolk-profile', file: 'fisherfolk/profile.png', url: '/my-profile', wait: 6000, height: 1300, title: 'My profile (Fisherfolk)', purpose: 'What the office has on record about you.',
     callouts: PROFILE('Your name, Fisherfolk, and your RSBSA number') }),
 
-  // ───────────────────────────── Cooperative ─────────────────────────────
-  O({ id: 'org-home', file: 'org/home.png', url: '/my-account', wait: 7000, title: 'Home (Cooperative)', purpose: 'What needs your cooperative today.',
+  // ───────────────────────────── Organization ─────────────────────────────
+  O({ id: 'org-home', file: 'org/home.png', url: '/my-account', wait: 7000, title: 'Home (Organization)', purpose: 'What needs your organization today.',
     callouts: [
       MENU('Home, Members, Assistance and Equipment.'), MENU_BTN, TOP,
-      TITLE('The cooperative\'s name, the kind of account and today\'s date.'),
+      TITLE('The organization\'s name, the kind of account and today\'s date.'),
       TODO,
       SUMMARY,
     ] }),
-  O({ id: 'org-members', file: 'org/members.png', url: '/my-organization', wait: 6000, title: 'Members (Cooperative)', purpose: 'Everyone in your cooperative.',
+  O({ id: 'org-members', file: 'org/members.png', url: '/my-organization', wait: 6000, title: 'Members (Organization)', purpose: 'Everyone in your organization.',
     callouts: [
       TITLE('Members: active first, then those no longer active.'),
-      { find: btn('Log activity'), label: 'Log activity', desc: 'For members who have no activated account: choose the work and the date once, tick their crops (cycles for a fisherfolk cooperative), and it is saved on each. Report disaster, beside it, records damage for such a member: choose the member, then their crops or ponds.' },
+      { find: btn('Log activity'), label: 'Log activity', desc: 'For members who have no activated account: choose the work and the date once, tick their crops (cycles for a fisherfolk organization), and it is saved on each. Report disaster, beside it, records damage for such a member: choose the member, then their crops or ponds.' },
       { find: [btn('Add member'), btn('Import')], label: 'Add member / Import', desc: 'Add member finds registered people by name, several at a time. Import adds many from a spreadsheet (download its template first).' },
       SEARCH_BOX('a member, an RSBSA number or a position'),
-      COLUMNS('The name, the RSBSA number, the position, the date joined and whether this is the person\'s main cooperative.'),
+      COLUMNS('The name, the RSBSA number, the position, the date joined and whether this is the person\'s main organization.'),
       SECTIONS('Active and Inactive.'),
     ] }),
-  O({ id: 'org-add-member', file: 'org/add-member.png', url: '/my-organization', wait: 6000, js: click('Add member'), after: 1500, title: 'Add member (Cooperative)', purpose: 'Only registered farmers or fisherfolk can be added.',
+  O({ id: 'org-add-member', file: 'org/add-member.png', url: '/my-organization', wait: 6000, js: click('Add member'), after: 1500, title: 'Add member (Organization)', purpose: 'Only registered farmers or fisherfolk can be added.',
     callouts: [
-      { find: WINDOW, label: 'Add member', desc: 'Search a name and pick the person, then search for the next and pick again: everyone picked is listed under Members to Add. Choose the date joined and add them all together. Someone already in another cooperative is shown, and can belong to both.' },
+      { find: WINDOW, label: 'Add member', desc: 'Search a name and pick the person, then search for the next and pick again: everyone picked is listed under Members to Add. Choose the date joined and add them all together. Someone already in another organization is shown, and can belong to both.' },
     ] }),
-  O({ id: 'org-equipment', file: 'org/equipment.png', url: '/my-organization?tab=equipment', wait: 6000, title: 'Equipment (Cooperative)', purpose: 'What your cooperative owns, and what it lends.',
+  O({ id: 'org-equipment', file: 'org/equipment.png', url: '/my-organization?tab=equipment', wait: 6000, title: 'Equipment (Organization)', purpose: 'What your organization owns, and what it lends.',
     callouts: [
       { find: [btn('Lend equipment'), btn('Import'), btn('Add equipment')], label: 'Buttons', desc: 'Lend equipment records units lent to several members at once. Import adds equipment from a spreadsheet. Add equipment adds one.' },
       { find: { css: 'main [role=tablist]' }, label: 'Items / Loans', desc: 'Items is what you own. Loans lists requests and loans; its number is how many requests wait.' },
       COLUMNS('The equipment, its units, their condition, how many are out and how many can be lent now.'),
       { find: btn('Details'), label: 'Details', desc: 'The units by condition, each with Change condition, Record repair, Lend, History and Remove.' },
     ] }),
-  O({ id: 'org-item-details', file: 'org/item-details.png', url: '/my-organization?tab=equipment', wait: 6000, js: click('Details'), after: 1500, title: 'An item\'s details (Cooperative)', purpose: 'One kind of equipment, by condition.',
+  O({ id: 'org-item-details', file: 'org/item-details.png', url: '/my-organization?tab=equipment', wait: 6000, js: click('Details'), after: 1500, title: 'An item\'s details (Organization)', purpose: 'One kind of equipment, by condition.',
     callouts: [
       { find: WINDOW, label: 'By condition', desc: 'Each condition opens onto its units: how many are out, who has them, and its buttons. Only units in Good condition can be lent.' },
     ] }),
-  O({ id: 'org-loans', file: 'org/loans.png', url: '/my-organization?tab=borrowed', wait: 6000, title: 'Loans (Cooperative)', purpose: 'Borrow requests, what is out, and what came back.',
+  O({ id: 'org-loans', file: 'org/loans.png', url: '/my-organization?tab=borrowed', wait: 6000, title: 'Loans (Organization)', purpose: 'Borrow requests, what is out, and what came back.',
     callouts: [
       COLUMNS('The equipment, who borrowed it, the units, the dates and the status. The rows come in sections: Requests, On loan (overdue ones first) and Returned.'),
       { find: [btn('Approve'), btn('Reject')], label: 'Approve / Reject', desc: 'Your answer to a member\'s request. Reject asks for the reason, which the member sees.' },
       { find: btn('Mark returned'), label: 'Mark returned', desc: 'When units come back: returned, damaged or never returned.' },
     ] }),
-  O({ id: 'org-officers', file: 'org/officers.png', url: '/my-organization?tab=officers', wait: 6000, title: 'Officers (Cooperative)', purpose: 'Who holds each position now, under More.',
+  O({ id: 'org-officers', file: 'org/officers.png', url: '/my-organization?tab=officers', wait: 6000, title: 'Officers (Organization)', purpose: 'Who holds each position now, under More.',
     callouts: [
       { find: [btn('Officer history'), btn('Assign officer')], label: 'Officer history / Assign officer', desc: 'Officer history lists everyone who held a position. Assign officer gives a free position to an active member.' },
       COLUMNS('The officer, the position, the term, and whether the officer is a member (one who is not cannot receive assistance through you).'),
       { find: btn('End term early'), label: 'End term early', desc: 'Ends a term before its date, with the reason, so the position can be given again.' },
     ] }),
-  O({ id: 'org-assistance', file: 'org/assistance.png', url: '/crop-assistance', wait: 6000, title: 'Assistance (Cooperative)', purpose: 'Assistance your cooperative gave its members.',
+  O({ id: 'org-assistance', file: 'org/assistance.png', url: '/crop-assistance', wait: 6000, title: 'Assistance (Organization)', purpose: 'The assistance the office gave your members. You can read it here; only the office records, changes or removes it.',
     callouts: [
-      { find: btn('Distribute assistance'), label: 'Distribute assistance', desc: 'Records new assistance. It asks first whether it goes to one member or to all members.' },
       { find: { css: 'main [role=tablist]' }, label: 'Scheduled / History', desc: 'Scheduled is what members can still claim. History is what has passed, with Earlier confirmations under it.' },
       { find: { css: 'main input[placeholder^="Search member"]' }, label: 'Search member', desc: 'Type a member\'s name to find the assistance given to that person.' },
       { find: { text: 'Filters', tag: 'button' }, label: 'Filters', desc: 'Narrows the list by status, kind of assistance, source agency and dates.' },
       { find: { css: 'main table thead' }, label: 'Columns', desc: 'The date, time and place, what was given and by which agency, how much, how many members, and the status.' },
-      { find: { css: 'main table tbody tr', nth: 0 }, label: 'One distribution', desc: 'One row for each time you gave assistance. Click the row to see its members (next picture).' },
+      { find: { css: 'main table tbody tr', nth: 0 }, label: 'One distribution', desc: 'One row for each time the office gave assistance to your members. Click the row to see its members (next picture).' },
     ] }),
-  O({ id: 'org-assistance-members', file: 'org/assistance-members.png', url: '/crop-assistance', wait: 6000, js: `document.querySelector('main table tbody tr').click()`, after: 1200, title: 'A distribution\'s members (Cooperative)', purpose: 'Who is on the list of one distribution.',
+  O({ id: 'org-assistance-members', file: 'org/assistance-members.png', url: '/crop-assistance', wait: 6000, js: `document.querySelector('main table tbody tr').click()`, after: 1200, title: 'A distribution\'s members (Organization)', purpose: 'Who is on the list of one distribution.',
     callouts: [
-      { find: { css: '[aria-label="Members in this distribution"]' }, label: 'Members', desc: 'Everyone who was given this assistance, each with a status. Nobody has to confirm anything.' },
-      { find: { text: 'Remove from the list', tag: 'button', exact: true }, label: 'Remove from the list', desc: 'Takes off a member who did not claim it.' },
+      { find: { css: '[aria-label="Members in this distribution"]' }, label: 'Members', desc: 'Everyone who was given this assistance, each with a status. Nobody has to confirm anything, and the list cannot be changed from an organization account.' },
     ] }),
-  O({ id: 'org-distribute-choice', file: 'org/distribute-choice.png', url: '/crop-assistance', wait: 6000, js: click('Distribute assistance'), after: 1500, title: 'Distribute assistance (Cooperative)', purpose: 'Who receives it?',
-    callouts: [
-      { find: WINDOW, label: 'One member or all members', desc: 'Give to one member: pick the members by name. Give to all members: every current member gets the same. Both then ask what is given, by which agency, and the date, time and place to claim it.' },
-    ] }),
-  O({ id: 'org-profile', file: 'org/profile.png', url: '/my-profile', wait: 6000, height: 1400, title: 'Cooperative profile', purpose: 'Your cooperative\'s details and account.',
-    callouts: PROFILE('The cooperative\'s name and its registration number') }),
+  O({ id: 'org-profile', file: 'org/profile.png', url: '/my-profile', wait: 6000, height: 1400, title: 'Organization profile', purpose: 'Your organization\'s details and account.',
+    callouts: PROFILE('The organization\'s name and its registration number') }),
 ]
 

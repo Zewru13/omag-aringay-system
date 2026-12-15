@@ -1,5 +1,5 @@
 // Staff screens, part 1b: the farmer filters, the Register Farmer form and the farmer profile.
-import { A, click, FILTERS, wait } from './common.mjs'
+import { A, click, FILTERS, wait, ID } from './common.mjs'
 
 export const STAFF1B = [
   A({ id: 'admin-farmers-filters', file: 'admin/farmers-filters.png', url: '/farmers?tab=registry', js: click('Filters'), after: 1000, title: 'Farmer filters', purpose: 'Narrow the list.',
@@ -25,15 +25,15 @@ export const STAFF1B = [
       { find: [{ text: 'Contact Number', tag: 'th', up: 1 }, { text: 'Barangay', tag: 'th', up: 1 }], label: 'Contact number and barangay', desc: 'The mobile number is optional (09XXXXXXXXX); the barangay is required: choose the barangay of Aringay where the farmer lives.' },
       { find: [{ text: 'RSBSA Number', tag: 'th', up: 1 }, { text: 'PhilSys', tag: 'th', up: 1 }], label: 'RSBSA and PhilSys numbers', desc: 'The RSBSA number is required: type the digits only, the dashes are added as you type. It identifies the farmer in every list and report, so a number that is already registered is refused. The PhilSys national ID number is optional.' },
       { find: { text: 'RSBSA Classification', tag: 'th', up: 1 }, label: 'RSBSA classification', desc: 'Tick Person with Disability (PWD), 4Ps Beneficiary and ICC/IP Member if they apply. Senior Citizen cannot be ticked: it is set automatically when the birthdate makes the farmer 60 or older.' },
-      { find: { text: 'Farmer Cooperative', tag: 'th', up: 1 }, label: 'Farmer Cooperative', desc: 'Optional. Click the box and type part of the cooperative\'s name: the list narrows as you type. Pick it (or Not a member) and the farmer becomes one of its members from the start. It can be changed later from the profile.' },
+      { find: { text: 'Farmer Organization', tag: 'th', up: 1 }, label: 'Farmer Organization', desc: 'Optional. Click the box and type part of the organization\'s name: the list narrows as you type. Pick it (or Not a member) and the farmer becomes one of its members from the start. It can be changed later from the profile.' },
       { find: { text: 'Import machinery', tag: 'button' }, label: 'Import machinery', desc: 'Reads the farmer\'s machinery lines from a spreadsheet.' },
-      { find: { text: 'Add machinery', tag: 'button' }, label: 'Add machinery', desc: 'Adds one machinery line: choose the machinery, how many, and whether it is Owned, Borrowed, Rented or Cooperative-Owned. Machinery belongs to the farmer, not to a parcel. Leave it empty if there is none.' },
+      { find: { text: 'Add machinery', tag: 'button' }, label: 'Add machinery', desc: 'Adds one machinery line: choose the machinery, how many, and whether it is Owned, Borrowed, Rented or Organization-Owned. Machinery belongs to the farmer, not to a parcel. Leave it empty if there is none.' },
       { find: { text: 'Save Farmer & Add Farm Parcels', tag: 'button' }, label: 'Save Farmer & Add Farm Parcels', desc: 'Saves the farmer and opens the Add Farm Parcels table straight away, to record their parcels and the crops planted on each. When the parcels are saved you come back to the farmer\'s profile.' },
       { find: { text: 'Email', tag: 'th', up: 1 }, label: 'Email', desc: 'Optional. It is only kept on the record. The farmer\'s login account is set up later, in person, with Set Up Account on the farmer\'s profile.' },
       { find: { text: 'Cancel', tag: 'button', exact: true, last: true }, label: 'Cancel', desc: 'Closes the form; nothing is saved.' },
       { find: { text: 'Save Farmer', tag: 'button', exact: true }, label: 'Save Farmer', desc: 'Saves the farmer and returns to the list.' },
     ] }),
-  A({ id: 'admin-farmer-profile', file: 'admin/farmer-profile.png', url: '/farmers/1', wait: 6000, height: 1150, title: 'Farmer profile', purpose: 'Everything about one farmer: ID, details, cooperative, machinery, farm parcels, crops and visits.',
+  A({ id: 'admin-farmer-profile', file: 'admin/farmer-profile.png', url: `/farmers/${ID.farmer}`, wait: 6000, height: 1150, title: 'Farmer profile', purpose: 'Everything about one farmer: ID, details, organization, machinery, farm parcels, crops and visits.',
     callouts: [
       { find: { css: 'section[aria-label="Farmer profile"]' }, label: 'Profile header', desc: 'The farmer\'s name, RSBSA number, place and the date registered. The tag at the top right says this is the Farmer Profile.' },
       { find: { css: 'button[title="View Assistance History"]' }, label: 'View Assistance History', desc: 'Opens every assistance this farmer received, with its date, type, quantity and status. Print Report and Download Report in that window give the farmer\'s history as a PDF.' },
@@ -43,13 +43,13 @@ export const STAFF1B = [
       { find: { css: 'section[aria-label="Farmer profile"] [aria-label="Classifications"]' }, label: 'Classification chips', desc: 'One chip for each classification the farmer has: Person with Disability, 4Ps Beneficiary, ICC/IP Member (with the group), Senior Citizen and Farm Laborer. Rest the pointer on a chip to read what it means.' },
       { find: { css: 'section[aria-label="Personal Information"]' }, label: 'Personal Information', desc: 'The name, gender, birthdate with the age, civil status and highest education.' },
       { find: { css: 'section[aria-label="Contact"]' }, label: 'Contact', desc: 'The contact number. The barangay, municipality and province are in the profile header.' },
-      { find: { css: 'section[aria-label="Cooperative"], section[aria-label="Cooperatives"]' }, label: 'Cooperative', desc: 'Every cooperative the farmer belongs to. The main one is marked Main; a membership that ended is grayed and marked Inactive.' },
+      { find: { css: 'section[aria-label="Organization"], section[aria-label="Organizations"]' }, label: 'Organization', desc: 'Every organization the farmer belongs to. The main one is marked Main; a membership that ended is grayed and marked Inactive.' },
       { find: { css: 'section[aria-label="Agricultural Machinery"]' }, label: 'Agricultural Machinery', desc: 'How many machinery lines the farmer has. View opens them in a window: what, how many and whose it is. Add machinery at the bottom adds a line; the trash button of a line removes it.' },
       { find: { css: 'section[aria-label="Farm Parcels"]' }, label: 'Farm Parcels', desc: 'How many parcels the farmer has. View opens the parcels table (next picture).' },
       { find: { css: 'section[aria-label="Crop Monitoring Records"]' }, label: 'Crop Monitoring Records', desc: 'How many crops the farmer has had. View opens every crop with its season, dates, status and yield (the picture after next).' },
       { find: { css: 'section[aria-label="Visit History"]' }, label: 'Visit History', desc: 'How many visits were recorded. View opens them: the date, what was seen or done, and the next visit. Record Farm Visit at the bottom writes a new one; Edit and Delete change a visit.' },
     ] }),
-  A({ id: 'admin-farmer-parcels', file: 'admin/farmer-parcels.png', url: '/farmers/1', wait: 6000, height: 1100,
+  A({ id: 'admin-farmer-parcels', file: 'admin/farmer-parcels.png', url: `/farmers/${ID.farmer}`, wait: 6000, height: 1100,
     js: `document.querySelector('section[aria-label="Farm Parcels"] button').click(); ${wait(1500)}; document.querySelector('.modal-content tbody tr button[aria-haspopup=menu]').click(); ${wait(500)}; [...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Details'&&b.offsetParent&&b.closest('[class*=shadow]')).click(); ${wait(2500)}`,
     after: 800, title: 'Farmer profile: Farm Parcels', purpose: 'Every parcel of the farmer, and the crops on each.',
     callouts: [
@@ -59,16 +59,16 @@ export const STAFF1B = [
       { find: { text: 'Crop Monitoring Records', tag: 'p' }, label: 'Crop Monitoring Records', desc: 'The plantings on this parcel with their dates, status and yield. Their three-dot button offers View details and Open in Crop Monitoring.' },
       { find: { text: 'Add Farm Parcel', tag: 'button' }, label: 'Add Farm Parcel', desc: 'Opens the Add Farm Parcels table for this farmer, to record parcels and the crops planted on them.' },
     ] }),
-  A({ id: 'admin-farmer-crop-details', file: 'admin/farmer-crop-details.png', url: '/farmers/1', wait: 6000, height: 1300,
-    js: `document.querySelector('section[aria-label="Farm Parcels"] button').click(); ${wait(1500)}; document.querySelector('.modal-content tbody tr button[aria-haspopup=menu]').click(); ${wait(500)}; [...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Details'&&b.offsetParent&&b.closest('[class*=shadow]')).click(); ${wait(2500)}; document.querySelectorAll('.modal-content button[aria-haspopup=menu]')[1].click(); ${wait(500)}; [...document.querySelectorAll('button')].find(b=>/View details/.test(b.textContent)&&b.offsetParent&&b.closest('[class*=shadow]')).click(); ${wait(3500)}`,
+  A({ id: 'admin-farmer-crop-details', file: 'admin/farmer-crop-details.png', url: `/farmers/${ID.farmer}`, wait: 6000, height: 1300,
+    js: `document.querySelector('section[aria-label="Farm Parcels"] button').click(); ${wait(1500)}; document.querySelector('.modal-content tbody tr button[aria-haspopup=menu]').click(); ${wait(500)}; [...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='Details'&&b.offsetParent&&b.closest('[class*=shadow]')).click(); ${wait(2500)}; const ms=[...document.querySelectorAll('.modal-content button[aria-haspopup=menu]')]; ms[ms.length-1].click(); ${wait(500)}; [...document.querySelectorAll('button')].find(b=>/View details/.test(b.textContent)&&b.offsetParent&&b.closest('[class*=shadow]')).click(); ${wait(3500)}`,
     after: 800, title: 'Crop details from the farmer profile', purpose: 'The full details of a crop on a parcel, up to its harvest.',
     callouts: [
-      { find: { css: '.modal-content section[aria-label^="Crop details" i]' }, label: 'Crop details', desc: 'The crop and variety, the parcel and its place, the crop status and owner, the season, area, seeds, PCIC insurance, dates, status and yields.' },
-      { find: { css: '.modal-content section[aria-label^="Activities" i]' }, label: 'Activities', desc: 'The activities logged on the crop, with the date, the plant condition and the notes.' },
-      { find: { css: '.modal-content section[aria-label^="Disasters" i]' }, label: 'Disasters', desc: 'Disasters reported on the crop. Pest and disease reports are listed above it, and remarks below.' },
+      { find: { text: 'Crop Details', tag: 'h3', up: 1 }, label: 'Crop details', desc: 'The crop and variety, the parcel and its place, the crop status and owner, the season, area, seeds, PCIC insurance, dates, status and yields.' },
+      { find: { text: 'Activities (', tag: 'h3', up: 1 }, label: 'Activities', desc: 'The activities logged on the crop, with the date, the plant condition and the notes.' },
+      { find: { text: 'Disasters (', tag: 'h3', up: 1 }, label: 'Disasters', desc: 'Disasters reported on the crop. Pest and disease reports are listed above it, and remarks below.' },
       { find: { text: 'Close', tag: 'button', exact: true, last: true }, label: 'Close', desc: 'Closes the details and goes back to the parcels.' },
     ] }),
-  A({ id: 'admin-farmer-crops', file: 'admin/farmer-crops.png', url: '/farmers/1', wait: 6000, height: 1000,
+  A({ id: 'admin-farmer-crops', file: 'admin/farmer-crops.png', url: `/farmers/${ID.farmer}`, wait: 6000, height: 1000,
     js: `document.querySelector('section[aria-label="Crop Monitoring Records"] button').click(); ${wait(1800)}; document.querySelector('.modal-content details summary').click(); ${wait(600)}`,
     after: 800, title: 'Farmer profile: Crop Monitoring Records', purpose: 'Every crop of the farmer, with what its colour means.',
     callouts: [

@@ -31,12 +31,12 @@ export default {
    {
     "n": 5,
     "label": "Registration",
-    "desc": "Farmers and Fisherfolk: the registry of every person, their profile and their farm parcels or ponds."
+    "desc": "Farmers, Fisherfolk and Citizen Accounts: the registry of every person, their profile and their farm parcels or ponds, and who has an account."
    },
    {
     "n": 6,
     "label": "Organizations",
-    "desc": "Farmers Organizations and Fisherfolk Organizations: each one's members, officers and equipment."
+    "desc": "Farmers Organizations, Fisherfolk Organizations and Organization Accounts: each one's members, officers and equipment, and which organizations have an account."
    },
    {
     "n": 7,
@@ -56,12 +56,12 @@ export default {
    {
     "n": 10,
     "label": "Assistance",
-    "desc": "Crop Assistance and Fisheries Assistance: help given to farmers, fisherfolk and organizations."
+    "desc": "Crop Assistance and Fisheries Assistance: help the office gives to farmers, fisherfolk and organizations."
    },
    {
     "n": 11,
     "label": "Disaster",
-    "desc": "Crop Disaster and Fisheries Disaster: the disaster logs, with their reports."
+    "desc": "Crop Disaster and Fisheries Disaster: the disasters that were recorded, with their reports."
    },
    {
     "n": 12,
@@ -105,41 +105,36 @@ export default {
    },
    {
     "n": 5,
-    "label": "Registration",
-    "desc": "Farmers and Fisherfolk: the registry of every person, their profile and their farm parcels or ponds."
+    "label": "Barangay Management",
+    "desc": "Only for the Focal Person: one row for each barangay you look after, with the people, organizations and accounts of your sector. Open a count to see, register or update those records."
    },
    {
     "n": 6,
-    "label": "Organizations",
-    "desc": "Farmers Organizations and Fisherfolk Organizations: each one's members, officers and equipment."
-   },
-   {
-    "n": 7,
     "label": "Crop Management",
     "desc": "Parcel Records (every farm parcel and the crops on it) and Crop Monitoring (each crop from planting to harvest)."
    },
    {
-    "n": 8,
+    "n": 7,
     "label": "Fisheries Management",
     "desc": "Aquaculture Monitoring (production cycles of ponds and cages) and Capture Monitoring (fishing trips and catch)."
    },
    {
-    "n": 9,
+    "n": 8,
     "label": "Forecasting",
     "desc": "Crop Forecasting and Fisheries Forecasting: the harvest expected, and how the actual harvest compared (yield analysis)."
    },
    {
-    "n": 10,
+    "n": 9,
     "label": "Assistance",
-    "desc": "Crop Assistance and Fisheries Assistance: help given to farmers, fisherfolk and organizations."
+    "desc": "Crop Assistance and Fisheries Assistance: help the office gives to farmers, fisherfolk and organizations."
+   },
+   {
+    "n": 10,
+    "label": "Disaster",
+    "desc": "Crop Disaster and Fisheries Disaster: the disasters that were recorded, with their reports."
    },
    {
     "n": 11,
-    "label": "Disaster",
-    "desc": "Crop Disaster and Fisheries Disaster: the disaster logs, with their reports."
-   },
-   {
-    "n": 12,
     "label": "Reports",
     "desc": "The official reports, each with a preview, Print and Download."
    }
@@ -186,7 +181,7 @@ export default {
    {
     "n": 7,
     "label": "Totals above the chart",
-    "desc": "How many reports there are in the period, and how many are on crops and on fisheries."
+    "desc": "How many reports there are in the period, how many are still active, and how many are on crops and on fisheries."
    },
    {
     "n": 8,
@@ -238,45 +233,45 @@ export default {
  "focal-dashboard": {
   "audience": "focal",
   "title": "Dashboard (Focal Person)",
-  "purpose": "The same Dashboard for a Focal Person.",
+  "purpose": "A short \"to do\" Dashboard: only what needs doing in your own barangays and sector. The trend charts stay on the Admin Dashboard and in Forecasting.",
   "image": "/manual/focal/dashboard.png",
   "width": 1280,
-  "height": 1650,
+  "height": 1100,
   "legend": [
    {
     "n": 1,
     "label": "Welcome banner",
-    "desc": "Shows the Focal Person view."
+    "desc": "The date and your own barangays (and your sector, when you have one)."
    },
    {
     "n": 2,
-    "label": "Crop Sector",
-    "desc": "Registered farmers and active farmers organizations."
+    "label": "Overdue activities",
+    "desc": "How many crop or fishery activities are late. A Focal Person with one sector opens the matching list by clicking the whole box; with both sectors there is a link for each."
    },
    {
     "n": 3,
-    "label": "Fisheries Sector",
-    "desc": "Registered fisherfolk and active fisherfolk organizations."
+    "label": "Due today",
+    "desc": "Activities due today, with the same links."
    },
    {
     "n": 4,
-    "label": "Disaster Reports Over Time",
-    "desc": "Disasters logged per month, with the From and To month boxes and the totals above the chart."
+    "label": "Harvest within 7 days",
+    "desc": "Crops and ponds that will be ready to harvest within a week, with the same links."
    },
    {
     "n": 5,
-    "label": "Season Snapshot",
-    "desc": "Target against actual yield per crop; the Crop / Fisheries buttons switch it."
+    "label": "My barangays",
+    "desc": "Overdue, due today and upcoming activities of each of your barangays, with links to Crop Monitoring and Aquaculture Monitoring."
    },
    {
     "n": 6,
-    "label": "Harvest vs Estimate",
-    "desc": "Farmers and fisherfolk harvest compared with the estimate; choose the year in each box."
+    "label": "Recent disasters",
+    "desc": "The newest ongoing disasters in your barangays; Open goes to the disaster record."
    },
    {
     "n": 7,
-    "label": "Needs Attention",
-    "desc": "Overdue, due today and upcoming crop and fisheries activities, with links to Crop Monitoring and Aquaculture Monitoring."
+    "label": "See charts in Forecasting",
+    "desc": "The charts are no longer on this page: this link opens Forecasting."
    }
   ]
  },
@@ -540,41 +535,36 @@ export default {
    },
    {
     "n": 6,
-    "label": "Classification chips",
-    "desc": "One chip for each classification the farmer has: Person with Disability, 4Ps Beneficiary, ICC/IP Member (with the group), Senior Citizen and Farm Laborer. Rest the pointer on a chip to read what it means."
-   },
-   {
-    "n": 7,
     "label": "Personal Information",
     "desc": "The name, gender, birthdate with the age, civil status and highest education."
    },
    {
-    "n": 8,
+    "n": 7,
     "label": "Contact",
     "desc": "The contact number. The barangay, municipality and province are in the profile header."
    },
    {
-    "n": 9,
+    "n": 8,
     "label": "Organization",
     "desc": "Every organization the farmer belongs to. The main one is marked Main; a membership that ended is grayed and marked Inactive."
    },
    {
-    "n": 10,
+    "n": 9,
     "label": "Agricultural Machinery",
     "desc": "How many machinery lines the farmer has. View opens them in a window: what, how many and whose it is. Add machinery at the bottom adds a line; the trash button of a line removes it."
    },
    {
-    "n": 11,
+    "n": 10,
     "label": "Farm Parcels",
     "desc": "How many parcels the farmer has. View opens the parcels table (next picture)."
    },
    {
-    "n": 12,
+    "n": 11,
     "label": "Crop Monitoring Records",
     "desc": "How many crops the farmer has had. View opens every crop with its season, dates, status and yield (the picture after next)."
    },
    {
-    "n": 13,
+    "n": 12,
     "label": "Visit History",
     "desc": "How many visits were recorded. View opens them: the date, what was seen or done, and the next visit. Record Farm Visit at the bottom writes a new one; Edit and Delete change a visit."
    }
@@ -750,8 +740,8 @@ export default {
    },
    {
     "n": 10,
-    "label": "Aquaculture or Capture record",
-    "desc": "What the fisherfolk farms or fishes: the culture type, species, area, fingerlings stocked and production, or the vessel, gear and fishing ground."
+    "label": "Fisheries records",
+    "desc": "What the fisherfolk farms or fishes: the Stocking Records (production cycles) with a View button for each, and the Ponds and cages. A fisherfolk who fishes has the vessel, gear and fishing ground here instead."
    },
    {
     "n": 11,
@@ -1137,7 +1127,7 @@ export default {
  },
  "admin-crop-records": {
   "audience": "admin",
-  "title": "Crop Management > Parcel Records",
+  "title": "Crop Management > Crop Records",
   "purpose": "Every farm parcel, with the crops planted on it.",
   "image": "/manual/admin/crop-records.png",
   "width": 1280,
@@ -1176,7 +1166,7 @@ export default {
    {
     "n": 7,
     "label": "Actions menu",
-    "desc": "The three dots of a parcel: Add crops, Force harvest, Print report and Edit parcel (next picture)."
+    "desc": "The three dots of a parcel: View Parcel, Add Crops, Log Activity, Report Disaster and Force Harvest (next picture)."
    },
    {
     "n": 8,
@@ -1195,23 +1185,28 @@ export default {
   "legend": [
    {
     "n": 1,
-    "label": "Add crops",
-    "desc": "Opens the Add Crops to Parcel window, a table form, with this parcel already chosen. Every crop recorded is planted and is monitored until it is harvested."
+    "label": "View Parcel",
+    "desc": "Opens the parcel on a window: its details and every crop on it. Edit Parcel, Print Report and Download Report are inside it."
    },
    {
     "n": 2,
-    "label": "Force harvest",
-    "desc": "Harvests the crops of this parcel before they are ready, because of something coming (a typhoon, drought and so on). Same window as Force Harvest in Crop Monitoring."
+    "label": "Add Crops",
+    "desc": "Opens the Add Crops window with this parcel already chosen. Every crop recorded is planted and is monitored until it is harvested."
    },
    {
     "n": 3,
-    "label": "Print report",
-    "desc": "Prints the report of this parcel and its crops."
+    "label": "Log Activity",
+    "desc": "Logs the same activity on all the growing crops of this parcel at once."
    },
    {
     "n": 4,
-    "label": "Edit parcel",
-    "desc": "Opens the Edit Farm Parcel window to change the parcel number, area, ownership and the other parcel details."
+    "label": "Report Disaster",
+    "desc": "Reports a disaster on the growing crops of this parcel, in the crop Log Disaster window."
+   },
+   {
+    "n": 5,
+    "label": "Force Harvest",
+    "desc": "Harvests the crops of this parcel before they are ready, because of something coming (a typhoon, drought and so on). Same window as Force Harvest in Crop Monitoring."
    }
   ]
  },
@@ -1282,7 +1277,7 @@ export default {
  },
  "admin-add-crops": {
   "audience": "admin",
-  "title": "Add Crops to Parcel table (1 of 2)",
+  "title": "Add Crops window (1 of 2)",
   "purpose": "Records the crops planted on a parcel. The same crop form is inside Add Farm Parcels. The table is wide: this picture shows the first columns, the next one the last.",
   "image": "/manual/admin/add-crops.png",
   "width": 1280,
@@ -1290,8 +1285,8 @@ export default {
   "legend": [
    {
     "n": 1,
-    "label": "Back to Parcel Records",
-    "desc": "Leaves the table without saving."
+    "label": "Window title and Close",
+    "desc": "The title of the window. Close (the X) and Cancel leave it without saving; what you typed is kept as a draft for next time."
    },
    {
     "n": 2,
@@ -1326,7 +1321,7 @@ export default {
    {
     "n": 8,
     "label": "Season",
-    "desc": "Filled in for you from the date planted: Wet (May to October) or Dry (November to April). It cannot be typed."
+    "desc": "Filled in for you from the date planted: Wet (June to November) or Dry (December to May). It cannot be typed."
    },
    {
     "n": 9,
@@ -1357,7 +1352,7 @@ export default {
  },
  "admin-add-crops-right": {
   "audience": "admin",
-  "title": "Add Crops to Parcel table (2 of 2)",
+  "title": "Add Crops window (2 of 2)",
   "purpose": "The last columns of the same table, scrolled to the right.",
   "image": "/manual/admin/add-crops-right.png",
   "width": 1280,
@@ -1441,7 +1436,7 @@ export default {
    {
     "n": 3,
     "label": "Columns",
-    "desc": "Crop, variety, farmer, organization, barangay, date planted, expected harvest, Logs (how many activities were recorded), PCIC insured, status and Actions. Beside the status, a red triangle means a disaster is on record for the crop."
+    "desc": "Crop, variety, farmer, organization, barangay, date planted, expected harvest, Logs (how many activities were recorded), PCIC insured, status and Actions. Beside the status, a red triangle with a number means that many disaster reports were recorded on the crop."
    },
    {
     "n": 4,
@@ -1456,7 +1451,7 @@ export default {
    {
     "n": 6,
     "label": "Actions menu",
-    "desc": "The three dots of a crop: View Details, Log Activity, Report Disaster and Force Harvest (next picture)."
+    "desc": "The three dots of a crop: Log Activity, Crop Details, Force Harvest and Report Disaster (next picture)."
    },
    {
     "n": 7,
@@ -1486,7 +1481,7 @@ export default {
    {
     "n": 3,
     "label": "Status",
-    "desc": "Planted is the default view. Choose Near Harvest, Late, Harvested, Forced Harvested, Total Loss or All Status to see the others."
+    "desc": "Planted is the default view. Choose Near Harvest, Due Harvest, Ready for Harvest, Overdue, Harvested, Total Loss or All Status to see the others."
    },
    {
     "n": 4,
@@ -1566,7 +1561,7 @@ export default {
    {
     "n": 4,
     "label": "Disasters",
-    "desc": "Disasters recorded on the crop."
+    "desc": "Disasters reported on the crop, with the date, the type and the area affected."
    },
    {
     "n": 5,
@@ -1605,41 +1600,36 @@ export default {
    },
    {
     "n": 2,
-    "label": "Suggested now",
-    "desc": "The form opens on the activity that is due now (or the earliest overdue one), with its recommendations already in the box. Everything can be changed; Use Suggested Activity brings the suggestion back."
-   },
-   {
-    "n": 3,
     "label": "Cancel (top)",
     "desc": "Closes the activity form."
    },
    {
-    "n": 4,
+    "n": 3,
     "label": "Activity",
     "desc": "Required. Choose the activity from the list kept in Activity Settings. Land Preparation and Planting are never offered, because a crop is already planted when it is added."
    },
    {
-    "n": 5,
+    "n": 4,
     "label": "Date",
     "desc": "Required. When it was done. Days with activities already logged are marked on the calendar."
    },
    {
-    "n": 6,
+    "n": 5,
     "label": "Plant Condition",
     "desc": "Optional: Good, Fair or Poor."
    },
    {
-    "n": 7,
+    "n": 6,
     "label": "Recommendations",
     "desc": "Optional notes: advice given or things to do next."
    },
    {
-    "n": 8,
+    "n": 7,
     "label": "Save",
     "desc": "Saves the activity on the crop."
    },
    {
-    "n": 9,
+    "n": 8,
     "label": "Activity History",
     "desc": "Opens or closes the list of activities already logged on this crop, with disaster reports shown in the same list."
    }
@@ -1721,7 +1711,7 @@ export default {
    {
     "n": 6,
     "label": "Report Disaster",
-    "desc": "Saves the disaster log. The office is notified, and the crop shows that a disaster is on record."
+    "desc": "Saves the disaster log. The office is notified, and the crop shows the disaster as Active until it recovers."
    }
   ]
  },
@@ -1786,7 +1776,7 @@ export default {
    {
     "n": 2,
     "label": "Filters",
-    "desc": "Opens the filter row (next picture): barangay, disaster type, status, year and the date it occurred."
+    "desc": "Opens the filter row (next picture): barangay, disaster type, year and the date it occurred."
    },
    {
     "n": 3,
@@ -1796,7 +1786,7 @@ export default {
    {
     "n": 4,
     "label": "A farmer row",
-    "desc": "One row per farmer with disasters: the barangay, how many disasters, how many are active and how many are history only. Click it to open the farmer's disasters; click one to see its log."
+    "desc": "One row per farmer with disasters: the barangay and how many disasters. Click it to open the farmer's disasters; click one to see its log."
    },
    {
     "n": 5,
@@ -1956,7 +1946,7 @@ export default {
    {
     "n": 3,
     "label": "Columns",
-    "desc": "Ownership (Tenant, Lease or Owner), species, fisherfolk, culture type (pond or cage), cycle number, date stocked, expected harvest, organization, pond location, status (a small red alert icon beside it means a disaster is on record for the cycle) and Actions. The estimated and actual harvest of each pond or cage are in the row that opens when you click it."
+    "desc": "Ownership (Tenant, Lease or Owner), species, fisherfolk, culture type (pond or cage), cycle number, date stocked, expected harvest, organization, pond location, status (a small red alert icon beside it means a disaster was recorded on the cycle) and Actions. The estimated and actual harvest of each pond or cage are in the row that opens when you click it."
    },
    {
     "n": 4,
@@ -2041,15 +2031,20 @@ export default {
    {
     "n": 3,
     "label": "Log Activity",
-    "desc": "Lists every Feeding Log and Health Log saved for the cycle: the date, the activity, the pond or cage and the details. Filter it with All, Feeding Log or Health Log, and add one with its Log Activity button."
+    "desc": "Logs a Feeding Log or a Health Log for the cycle: choose which one, then fill in the table. The logs are listed with the cycle afterwards."
    },
    {
     "n": 4,
+    "label": "Report Disaster",
+    "desc": "Reports a disaster on this cycle's ponds or cages, in the fisheries Log Disaster window."
+   },
+   {
+    "n": 5,
     "label": "Print Report",
     "desc": "Prints a report of this one cycle: its details and its ponds or cages. Feeding and health logs are not in it."
    },
    {
-    "n": 5,
+    "n": 6,
     "label": "Force Harvest",
     "desc": "Harvests the cycle before it is ready, for a reason such as an upcoming typhoon."
    }
@@ -2811,7 +2806,7 @@ export default {
    {
     "n": 1,
     "label": "Report type",
-    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Organizations; Registered Accounts (who has an activated account and who does not); All Crops (every crop record, whatever its status); Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Organization Assistance. The filters under it change with the report."
+    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Organizations; Registered Accounts (activated and not); All Crops; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Organization Assistance. The filters under it change with the report."
    },
    {
     "n": 2,
@@ -2851,7 +2846,7 @@ export default {
    {
     "n": 1,
     "label": "Report type",
-    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Organizations; Registered Accounts (who has an activated account and who does not); All Crops (every crop record, whatever its status); Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Organization Assistance. The filters under it change with the report."
+    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Organizations; Registered Accounts (activated and not); All Crops; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Organization Assistance. The filters under it change with the report."
    },
    {
     "n": 2,
@@ -2906,7 +2901,7 @@ export default {
    {
     "n": 1,
     "label": "Report type",
-    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Organizations; Registered Accounts (who has an activated account and who does not); All Crops (every crop record, whatever its status); Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Organization Assistance. The filters under it change with the report."
+    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Organizations; Registered Accounts (activated and not); All Crops; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Organization Assistance. The filters under it change with the report."
    },
    {
     "n": 2,
@@ -2951,7 +2946,7 @@ export default {
    {
     "n": 1,
     "label": "Report type",
-    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Organizations; Registered Accounts (who has an activated account and who does not); All Crops (every crop record, whatever its status); Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Organization Assistance. The filters under it change with the report."
+    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Organizations; Registered Accounts (activated and not); All Crops; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Organization Assistance. The filters under it change with the report."
    },
    {
     "n": 2,
@@ -2996,7 +2991,7 @@ export default {
    {
     "n": 1,
     "label": "Report type",
-    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Organizations; Registered Accounts (who has an activated account and who does not); All Crops (every crop record, whatever its status); Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Organization Assistance. The filters under it change with the report."
+    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Organizations; Registered Accounts (activated and not); All Crops; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Organization Assistance. The filters under it change with the report."
    },
    {
     "n": 2,
@@ -3046,7 +3041,7 @@ export default {
    {
     "n": 1,
     "label": "Report type",
-    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Organizations; Registered Accounts (who has an activated account and who does not); All Crops (every crop record, whatever its status); Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Organization Assistance. The filters under it change with the report."
+    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Organizations; Registered Accounts (activated and not); All Crops; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Organization Assistance. The filters under it change with the report."
    },
    {
     "n": 2,
@@ -3286,7 +3281,7 @@ export default {
   "purpose": "The source agencies, the distribution places and the assistance choices.",
   "image": "/manual/admin/assistance-settings.png",
   "width": 1280,
-  "height": 800,
+  "height": 1300,
   "legend": [
    {
     "n": 1,
@@ -3416,7 +3411,7 @@ export default {
   "purpose": "Who did what, and when. Open it from the account menu at the top right.",
   "image": "/manual/admin/audit-log.png",
   "width": 1280,
-  "height": 1000,
+  "height": 1300,
   "legend": [
    {
     "n": 1,
@@ -3533,7 +3528,7 @@ export default {
  "admin-profile": {
   "audience": "admin",
   "title": "My Profile (Admin and Focal Person)",
-  "purpose": "Your own account.",
+  "purpose": "Your own account: a plain table with the details of your account.",
   "image": "/manual/admin/profile.png",
   "width": 1280,
   "height": 900,
@@ -3541,27 +3536,27 @@ export default {
    {
     "n": 1,
     "label": "Profile header",
-    "desc": "Your avatar (the one picture of the Admin or of the Focal Person; it cannot be changed here), name, username, e-mail address and the date you joined. The tag at the top right and the chip below the name say whether you are an Admin or a Focal Person."
+    "desc": "Your avatar (the one picture of the Admin or of the Focal Person; it cannot be changed here), your name and your role."
    },
    {
     "n": 2,
-    "label": "Edit Profile",
-    "desc": "Changes your name, e-mail address, username and password. Changing the e-mail, username or password asks for your current password."
+    "label": "Edit profile",
+    "desc": "The pencil opens the form to change your name, e-mail address, username and password. Changing the e-mail, username or password asks for your current password."
    },
    {
     "n": 3,
-    "label": "Contact",
-    "desc": "Your contact number. Your name, username, e-mail address, role and the date you joined are in the profile header."
+    "label": "Email",
+    "desc": "The e-mail address you sign in with."
    },
    {
     "n": 4,
-    "label": "Account Status",
-    "desc": "Whether the account is active, whether the e-mail address is verified, and whether the password must be changed, each with what it means."
+    "label": "Contact number",
+    "desc": "Your contact number (a dash when none is saved)."
    },
    {
     "n": 5,
-    "label": "Role & Access",
-    "desc": "Your role and what it can do in the system."
+    "label": "Date joined",
+    "desc": "The day your account was created."
    }
   ]
  },
@@ -3926,7 +3921,7 @@ export default {
    {
     "n": 2,
     "label": "Log activity",
-    "desc": "For your current members: choose the work and the date once, tick their crops (cycles for a fisherfolk organization), and it is saved on each. Report disaster, beside it, records damage for a member: choose the member, then their crops or ponds."
+    "desc": "For members who have no activated account: choose the work and the date once, tick their crops (cycles for a fisherfolk organization), and it is saved on each. Report disaster, beside it, records damage for such a member: choose the member, then their crops or ponds."
    },
    {
     "n": 3,
@@ -4023,7 +4018,7 @@ export default {
  "org-assistance": {
   "audience": "org",
   "title": "Assistance (Organization)",
-  "purpose": "Assistance given to your members.",
+  "purpose": "The assistance the office gave your members. You can read it here; only the office records, changes or removes it.",
   "image": "/manual/org/assistance.png",
   "width": 1280,
   "height": 800,
@@ -4051,7 +4046,7 @@ export default {
    {
     "n": 5,
     "label": "One distribution",
-    "desc": "One row for each distribution to your members. Click the row to see its members (next picture)."
+    "desc": "One row for each time the office gave assistance to your members. Click the row to see its members (next picture)."
    }
   ]
  },
@@ -4313,7 +4308,7 @@ export default {
    {
     "n": 1,
     "label": "Log activity",
-    "desc": "Records farm work for your current members: choose it once, then tick their crops or cycles."
+    "desc": "Records farm work for members who have no activated account: choose it once, then tick their crops or cycles."
    },
    {
     "n": 2,
@@ -4399,7 +4394,7 @@ export default {
  },
  "admin-crop-records-grouped": {
   "audience": "admin",
-  "title": "Parcel Records grouped by farmer",
+  "title": "Crop Records grouped by farmer",
   "purpose": "Group by gives each farmer, barangay or land ownership one row with its own columns. Click a row to open the parcels inside it.",
   "image": "/manual/admin/crop-records-grouped.png",
   "width": 1280,
@@ -4753,15 +4748,10 @@ export default {
    {
     "n": 3,
     "label": "Columns",
-    "desc": "The disaster, the crop, the date, the area affected and whether it was a total loss."
+    "desc": "The disaster, the crop, the date, the area affected and whether the crop was a total loss."
    },
    {
     "n": 4,
-    "label": "List",
-    "desc": "Your reports, newest first."
-   },
-   {
-    "n": 5,
     "label": "Details",
     "desc": "The report as it was saved, with Print and Download."
    }
@@ -4948,15 +4938,10 @@ export default {
    {
     "n": 3,
     "label": "Columns",
-    "desc": "The disaster, the stock it hit, the date, the volume lost and the status."
+    "desc": "The disaster, the stock it hit, the date, the volume lost and whether it was a total loss."
    },
    {
     "n": 4,
-    "label": "List",
-    "desc": "Your reports, newest first."
-   },
-   {
-    "n": 5,
     "label": "Details",
     "desc": "The report as it was saved, with Print and Download."
    }
@@ -4989,16 +4974,6 @@ export default {
     "n": 1,
     "label": "Columns",
     "desc": "The equipment, who borrowed it, the units, the dates and the status. The rows come in sections: Requests, On loan (overdue ones first) and Returned."
-   },
-   {
-    "n": 2,
-    "label": "Approve / Reject",
-    "desc": "Your answer to a member's request. Reject asks for the reason, which the member sees."
-   },
-   {
-    "n": 3,
-    "label": "Mark returned",
-    "desc": "When units come back: returned, damaged or never returned."
    }
   ]
  },
@@ -5137,7 +5112,7 @@ export default {
    {
     "n": 1,
     "label": "Members",
-    "desc": "Everyone who was given this assistance, each with a status. Nobody has to confirm anything."
+    "desc": "Everyone who was given this assistance, each with a status. Nobody has to confirm anything, and the list cannot be changed from an organization account."
    }
   ]
  },
@@ -5383,6 +5358,246 @@ export default {
     "n": 5,
     "label": "Add Organization",
     "desc": "Saves the organization with its equipment and members. Nothing is saved before this button."
+   }
+  ]
+ },
+ "admin-citizen-accounts": {
+  "audience": "admin",
+  "title": "Registration > Citizen Accounts",
+  "purpose": "Which farmers and fisherfolk already have an account, so the office can tell who has one. The page is read only.",
+  "image": "/manual/admin/citizen-accounts.png",
+  "width": 1280,
+  "height": 800,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Farmers / Fisherfolk tabs",
+    "desc": "Switch between the farmers and the fisherfolk who have an account. The number is how many there are."
+   },
+   {
+    "n": 2,
+    "label": "Search box",
+    "desc": "Type to find a person by name, RSBSA number or sign-in email. The table updates as you type."
+   },
+   {
+    "n": 3,
+    "label": "Filters",
+    "desc": "Opens the filter row: the barangay, and whether the person has signed in or is still waiting to sign in."
+   },
+   {
+    "n": 4,
+    "label": "Columns",
+    "desc": "The name, RSBSA number, barangay, the e-mail the person signs in with, the status (Signed in or Waiting to sign in) and when they last signed in."
+   },
+   {
+    "n": 5,
+    "label": "A person row",
+    "desc": "Click a row to open that person's profile, where Set Up Account and Regenerate Password are."
+   },
+   {
+    "n": 6,
+    "label": "Page bar",
+    "desc": "How many rows match, and Previous page / Next page buttons to move through them. The list shows a page at a time."
+   }
+  ]
+ },
+ "admin-org-accounts": {
+  "audience": "admin",
+  "title": "Organizations > Organization Accounts",
+  "purpose": "Which farmers organizations and fisherfolk organizations have an account. The page is read only.",
+  "image": "/manual/admin/organization-accounts.png",
+  "width": 1280,
+  "height": 800,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Farmers / Fisherfolk tabs",
+    "desc": "Switch between the farmers organizations and the fisherfolk organizations that have an account."
+   },
+   {
+    "n": 2,
+    "label": "Search box",
+    "desc": "Type to find an organization by name, registration number or sign-in email. The table updates as you type."
+   },
+   {
+    "n": 3,
+    "label": "Filters",
+    "desc": "Opens the filter row: the barangay, and whether the organization has signed in or is still waiting to sign in."
+   },
+   {
+    "n": 4,
+    "label": "Columns",
+    "desc": "The organization, its registration number, barangay, the e-mail it signs in with, the status and when it last signed in."
+   },
+   {
+    "n": 5,
+    "label": "An organization row",
+    "desc": "Click a row to open that organization, where its account is set up."
+   },
+   {
+    "n": 6,
+    "label": "Page bar",
+    "desc": "How many rows match, and Previous page / Next page buttons to move through them. The list shows a page at a time."
+   }
+  ]
+ },
+ "focal-barangays": {
+  "audience": "focal",
+  "title": "Barangay Management (Focal Person)",
+  "purpose": "The barangays you look after, one row each, with the people, organizations and accounts of your sector.",
+  "image": "/manual/focal/barangays.png",
+  "width": 1280,
+  "height": 1300,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Quick links",
+    "desc": "Farmers, Farmers Organizations, Farmer Accounts, Organization Accounts, Fisherfolk, Fisherfolk Organizations and Fisherfolk Accounts: the same lists, for all your barangays at once. A Focal Person with one sector sees only that sector's links."
+   },
+   {
+    "n": 2,
+    "label": "Columns",
+    "desc": "For each barangay: how many farmers, farmers organizations, farmer accounts, organization accounts, fisherfolk, fisherfolk organizations and fisherfolk accounts there are."
+   },
+   {
+    "n": 3,
+    "label": "A count",
+    "desc": "Click a number to open that list already showing only this barangay."
+   }
+  ]
+ },
+ "admin-report-all-crops": {
+  "audience": "admin",
+  "title": "Report: All Crops",
+  "purpose": "Every crop record on file, whatever its status.",
+  "image": "/manual/admin/report-all-crops.png",
+  "width": 1280,
+  "height": 1400,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Report type",
+    "desc": "Chooses the report. Each report has its own filters under this box."
+   },
+   {
+    "n": 2,
+    "label": "Search box",
+    "desc": "Type to find a crop record by farmer, RSBSA number, crop or barangay. The table updates as you type."
+   },
+   {
+    "n": 3,
+    "label": "Filters",
+    "desc": "Opens the filter row: the barangay, the crop, the status and the Planted From / To dates."
+   },
+   {
+    "n": 4,
+    "label": "Enter Signatories",
+    "desc": "Opens a table where you choose who signs: Prepared by, Checked by, Noted by and Approved by. The signers print at the foot of Print Report and Download Report."
+   },
+   {
+    "n": 5,
+    "label": "Print Report",
+    "desc": "Opens the report as the same PDF as the preview, ready to print."
+   },
+   {
+    "n": 6,
+    "label": "Download Report",
+    "desc": "Saves the same report as a PDF file."
+   },
+   {
+    "n": 7,
+    "label": "Print-ready preview",
+    "desc": "The report as it will print: the letterhead, the title, the period, the table and the signature lines. It changes as you change the filters. Its columns: Farmer, RSBSA No., Barangay, Crop, Variety, Area (ha), Date Planted, Expected Harvest and Status."
+   }
+  ]
+ },
+ "admin-report-accounts": {
+  "audience": "admin",
+  "title": "Report: Registered Accounts",
+  "purpose": "The registered farmers and fisherfolk who have an activated account, and those who do not.",
+  "image": "/manual/admin/report-accounts.png",
+  "width": 1280,
+  "height": 1400,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Report type",
+    "desc": "Chooses the report. Each report has its own filters under this box."
+   },
+   {
+    "n": 2,
+    "label": "Search box",
+    "desc": "Type to find a person by name or RSBSA number. The table updates as you type."
+   },
+   {
+    "n": 3,
+    "label": "Filters",
+    "desc": "Opens the filter row: farmers or fisherfolk, whether the account is activated or not, and the barangay."
+   },
+   {
+    "n": 4,
+    "label": "Enter Signatories",
+    "desc": "Opens a table where you choose who signs: Prepared by, Checked by, Noted by and Approved by. The signers print at the foot of Print Report and Download Report."
+   },
+   {
+    "n": 5,
+    "label": "Print Report",
+    "desc": "Opens the report as the same PDF as the preview, ready to print."
+   },
+   {
+    "n": 6,
+    "label": "Download Report",
+    "desc": "Saves the same report as a PDF file."
+   },
+   {
+    "n": 7,
+    "label": "Print-ready preview",
+    "desc": "The report as it will print: the letterhead, the title, the period, the table and the signature lines. It changes as you change the filters. Its columns: Name, RSBSA No., Barangay, Contact Number, Account (activated or not), Email and Last Sign-in."
+   }
+  ]
+ },
+ "admin-report-aquaculture-records": {
+  "audience": "admin",
+  "title": "Report: Aquaculture Records",
+  "purpose": "The production cycles listed in Aquaculture Records.",
+  "image": "/manual/admin/report-aquaculture-records.png",
+  "width": 1280,
+  "height": 1400,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Report type",
+    "desc": "Chooses the report. Each report has its own filters under this box."
+   },
+   {
+    "n": 2,
+    "label": "Search box",
+    "desc": "Type to find a cycle by fisherfolk, RSBSA number, species or barangay. The table updates as you type."
+   },
+   {
+    "n": 3,
+    "label": "Filters",
+    "desc": "Opens the filter row: barangay, species, ownership, culture type and PCIC insurance."
+   },
+   {
+    "n": 4,
+    "label": "Enter Signatories",
+    "desc": "Opens a table where you choose who signs: Prepared by, Checked by, Noted by and Approved by. The signers print at the foot of Print Report and Download Report."
+   },
+   {
+    "n": 5,
+    "label": "Print Report",
+    "desc": "Opens the report as the same PDF as the preview, ready to print."
+   },
+   {
+    "n": 6,
+    "label": "Download Report",
+    "desc": "Saves the same report as a PDF file."
+   },
+   {
+    "n": 7,
+    "label": "Print-ready preview",
+    "desc": "The report as it will print: the letterhead, the title, the period, the table and the signature lines. It changes as you change the filters. Its columns: Ownership, Cycle, Species, Fisherfolk, Barangay, Pond/Cage Location, Culture Type, Organization, Date Stocked and PCIC Insured."
    }
   ]
  }
