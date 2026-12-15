@@ -6,8 +6,8 @@ const { REPORT_TYPES, reportType, reportTypeFromParam, periodText, detailFromFil
 let n = 0
 const eq = (actual, expected, label) => { assert.deepEqual(actual, expected, `${label}: got ${JSON.stringify(actual)}, wanted ${JSON.stringify(expected)}`); n++ }
 
-// ── the seven reports, in the order the Report type dropdown lists them
-eq(REPORT_TYPES.map((r) => r.id), ['registered', 'harvested', 'fisheries', 'aquaculture_records', 'disaster_fisheries', 'disaster_crops', 'organization_assistance'], 'the seven reports')
+// ── the reports, in the order the Report type dropdown lists them
+eq(REPORT_TYPES.map((r) => r.id), ['registered', 'registered_accounts', 'all_crops', 'harvested', 'fisheries', 'aquaculture_records', 'disaster_fisheries', 'disaster_crops', 'organization_assistance'], 'the reports')
 assert.ok(REPORT_TYPES.every((r) => r.label && r.description)); n++
 
 eq(reportType('fisheries').label, 'Fisheries Production Harvested', 'a report by id')
@@ -43,8 +43,8 @@ eq(paperDocument({ title: 'T', row_refs: [{ id: 1, label: 'A' }] }).row_refs, [{
 eq(paperDocument({ title: 'Only Title' }), { heading: 'Only Title', period: '', detail: '', stats: [], sections: [] }, 'defaults')
 
 // ── the Selected report box
-eq(selectedReport(REPORT_TYPES[1], { period: 'As of October 1 to November 1, 2026', detail: 'Barangay: Alaska' }),
-  { name: 'Crop Records Harvested', description: REPORT_TYPES[1].description, rows: [['Period', 'As of October 1 to November 1, 2026'], ['Filters', 'Barangay: Alaska']] }, 'the box with a period and a filter')
+eq(selectedReport(reportType('harvested'), { period: 'As of October 1 to November 1, 2026', detail: 'Barangay: Alaska' }),
+  { name: 'Crop Records Harvested', description: reportType('harvested').description, rows: [['Period', 'As of October 1 to November 1, 2026'], ['Filters', 'Barangay: Alaska']] }, 'the box with a period and a filter')
 eq(selectedReport(REPORT_TYPES[0], {}).rows, [['Period', 'All dates'], ['Filters', 'None']], 'nothing applied')
 
 // ── the signature lines, the same rules as the printed report

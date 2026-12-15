@@ -15,7 +15,9 @@ import { ActionButtons, SignatoriesPanel, labelCls } from './ReportParts.jsx'
 import { ReportPaper, SelectedReportBox } from './ReportPaper.jsx'
 import { REPORT_TYPES, detailFromFilters, periodText, reportType, reportTypeFromParam } from './reportPaper.js'
 import { useSignatories } from './useSignatories.js'
+import AllCropsReportTab from './AllCropsReportTab.jsx'
 import AquacultureRecordsReportTab from './AquacultureRecordsReportTab.jsx'
+import RegisteredAccountsReportTab from './RegisteredAccountsReportTab.jsx'
 import DisasterReportTab from './DisasterReportTab.jsx'
 import OrganizationAssistanceReportTab from './OrganizationAssistanceReportTab.jsx'
 import RegisteredReportTab from './RegisteredReportTab.jsx'
@@ -379,7 +381,7 @@ function FisheriesProductionTab() {
 // the choice lives in the URL as ?tab=<id>, so existing links (notifications, bookmarks) open their report directly. An unknown tab opens the first.
 // The reports of one sector; the others (registered records, cooperative assistance) serve both and narrow themselves.
 const REPORT_SECTOR = {
-  harvested: 'FARMERS', disaster_crops: 'FARMERS', fisheries: 'FISHERFOLK', aquaculture_records: 'FISHERFOLK', disaster_fisheries: 'FISHERFOLK',
+  all_crops: 'FARMERS', harvested: 'FARMERS', disaster_crops: 'FARMERS', fisheries: 'FISHERFOLK', aquaculture_records: 'FISHERFOLK', disaster_fisheries: 'FISHERFOLK',
 }
 
 export default function ReportsPage() {
@@ -409,6 +411,8 @@ export default function ReportsPage() {
         {/* key: another report starts with its own filters */}
         <div key={activeTab} className="space-y-5">
           {activeTab === 'registered'          && <RegisteredReportTab />}
+          {activeTab === 'registered_accounts' && <RegisteredAccountsReportTab />}
+          {activeTab === 'all_crops'           && <AllCropsReportTab />}
           {activeTab === 'harvested'           && <HarvestedCropTab />}
           {activeTab === 'fisheries'           && <FisheriesProductionTab />}
           {activeTab === 'aquaculture_records' && <AquacultureRecordsReportTab />}

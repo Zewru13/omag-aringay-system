@@ -5,8 +5,11 @@
 // One entry per report: `id` is the ?tab= value that opens it. The agreed reports (the Reports page offers exactly these):
 //   1. Registered Farmers / Fisherfolk / Organizations   2. Crop Records Harvested   3. Fisheries Production Harvested
 //   4. Aquaculture Records   5. Fisheries Disaster Reports   6. Crop / Parcel Disaster Reports   7. Organization Assistance
+// plus Registered Accounts (activated and not activated) and All Crops.
 export const REPORT_TYPES = [
   { id: 'registered', label: 'Registered Farmers, Fisherfolk & Organizations', description: 'Registration records for everyone at once, filtered by barangay and date registered, or for one record.' },
+  { id: 'registered_accounts', label: 'Registered Accounts: Activated and Not Activated', description: 'The registered farmers and fisherfolk who have an activated account, and those who do not, by barangay.' },
+  { id: 'all_crops', label: 'All Crops', description: 'Every crop record on file, whatever its status, by farmer, crop, barangay, status and date planted.' },
   { id: 'harvested', label: 'Crop Records Harvested', description: 'Harvested crop records with their yield, by farmer, crop, barangay and season.' },
   { id: 'fisheries', label: 'Fisheries Production Harvested', description: 'Harvested aquaculture production, by fisherfolk, species, barangay and season.' },
   { id: 'aquaculture_records', label: 'Aquaculture Records', description: 'The production cycles listed in Aquaculture Records, by fisherfolk, species, barangay, ownership, culture type and PCIC insurance.' },

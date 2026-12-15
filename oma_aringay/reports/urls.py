@@ -20,6 +20,8 @@ from .views import (
     SeasonalVarianceReport,
     YieldAnalysisReport,
 )
+from .accounts_report import RegisteredAccountsReport
+from .all_crops import AllCropsReport
 from .aquaculture_records import AquacultureRecordsReport
 from .disasters import CropDisasterReportsReport, FisheriesDisasterReportsReport
 from .org_assistance import OrganizationAssistanceReport
@@ -33,6 +35,8 @@ urlpatterns = [
     path('signatories/<int:pk>/', SignatoryDetail.as_view(), name='report-signatory-detail'),
     path('organization-assistance/', OrganizationAssistanceReport.as_view(), name='report-organization-assistance'),
     path('aquaculture-records/', AquacultureRecordsReport.as_view(), name='report-aquaculture-records'),
+    path('all-crops/', AllCropsReport.as_view(), name='report-all-crops'),
+    path('accounts/', RegisteredAccountsReport.as_view(), name='report-registered-accounts'),
     path('registered/', RegisteredRecordsReport.as_view(), name='report-registered'),
     path('spec-pdf/', SpecPdfView.as_view(), name='report-spec-pdf'),
     path('disasters/fisheries/', FisheriesDisasterReportsReport.as_view(), name='report-disasters-fisheries'),
