@@ -1,10 +1,10 @@
 // Staff screens, part 5: the Fisheries Disaster page, Reports, the Admin settings, User Management, the Activity Log, Backup and My Profile.
-import { A, F, click, clickIncl, wait, rowMenu, SEARCH, FILTERS, PRINT, DOWNLOAD, COLS, ROW1, PAGER, PAGER_ROW, FILTERS_ROW, PRINT_ROW, DOWNLOAD_ROW, SEARCH_ROW } from './common.mjs'
+import { A, F, click, clickIncl, wait, rowMenu, SEARCH, FILTERS, PRINT, DOWNLOAD, COLS, ROW1, PAGER, PAGER_ROW, FILTERS_ROW, PRINT_ROW, DOWNLOAD_ROW, SEARCH_ROW, ID } from './common.mjs'
 
 const H = '[class*="rounded-xl"]'
 const field = (label, tag = 'label') => ({ text: label, tag, up: 1 })
 const thl = (label) => ({ text: label, tag: 'th', up: 1, last: true })
-const REPORT_TYPE = { find: { css: '#report-type' }, label: 'Report type', desc: 'Chooses the report: Registered Farmers, Fisherfolk & Cooperatives; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Cooperative Assistance. The filters under it change with the report.' }
+const REPORT_TYPE = { find: { css: '#report-type' }, label: 'Report type', desc: 'Chooses the report: Registered Farmers, Fisherfolk & Organizations; Registered Accounts (activated and not); All Crops; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Organization Assistance. The filters under it change with the report.' }
 const REPORT_SELECTED = { find: { css: '[aria-label="Selected report"]' }, label: 'Selected report', desc: 'Repeats the report you chose, what it covers, the period and the filters applied right now.' }
 const REPORT_PAPER = { find: { css: '[aria-label="Print-ready report preview template"]' }, label: 'Print-ready preview', desc: 'The report as it will print: the letterhead, the title, the period, the tables and the signature lines of the signers you chose. It changes as you change the filters or the signers.' }
 const ROW_CLICK = ' Click a row to see that one record\'s individual report.'
@@ -30,13 +30,13 @@ export const STAFF5 = [
       { find: { text: 'Log Disaster', tag: 'h2', in: '.modal-content' }, label: 'Window title', desc: 'One disaster on the ponds and cages of one fisherfolk or of many at once. The X (or Cancel) closes the window; what was typed is kept as a draft for next time.' },
       { find: { text: 'THE DISASTER', tag: 'h3', up: 1 }, label: 'The disaster', desc: 'Filled in once for everyone: the date of occurrence, the disaster type (Typhoon, Flooding, Storm Surge, El Nino, Drought, Red Tide or Other) and the description of damage.' },
       { find: { text: 'AFFECTED PONDS AND CAGES', tag: 'h3' }, label: 'Affected ponds and cages', desc: 'One row for each active cycle, with its fisherfolk and barangay. Click a cycle to open it and see all of its ponds and cages. Tick the ones that were hit: a cycle tick ticks all of its ponds and cages (and opens it), or tick them one by one. A line under the heading counts what is ticked.' },
-      { find: { css: '.modal-content input[type=search]', nth: 0 }, label: 'Search box', desc: 'Find a fisherfolk by name or registration number, or a species, barangay, pond or cage. Filters has the Barangay filter, and Reset Filters clears it.' },
+      { find: { css: '.modal-content input[type=search]', nth: 0 }, label: 'Search box', desc: 'Find a fisherfolk by name or registration number, or a species, barangay, pond or cage. Filters has the Barangay filter.' },
       { find: { text: 'Select every pond/cage shown', tag: 'label' }, label: 'Select every pond/cage shown', desc: 'Ticks everything the search and filters leave on the list, for example every pond of one barangay after a typhoon.' },
       { find: [{ text: 'Fingerlings Lost', tag: 'th', in: '.modal-content' }, { text: 'Total loss', tag: 'th', in: '.modal-content' }], label: 'Fingerlings Lost and Total loss', desc: 'For each ticked pond or cage: the fingerlings lost, or Total loss, which is the whole stocked count.' },
       { find: { text: 'DAMAGE NOT LINKED TO A STOCK', tag: 'h3', up: 1 }, label: 'Damage not linked to a stock', desc: 'For a fisherfolk whose pond, cage or equipment was damaged but who lost no stock: search by name or registration number and tick them. They need a pond or cage on record.' },
       { find: { text: 'Log Disaster', tag: 'button', exact: true, last: true }, label: 'Log Disaster', desc: 'Saves one disaster log for each fisherfolk affected, all together or not at all.' },
     ] }),
-  A({ id: 'admin-fisheries-disaster-form', file: 'admin/fisheries-disaster-form.png', url: '/disaster?tab=fisheries', js: `${click('Log Disaster')}; ${wait(2500)}; const m=document.querySelector('.modal-content'); const put=(el,v)=>{ Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,v); el.dispatchEvent(new Event('input',{bubbles:true})) }; put(m.querySelector('input[type=search]'),'Marcelo'); ${wait(1800)}; const t=m.querySelector('input[aria-label^="Select every pond/cage of"]'); if(t) t.click(); ${wait(1000)}; const f=m.querySelector('input[aria-label^="Fingerlings lost in"]'); if(f) put(f,'50'); ${wait(800)}`, after: 1500, height: 2100, title: 'Log Fisheries Disaster: after ticking', purpose: 'A stock is ticked, a count is typed, and the fisherfolk has a part of their own below.',
+  A({ id: 'admin-fisheries-disaster-form', file: 'admin/fisheries-disaster-form.png', url: '/disaster?tab=fisheries', js: `${click('Log Disaster')}; ${wait(2500)}; const m=document.querySelector('.modal-content'); const put=(el,v)=>{ Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,v); el.dispatchEvent(new Event('input',{bubbles:true})) }; put(m.querySelector('input[type=search]'),${JSON.stringify(ID.disasterFisher)}); ${wait(1800)}; const t=m.querySelector('input[aria-label^="Select every pond/cage of"]'); if(t) t.click(); ${wait(1000)}; const f=m.querySelector('input[aria-label^="Fingerlings lost in"]'); if(f) put(f,'50'); ${wait(800)}`, after: 1500, height: 2100, title: 'Log Fisheries Disaster: after ticking', purpose: 'A stock is ticked, a count is typed, and the fisherfolk has a part of their own below.',
     callouts: [
       { find: { css: '.modal-content tbody tr:first-child input[type=checkbox]' }, label: 'Tick a cycle', desc: 'Ticking a cycle ticks all of its ponds and cages and opens it; clicking the cycle row opens or closes it without ticking. Each pond or cage also has its own tick, so one that was not hit can be left out.' },
       { find: { css: '.modal-content input[aria-label^="Fingerlings lost in"]', nth: 0 }, label: 'Fingerlings Lost', desc: 'The fingerlings lost in that pond or cage: a whole number, not more than were stocked. Leave it empty when the count is not known.' },
@@ -56,37 +56,37 @@ export const STAFF5 = [
       ...REPORT_BUTTONS.slice(2),
       REPORT_PAPER,
     ] }),
-  A({ id: 'admin-report-registered', file: 'admin/report-registered.png', url: '/reports?tab=registered', after: 1500, height: 1400, title: 'Report: Registered Farmers, Fisherfolk & Cooperatives', purpose: 'Registration records, ready to print.',
+  A({ id: 'admin-report-registered', file: 'admin/report-registered.png', url: '/reports?tab=registered', after: 1500, height: 1400, title: 'Report: Registered Farmers, Fisherfolk & Organizations', purpose: 'Registration records, ready to print.',
     callouts: [
       REPORT_TYPE,
-      { find: { css: '#registered-kind' }, label: 'Report on', desc: 'Chooses what the report is about: Farmers, Fisherfolk, Farmers Cooperatives or Fisherfolk Cooperatives.' },
-      { ...SEARCH_ROW('the person or cooperative to report on'), desc: 'Types a name or number to narrow the list. When the search leaves exactly one record, the report becomes that one record\'s individual report.' },
+      { find: { css: '#registered-kind' }, label: 'Report on', desc: 'Chooses what the report is about: Farmers, Fisherfolk, Farmers Organizations or Fisherfolk Organizations.' },
+      { ...SEARCH_ROW('the person or organization to report on'), desc: 'Types a name or number to narrow the list. When the search leaves exactly one record, the report becomes that one record\'s individual report.' },
       { ...FILTERS_ROW, desc: 'Opens the filter row: Barangay and the Registered From / To dates.' },
       ...REPORT_BUTTONS,
       { ...REPORT_PAPER, desc: REPORT_PAPER.desc + ROW_CLICK },
     ] }),
-  A({ id: 'admin-report-individual', file: 'admin/report-individual.png', url: '/reports?tab=registered', js: "const r=[...document.querySelectorAll('tr[role=button]')][0]; r&&r.click()", after: 3000, height: 1400, title: 'Report: an individual report', purpose: 'The report of one farmer, fisherfolk or cooperative.',
+  A({ id: 'admin-report-individual', file: 'admin/report-individual.png', url: '/reports?tab=registered', js: "const r=[...document.querySelectorAll('tr[role=button]')][0]; r&&r.click()", after: 3000, height: 1400, title: 'Report: an individual report', purpose: 'The report of one farmer, fisherfolk or organization.',
     callouts: [
       { find: { css: '[role=status]' }, label: 'Individual report', desc: 'Says whose report this is. It appears when you click a row of the list, or when your search leaves exactly one record.' },
       { find: { text: 'Show all records', tag: 'button' }, label: 'Show all records', desc: 'Goes back to the list of all the records that match the search and the filters. (When the search found the record, clear the search instead.)' },
       REPORT_SIGNERS,
       { find: { text: 'Print Report', tag: 'button', exact: true }, label: 'Print Report', desc: 'Prints this individual report as a PDF with the signature lines.' },
       { find: { text: 'Download Report', tag: 'button', exact: true }, label: 'Download Report', desc: 'Saves this individual report as a PDF file.' },
-      { ...REPORT_PAPER, desc: 'The individual report as it will print: the details of the record, then its parcels and cooperatives (or members), with the signature lines.' },
+      { ...REPORT_PAPER, desc: 'The individual report as it will print: the details of the record, then its parcels and organizations (or members), with the signature lines.' },
     ] }),
   A({ id: 'admin-report-crop', file: 'admin/report-crop.png', url: '/reports?tab=harvested', after: 1500, height: 1400, title: 'Report: Crop Records Harvested', purpose: 'Harvested crops with their yield.',
     callouts: [
       REPORT_TYPE,
       { ...FILTERS_ROW, desc: 'Opens the filter row: the barangay, crop, season and the harvest period.' },
       ...REPORT_BUTTONS,
-      { ...REPORT_PAPER, desc: `${REPORT_PAPER.desc} Its columns: Barangay, farmer, cooperative, crop, area planted and area harvested (ha), the estimated and actual harvest dates, and the estimated yield and actual yield (kg).` },
+      { ...REPORT_PAPER, desc: `${REPORT_PAPER.desc} Its columns: Barangay, farmer, organization, crop, area planted and area harvested (ha), the estimated and actual harvest dates, and the estimated yield and actual yield (kg).` },
     ] }),
   A({ id: 'admin-report-fisheries-production', file: 'admin/report-fisheries-production.png', url: '/reports?tab=fisheries', after: 1500, height: 1400, title: 'Report: Fisheries Production Harvested', purpose: 'Harvested aquaculture production.',
     callouts: [
       REPORT_TYPE,
       { ...FILTERS_ROW, desc: 'Opens the filter row: barangay, species, season and the harvest period.' },
       ...REPORT_BUTTONS,
-      { ...REPORT_PAPER, desc: `${REPORT_PAPER.desc} Its columns: Barangay, fisherfolk, cooperative, species, culture type, date stocked, harvest date, quantity (kg) and whether it is the final harvest of the cycle.` },
+      { ...REPORT_PAPER, desc: `${REPORT_PAPER.desc} Its columns: Barangay, fisherfolk, organization, species, culture type, date stocked, harvest date, quantity (kg) and whether it is the final harvest of the cycle.` },
     ] }),
   A({ id: 'admin-report-fisheries-disaster', file: 'admin/report-fisheries-disaster.png', url: '/reports?tab=disaster_fisheries', after: 1500, height: 1400, title: 'Report: Fisheries Disaster Reports', purpose: 'Disasters of fisherfolk and their stocks.',
     callouts: [
@@ -96,20 +96,20 @@ export const STAFF5 = [
       ...REPORT_BUTTONS,
       { ...REPORT_PAPER, desc: `${REPORT_PAPER.desc} Its columns: Reference number, fisherfolk, barangay, stock or cycle, disaster type, date of occurrence, volume lost (kg), total loss, status and the date logged.` },
     ] }),
-  A({ id: 'admin-report-org-assistance', file: 'admin/report-org-assistance.png', url: '/reports?tab=organization_assistance', after: 1500, height: 1400, title: 'Report: Cooperative Assistance', purpose: 'The assistance cooperatives gave to their members.',
+  A({ id: 'admin-report-org-assistance', file: 'admin/report-org-assistance.png', url: '/reports?tab=organization_assistance', after: 1500, height: 1400, title: 'Report: Organization Assistance', purpose: 'The assistance organizations gave to their members.',
     callouts: [
       REPORT_TYPE,
-      { find: { css: '#assistance-kind' }, label: 'Report on', desc: 'Chooses Farmers Cooperatives, Fisherfolk Cooperatives, Individual Farmers or Individual Fisherfolk. The two cooperative reports show what each cooperative gave to its members; the individual ones show the assistance given directly to farmers or fisherfolk, not through a cooperative (there the search box finds the person).' },
-      SEARCH_ROW('the cooperative'),
+      { find: { css: '#assistance-kind' }, label: 'Report on', desc: 'Chooses Farmers Organizations, Fisherfolk Organizations, Individual Farmers or Individual Fisherfolk. The two organization reports show what each organization gave to its members; the individual ones show the assistance given directly to farmers or fisherfolk, not through an organization (there the search box finds the person).' },
+      SEARCH_ROW('the organization'),
       FILTERS_ROW,
       ...REPORT_BUTTONS,
-      { ...REPORT_PAPER, desc: `${REPORT_PAPER.desc}${ROW_CLICK} Its columns: Cooperative, date given, assistance, source agency, quantity, how many members received it, how many confirmed, and the status. Under it, the Recipients table names every member who received the assistance: cooperative, recipient, recipient type, barangay, assistance, source agency, date given, quantity, status and date confirmed. The individual reports have only the Recipients table, without the cooperative.` },
+      { ...REPORT_PAPER, desc: `${REPORT_PAPER.desc}${ROW_CLICK} Its columns: Organization, date given, assistance, source agency, quantity, how many members received it, how many confirmed, and the status. Under it, the Recipients table names every member who received the assistance: organization, recipient, recipient type, barangay, assistance, source agency, date given, quantity, status and date confirmed. The individual reports have only the Recipients table, without the organization.` },
     ] }),
 
   // ───────────────────────────── Admin settings ─────────────────────────────
   A({ id: 'admin-crop-settings', file: 'admin/crop-settings.png', url: '/crop-settings', height: 1250, title: 'Admin > Crop Settings', purpose: 'The lists the crop forms use: crops, categories, seed sources, varieties, input types and equipment types.',
     callouts: [
-      { find: [{ text: 'Crop Options', tag: 'button' }, { text: 'Categories', tag: 'button', exact: true }, { text: 'Seed Sources', tag: 'button' }, { text: 'Varieties', tag: 'button' }, { text: 'Input Types', tag: 'button' }, { text: 'Equipment Types', tag: 'button' }], label: 'Tabs', desc: 'Crop Options (the crops), Categories, Seed Sources, Varieties, Input Types (fertilizers, pesticides and so on) and Equipment Types (one list of machinery names: it is the Machinery dropdown of a farmer and the Equipment dropdown of a farmers cooperative, and it starts filled with the usual names). Each tab has its own table.' },
+      { find: [{ text: 'Crop Options', tag: 'button' }, { text: 'Categories', tag: 'button', exact: true }, { text: 'Seed Sources', tag: 'button' }, { text: 'Varieties', tag: 'button' }, { text: 'Input Types', tag: 'button' }, { text: 'Equipment Types', tag: 'button' }], label: 'Tabs', desc: 'Crop Options (the crops), Categories, Seed Sources, Varieties, Input Types (fertilizers, pesticides and so on) and Equipment Types (one list of machinery names: it is the Machinery dropdown of a farmer and the Equipment dropdown of a farmers organization, and it starts filled with the usual names). Each tab has its own table.' },
       SEARCH_ROW('a crop by name, category or subcategory'),
       { find: COLS, label: 'Columns', desc: 'Crop name, category, subcategory, growth duration in days (the expected harvest date is the date planted plus this), Planted As (Seed, Tree or Seed or Tree) and the yield per hectare in kg (the estimated yield is the area times this).' },
       { find: { css: 'tbody tr:first-child td:last-child button' }, label: 'Row menu', desc: 'The three dots of a row: Edit (opens the Edit Crop window, next picture) and Delete.' },
@@ -137,7 +137,7 @@ export const STAFF5 = [
     ] }),
   A({ id: 'admin-fisheries-settings', file: 'admin/fisheries-settings.png', url: '/fisheries-settings', title: 'Admin > Fisheries Settings', purpose: 'The lists the fisheries forms use.',
     callouts: [
-      { find: [{ text: 'Species', tag: 'button', exact: true }, { text: 'Categories', tag: 'button', exact: true }, { text: 'Feed Types', tag: 'button' }, { text: 'Diseases', tag: 'button' }, { text: 'Fingerling Sources', tag: 'button' }, { text: 'Equipment Types', tag: 'button' }, { text: 'Fishing Gear', tag: 'button' }], label: 'Tabs', desc: 'Species, Categories, Feed Types (for the Feeding Log, with the feeding stages and their durations), Diseases (for the Health Log), Fingerling Sources (for Start Production Cycle), Equipment Types (the Equipment dropdown of fisherfolk cooperatives; it starts filled with the usual names) and Fishing Gear (for Log Catch).' },
+      { find: [{ text: 'Species', tag: 'button', exact: true }, { text: 'Categories', tag: 'button', exact: true }, { text: 'Feed Types', tag: 'button' }, { text: 'Diseases', tag: 'button' }, { text: 'Fingerling Sources', tag: 'button' }, { text: 'Equipment Types', tag: 'button' }, { text: 'Fishing Gear', tag: 'button' }], label: 'Tabs', desc: 'Species, Categories, Feed Types (for the Feeding Log, with the feeding stages and their durations), Diseases (for the Health Log), Fingerling Sources (for Start Production Cycle), Equipment Types (the Equipment dropdown of fisherfolk organizations; it starts filled with the usual names) and Fishing Gear (for Log Catch).' },
       SEARCH_ROW('a species'),
       { find: COLS, label: 'Columns', desc: 'Species, category, environment, the culture duration in days (the target harvest), the survival rate in percent and the average weight in kg (used to estimate the harvest).' },
       { find: { css: 'tbody tr:first-child td:last-child button' }, label: 'Row menu', desc: 'Edit and Delete for the row.' },
@@ -157,7 +157,7 @@ export const STAFF5 = [
       { find: { css: 'tbody tr:first-child td:last-child button' }, label: 'Row menu', desc: 'Edit and Delete for the activity type.' },
       { find: { text: 'Add Activity Type', tag: 'button' }, label: 'Add Activity Type', desc: 'Opens a new row at the top: type the name and press Save.' },
     ] }),
-  A({ id: 'admin-assistance-settings', file: 'admin/assistance-settings.png', url: '/assistance-settings', title: 'Admin > Assistance Settings', purpose: 'The source agencies, the distribution places and the assistance choices.',
+  A({ id: 'admin-assistance-settings', file: 'admin/assistance-settings.png', url: '/assistance-settings', height: 1300, title: 'Admin > Assistance Settings', purpose: 'The source agencies, the distribution places and the assistance choices.',
     callouts: [
       { find: { text: 'Source Agencies', tag: 'h2', closest: H }, label: 'Source Agencies', desc: 'The agencies that give assistance. They are the choices of the Source Agency box when assistance is distributed or imported. Below it, Distribution Places is the list behind the Distribution Place box (Add Place and the row menu work the same way; a place typed under Other when a distribution is saved joins it).' },
       { find: { css: 'tbody tr:first-child td:last-child button' }, label: 'Row menu', desc: 'Edit and Delete for the agency.' },
@@ -182,20 +182,20 @@ export const STAFF5 = [
   // ───────────────────────────── Users, Activity Log, Backup, My Profile ─────────────────────────────
   A({ id: 'admin-users', file: 'admin/users.png', url: '/users', title: 'Admin > User Management', purpose: 'Creates and controls every account.',
     callouts: [
-      { find: [{ text: 'Staff', tag: 'button', exact: true }, { text: 'Fisherfolk', tag: 'button', exact: true }, { text: 'Farmers', tag: 'button', exact: true }, { text: 'Cooperatives', tag: 'button', exact: true }], label: 'Account kinds', desc: 'Staff (Admin and Focal Person), Fisherfolk, Farmers and Cooperatives: one table for each kind of account.' },
+      { find: [{ text: 'Staff', tag: 'button', exact: true }, { text: 'Fisherfolk', tag: 'button', exact: true }, { text: 'Farmers', tag: 'button', exact: true }, { text: 'Organizations', tag: 'button', exact: true }], label: 'Account kinds', desc: 'Staff (Admin and Focal Person), Fisherfolk, Farmers and Organizations: one table for each kind of account.' },
       SEARCH_ROW('an account by name or email'),
       { ...FILTERS_ROW, desc: 'Opens the filter row: role and status.' },
       { find: { text: 'Create User', tag: 'button' }, label: 'Create User', desc: 'Opens Add New User: choose the role, fill in the name and contact details, then Add User.' },
-      { find: COLS, label: 'Columns', desc: 'Name, email, role and Actions. The Staff tab also has a status column. Farmer, fisherfolk and cooperative accounts are never deactivated; those tabs list the accounts that are set up.' },
+      { find: COLS, label: 'Columns', desc: 'Name, email, role and Actions. The Staff tab also has a status column. Farmer, fisherfolk and organization accounts are never deactivated; those tabs list the accounts that are set up.' },
       { find: { css: 'tbody tr:first-child td:last-child button' }, label: 'Actions menu', desc: 'Edit user changes the details; for a staff account it can also turn the account off. Resend verification email sends the verification message again to an account that has not verified its email.' },
     ] }),
-  A({ id: 'admin-audit-log', file: 'admin/audit-log.png', url: '/audit-log', height: 1000, title: 'Audit Log (Admin)', purpose: 'Who did what, and when. Open it from the account menu at the top right.',
+  A({ id: 'admin-audit-log', file: 'admin/audit-log.png', url: '/audit-log', height: 1300, title: 'Audit Log (Admin)', purpose: 'Who did what, and when. Open it from the account menu at the top right.',
     callouts: [
-      { find: { css: '[aria-label="Audit Log views"]' }, label: 'Tabs', desc: 'All Activity lists every action. Farmer History, Fisherfolk History and Cooperative History show what is on record about one of them (the third picture).' },
+      { find: { css: '[aria-label="Audit Log views"]' }, label: 'Tabs', desc: 'All Activity lists every action. Farmer History, Fisherfolk History and Organization History show what is on record about one of them (the third picture).' },
       { find: { css: 'main input[placeholder^="Search a name"]' }, label: 'Search box', desc: 'Type a name, or words of what happened.' },
       { find: FILTERS, label: 'Filters', desc: 'Opens the filter row (next picture).' },
       { find: COLS, label: 'Columns', desc: 'The date and time, who did it, what happened and the part of the system (module).' },
-      { find: ROW1, label: 'An entry', desc: 'Click a row to see its details. When it is about one farmer, fisherfolk or cooperative, View history opens that history.' },
+      { find: ROW1, label: 'An entry', desc: 'Click a row to see its details. When it is about one farmer, fisherfolk or organization, View history opens that history.' },
       { find: { text: 'Showing', tag: 'p, span', up: 1, last: true }, label: 'Pages', desc: 'How many entries there are, and the page numbers. The newest come first.' },
     ] }),
   A({ id: 'admin-audit-log-filters', file: 'admin/audit-log-filters.png', url: '/audit-log', width: 1440, js: click('Filters'), after: 1500, title: 'Audit Log filters', purpose: 'Find one kind of action.',
@@ -203,9 +203,8 @@ export const STAFF5 = [
       { find: { text: 'Module', tag: 'label' }, label: 'Module', desc: 'Only one part of the system: Registration, Assistance, Disaster, Backup & Restore, Sign-in & Account and the others.' },
       { find: { text: 'Action', tag: 'label' }, label: 'Action', desc: 'Only one kind of action: Create, Update, Delete, Approve, Reject, Import, Download, Sign in, Sign out, Failed sign-in, Backup or Restore.' },
       { find: [{ text: 'From Date', tag: 'label' }, { text: 'To Date', tag: 'label' }], label: 'From Date / To Date', desc: 'Only what happened in that period. Either can be left empty.' },
-      { find: { text: 'Reset Filters', tag: 'button' }, label: 'Reset Filters', desc: 'Clears every filter.' },
     ] }),
-  A({ id: 'admin-audit-log-history', file: 'admin/audit-log-history.png', url: '/audit-log?tab=farmer&id=1', height: 1000, title: 'Farmer History', purpose: 'Everything on record about one farmer, newest first. Fisherfolk History and Cooperative History work the same way.',
+  A({ id: 'admin-audit-log-history', file: 'admin/audit-log-history.png', url: '/audit-log?tab=farmer&id=1', height: 1000, title: 'Farmer History', purpose: 'Everything on record about one farmer, newest first. Fisherfolk History and Organization History work the same way.',
     callouts: [
       { find: { css: 'main section' }, label: 'Search and pick', desc: 'Type at least two letters of the name, then pick the farmer from the list.' },
       { find: { text: 'Pick another', tag: 'button' }, label: 'Pick another', desc: 'Clears this history so you can pick someone else.' },
@@ -241,12 +240,12 @@ export const STAFF5 = [
       { find: COLS, label: 'Columns', desc: 'Name, position, signing role and whether the name is Active. The names of a role are listed alphabetically. A name that is not Active is no longer offered in the Reports pages.' },
       { find: { css: 'tbody tr:first-child td:last-child button' }, label: 'Row menu', desc: 'Edit and Delete for the name. Delete does not change reports that were already printed.' },
     ] }),
-  A({ id: 'admin-profile', file: 'admin/profile.png', url: '/profile', height: 900, title: 'My Profile (Admin and Focal Person)', purpose: 'Your own account.',
+  A({ id: 'admin-profile', file: 'admin/profile.png', url: '/profile', height: 900, title: 'My Profile (Admin and Focal Person)', purpose: 'Your own account: a plain table with the details of your account.',
     callouts: [
-      { find: { css: 'section[aria-label="My profile"]' }, label: 'Profile header', desc: 'Your avatar (the one picture of the Admin or of the Focal Person; it cannot be changed here), name, username, e-mail address and the date you joined. The tag at the top right and the chip below the name say whether you are an Admin or a Focal Person.' },
-      { find: { css: 'button[title="Edit Profile"]' }, label: 'Edit Profile', desc: 'Changes your name, e-mail address, username and password. Changing the e-mail, username or password asks for your current password.' },
-      { find: { css: 'section[aria-label="Contact"]' }, label: 'Contact', desc: 'Your contact number. Your name, username, e-mail address, role and the date you joined are in the profile header.' },
-      { find: { css: 'section[aria-label="Account Status"]' }, label: 'Account Status', desc: 'Whether the account is active, whether the e-mail address is verified, and whether the password must be changed, each with what it means.' },
-      { find: { css: 'section[aria-label="Role & Access"]' }, label: 'Role & Access', desc: 'Your role and what it can do in the system.' },
+      { find: { css: 'main h1', nth: 1, up: 2 }, label: 'Profile header', desc: 'Your avatar (the one picture of the Admin or of the Focal Person; it cannot be changed here), your name and your role.' },
+      { find: { css: 'main button', nth: 0 }, label: 'Edit profile', desc: 'The pencil opens the form to change your name, e-mail address, username and password. Changing the e-mail, username or password asks for your current password.' },
+      { find: { text: 'Email', tag: 'dt, span, p, div, th, td', exact: true, up: 1 }, label: 'Email', desc: 'The e-mail address you sign in with.' },
+      { find: { text: 'Contact number', tag: 'dt, span, p, div, th, td', exact: true, up: 1 }, label: 'Contact number', desc: 'Your contact number (a dash when none is saved).' },
+      { find: { text: 'Date joined', tag: 'dt, span, p, div, th, td', exact: true, up: 1 }, label: 'Date joined', desc: 'The day your account was created.' },
     ] }),
 ]

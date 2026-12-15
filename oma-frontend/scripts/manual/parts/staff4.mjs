@@ -1,5 +1,5 @@
 // Staff screens, part 4: Fisheries Management (Aquaculture and Capture Monitoring), Forecasting and Assistance.
-import { A, click, clickIncl, wait, rowMenu, SEARCH, FILTERS, PRINT, DOWNLOAD, COLS, ROW1, PAGER, PAGER_ROW, FILTERS_ROW, PRINT_ROW, DOWNLOAD_ROW, SEARCH_ROW } from './common.mjs'
+import { A, click, clickIncl, wait, rowMenu, SEARCH, FILTERS, PRINT, DOWNLOAD, COLS, ROW1, PAGER, PAGER_ROW, FILTERS_ROW, PRINT_ROW, DOWNLOAD_ROW, SEARCH_ROW, ID } from './common.mjs'
 
 const H = '[class*="rounded-xl"]'
 const field = (label, tag = 'label') => ({ text: label, tag, up: 1 })
@@ -10,15 +10,15 @@ const ASSIST_TABS = [
   { find: { text: 'Import File', tag: 'button' }, label: 'Import File', desc: 'Brings in assistance records from a spreadsheet (xlsx, xls or csv). Download the Excel template, fill it in, choose it, then Preview Import to check it before saving. Undo a recent import reverses a recent import you made by mistake.' },
 ]
 
-const PICK_FISHERFOLK = `${click('Start Production Cycle')}; ${wait(2000)}; const q=document.querySelector('.modal-content input[placeholder^="Search fisherfolk"]'); if(q){ Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(q,'an'); q.dispatchEvent(new Event('input',{bubbles:true})) }; ${wait(2000)}; const pb=document.querySelector('ul[aria-label="Search results"] li button'); if(pb) pb.click(); ${wait(2500)}`
+const PICK_FISHERFOLK = `${click('Start Production Cycle')}; ${wait(2000)}; const q=document.querySelector('.modal-content input[placeholder^="Search fisherfolk"]'); if(q){ Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(q,${JSON.stringify(ID.fisherSearch)}); q.dispatchEvent(new Event('input',{bubbles:true})) }; ${wait(2000)}; const pb=document.querySelector('ul[aria-label="Search results"] li button'); if(pb) pb.click(); ${wait(2500)}`
 
 export const STAFF4 = [
   // ───────────────────────────── Aquaculture Monitoring ─────────────────────────────
   A({ id: 'admin-aquaculture', file: 'admin/aquaculture.png', url: '/fisheries-monitoring?tab=stocking', width: 2000, height: 1200, js: "document.querySelector('tbody tr').click()", after: 2500, title: 'Fisheries Management > Aquaculture Monitoring', purpose: 'Follows every production cycle of ponds and cages, from stocking to harvest.',
     callouts: [
       SEARCH_ROW('a cycle by fisherfolk name, RSBSA number, species or barangay'),
-      { ...FILTERS_ROW, desc: 'Opens the filter row: pond or cage name, status, species, PCIC insurance, season, year and the Stocked From / To dates. A filter works as soon as you pick it; Reset Filters clears them all. A new cycle is started in Aquaculture Records.' },
-      { find: COLS, label: 'Columns', desc: 'Ownership (Tenant, Lease or Owner), species, fisherfolk, culture type (pond or cage), cycle number, date stocked, expected harvest, cooperative, pond location, status (a small red alert icon beside it means a disaster is still active on the cycle, a green check means it recovered) and Actions. The estimated and actual harvest of each pond or cage are in the row that opens when you click it.' },
+      { ...FILTERS_ROW, desc: 'Opens the filter row: pond or cage name, status, species, PCIC insurance, season, year and the Stocked From / To dates. A filter works as soon as you pick it. A new cycle is started in Aquaculture Records.' },
+      { find: COLS, label: 'Columns', desc: 'Ownership (Tenant, Lease or Owner), species, fisherfolk, culture type (pond or cage), cycle number, date stocked, expected harvest, organization, pond location, status (a small red alert icon beside it means a disaster was recorded on the cycle) and Actions. The estimated and actual harvest of each pond or cage are in the row that opens when you click it.' },
       { find: { text: 'PRODUCTION UNIT', tag: 'th' }, label: 'Ponds or cages', desc: 'Click a row to open its ponds or cages: the unit, its fingerlings, dimensions, area, estimated and actual harvest and the date harvested. The PCIC insurance of each pond or cage is shown in Aquaculture Records and Cycle Details, and changed in the cycle\'s Edit form.' },
       { find: { css: 'tbody tr:first-child td:last-child button', nth: 0 }, label: 'Harvest / Actions', desc: 'The harvest button of a row is grayed out until at least half of the expected time has passed. The three dots next to it open the menu of the cycle.' },
       { ...PAGER_ROW, find: PAGER },
@@ -36,8 +36,9 @@ export const STAFF4 = [
   A({ id: 'admin-aquaculture-menu', file: 'admin/aquaculture-menu.png', url: '/fisheries-monitoring?tab=stocking', width: 2000, js: lastRowMenu(), after: 800, title: 'The menu of a production cycle', purpose: 'The actions of one cycle.',
     callouts: [
       { find: { text: 'View Details', tag: 'button' }, label: 'View Details', desc: 'Shows the cycle\'s details: fisherfolk, species, dates, ponds, fingerlings, estimated and actual harvest.' },
-      { find: { text: 'Edit', tag: 'button', exact: true }, label: 'Edit', desc: 'Opens the Start Production Cycle form filled in with the cycle: change the cooperative, culture phase, species (until anything is recorded for the cycle), water source, fingerling source, pond location, the stocking and target harvest dates, ownership, and the survival rate, body weight and seed cost. The fisherfolk and the ponds or cages are shown, not edited (PCIC insurance is changed per pond or cage).' },
-      { find: { text: 'Activity Logs', tag: 'button' }, label: 'Activity Logs', desc: 'Lists every Feeding Log and Health Log saved for the cycle: the date, the activity, the pond or cage and the details. Filter it with All, Feeding Log or Health Log.' },
+      { find: { text: 'Edit', tag: 'button', exact: true }, label: 'Edit', desc: 'Opens the Start Production Cycle form filled in with the cycle: change the organization, culture phase, species (until anything is recorded for the cycle), water source, fingerling source, pond location, the stocking and target harvest dates, ownership, and the survival rate, body weight and seed cost. The fisherfolk and the ponds or cages are shown, not edited (PCIC insurance is changed per pond or cage).' },
+      { find: { text: 'Log Activity', tag: 'button' }, label: 'Log Activity', desc: 'Logs a Feeding Log or a Health Log for the cycle: choose which one, then fill in the table. The logs are listed with the cycle afterwards.' },
+      { find: { text: 'Report Disaster', tag: 'button' }, label: 'Report Disaster', desc: 'Reports a disaster on this cycle\'s ponds or cages, in the fisheries Log Disaster window.' },
       { find: { text: 'Print Report', tag: 'button' }, label: 'Print Report', desc: 'Prints a report of this one cycle: its details and its ponds or cages. Feeding and health logs are not in it.' },
       { find: { text: 'Force Harvest', tag: 'button' }, label: 'Force Harvest', desc: 'Harvests the cycle before it is ready, for a reason such as an upcoming typhoon.' },
     ] }),
@@ -46,12 +47,12 @@ export const STAFF4 = [
       SEARCH_ROW('a cycle by fisherfolk name, RSBSA number, species or barangay'),
       FILTERS_ROW,
       { find: { text: 'Start Production Cycle', tag: 'button' }, label: 'Start Production Cycle', desc: 'Opens the form for a new cycle (next picture).' },
-      { find: COLS, label: 'Columns', desc: 'Ownership, cycle, species, fisherfolk, barangay, where the pond or cage is, culture type, cooperative, date stocked and whether it has PCIC insurance. Follow a cycle and record its harvest in Aquaculture Monitoring.' },
+      { find: COLS, label: 'Columns', desc: 'Ownership, cycle, species, fisherfolk, barangay, where the pond or cage is, culture type, organization, date stocked and whether it has PCIC insurance. Follow a cycle and record its harvest in Aquaculture Monitoring.' },
     ] }),
   A({ id: 'admin-start-cycle', file: 'admin/start-cycle.png', url: '/aquaculture-records', js: PICK_FISHERFOLK, after: 1500, height: 1900, title: 'Start Production Cycle form', purpose: 'Starts a new production cycle for a fisherfolk.',
     callouts: [
       { find: { text: 'Fisherfolk', tag: 'th', in: '.modal-content' }, label: 'Fisherfolk', desc: 'Required. The window opens with a search box: type a name or registration number and choose the fisherfolk (Aquaculture type). + Add Another Fisherfolk starts the same cycle for several fisherfolk: each one gets a cycle of their own and is filled in in turn.' },
-      { find: { text: 'Cooperative', tag: 'th', in: '.modal-content' }, label: 'Cooperative', desc: 'Optional. The cooperative the production counts for, if the fisherfolk belongs to one.' },
+      { find: { text: 'Organization', tag: 'th', in: '.modal-content' }, label: 'Organization', desc: 'Optional. The organization the production counts for, if the fisherfolk belongs to one.' },
       { find: { text: 'Culture Phase', tag: 'th', in: '.modal-content' }, label: 'Culture Phase', desc: 'Required: Nursery, Stocking, Grow-out and the other phases.' },
       { find: [{ text: 'Species Farmed', tag: 'th', in: '.modal-content' }, { text: 'Culture System', tag: 'th', in: '.modal-content' }], label: 'Species and Culture System', desc: 'Required. The species (the list is in Fisheries Settings) and Fishpond or Fishcage. A species that is not in the list can be added without leaving the form: choose + Add Species at the end of the list, fill in its name, category, culture environment, culture duration, survival rate and average body weight, and press Save Species (next pictures). It is saved to Fisheries Settings and selected here.' },
       { find: [{ text: 'Water Source', tag: 'th', in: '.modal-content' }, { text: 'Fingerling Source', tag: 'th', in: '.modal-content' }], label: 'Water and fingerling source', desc: 'Required. River, spring, rain-fed, deep well or other; and where the fingerlings came from (BFAR, own production, private hatchery... from Fisheries Settings). A source that is not in the list is added with + Add Fingerling Source at the end of the list: type its name and press Save Fingerling Source. It is saved to Fisheries Settings and selected here.' },
@@ -122,7 +123,7 @@ export const STAFF4 = [
   A({ id: 'admin-crop-forecast', file: 'admin/crop-forecast.png', url: '/forecasting', js: clickIncl('Filters'), after: 1000, height: 1300, title: 'Forecasting > Crop Forecasting', purpose: 'The harvest expected from the crops that are planted.',
     callouts: [
       { find: [{ text: 'Forecast', tag: 'button', exact: true }, { text: 'Yield analysis', tag: 'button' }], label: 'Forecast / Yield analysis', desc: 'Forecast looks ahead at the crops that are planted. Yield analysis looks back, comparing the estimate with the actual harvest (next pictures).' },
-      SEARCH_ROW('a crop by farmer, RSBSA number, crop or cooperative'),
+      SEARCH_ROW('a crop by farmer, RSBSA number, crop or organization'),
       { ...FILTERS_ROW, desc: 'Opens the filter row: crop, barangay, group by, status and the date planted.' },
       { find: { text: 'Group by', tag: 'select' }, label: 'Group by', desc: 'Group by: none lists each crop. Group by farmer groups them under each farmer: a row shows the farmer\'s RSBSA No., Barangay and Contact No., how many records there are, how many are harvested and the average variance.' },
       { find: COLS, label: 'Columns', desc: 'Crop, farmer, area planted, the estimated yield in kg (area times the crop\'s yield per hectare), the expected harvest date, the status and Details.' },
@@ -156,13 +157,13 @@ export const STAFF4 = [
     ] }),
 
   // ───────────────────────────── Assistance ─────────────────────────────
-  A({ id: 'admin-crop-assistance', file: 'admin/crop-assistance.png', url: '/crop-assistance', title: 'Assistance > Crop Assistance', purpose: 'Help given to farmers and farmers cooperatives. Fisheries Assistance works the same way.',
+  A({ id: 'admin-crop-assistance', file: 'admin/crop-assistance.png', url: '/crop-assistance', title: 'Assistance > Crop Assistance', purpose: 'Help given to farmers and farmers organizations. Fisheries Assistance works the same way.',
     callouts: [
       ...ASSIST_TABS,
-      { find: { text: 'Distribute to Cooperatives', tag: 'button' }, label: 'Distribute to Cooperatives', desc: 'Gives one assistance to the members of the cooperatives you tick (next pictures).' },
+      { find: { text: 'Distribute to Organizations', tag: 'button' }, label: 'Distribute to Organizations', desc: 'Gives one assistance to the members of the organizations you tick (next pictures).' },
       { find: { text: 'Distribute Farmer Assistance', tag: 'button' }, label: 'Distribute Farmer Assistance', desc: 'Gives one assistance to the individual farmers you tick.' },
       { find: FILTERS, label: 'Filters', desc: 'Opens the filter row: barangay and year.' },
-      { find: COLS, label: 'Columns', desc: 'The date, time and place, who it was given to (the cooperative, or the names of the farmers when it went to selected people), assistance type, source agency, quantity and status.' },
+      { find: COLS, label: 'Columns', desc: 'The date, time and place, who it was given to (the organization, or the names of the farmers when it went to selected people), assistance type, source agency, quantity and status.' },
       { find: ROW1, label: 'A distribution row', desc: 'Click a row to drop down the members who benefited, with their barangay and status.' },
       { ...PAGER_ROW, find: PAGER },
     ] }),
@@ -192,29 +193,29 @@ export const STAFF4 = [
       { find: { text: 'Undo a recent import', tag: 'button' }, label: 'Undo a recent import', desc: 'Lists your recent imports and reverses the one you pick, if you imported the wrong file.' },
       { find: { text: 'Preview Import', tag: 'button' }, label: 'Preview Import', desc: 'Reads the file and shows what would be saved, with any row that has a problem, before anything is saved.' },
     ] }),
-  A({ id: 'admin-distribute', file: 'admin/distribute.png', url: '/crop-assistance', js: click('Distribute to Cooperatives'), after: 2500, height: 1300, title: 'Distribute to Cooperatives window', purpose: 'Gives one or more assistance to the members of several cooperatives.',
+  A({ id: 'admin-distribute', file: 'admin/distribute.png', url: '/crop-assistance', js: click('Distribute to Organizations'), after: 2500, height: 1300, title: 'Distribute to Organizations window', purpose: 'Gives one or more assistance to the members of several organizations.',
     callouts: [
       { find: { text: 'Assistance Type', tag: 'th', in: '.modal-content', up: 1, last: true }, label: 'Assistance Type', desc: 'Required. Fertilizer, Seeds, Equipment, Cash Assistance, Training or Other (the list is in Assistance Settings). Choose Other to type a new type; it is added to the list when the distribution is saved. The box for the kind of equipment, seed, fertilizer or training ends with Other too. The fields below change with the type: cash asks for an amount, training for the days.' },
       { find: { text: 'Source Agency', tag: 'th', in: '.modal-content', up: 1 }, label: 'Source Agency', desc: 'Required. The agencies that provided it (you can choose several). Choose Others to type an agency that is not in the list.' },
       { find: { text: 'Quantity per Recipient', tag: 'th', in: '.modal-content', up: 1 }, label: 'Quantity per Recipient', desc: 'Required. The quantity each recipient gets, and its unit. The units offered depend on the assistance type (Seeds offers kg, sack, bag and bundle, for example); an Admin sets them in Assistance Settings.' },
-      { find: { text: 'Add Another Assistance', tag: 'button' }, label: 'Add Another Assistance', desc: 'Gives a second (up to five) assistance to the same cooperatives in one step. Each assistance has its own type, quantity and source agency; the date, time, place and description are shared. The same type cannot be chosen twice. Remove Assistance takes one away again.' },
+      { find: { text: 'Add Another Assistance', tag: 'button' }, label: 'Add Another Assistance', desc: 'Gives a second (up to five) assistance to the same organizations in one step. Each assistance has its own type, quantity and source agency; the date, time, place and description are shared. The same type cannot be chosen twice. Remove Assistance takes one away again.' },
       { find: [{ text: 'Distribution Date', tag: 'th', in: '.modal-content', up: 1 }, { text: 'Distribution Place', tag: 'th', in: '.modal-content', up: 1 }], label: 'Date, time and place', desc: 'All required. When and where it can be claimed. The place is a dropdown of the Distribution Places in Assistance Settings; choose Other to type a new one, which joins the list when the distribution is saved. People with an account are told right away. It shows Scheduled until that date and time, then Received.' },
       { find: { text: 'Description', tag: 'th', in: '.modal-content', up: 1 }, label: 'Description', desc: 'Optional notes about the assistance.' },
-      { find: { css: 'input[type=search]', last: true }, label: 'Search cooperatives', desc: 'Find a cooperative by name.' },
-      { find: { css: 'table input[type=checkbox]', nth: 0 }, label: 'Tick boxes', desc: 'Tick each cooperative to give it the assistance, or the top box to tick every cooperative on the page. Your ticks are kept across pages. The table shows the barangay and the number of members.' },
-      { find: { text: 'Review Distribution', tag: 'button' }, label: 'Review Distribution', desc: 'Checks with the server what would happen and saves nothing: it shows who would be blocked (a person who got the same type from another cooperative in the last 30 days), lets you untick people, then Confirm and Distribute saves it. The result has Print Report.' },
+      { find: { css: 'input[type=search]', last: true }, label: 'Search organizations', desc: 'Find an organization by name.' },
+      { find: { css: 'table input[type=checkbox]', nth: 0 }, label: 'Tick boxes', desc: 'Tick each organization to give it the assistance, or the top box to tick every organization on the page. Your ticks are kept across pages. The table shows the barangay and the number of members.' },
+      { find: { text: 'Review Distribution', tag: 'button' }, label: 'Review Distribution', desc: 'Checks with the server what would happen and saves nothing: it shows who would be blocked (a person who got the same type from another organization in the last 30 days), lets you untick people, then Confirm and Distribute saves it. The result has Print Report.' },
     ] }),
   A({ id: 'admin-distribute-farmers', file: 'admin/distribute-farmers.png', url: '/crop-assistance', js: click('Distribute Farmer Assistance'), after: 2500, height: 1300, title: 'Distribute Farmer Assistance window', purpose: 'Gives one or more assistance to the individual farmers you choose.',
     callouts: [
-      { find: { text: 'Assistance Type', tag: 'th', up: 1, last: true }, label: 'Same details', desc: 'Assistance type, source agency, quantity and unit, the distribution date, time and place, and the description: exactly as in Distribute to Cooperatives, including Add Another Assistance to give more than one in a single step.' },
+      { find: { text: 'Assistance Type', tag: 'th', up: 1, last: true }, label: 'Same details', desc: 'Assistance type, source agency, quantity and unit, the distribution date, time and place, and the description: exactly as in Distribute to Organizations, including Add Another Assistance to give more than one in a single step.' },
       { find: { css: 'input[type=search]', last: true }, label: 'Search farmers', desc: 'Find a farmer by name or RSBSA number.' },
       { find: { css: 'table input[type=checkbox]', nth: 0 }, label: 'Tick boxes', desc: 'Tick each farmer to receive it, or the top box for every farmer on the page. The table shows name, RSBSA number and barangay.' },
       { find: { text: 'Review Distribution', tag: 'button' }, label: 'Review Distribution', desc: 'Shows the check of who is allowed before anything is saved.' },
     ] }),
-  A({ id: 'admin-fisheries-assistance', file: 'admin/fisheries-assistance.png', url: '/fisheries-assistance', title: 'Assistance > Fisheries Assistance', purpose: 'The same page for fisherfolk and fisherfolk cooperatives.',
+  A({ id: 'admin-fisheries-assistance', file: 'admin/fisheries-assistance.png', url: '/fisheries-assistance', title: 'Assistance > Fisheries Assistance', purpose: 'The same page for fisherfolk and fisherfolk organizations.',
     callouts: [
       ...ASSIST_TABS,
-      { find: { text: 'Distribute to Cooperatives', tag: 'button' }, label: 'Distribute to Cooperatives', desc: 'Gives one assistance to the members of the fisherfolk cooperatives you tick.' },
+      { find: { text: 'Distribute to Organizations', tag: 'button' }, label: 'Distribute to Organizations', desc: 'Gives one assistance to the members of the fisherfolk organizations you tick.' },
       { find: { text: 'Distribute Fisherfolk Assistance', tag: 'button' }, label: 'Distribute Fisherfolk Assistance', desc: 'Gives one assistance to the individual fisherfolk you tick.' },
       SEARCH_ROW('a fisherfolk by name or RSBSA number'),
       FILTERS_ROW,

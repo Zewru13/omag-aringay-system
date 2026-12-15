@@ -3,6 +3,9 @@
 //   js: runs in the page after it loads (open a window, a tab, a menu); wait / after: milliseconds to let it settle
 //   callouts: [{ find: { text | css, tag?, exact?, nth?, last?, up? }, label, desc, pad?, tag?: 'left' }]  The numbers follow this order and are the legend's numbers.
 //   title / purpose: the heading and the one line under it in the manual.
+// The sample records some screens open by address (the sample database's ids); set MANUAL_FARMER / MANUAL_FISHERFOLK / MANUAL_FARMERS_ORG when yours differ.
+export const ID = { farmer: process.env.MANUAL_FARMER || '1', fisherfolk: process.env.MANUAL_FISHERFOLK || '17', farmersOrg: process.env.MANUAL_FARMERS_ORG || '1', fisherSearch: process.env.MANUAL_FISHER_SEARCH || 'an', disasterFisher: process.env.MANUAL_DISASTER_FISHER || 'Marcelo' }
+
 export const click = (text, tag = 'button') => `const b=[...document.querySelectorAll('${tag}')].find(x=>x.offsetParent&&x.textContent.trim()==='${text}'); if(b) b.click()`
 export const clickIncl = (text, tag = 'button') => `const b=[...document.querySelectorAll('${tag}')].find(x=>x.offsetParent&&x.textContent.trim().includes(${JSON.stringify(text)})); if(b) b.click()`
 export const wait = (ms) => `await new Promise(r=>setTimeout(r,${ms}))`
