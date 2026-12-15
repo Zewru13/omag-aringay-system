@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
-  FORCE_REASONS, buildPayload, canForceHarvest, errorMessage, estimateText, flattenCycles, fmtKg, groupByCycle, isFutureDate,
+  FORCE_REASONS, buildPayload, canForceHarvest, earlyLimit, errorMessage, estimateText, flattenCycles, fmtKg, groupByCycle, isFutureDate,
   manilaToday, parseKg, reasonLabel, reviewRows, totalKg, validateForm,
 } from '../src/pages/FisheriesRecords/emergencyForceHarvest.js'
 
@@ -175,4 +175,17 @@ test('a web page or no reply is never shown as an error message', () => {
   assert.match(errorMessage({ message: 'Network Error' }), /Could not reach the server/)
   assert.equal(errorMessage({ response: { status: 400, data: 'Plain text reason' } }), 'Plain text reason')
   assert.equal(errorMessage({ response: { status: 400, data: { cycles: ['Pond 1 has already been harvested.'] } } }), 'Pond 1 has already been harvested.')
+})
+
+test('a harvest more than a week before the expected date cannot be more than the pond estimate', () => {
+  const early = flattenCycles([{ ...cycles[0], expected_harvest_date: '2026-12-31' }])
+  assert.equal(early[0].expectedDate, '2026-12-31')
+  assert.equal(earlyLimit(early[0], '2026-12-15'), 29.75, 'early: the estimate is the limit')
+  assert.equal(earlyLimit(early[0], '2026-12-24'), null, 'exactly 7 days before is on time')
+  assert.equal(earlyLimit(early[1], '2026-12-15'), null, 'a pond with no estimate has no limit')
+  assert.equal(earlyLimit({ ...early[0], expectedDate: null }, '2026-12-15'), null, 'no expected date, no limit')
+  const form = (kg, date) => ({ reason: 'drought', date, today: '2026-12-31', rows: early, selected: new Set([early[0].key]), actual: { [early[0].key]: kg } })
+  assert.equal(validateForm(form('29.75', '2026-12-15')).ok, true, 'exactly the estimate')
+  assert.match(validateForm(form('29.76', '2026-12-15')).errors.kg[early[0].key], /Cannot be more than its estimate \(29\.75 kg\)/)
+  assert.equal(validateForm(form('500', '2026-12-28')).ok, true, 'near the expected date there is no limit')
 })

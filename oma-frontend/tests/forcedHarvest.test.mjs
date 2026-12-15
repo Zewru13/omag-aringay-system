@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 
 const {
-  daysEarly, notOffered, splitCrops, cropLabel, makeRow, rowProblem, rowWeight, rowKg, rowsTotalKg, formProblem, countLine, buildRequest, serverMessage, STANDARD_UNITS, MAX_CROPS,
+  daysEarly, notOffered, splitCrops, cropLabel, makeRow, applyLimits, estimateLimit, rowProblem, rowWeight, rowKg, rowsTotalKg, formProblem, countLine, buildRequest, serverMessage, STANDARD_UNITS, MAX_CROPS,
 } = await import(new URL('../src/pages/CropInformation/forcedHarvest.js', import.meta.url).href)
 
 let n = 0
@@ -35,7 +35,7 @@ eq(splitCrops(undefined, TODAY), { offered: [], skipped: [] }, 'nothing loaded')
 // ── a row
 eq(cropLabel(rec(1)), 'Palay (Rice) (NSIC Rc222)', 'label with variety')
 eq(cropLabel(rec(1, { variety_used: '' })), 'Palay (Rice)', 'label without variety')
-eq(makeRow(rec(1)), { id: 1, label: 'Palay (Rice) (NSIC Rc222)', cropTypeId: 4, plantedHa: 2, area: '2', quantity: '', total: '', unit: 'kg', units: STANDARD_UNITS }, 'a row starts with the whole planted area')
+eq(makeRow(rec(1)), { id: 1, label: 'Palay (Rice) (NSIC Rc222)', cropTypeId: 4, plantedHa: 2, area: '2', quantity: '', total: '', unit: 'kg', units: STANDARD_UNITS, firstHarvestDate: null, estimateKg: null }, 'a row starts with the whole planted area')
 eq(makeRow(rec(2, { crop_allowed_units: ['bags', 'kg'] })).unit, 'kg', 'every crop starts on kg')
 eq(makeRow(rec(2, { crop_allowed_units: ['bags', 'kg'] })).units, ['kg', 'bags'], "kg first, then the crop's own units")
 eq(makeRow(rec(3, { area_planted_ha: null })).area, '', 'no planted area recorded')
@@ -87,5 +87,20 @@ eq(rowKg({ ...sacks, unit: 'cavan', total: '1200' }, WEIGHTS), 1200, 'a unit wit
 eq(rowKg({ ...sacks, unit: 'cavan', total: '' }, WEIGHTS), null, 'no total typed yet')
 eq(rowKg(sacks, null), null, 'weights still loading')
 eq(rowsTotalKg([sacks, { ...sacks, quantity: '10' }, { ...sacks, unit: 'cavan', total: '' }], WEIGHTS), 1500, 'the total skips an incomplete row')
+
+// ── before the crop's first harvest day it gives nothing (locked at 0); after it, the estimate for the area is the limit
+const grower = (extra = {}) => makeRow(rec(9, { area_planted_ha: '2', estimated_yield_kg: '200', first_harvest_date: '2026-11-10', ...extra }))
+eq([grower().firstHarvestDate, grower().estimateKg], ['2026-11-10', 200], 'the row keeps the first harvest day and the estimate')
+const early = applyLimits({ ...grower(), quantity: '55', total: '55' }, '2026-11-09')
+eq([early.locked, early.quantity, early.total, early.limitKg], [true, '0', '0', null], 'before that day: locked at 0, whatever was typed')
+eq(rowProblem(early, weights), '', 'a locked row has nothing to fix')
+const on = applyLimits({ ...grower(), quantity: '10' }, '2026-11-10')
+eq([on.locked, on.limitKg], [false, 200], 'on that day it can give, up to the estimate for the whole planted area')
+eq(estimateLimit({ ...grower(), area: '0.5' }), 50, 'the share for the area harvested')
+eq(estimateLimit({ ...grower(), area: '5' }), 200, 'never more than the whole estimate')
+eq(estimateLimit(grower({ estimated_yield_kg: null })), null, 'no estimate, no limit')
+eq(applyLimits(grower({ first_harvest_date: null }), '2026-11-01').locked, false, 'no first harvest day known: nothing is locked')
+eq(/cannot be more than the estimate for the area harvested \(200\.00 kg\)/.test(rowProblem({ ...on, quantity: '201' }, weights)), true, 'more than the estimate is refused')
+eq(rowProblem({ ...on, quantity: '200' }, weights), '', 'exactly the estimate is fine')
 
 console.log(`forcedHarvest: ${n} checks passed`)

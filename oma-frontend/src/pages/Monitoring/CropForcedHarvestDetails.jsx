@@ -4,7 +4,7 @@ import api from '../../api/axiosInstance.js'
 import ModalShell from '../../components/UI/ModalShell.jsx'
 import { DetailTable, FormSection } from '../../components/UI/FormTable.jsx'
 import { EntryCell, EntryHead, EntryRow, EntryTable, EntryTh } from '../../components/UI/EntryTable.jsx'
-import { forcedCropRows, forcedDetailRows, kgText } from './forcedHarvestDetails.js'
+import { forcedCropRows, forcedDetailRows, forcedFactorRows, kgText } from './forcedHarvestDetails.js'
 
 // The saved details of a crop forced harvest (the window the red FORCED HARVEST label opens): GET /production/forced-harvest/<id>/, the
 // saved record and never state kept in the page, laid out as two tables like the Aquaculture Force Harvest details.
@@ -23,6 +23,7 @@ export default function CropForcedHarvestDetails({ harvestId, onClose }) {
   const loading = state.id !== harvestId
   const d = loading ? null : state.data
   const crops = d ? forcedCropRows(d) : []
+  const factors = d ? forcedFactorRows(d) : []
 
   return (
     <ModalShell
@@ -31,7 +32,7 @@ export default function CropForcedHarvestDetails({ harvestId, onClose }) {
       icon={Zap}
       iconBg="bg-red-50"
       iconColor="text-red-600"
-      maxWidth="max-w-4xl"
+      maxWidth="max-w-6xl"
       onClose={onClose}
     >
       {loading && <p className="py-6 text-center text-[13px] italic text-[#7A8E7A]" role="status">Loading…</p>}
@@ -48,7 +49,9 @@ export default function CropForcedHarvestDetails({ harvestId, onClose }) {
                 <EntryTh className="md:text-right">Days Early</EntryTh>
                 <EntryTh className="md:text-right">Area (ha)</EntryTh>
                 <EntryTh className="md:text-right">Quantity</EntryTh>
-                <EntryTh className="md:text-right">Weight (kg)</EntryTh>
+                <EntryTh className="md:text-right">Estimated (kg)</EntryTh>
+                <EntryTh className="md:text-right">Actual (kg)</EntryTh>
+                <EntryTh className="md:text-right">Variance</EntryTh>
               </EntryHead>
               <tbody>
                 {crops.map((c) => (
@@ -59,16 +62,39 @@ export default function CropForcedHarvestDetails({ harvestId, onClose }) {
                     <EntryCell label="Days Early" className="tabular-nums md:text-right">{c.daysEarly}</EntryCell>
                     <EntryCell label="Area (ha)" className="tabular-nums md:text-right">{c.area}</EntryCell>
                     <EntryCell label="Quantity" className="tabular-nums md:text-right">{c.quantity}</EntryCell>
-                    <EntryCell label="Weight (kg)" className="tabular-nums md:text-right">{c.kg}</EntryCell>
+                    <EntryCell label="Estimated (kg)" className="tabular-nums md:text-right">{c.estimated}</EntryCell>
+                    <EntryCell label="Actual (kg)" className="tabular-nums md:text-right">{c.kg}</EntryCell>
+                    <EntryCell label="Variance" className="tabular-nums md:text-right">{c.variance}</EntryCell>
                   </EntryRow>
                 ))}
               </tbody>
               <tfoot>
                 <EntryRow tone="bg-[#F9FAF9] font-bold">
-                  <EntryCell colSpan={6}>Total harvest (kg)</EntryCell>
+                  <EntryCell colSpan={7}>Total harvest (kg)</EntryCell>
                   <EntryCell className="tabular-nums md:text-right" data-testid="crop-forced-harvest-total">{kgText(d.total_kg)}</EntryCell>
+                  <EntryCell />
                 </EntryRow>
               </tfoot>
+            </EntryTable>
+          </FormSection>
+          <FormSection title="Factors: Activities">
+            <EntryTable bare label="Factors: activities" testId="crop-forced-harvest-factors">
+              <EntryHead>
+                <EntryTh>Crop</EntryTh>
+                <EntryTh>Activities</EntryTh>
+                <EntryTh>Missed</EntryTh>
+                <EntryTh>Possible Factors</EntryTh>
+              </EntryHead>
+              <tbody>
+                {factors.map((f) => (
+                  <EntryRow key={f.id}>
+                    <EntryCell label="Crop" className="font-semibold text-[#1A2B1A]">{f.crop}</EntryCell>
+                    <EntryCell label="Activities">{f.activities}</EntryCell>
+                    <EntryCell label="Missed">{f.missed.length ? f.missed.join(', ') : 'None'}</EntryCell>
+                    <EntryCell label="Possible Factors">{f.factors}</EntryCell>
+                  </EntryRow>
+                ))}
+              </tbody>
             </EntryTable>
           </FormSection>
         </div>

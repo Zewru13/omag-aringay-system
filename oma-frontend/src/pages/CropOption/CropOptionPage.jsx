@@ -38,7 +38,7 @@ const COLUMNS = [
 ]
 
 const EMPTY_FORM = {
-  name: '', days_to_harvest: '', yield_per_ha_kg: '', category: '', subcategory: '', allowed_units: [], planting_type: 'Seed',
+  name: '', days_to_harvest: '', yield_per_ha_kg: '', category: '', subcategory: '', allowed_units: [], planting_type: 'Seed', first_harvest_day: '',
   vegetative_start_day: '', flowering_start_day: '', fruiting_start_day: '', maturity_start_day: '',
 }
 
@@ -346,6 +346,7 @@ function CropTypeModal({ crop, categories, subcategories, onClose, onSaved }) {
     subcategory:     crop.subcategory     || '',
     allowed_units:   crop.allowed_units    || [],
     planting_type:   crop.planting_type    || 'Seed',
+    first_harvest_day: crop.first_harvest_day ?? '',
     vegetative_start_day: crop.vegetative_start_day ?? '',
     flowering_start_day:  crop.flowering_start_day  ?? '',
     fruiting_start_day:   crop.fruiting_start_day   ?? '',
@@ -372,6 +373,9 @@ function CropTypeModal({ crop, categories, subcategories, onClose, onSaved }) {
     e.preventDefault()
     if (!form.name.trim())     { showToast('Crop name is required.', 'error'); return }
     if (!form.days_to_harvest) { showToast('Growth duration is required.', 'error'); return }
+    if (form.first_harvest_day !== '' && (Number(form.first_harvest_day) < 1 || Number(form.first_harvest_day) > Number(form.days_to_harvest))) {
+      showToast(`The first day it can give a harvest is from 1 to ${form.days_to_harvest}, or leave it blank.`, 'error'); return
+    }
     const stageDays = [form.vegetative_start_day, form.flowering_start_day, form.fruiting_start_day, form.maturity_start_day]
     const stageDaysSet = stageDays.filter(d => d !== '')
     if (stageDaysSet.length > 0 && stageDaysSet.length < 4) {
@@ -389,6 +393,7 @@ function CropTypeModal({ crop, categories, subcategories, onClose, onSaved }) {
       subcategory:     form.subcategory     || null,
       yield_per_ha_kg: form.yield_per_ha_kg || null,
       allowed_units:   form.allowed_units,
+      first_harvest_day: form.first_harvest_day === '' ? null : form.first_harvest_day,
       vegetative_start_day: form.vegetative_start_day === '' ? null : form.vegetative_start_day,
       flowering_start_day:  form.flowering_start_day  === '' ? null : form.flowering_start_day,
       fruiting_start_day:   form.fruiting_start_day   === '' ? null : form.fruiting_start_day,
@@ -504,6 +509,20 @@ function CropTypeModal({ crop, categories, subcategories, onClose, onSaved }) {
               <select className={baseInputClasses} value={form.planting_type} onChange={e => set('planting_type', e.target.value)}>
                 {PLANTING_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
               </select>
+            </SettingsField>
+            <SettingsField
+              label="First Day It Can Give a Harvest"
+              hint="Days after planting. A forced harvest before this day records 0, because nothing has formed yet. Leave it blank to use half of the growing time."
+            >
+              <input
+                type="number"
+                min="1"
+                className={baseInputClasses}
+                aria-label="First day it can give a harvest"
+                placeholder="Blank: half of the growing time"
+                value={form.first_harvest_day}
+                onChange={e => set('first_harvest_day', e.target.value)}
+              />
             </SettingsField>
             <SettingsField label="Allowed Units of Measure">
               <UnitChipInput units={form.allowed_units} onChange={units => set('allowed_units', units)} />

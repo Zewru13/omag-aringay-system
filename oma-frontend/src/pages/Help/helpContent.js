@@ -85,7 +85,7 @@ export const SECTIONS = [
       },
       {
         q: 'What is a forced harvest?',
-        a: 'Harvesting a crop (or all the crops of a parcel) before it is ready, for a reason such as an upcoming typhoon or drought. Use Force Harvest on the parcel\'s ⋮ menu in Parcel Records.',
+        a: 'Harvesting a crop (or all the crops of a parcel) before it is ready, for a reason such as an upcoming typhoon or drought. Use Force Harvest on the parcel\'s ⋮ menu in Parcel Records. A crop harvested early cannot give more than its estimate for the area harvested, because the estimate is for the right harvest date; the same goes for a pond or cage. A crop that cannot give anything yet (before the first day set for it in Crop Settings, or before half of its growing time) records 0 and its quantity box is locked. The forced harvest details show Estimated against Actual and the activities that were or were not done.',
       },
       {
         q: 'How do I log one disaster for many fisherfolk?',
