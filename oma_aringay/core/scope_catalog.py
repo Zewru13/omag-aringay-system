@@ -234,6 +234,8 @@ ROUTES.update(dict.fromkeys((
     'production/remarks/<int:pk>/',
     'production/yield-analysis/',
     'production/yield-analysis/summary/',
+    'reports/accounts/',
+    'reports/all-crops/',
     'reports/aquaculture-records/',
     'reports/disasters/crops/',
     'reports/disasters/fisheries/',
@@ -404,12 +406,12 @@ ROUTES.update(dict.fromkeys((
 # refused the other sector's addresses. ANY: the address serves both (accounts, shared reports, the Dashboard, imports of both kinds, change
 # requests): its records are narrowed by sector where they are read.
 _ANY_SECTOR = ('accounts/', 'imports/', 'staff/', 'interventions/assistance-removals/', 'interventions/confirmed-for-members/',
-               'production/dashboard/', 'farmers/rsbsa-import/', 'reports/registered/', 'reports/organization-assistance/')
+               'production/dashboard/', 'farmers/rsbsa-import/', 'reports/registered/', 'reports/organization-assistance/', 'reports/accounts/')
 _FISHERFOLK = ('fisheries/', 'monitoring/aquaculture-', 'monitoring/fisherfolk-disasters/', 'organizations/fisherfolk/',
                'interventions/fisherfolk-beneficiaries/', 'reports/aquaculture-records/', 'reports/disasters/fisheries/',
                'reports/fisheries-yield-analysis/', 'reports/fisheries/', 'reports/monitoring/catch-summary/', 'reports/monitoring/seasonal-catch/')
 _FARMERS = ('farmers/', 'production/', 'organizations/farmers/', 'interventions/beneficiaries/', 'monitoring/farm-visits/',
-            'reports/disasters/crops/', 'reports/farmer-crop-history/', 'reports/farmers/', 'reports/production/',
+            'reports/all-crops/', 'reports/disasters/crops/', 'reports/farmer-crop-history/', 'reports/farmers/', 'reports/production/',
             'reports/monitoring/farm-visits/', 'reports/monitoring/seasonal-variance/', 'reports/yield-analysis/')
 
 

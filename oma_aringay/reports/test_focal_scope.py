@@ -32,7 +32,7 @@ REPORTS = (
     'reports/registered/?kind=farmers_orgs&options=1', 'reports/registered/?kind=fisherfolk_orgs&options=1',
     'reports/organization-assistance/?kind=farmers', 'reports/organization-assistance/?kind=fisherfolk',
     'reports/organization-assistance/?kind=individual_farmers', 'reports/organization-assistance/?kind=individual_fisherfolk',
-    'reports/aquaculture-records/',
+    'reports/aquaculture-records/', 'reports/all-crops/', 'reports/accounts/',
 )
 
 

@@ -108,7 +108,7 @@ function staffTopics(focal) {
     ]),
     topic('reports', 'Reports', 'The official reports: choose one, set its filters and signatories, then print or download it.',
       ['admin-reports', 'admin-report-registered', 'admin-report-individual', 'admin-report-crop', 'admin-report-fisheries-production', 'admin-report-fisheries-disaster', 'admin-report-org-assistance'],
-      'What the preview shows is what prints, with the signature lines.'),
+      'What the preview shows is what prints, with the signature lines. Registered Accounts lists who has an activated account and who does not; All Crops lists every crop record, whatever its status.'),
     ...(focal ? [] : [folder('admin', 'Admin', [
       topic('crop-settings', 'Crop Settings', 'The lists the crop forms use.', ['admin-crop-settings', 'admin-crop-settings-add', 'admin-crop-settings-edit'],
         'The suggested activities set here fill in Log Activity.'),

@@ -14,7 +14,7 @@ const {
 const { REPORT_TYPES, reportType, reportTypeFromParam } = await import(new URL('../src/pages/Reports/reportPaper.js', import.meta.url).href)
 
 // ── the report type
-eq(REPORT_TYPES.map((r) => r.id), ['registered', 'harvested', 'fisheries', 'aquaculture_records', 'disaster_fisheries', 'disaster_crops', 'organization_assistance'], 'Aquaculture Records sits among the reports, next to the fisheries one')
+eq(REPORT_TYPES.map((r) => r.id), ['registered', 'registered_accounts', 'all_crops', 'harvested', 'fisheries', 'aquaculture_records', 'disaster_fisheries', 'disaster_crops', 'organization_assistance'], 'Aquaculture Records sits among the reports, next to the fisheries one')
 eq(reportType('aquaculture_records').label, 'Aquaculture Records', 'its name in the Report type box')
 ok(reportType('aquaculture_records').description.length > 20, 'with a description')
 eq(reportTypeFromParam('aquaculture_records'), 'aquaculture_records', 'a ?tab= link opens it')
