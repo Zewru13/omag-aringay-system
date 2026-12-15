@@ -1841,7 +1841,7 @@ class CropDisasterReportMultiCreateView(APIView):
             owner = next(iter(owners))
             if is_cooperative_for(user, 'FARMER'):
                 if owner not in loggable_member_ids(user, 'FARMER'):
-                    raise PermissionDenied('You can only report a disaster for a current member of your cooperative.')
+                    raise PermissionDenied('You can only report a disaster for a current member of your organization.')
             elif farmer_scope(user) != owner:
                 raise PermissionDenied('You can only report a disaster on your own crops.')
 

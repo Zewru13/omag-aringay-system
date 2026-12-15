@@ -34,7 +34,7 @@ const cases = [
 for (const [input, key] of cases) eq(avatarKeyFor(input), key, JSON.stringify(input))
 eq(avatarKeyForUser({ role: 'EVALUATOR' }), 'focal', 'a staff account: the one picture of its role')
 eq(avatarKeyForUser({ role: 'CITIZEN', linked_record_type: 'FARMER', linked_record: { gender: 'Female' } }), 'farmer-f', 'a farmer: the gender on the record')
-eq(avatarKeyForUser({ role: 'CITIZEN', linked_record_type: 'FISHERFOLK_ORG', linked_record: {} }), 'coop-fish', 'a cooperative')
+eq(avatarKeyForUser({ role: 'CITIZEN', linked_record_type: 'FISHERFOLK_ORG', linked_record: {} }), 'coop-fish', 'an organization')
 eq(avatarKeyForUser(null), 'farmer-m', 'nobody yet: a default, never an error')
 
 // ── the screens: the avatar everywhere a photo or initials were, and no upload anywhere
@@ -52,10 +52,10 @@ ok(src.navbar.includes('<RoleAvatar avatarKey={avatarKeyForUser(user)}'), 'the t
 ok(src.chrome.includes('avatarKeyForUser(user)'), 'so does the phone header')
 ok(src.kit.includes('export function AvatarBox({ avatarKey })') && src.kit.includes('<RoleAvatar'), 'the profile hero draws the avatar')
 ok(src.staff.includes('avatarKeyForUser(profile)'), 'the staff My Profile')
-ok(src.account.includes('avatarKeyForUser(user)'), 'the farmer, fisherfolk and cooperative My Profile')
+ok(src.account.includes('avatarKeyForUser(user)'), 'the farmer, fisherfolk and organization My Profile')
 ok(src.farmer.includes("linkedRecordType: 'FARMER', sex: farmer.gender"), 'a farmer\'s profile, by the farmer\'s gender')
 ok(src.fisher.includes("linkedRecordType: 'FISHERFOLK', sex: fisherfolk.gender"), 'a fisherfolk\'s profile, by the fisherfolk\'s gender')
-ok(src.org.includes('"coop-fish" : "coop-farm"'), 'a cooperative\'s profile')
+ok(src.org.includes('"coop-fish" : "coop-farm"'), 'an organization\'s profile')
 
 // ── User Management: no Sex for a staff account (one picture per role)
 const form = read('src/pages/Users/UserFormSections.jsx')

@@ -38,7 +38,7 @@ DEMO_ORGS = [
     ),
     (
         'BFAR-RIII-2024-0102',
-        'Dulao Coastal Fisherfolk Cooperative',
+        'Dulao Coastal Fisherfolk Organization',
         'Dulao',
         6,
         ['President', 'Secretary', 'Treasurer'],

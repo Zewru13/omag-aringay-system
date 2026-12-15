@@ -35,7 +35,7 @@ function Members({ group, noun, onReport }) {
   return (
     <div className="px-2 py-3 sm:px-4">
       <p className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-[#4A5E4A]">
-        {group.member_count} {group.member_count === 1 ? noun : `${noun}s`} confirmed by the cooperative
+        {group.member_count} {group.member_count === 1 ? noun : `${noun}s`} confirmed by the organization
       </p>
       <div className="overflow-x-auto rounded-lg border border-[#E2E8E2] bg-white">
         <table className="min-w-full text-left text-[13px]">

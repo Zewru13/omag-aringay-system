@@ -65,12 +65,12 @@ const GROUPS = [
   },
   {
     key: "organization-management",
-    label: "Cooperatives",
+    label: "Organizations",
     icon: Building2,
     items: [
-      { to: "/farmers?tab=organizations", icon: Users, label: "Farmers Cooperatives" },
-      { to: "/fisherfolk?tab=organizations", icon: Fish, label: "Fisherfolk Cooperatives" },
-      { to: "/cooperative-accounts", icon: UserCheck, label: "Cooperative Accounts" },
+      { to: "/farmers?tab=organizations", icon: Users, label: "Farmers Organizations" },
+      { to: "/fisherfolk?tab=organizations", icon: Fish, label: "Fisherfolk Organizations" },
+      { to: "/cooperative-accounts", icon: UserCheck, label: "Organization Accounts" },
     ],
   },
   {

@@ -5,7 +5,7 @@ from auditlog.system_user import SYSTEM_AUTOMATION_USER_EMAIL
 
 
 STAFF_KINDS = {'ADMIN': 'Admin', 'EVALUATOR': 'Focal Person'}
-CITIZEN_KINDS = {'FARMER': 'Farmer', 'FISHERFOLK': 'Fisherfolk', 'FARMERS_ORG': 'Cooperative', 'FISHERFOLK_ORG': 'Cooperative'}
+CITIZEN_KINDS = {'FARMER': 'Farmer', 'FISHERFOLK': 'Fisherfolk', 'FARMERS_ORG': 'Organization', 'FISHERFOLK_ORG': 'Organization'}
 
 
 def _kind_of_account(user):

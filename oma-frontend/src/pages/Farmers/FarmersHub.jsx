@@ -18,7 +18,7 @@ function FarmersHub() {
   const activeTab = rawTab === 'associations' ? 'organizations' : rawTab
 
   return (
-    <PageLayout title="Farmers" subtitle="Manage farmer registry and cooperatives">
+    <PageLayout title="Farmers" subtitle="Manage farmer registry and organizations">
       {activeTab === 'registry'      && <FarmersPage       asTab />}
       {activeTab === 'organizations' && <OrganizationsPage asTab />}
     </PageLayout>

@@ -155,7 +155,7 @@ class ListFilterTests(APITestCase):
             'Admin': self.admin, 'Focal Person': self.focal,
             'Farmer': make_citizen('md-farmer', 'FARMER', farmer.id),
             'Fisherfolk': make_citizen('md-fisher', 'FISHERFOLK', 7001),
-            'Cooperative': make_citizen('md-coop', 'FARMERS_ORG', 7002),
+            'Organization': make_citizen('md-coop', 'FARMERS_ORG', 7002),
         }
         AuditLogEntry.objects.all().delete()
         for role, user in people.items():

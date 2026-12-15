@@ -241,7 +241,7 @@ function RemarksModal({ record, onClose }) {
               {[
                 { label: "Crop Type", value: record.crop_type_name },
                 {
-                  label: "Farmer Cooperative",
+                  label: "Farmer Organization",
                   value: record.organization_name || "—",
                 },
                 {
@@ -751,7 +751,7 @@ function CropDetailModal({ record, onClose }) {
   const rows = [
     ["Crop Type", record.crop_type_name || "—"],
     ["Farmer", record.farmer_full_name || record.farmer_name || "—"],
-    ["Cooperative", record.organization_name || "—"],
+    ["Organization", record.organization_name || "—"],
     ["Farm Location", record.farmer_barangay || record.farm_location_barangay || "—"],
     ["Crop Status", landStatusDisplay],
     ...(needsLandOwner(record.land_status) ? [["Crop Owner", record.land_owner_name || "Not recorded"]] : []),
@@ -1132,7 +1132,7 @@ function NoParcelGroup({ search, barangay, pcic = "", planted = NO_DATES, versio
         <ChevronDown size={16} className={`shrink-0 text-[#4A5E4A] transition-transform ${open ? "rotate-180" : "-rotate-90"}`} aria-hidden="true" />
         <span className="text-[14px] font-semibold text-[#1A2B1A]">No farm parcel on file</span>
         <span className="text-[13px] text-[#7A8E7A]">
-          {count.value} crop record{count.value === 1 ? "" : "s"} · older records and cooperative crops
+          {count.value} crop record{count.value === 1 ? "" : "s"} · older records and organization crops
         </span>
       </button>
       {open && (

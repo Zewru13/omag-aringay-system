@@ -127,12 +127,12 @@ class TrainingTypeTests(APITestCase):
         self.assertEqual(BeneficiaryRecord.objects.get().training_type, '')
 
     # --- an organization's distribution
-    def test_an_organization_distribution_carries_it(self):
+    def test_a_distribution_to_an_organization_carries_it(self):
         for domain, cfg in ORG_DOMAINS.items():
             org = make_org(cfg['org'], f'Train {domain}')
             person = make_person(domain, 'Member')
             cfg['member'].objects.create(organization=org, date_joined=date(2025, 1, 1), is_main=True, **{cfg['person_field']: person})
-            self.client.force_authenticate(make_citizen(f'tt-org-{domain}', cfg['link'], org.id))
+            self.client.force_authenticate(self.admin)
             body = {'assistance_type': 'Training', 'source_agencies': ['ATI'], 'quantity': '', 'training_duration_days': 1,
                     **SCHEDULE, 'date_given': self.today}
             url = cfg['url'].format(org.id)

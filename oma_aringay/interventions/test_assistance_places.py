@@ -124,16 +124,7 @@ class AssistancePlaceTests(APITestCase):
             self.assertEqual(self.names(), ['Market Hall'])
             AssistancePlace.objects.all().delete()
 
-    def test_nothing_is_added_when_nothing_was_saved_or_by_an_organization_account(self):
+    def test_nothing_is_added_when_nothing_was_saved(self):
         r = self.give('crop', farmer_ids=[999999], distribution_place='Nowhere Hall')
         self.assertEqual([x['status'] for x in r.json()['results']], ['error'])
-        self.assertEqual(self.names(), [])
-        org = make_org(FarmersOrganization, 'Place Coop')
-        FarmersOrganizationMember.objects.create(organization=org, farmer=self.people['crop'], date_joined=date(2025, 1, 1), is_main=True)
-        self.client.force_authenticate(make_citizen('ap-coop', 'FARMERS_ORG', org.id))
-        body = {'assistance_type': 'Cash Assistance', 'source_agencies': ['DA'], 'quantity': '500', **SCHEDULE, 'distribution_place': 'Coop Yard',
-                'date_given': self.today}
-        r = self.client.post(f'/api/organizations/farmers/{org.id}/distribute-assistance/', body, format='json')
-        self.assertEqual(r.status_code, 200, r.content)
-        self.assertEqual(BeneficiaryRecord.objects.get().distribution_place, 'Coop Yard')
         self.assertEqual(self.names(), [])

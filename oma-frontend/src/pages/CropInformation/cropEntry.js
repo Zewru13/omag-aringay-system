@@ -115,8 +115,8 @@ export function areaProblem(rows, index, parcels) {
   return ''
 }
 
-// A crop's seed source is saved as the text picked. 'Organization' keeps its older saved name; people read it as Cooperative.
-export const seedSourceLabel = (value) => (value === 'Organization' ? 'Cooperative' : value || '')
+// A crop's seed source is saved, and shown, as the text picked.
+export const seedSourceLabel = (value) => value || ''
 
 // What Edit Crop offers: the same lists of Crop Settings as Add Crop, plus the record's own value when it is not listed (an older or
 // deactivated one), so opening a record never loses what it says. "Other" is the box's own last choice.
@@ -127,4 +127,3 @@ const withCurrent = (names, current) => {
 export const varietyChoices = (varieties, cropTypeId, current) => withCurrent(
   (varieties || []).filter((v) => v.is_active && (!v.crop_type || String(v.crop_type) === String(cropTypeId))).map((v) => v.name), current)
 export const seedSourceChoices = (seedSources, current) => withCurrent((seedSources || []).filter((s) => s.is_active).map((s) => s.name), current)
-  .map((value) => (value === 'Organization' ? { value, label: seedSourceLabel(value) } : value))

@@ -44,7 +44,7 @@ function orgNav(assistance, records) {
       { key: 'equipment', to: '/my-organization?tab=equipment', label: 'Equipment', icon: 'equipment' },
       { key: 'reports', to: '/member-reports', label: 'Reports', icon: 'reports' },
       { key: 'officers', to: '/my-organization?tab=officers', label: 'Officers', icon: 'officers' },
-      { ...PROFILE, label: 'Cooperative profile' }, HELP,
+      { ...PROFILE, label: 'Organization profile' }, HELP,
     ],
   }
 }

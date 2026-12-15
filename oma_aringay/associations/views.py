@@ -145,8 +145,8 @@ def _resolve_and_assign_main(member, other_active_qs, person_barangay, explicit_
         return
 
     raise MainChoiceRequired(
-        "This person has no main cooperative yet, and this cooperative's barangay does not "
-        "uniquely match theirs — please explicitly choose whether this should be their main cooperative.",
+        "This person has no main organization yet, and this organization's barangay does not "
+        "uniquely match theirs — please explicitly choose whether this should be their main organization.",
         [
             {
                 'membership_id': m.id,
@@ -279,7 +279,7 @@ class FarmersOrganizationMemberAddView(generics.ListCreateAPIView):
         require_in_scope(self.request.user, farmer.barangay)   # only people of the Focal Person's barangays are added
         if FarmersOrganizationMember.objects.filter(organization_id=organization_id, farmer=farmer).exists():
             raise serializers.ValidationError(
-                {'detail': 'This farmer is already a member of this cooperative.'}
+                {'detail': 'This farmer is already a member of this organization.'}
             )
         check_position_free('farmers', organization_id, serializer.validated_data.get('position'))
         member = serializer.save(organization_id=organization_id)
@@ -314,7 +314,7 @@ def _set_farmer_member_active(member, is_active, reason=''):
         ).update(
             is_active=False,
             term_end_date=timezone.localdate(),
-            early_exit_reason=reason or 'Cooperative membership deactivated.',
+            early_exit_reason=reason or 'Organization membership deactivated.',
         )
         was_main = member.is_main
         member.is_main = False
@@ -636,7 +636,7 @@ class FisherfolkOrganizationMemberAddView(generics.ListCreateAPIView):
         require_in_scope(self.request.user, fisherfolk.barangay)   # only people of the Focal Person's barangays are added
         if FisherfolkOrganizationMember.objects.filter(organization_id=organization_id, fisherfolk=fisherfolk).exists():
             raise serializers.ValidationError(
-                {'detail': 'This fisherfolk is already a member of this cooperative.'}
+                {'detail': 'This fisherfolk is already a member of this organization.'}
             )
         check_position_free('fisherfolk', organization_id, serializer.validated_data.get('position'))
         member = serializer.save(organization_id=organization_id)
@@ -677,7 +677,7 @@ def _set_fisherfolk_member_active(member, is_active, reason=''):
         FisherfolkOrganizationOfficer.objects.filter(member=member, is_active=True).update(
             is_active=False,
             term_end_date=timezone.localdate(),
-            early_exit_reason=reason or 'Cooperative membership deactivated.',
+            early_exit_reason=reason or 'Organization membership deactivated.',
         )
         was_main = member.is_main
         member.is_main = False
@@ -950,7 +950,7 @@ def _chosen_members(members, data, dry_run):
     unknown = sorted(set(ids) - set(roster))
     if unknown:
         raise serializers.ValidationError({
-            'member_ids': [f'Not an active member of this cooperative: {", ".join(str(i) for i in unknown)}.'],
+            'member_ids': [f'Not an active member of this organization: {", ".join(str(i) for i in unknown)}.'],
         })
     chosen = set(ids)
     return [person for person in members if person.id in chosen]
@@ -1051,7 +1051,7 @@ def _run_organization_distribution(record_model, person_field, organization, mem
             other_org = prior.distributed_by_organization or getattr(prior, attributed_field)
             block_reason = (
                 f'Already received {prior.assistance_type} from {other_org.name} on '
-                f'{prior.date_given} — within the last 30 days. Only one cooperative\'s '
+                f'{prior.date_given} — within the last 30 days. Only one organization\'s '
                 f'distribution of the same assistance type counts per person in that window.'
             )
 
@@ -1143,14 +1143,8 @@ def _run_organization_distribution(record_model, person_field, organization, mem
 
 
 class FarmersOrganizationDistributeAssistanceView(APIView):
-    """
-    Step 2: ADMIN/EVALUATOR may distribute to any organization; a CITIZEN
-    linked to a FARMERS_ORG may only distribute to their OWN organization —
-    IsOwnOrgOrStaff reused as-is (URL 'pk' kwarg + org_linked_record_type),
-    same pattern as FarmersOrganizationMemberAddView's GET.
-    """
-    permission_classes = [IsAuthenticated, IsOwnOrgOrStaff]
-    org_linked_record_type = 'FARMERS_ORG'
+    """Only OMAg staff (Admin, Focal Person) distribute assistance to an organization's members."""
+    permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def post(self, request, pk):
         organization = get_object_or_404(FarmersOrganization, pk=pk)
@@ -1196,9 +1190,8 @@ class FarmersOrganizationDistributeAssistanceView(APIView):
 
 
 class FisherfolkOrganizationDistributeAssistanceView(APIView):
-    """Fisherfolk equivalent of FarmersOrganizationDistributeAssistanceView above."""
-    permission_classes = [IsAuthenticated, IsOwnOrgOrStaff]
-    org_linked_record_type = 'FISHERFOLK_ORG'
+    """Only OMAg staff (Admin, Focal Person) distribute assistance to an organization's members."""
+    permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def post(self, request, pk):
         organization = get_object_or_404(FisherfolkOrganization, pk=pk)
@@ -1392,7 +1385,7 @@ def _run_organization_import(model, serializer_class, linked_record_type, agency
         reg_number = parsed['registration_number']
         if not reg_number:
             invalid(row_num, 'Registration Number is required for import — it is how duplicate rows/records are '
-                             'detected and how the cooperative\'s citizen account gets linked.')
+                             'detected and how the organization\'s citizen account gets linked.')
             continue
         if len(reg_number) > 15:
             invalid(row_num, f'Registration Number "{reg_number}" is longer than 15 characters.')
@@ -1423,12 +1416,12 @@ def _run_organization_import(model, serializer_class, linked_record_type, agency
             rows_out.append({'row': row_num, 'status': 'duplicate_in_database', 'label': label, 'detail': f'{ELSEWHERE}. Not created again.'})
             continue
         if existing:
-            detail = f'A cooperative with Registration Number "{reg_number}" already exists (record #{existing.id}, "{existing.name}"). Not created again.'
+            detail = f'An organization with Registration Number "{reg_number}" already exists (record #{existing.id}, "{existing.name}"). Not created again.'
             rows_out.append({'row': row_num, 'status': 'duplicate_in_database', 'label': label, 'detail': detail, 'existing_record_id': existing.id})
             continue
 
         if is_outside(user, parsed.get('barangay')):
-            invalid(row_num, 'This cooperative is outside your assigned barangays, so it was not imported.')
+            invalid(row_num, 'This organization is outside your assigned barangays, so it was not imported.')
             continue
         serializer = serializer_class(data=parsed)
         if not serializer.is_valid():
@@ -1506,10 +1499,10 @@ class FarmersOrganizationImportTemplateView(APIView):
 
     def get(self, request):
         return import_template_response(
-            'farmers_cooperatives_import_template.xlsx', ORG_TEMPLATE_HEADERS, ORG_TEMPLATE_COL_WIDTHS,
+            'farmers_organizations_import_template.xlsx', ORG_TEMPLATE_HEADERS, ORG_TEMPLATE_COL_WIDTHS,
             FARMERS_ORG_TEMPLATE_SAMPLE,
             'Registration Agency must be one of: SEC / CDA / DOLE',
-            sheet_title='Cooperative Import',
+            sheet_title='Organization Import',
         )
 
 
@@ -1528,10 +1521,10 @@ class FisherfolkOrganizationImportTemplateView(APIView):
 
     def get(self, request):
         return import_template_response(
-            'fisherfolk_cooperatives_import_template.xlsx', ORG_TEMPLATE_HEADERS, ORG_TEMPLATE_COL_WIDTHS,
+            'fisherfolk_organizations_import_template.xlsx', ORG_TEMPLATE_HEADERS, ORG_TEMPLATE_COL_WIDTHS,
             FISHERFOLK_ORG_TEMPLATE_SAMPLE,
             'Registration Agency must be one of: SEC / CDA / DOLE / BFAR',
-            sheet_title='Cooperative Import',
+            sheet_title='Organization Import',
         )
 
 

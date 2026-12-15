@@ -37,7 +37,6 @@ const users = {
   'src/pages/Organizations/ReturnedTable.jsx': 'returned table',
   'src/pages/Monitoring/disasterPonds.js': 'disaster ponds table',
   'src/pages/Monitoring/disasterTargets.js': 'disaster parcels table',
-  'src/pages/AssistanceManagement/distributionDomains.js': 'distribution member paging',
   'src/utils/orgListFilter.js': 'organization lists',
 }
 for (const [file, what] of Object.entries(users)) {

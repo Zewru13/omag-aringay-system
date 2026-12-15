@@ -67,7 +67,7 @@ class UserListSerializer(serializers.ModelSerializer):
 
 
 # What people read for the account types whose saved names still say organization.
-ACCOUNT_TYPE_NAMES = {'FARMERS_ORG': 'Farmers Cooperative', 'FISHERFOLK_ORG': 'Fisherfolk Cooperative'}
+ACCOUNT_TYPE_NAMES = {'FARMERS_ORG': 'Farmers Organization', 'FISHERFOLK_ORG': 'Fisherfolk Organization'}
 
 
 class UserSerializer(serializers.ModelSerializer):

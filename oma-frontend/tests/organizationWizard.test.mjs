@@ -47,17 +47,17 @@ eq(firstStepProblem(work({ equipment: [tractor({ quantity: '0' })], members: [an
 eq(firstStepProblem(work({ members: [ana({ position: '' })] }), TODAY), { step: 'members', message: 'Member 1 (Ana Cruz): choose the position.' }, 'then members')
 
 // ── what the server refused, and where it is fixed
-eq(serverRefusal({ name: ['A cooperative with this name already exists.'] }),
-  { step: 'details', message: 'A cooperative with this name already exists.', fields: { name: 'A cooperative with this name already exists.' } }, 'a taken name is marked on Details')
+eq(serverRefusal({ name: ['An organization with this name already exists.'] }),
+  { step: 'details', message: 'An organization with this name already exists.', fields: { name: 'An organization with this name already exists.' } }, 'a taken name is marked on Details')
 eq(serverRefusal({ registration_number: ['Already used.'], date_registered: ['Too early.'] }).fields, { registration_number: 'Already used.', date_registered: 'Too early.' }, 'every refused field is marked')
 eq(serverRefusal({ detail: 'You cannot do that.' }), { step: 'details', message: 'You cannot do that.', fields: {} }, 'a plain refusal')
 eq(serverRefusal({ new_equipment: [{ quantity: ['Must be at least 1.'] }] }), { step: 'equipment', message: 'Equipment 1: Must be at least 1.', fields: {} }, 'a refused equipment line goes to Equipment')
-eq(serverRefusal(undefined), { step: 'details', message: 'Unable to create cooperative.', fields: {} }, 'nothing said')
-eq(serverRefusal('<html>'), { step: 'details', message: 'Unable to create cooperative.', fields: {} }, 'a page instead of an answer')
+eq(serverRefusal(undefined), { step: 'details', message: 'Unable to create organization.', fields: {} }, 'nothing said')
+eq(serverRefusal('<html>'), { step: 'details', message: 'Unable to create organization.', fields: {} }, 'a page instead of an answer')
 
 // ── the review
 const rows = Object.fromEntries(reviewDetails(FORM, [{ value: 'CDA', label: 'CDA - Cooperative Development Authority' }]))
-eq([rows['Cooperative Name'], rows.Barangay, rows['Street Address'], rows['Registration Agency']],
+eq([rows['Organization Name'], rows.Barangay, rows['Street Address'], rows['Registration Agency']],
   ['Alaska Farmers', 'Alaska', '—', 'CDA - Cooperative Development Authority'], 'every detail, a blank one as a dash')
 eq([rows['Date Organized'], rows['Date Registered'], rows['Contact Number']], ['May 1, 2010', 'Feb 3, 2011', '09171234567'], 'dates read as words')
 eq(Object.keys(rows).length, 10, 'all ten fields of the form')
@@ -77,7 +77,7 @@ ok(create.includes('useDraftState(`create-organization:${assocType}`'), 'the dra
 for (const key of ['next-details', 'next-equipment', 'next-members']) ok(create.includes(`nextButton('${key}'`), `the ${key} button is its own element`)
 ok(create.includes('<Button key={key} type="submit"') && create.includes('<Button key="save"') && create.includes('<Button key="back"'), 'every footer button has its own key')
 ok(/step === 'review' &&\s*\(?\s*<Button key="save" type="button"/.test(create), 'saving is a plain button on the review step: Enter in a box can never save')
-ok(!read('src/pages/Organizations/EditOrganizationModal.jsx').includes('StepIndicator'), 'Edit Cooperative is not a wizard')
+ok(!read('src/pages/Organizations/EditOrganizationModal.jsx').includes('StepIndicator'), 'Edit Organization is not a wizard')
 const review = read('src/pages/Organizations/CooperativeReviewStep.jsx')
 ok(['Import Members', 'Import Equipment', 'Officers'].every((w) => review.includes(w)), 'the review says what happens to attached files, and when officers are assigned')
 

@@ -11,7 +11,7 @@ const TABS = [
   { id: 'all', label: 'All Activity' },
   { id: 'farmer', label: 'Farmer History' },
   { id: 'fisherfolk', label: 'Fisherfolk History' },
-  { id: 'cooperative', label: 'Cooperative History' },
+  { id: 'cooperative', label: 'Organization History' },
 ]
 
 function AuditLogPage() {

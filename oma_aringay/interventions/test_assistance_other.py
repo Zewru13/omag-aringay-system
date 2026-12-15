@@ -159,20 +159,6 @@ class AssistanceOtherTests(APITestCase):
         self.assertEqual((self.types('crop'), self.items('crop', 'equipment')), (['Pesticide'], before))
 
     # ── a cooperative's own account
-    def test_an_organization_account_may_type_a_name_but_does_not_change_the_lists(self):
-        org = make_org(FarmersOrganization, 'Other Coop')
-        person = Farmer.objects.create(rsbsa_number='01-033-02-019-%06d' % (962000 + next(_N)), first_name='Mem', last_name='Ber',
-                                       gender='Male', birthdate=date(1985, 1, 1), barangay='Alaska', civil_status='Single')
-        FarmersOrganizationMember.objects.create(organization=org, farmer=person, date_joined=date(2025, 1, 1), is_main=True)
-        self.client.force_authenticate(make_citizen('ao-coop', 'FARMERS_ORG', org.id))
-        body = {'assistance_type': 'Pesticide', 'new_assistance_type': True, 'source_agencies': ['DA'], 'quantity': '2 box', **SCHEDULE,
-                'date_given': self.today}
-        r = self.client.post(f'/api/organizations/farmers/{org.id}/distribute-assistance/', body, format='json')
-        self.assertEqual(r.status_code, 200, r.content)
-        self.assertEqual([x['status'] for x in r.json()['results']], ['created'])
-        self.assertEqual(BeneficiaryRecord.objects.get().assistance_type, 'Pesticide')
-        self.assertEqual(self.types('crop'), [])
-
     def test_a_staff_distribution_to_an_organization_adds_the_names(self):
         org = make_org(FarmersOrganization, 'Staff Coop')
         person = Farmer.objects.create(rsbsa_number='01-033-02-019-%06d' % (963000 + next(_N)), first_name='Mem', last_name='Ber',

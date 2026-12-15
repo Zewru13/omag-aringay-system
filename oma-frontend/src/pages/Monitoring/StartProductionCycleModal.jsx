@@ -135,7 +135,7 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
           }
           if (alive.current) setOrgs(o => ({ ...o, [id]: { loading: false, options: all } }))
         } catch {
-          if (alive.current) { setOrgs(o => ({ ...o, [id]: { loading: false, options: [] } })); showToast('Failed to load cooperatives.', 'error') }
+          if (alive.current) { setOrgs(o => ({ ...o, [id]: { loading: false, options: [] } })); showToast('Failed to load organizations.', 'error') }
         }
       })()
     })
@@ -388,13 +388,13 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
                   </CycleField>
                 </CycleRow>
                 <CycleRow>
-                  <CycleField label="Cooperative" wide>
+                  <CycleField label="Organization" wide>
                     <select
                       className={baseInputClasses}
                       value={form.organization}
                       disabled={isLoadingOrgs || orgOptions.length === 0}
                       onChange={e => set('organization', e.target.value)}
-                      aria-label="Cooperative"
+                      aria-label="Organization"
                     >
                       <option value="">
                         {organizationPlaceholder({ hasFisherfolk: true, loading: isLoadingOrgs, count: orgOptions.length })}

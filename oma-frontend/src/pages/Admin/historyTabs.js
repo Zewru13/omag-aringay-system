@@ -16,10 +16,10 @@ export const HISTORY_TABS = {
     sources: [{ url: '/fisheries/fisherfolk/', kind: 'fisherfolk' }],
   },
   cooperative: {
-    title: 'Cooperative History',
-    intro: 'Search for a cooperative to see its history: members, officers, equipment and assistance given.',
-    placeholder: 'Search a cooperative by name or registration number…',
-    empty: 'Pick a cooperative above to see its history.',
+    title: 'Organization History',
+    intro: 'Search for an organization to see its history: members, officers, equipment and assistance given.',
+    placeholder: 'Search an organization by name or registration number…',
+    empty: 'Pick an organization above to see its history.',
     sources: [
       { url: '/organizations/farmers/', kind: 'farmers-cooperative' },
       { url: '/organizations/fisherfolk/', kind: 'fisherfolk-cooperative' },
@@ -28,7 +28,7 @@ export const HISTORY_TABS = {
 }
 
 export const MATCH_LIMIT = 20
-const COOPERATIVE_NOTES = { 'farmers-cooperative': 'Farmers cooperative', 'fisherfolk-cooperative': 'Fisherfolk cooperative' }
+const COOPERATIVE_NOTES = { 'farmers-cooperative': 'Farmers organization', 'fisherfolk-cooperative': 'Fisherfolk organization' }
 
 export const pickerUrl = (url, typed) => `${url}?${new URLSearchParams({ search: typed, page_size: String(MATCH_LIMIT) })}`
 

@@ -25,7 +25,7 @@ export function summaryRows(record) {
     ['Crop', dash(record.crop_type_name)],
     ['Variety', dash(record.variety_used)],
     ['Farmer', dash(record.farmer_name || record.farmer_full_name)],
-    ['Cooperative', dash(record.organization_name)],
+    ['Organization', dash(record.organization_name)],
     ['Farm parcel', dash(record.parcel_number)],
     ['Farm location', dash(record.farm_location_barangay || record.farmer_barangay)],
     ['Crop status', dash(record.land_status)],

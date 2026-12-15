@@ -50,7 +50,7 @@ FIELD_LABELS = {
     'middle_name': 'middle name',
     'last_name': 'last name',
     'barangay': 'barangay',
-    'name': 'cooperative name',
+    'name': 'organization name',
     'street_address': 'street address',
     'email_address': 'email address',
     'contact_person': 'contact person',

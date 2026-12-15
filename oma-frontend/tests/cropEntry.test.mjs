@@ -93,7 +93,7 @@ eq(seedSourceChoices(SOURCES, ''), ['Certified Seed'], 'the active seed sources'
 eq(seedSourceChoices(SOURCES, 'Certified Seed'), ['Certified Seed'], 'once')
 eq(seedSourceChoices(SOURCES, 'Own Seeds'), ['Certified Seed', 'Own Seeds'], 'an old fixed value stays choosable on its own record')
 eq(seedSourceChoices(SOURCES, 'Other'), ['Certified Seed'], 'no second Other')
-eq(seedSourceChoices(SOURCES, 'Organization'), ['Certified Seed', { value: 'Organization', label: 'Cooperative' }], 'the older saved name reads as Cooperative')
+eq(seedSourceChoices(SOURCES, 'Organization'), ['Certified Seed', 'Organization'], 'the saved name, shown as saved')
 {
   const page = (await import('node:fs')).default.readFileSync(new URL('../src/pages/CropInformation/CropInformationPage.jsx', import.meta.url), 'utf8')
   const edit = page.slice(page.indexOf('function EditCropModal('), page.indexOf('\nfunction ', page.indexOf('function EditCropModal(') + 10))

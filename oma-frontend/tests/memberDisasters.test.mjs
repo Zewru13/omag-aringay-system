@@ -27,14 +27,14 @@ ok(!accountNav('farmer').more.some((e) => e.label === 'Member disasters'), 'a fa
 
 // ── the screens
 ok(read('src/pages/Account/MyMembersPage.jsx').includes('Report disaster') && read('src/pages/Account/MyMembersPage.jsx').includes('/disaster?report=1'), 'the Members page has the button')
-ok(read('src/pages/Monitoring/DisasterPage.jsx').includes('MemberDisastersPage'), '/disaster shows a cooperative its page')
-ok(/path="\/disaster"[\s\S]{0,260}allowOrg=\{\['FARMERS_ORG', 'FISHERFOLK_ORG'\]\}/.test(read('src/App.jsx')), 'the address lets cooperatives in')
+ok(read('src/pages/Monitoring/DisasterPage.jsx').includes('MemberDisastersPage'), '/disaster shows an organization its page')
+ok(/path="\/disaster"[\s\S]{0,260}allowOrg=\{\['FARMERS_ORG', 'FISHERFOLK_ORG'\]\}/.test(read('src/App.jsx')), 'the address lets organizations in')
 const page = read('src/pages/Account/MemberDisastersPage.jsx')
 for (const piece of ["'/production/monitoring/member-crops/'", "'/fisheries/disaster-reports/member-targets/'", "'/production/disaster-logs/'", "'/fisheries/disaster-reports/'",
   'ChooseMemberWindow', 'ChooseCropsModal', 'MultiCropDisasterModal', 'FisherfolkStockDisasterModal', 'linkedOnly', 'DisasterLogDetailsModal', 'Total loss', 'Report a disaster']) {
   ok(page.includes(piece), `the page uses ${piece}`)
 }
 const modal = read('src/pages/Monitoring/FisherfolkStockDisasterModal.jsx')
-ok(modal.includes('linkedOnly = false') && /\{!linkedOnly && /.test(modal), 'the cooperative is not offered "Not linked to a stock"')
+ok(modal.includes('linkedOnly = false') && /\{!linkedOnly && /.test(modal), 'the organization is not offered "Not linked to a stock"')
 
 console.log(`memberDisasters: ${n} checks passed`)

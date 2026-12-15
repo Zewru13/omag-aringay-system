@@ -24,7 +24,7 @@ export const SECTIONS = [
       },
       {
         q: 'Where do I record a farmer\'s machinery?',
-        a: 'Machinery belongs to the farmer and not to any one parcel. Enter it in the Agricultural Machinery section of Register Farmer (Add machinery, or Import machinery from a spreadsheet), or later from the farmer\'s profile with Add machinery. Each line has the machinery, how many, and whose it is (Owned, Borrowed, Rented or Cooperative-Owned). Remove a line from the profile\'s table.',
+        a: 'Machinery belongs to the farmer and not to any one parcel. Enter it in the Agricultural Machinery section of Register Farmer (Add machinery, or Import machinery from a spreadsheet), or later from the farmer\'s profile with Add machinery. Each line has the machinery, how many, and whose it is (Owned, Borrowed, Rented or Organization-Owned). Remove a line from the profile\'s table.',
       },
       {
         q: 'Why does a crop need a variety?',
@@ -110,7 +110,7 @@ export const SECTIONS = [
     ],
   },
   {
-    title: 'Cooperatives, officers and equipment',
+    title: 'Organizations, officers and equipment',
     items: [
       {
         q: 'How do I end an officer\'s term early?',
@@ -118,31 +118,31 @@ export const SECTIONS = [
       },
       {
         q: 'Where do the equipment names in the lists come from?',
-        a: 'From the settings: Crop Settings > Equipment Types for the machinery of a farmer and the equipment of a farmers cooperative, and Fisheries Settings > Equipment Types for a fisherfolk cooperative. Both lists start filled with the usual names. Add a name there and it appears in the dropdowns. Choose Other to type a name that is not on the list.',
+        a: 'From the settings: Crop Settings > Equipment Types for the machinery of a farmer and the equipment of a farmers organization, and Fisheries Settings > Equipment Types for a fisherfolk organization. Both lists start filled with the usual names. Add a name there and it appears in the dropdowns. Choose Other to type a name that is not on the list.',
       },
       {
-        q: 'Can I add equipment when I register a cooperative?',
-        a: 'Yes. Add New Cooperative has four steps (Details, Equipment, Members, Review and Save), and the Equipment section is step 2: press Add equipment for each kind, then choose it, the number of units and optionally the date acquired and remarks. The equipment is saved together with the cooperative, in Good condition. Leave the section empty if there is none.',
+        q: 'Can I add equipment when I register an organization?',
+        a: 'Yes. Add New Organization has four steps (Details, Equipment, Members, Review and Save), and the Equipment section is step 2: press Add equipment for each kind, then choose it, the number of units and optionally the date acquired and remarks. The equipment is saved together with the organization, in Good condition. Leave the section empty if there is none.',
       },
       {
-        q: 'Can I add members when I register a cooperative?',
-        a: 'Yes. The Members section is step 3 of Add New Cooperative: press Add Members to open a table of the registered farmers (or fisherfolk) who are not members yet. Search by name or RSBSA number, tick the people to add and choose a position for each one (Member or an officer position), then press Add. They are listed in the form, where you can still change a position or the date joined (left blank, the date registered of the cooperative is used). To use a spreadsheet instead, press Import members, choose the file (Download template gives the columns); when the cooperative is saved the Import Members window opens with it so you can preview it. The same Members section is in the Edit Cooperative form. Anyone who cannot be added, for example a person already in other cooperatives with no main one, is listed after saving and can be added from the cooperative page.',
+        q: 'Can I add members when I register an organization?',
+        a: 'Yes. The Members section is step 3 of Add New Organization: press Add Members to open a table of the registered farmers (or fisherfolk) who are not members yet. Search by name or RSBSA number, tick the people to add and choose a position for each one (Member or an officer position), then press Add. They are listed in the form, where you can still change a position or the date joined (left blank, the date registered of the organization is used). To use a spreadsheet instead, press Import members, choose the file (Download template gives the columns); when the organization is saved the Import Members window opens with it so you can preview it. The same Members section is in the Edit Organization form. Anyone who cannot be added, for example a person already in other organizations with no main one, is listed after saving and can be added from the organization page.',
       },
       {
-        q: 'How do I add equipment to a cooperative?',
-        a: 'On the cooperative profile, staff open Equipment Inventory and choose Add Equipment; a cooperative account uses Add equipment on its Equipment page. Choose the equipment, how many units, and optionally the date acquired and remarks. There is no condition to choose: new equipment starts as Good. Later, Change condition moves units to Needs Repair, Not Operational, Broken or Lost, and Record repair puts repaired units back to Good.',
+        q: 'How do I add equipment to an organization?',
+        a: 'On the organization profile, staff open Equipment Inventory and choose Add Equipment; an organization account uses Add equipment on its Equipment page. Choose the equipment, how many units, and optionally the date acquired and remarks. There is no condition to choose: new equipment starts as Good. Later, Change condition moves units to Needs Repair, Not Operational, Broken or Lost, and Record repair puts repaired units back to Good.',
       },
       {
         q: 'How do I record that members borrowed equipment?',
-        a: 'In a cooperative account, open Equipment and press Lend equipment. Enter the date borrowed, choose the equipment, then tick every member who borrowed it and give each one\'s number of units. Once every unit is given out, no other member can be ticked for that equipment. To lend a different kind of equipment, even to a member already ticked, press Lend another equipment and fill its section the same way. Use it for borrowers who have no account to request equipment themselves. Everything is saved together as borrowed.',
+        a: 'In an organization account, open Equipment and press Lend equipment. Enter the date borrowed, choose the equipment, then tick every member who borrowed it and give each one\'s number of units. Once every unit is given out, no other member can be ticked for that equipment. To lend a different kind of equipment, even to a member already ticked, press Lend another equipment and fill its section the same way. Use it for borrowers who have no account to request equipment themselves. Everything is saved together as borrowed.',
       },
       {
         q: 'Where are borrowed and returned equipment?',
-        a: 'A cooperative account sees them on its Equipment page, in the Loans tab, in three sections. Requests waits for Approve or Reject. On loan is what is still out, overdue ones first: press Mark returned to say what happened: Returned, Damaged (and how damaged) or Not returned (the unit is recorded as Lost). Damaged units leave the lendable stock until they are repaired. An item past its return-by date shows Overdue. Returned holds every loan that is closed. The search box finds an equipment or a borrower. Staff see what a cooperative owns in the Equipment Inventory on its profile.',
+        a: 'An organization account sees them on its Equipment page, in the Loans tab, in three sections. Requests waits for Approve or Reject. On loan is what is still out, overdue ones first: press Mark returned to say what happened: Returned, Damaged (and how damaged) or Not returned (the unit is recorded as Lost). Damaged units leave the lendable stock until they are repaired. An item past its return-by date shows Overdue. Returned holds every loan that is closed. The search box finds an equipment or a borrower. Staff see what an organization owns in the Equipment Inventory on its profile.',
       },
       {
         q: 'Who can request equipment?',
-        a: 'A member with an account can ask for equipment from their Borrow equipment page (under More), then the cooperative approves or rejects it. A member without an account is recorded by the cooperative with Lend equipment.',
+        a: 'A member with an account can ask for equipment from their Borrow equipment page (under More), then the organization approves or rejects it. A member without an account is recorded by the organization with Lend equipment.',
       },
     ],
   },
@@ -151,7 +151,7 @@ export const SECTIONS = [
     items: [
       {
         q: 'What are the ways to give assistance?',
-        a: 'Distribute Farmer Assistance (Distribute Fisherfolk Assistance on the fisheries page) gives one assistance to the farmers you tick in a table of registered farmers, with a search bar. Distribute to Cooperatives gives one assistance to the members of the cooperatives you tick in a table of registered cooperatives. Import File brings a spreadsheet in. Both distribute windows use the same form: assistance type, source agency, quantity (or cash amount, or training days and the type of training), the distribution date, time and place, and a description. The types of training come from the list in Assistance Settings, where you can add, rename or delete them.',
+        a: 'Distribute Farmer Assistance (Distribute Fisherfolk Assistance on the fisheries page) gives one assistance to the farmers you tick in a table of registered farmers, with a search bar. Distribute to Organizations gives one assistance to the members of the organizations you tick in a table of registered organizations. Import File brings a spreadsheet in. Both distribute windows use the same form: assistance type, source agency, quantity (or cash amount, or training days and the type of training), the distribution date, time and place, and a description. The types of training come from the list in Assistance Settings, where you can add, rename or delete them.',
       },
       {
         q: 'How does a distribution go, and can I print it?',
@@ -159,7 +159,7 @@ export const SECTIONS = [
       },
       {
         q: 'How do I read the assistance table?',
-        a: 'Each row is one distribution, with its date, time and place, named after who it was given to: the cooperative, or the names of the farmers or fisherfolk when it went to selected people (the first two and how many more, when there are more than three). Clicking a row lists the members who benefited under it, each with a barangay and a status. The source agencies show the first three and then Others. A whole distribution cannot be cancelled from this table. A member\'s own record can be viewed or edited, and Remove (not claimed) takes off someone who did not claim it.',
+        a: 'Each row is one distribution, with its date, time and place, named after who it was given to: the organization, or the names of the farmers or fisherfolk when it went to selected people (the first two and how many more, when there are more than three). Clicking a row lists the members who benefited under it, each with a barangay and a status. The source agencies show the first three and then Others. A whole distribution cannot be cancelled from this table. A member\'s own record can be viewed or edited, and Remove (not claimed) takes off someone who did not claim it.',
       },
       {
         q: 'How do I add a new type of assistance?',
@@ -171,7 +171,7 @@ export const SECTIONS = [
       },
       {
         q: 'What does Other do in the assistance form?',
-        a: 'In Distribute Farmer / Fisherfolk Assistance and Distribute to Cooperatives, the Distribution Place box, the Assistance Type box and the Type of Equipment / Seed / Fertilizer / Training / Feed / Fishing Gear / Fingerlings box each end with Other. Choose it and type the name (an assistance type can be at most 30 characters, a place 200). The distribution is saved with that name, and when it is saved an Admin or Focal Person account also adds the name to the list in Assistance Settings, so it is in the dropdown next time. The review step only checks and never adds anything. A name that is already in the list (capitals, spaces and punctuation do not matter) is used as it is spelled there and not added twice. A cooperative account can type an Other name for its own distribution, but the lists stay as the staff keep them.',
+        a: 'In Distribute Farmer / Fisherfolk Assistance and Distribute to Organizations, the Distribution Place box, the Assistance Type box and the Type of Equipment / Seed / Fertilizer / Training / Feed / Fishing Gear / Fingerlings box each end with Other. Choose it and type the name (an assistance type can be at most 30 characters, a place 200). The distribution is saved with that name, and when it is saved an Admin or Focal Person account also adds the name to the list in Assistance Settings, so it is in the dropdown next time. The review step only checks and never adds anything. A name that is already in the list (capitals, spaces and punctuation do not matter) is used as it is spelled there and not added twice. An organization account can type an Other name for its own distribution, but the lists stay as the staff keep them.',
       },
       {
         q: 'How do I give more than one assistance to the same people at once?',
@@ -191,11 +191,11 @@ export const SECTIONS = [
       },
       {
         q: 'Do people have to confirm that they received assistance?',
-        a: 'No. Nobody has to confirm anything. When you distribute you give the date, time and place to claim it, and people with an account are told right away. It shows Scheduled (under Current) until that date and time, then Received (under History). If someone did not claim it, open the distribution and press Remove (not claimed) beside the name: the entry is kept for audit but leaves the list and the reports. What cooperatives confirmed for members before this change is under Earlier Confirmations on their profile.',
+        a: 'No. Nobody has to confirm anything. When you distribute you give the date, time and place to claim it, and people with an account are told right away. It shows Scheduled (under Current) until that date and time, then Received (under History). If someone did not claim it, open the distribution and press Remove (not claimed) beside the name: the entry is kept for audit but leaves the list and the reports. What organizations confirmed for members before this change is under Earlier Confirmations on their profile.',
       },
       {
         q: 'Why was a member blocked?',
-        a: 'A person who already received the same assistance type from a different cooperative in the last 30 days cannot receive it again from another one. Only one cooperative\'s distribution of that type counts per person in that window.',
+        a: 'A person who already received the same assistance type from a different organization in the last 30 days cannot receive it again from another one. Only one organization\'s distribution of that type counts per person in that window.',
       },
       {
         q: 'I imported the wrong file. Can I undo it?',
@@ -203,7 +203,7 @@ export const SECTIONS = [
       },
       {
         q: 'Can I print or download the assistance history?',
-        a: 'Yes. On the History tab of Crop Assistance and Fisheries Assistance, Print Report and Download Report give the list as filtered, and the three dots of a row print or download that one distribution with the people who received it. A farmer\'s or fisherfolk\'s own history (View Assistance History on the profile) and a cooperative\'s History tab have the same two buttons.',
+        a: 'Yes. On the History tab of Crop Assistance and Fisheries Assistance, Print Report and Download Report give the list as filtered, and the three dots of a row print or download that one distribution with the people who received it. A farmer\'s or fisherfolk\'s own history (View Assistance History on the profile) and an organization\'s History tab have the same two buttons.',
       },
     ],
   },
@@ -215,8 +215,8 @@ export const SECTIONS = [
         a: 'Open Reports and choose the report in the Report type box; the filters below it change with the report, so set the period and the rest there. The paper preview under the buttons shows the report as it will print and changes as you change the filters. Print Report prints it and Download Report saves it as a PDF: both are the report you see in the preview.',
       },
       {
-        q: 'How do I get the report of just one farmer, fisherfolk or cooperative?',
-        a: 'In Reports, choose the Registered report (or Cooperative Assistance) and either search for the person or cooperative, or click their row in the paper preview. When your search leaves exactly one record, or when you click a row, the report becomes that one record\'s individual report and a bar above says so. Press Show all records to go back to the list; if the search found it, clear the search instead. Print Report and Download Report then give the individual report.',
+        q: 'How do I get the report of just one farmer, fisherfolk or organization?',
+        a: 'In Reports, choose the Registered report (or Organization Assistance) and either search for the person or organization, or click their row in the paper preview. When your search leaves exactly one record, or when you click a row, the report becomes that one record\'s individual report and a bar above says so. Press Show all records to go back to the list; if the search found it, clear the search instead. Print Report and Download Report then give the individual report.',
       },
       {
         q: 'How do I choose who signs a report?',
@@ -236,11 +236,11 @@ export const SECTIONS = [
       },
       {
         q: 'How do I filter by date?',
-        a: 'Open Filters and use the From and To dates: Planted on Parcel Records and Crop Monitoring, Stocked on Aquaculture Monitoring, Trip on Capture Monitoring, and Registered on the farmers, fisherfolk and cooperative tables. Both ends are included and either can be left empty. The To date cannot be before the From date.',
+        a: 'Open Filters and use the From and To dates: Planted on Parcel Records and Crop Monitoring, Stocked on Aquaculture Monitoring, Trip on Capture Monitoring, and Registered on the farmers, fisherfolk and organization tables. Both ends are included and either can be left empty. The To date cannot be before the From date.',
       },
       {
-        q: 'Can I print or download the farmer, fisherfolk or cooperative list?',
-        a: 'Yes, in Reports: choose the Registered report, then press Print Report to print or Download Report to save it as a PDF. The Farmers, Fisherfolk and Cooperatives tables no longer have report buttons of their own, so set the filters in Reports: search, Barangay, sex, type, senior citizens, ICC/IP, PWD, 4Ps and the registered dates (the ones the table has). It is the same PDF as Reports > Registered.',
+        q: 'Can I print or download the farmer, fisherfolk or organization list?',
+        a: 'Yes, in Reports: choose the Registered report, then press Print Report to print or Download Report to save it as a PDF. The Farmers, Fisherfolk and Organizations tables no longer have report buttons of their own, so set the filters in Reports: search, Barangay, sex, type, senior citizens, ICC/IP, PWD, 4Ps and the registered dates (the ones the table has). It is the same PDF as Reports > Registered.',
       },
     ],
   },
@@ -257,15 +257,15 @@ export const SECTIONS = [
       },
       {
         q: 'Why can I not upload a profile photo?',
-        a: 'Photos are no longer uploaded. Every account shows the picture of its kind: Admin, Focal Person, farmer, fisherfolk, or a farmers or fisherfolk cooperative. A farmer or fisherfolk gets the man or the woman picture from the Sex on their record. The Admin and the Focal Person each have one picture, the same for everyone with that role.',
+        a: 'Photos are no longer uploaded. Every account shows the picture of its kind: Admin, Focal Person, farmer, fisherfolk, or a farmers or fisherfolk organization. A farmer or fisherfolk gets the man or the woman picture from the Sex on their record. The Admin and the Focal Person each have one picture, the same for everyone with that role.',
       },
       {
         q: 'What can a Focal Person do compared with an Admin?',
-        a: 'Both register and manage farmers, fisherfolk, cooperatives, crop records, monitoring, disasters, assistance and reports. Only an Admin manages the lists under Admin (Crop Settings, Fisheries Settings, Activity Settings, Assistance Settings, Classification Settings, Harvest Unit Settings), Signatories, User Management and the Audit Log and Backup & Restore, and only an Admin deletes crop records.',
+        a: 'Both register and manage farmers, fisherfolk, organizations, crop records, monitoring, disasters, assistance and reports. Only an Admin manages the lists under Admin (Crop Settings, Fisheries Settings, Activity Settings, Assistance Settings, Classification Settings, Harvest Unit Settings), Signatories, User Management and the Audit Log and Backup & Restore, and only an Admin deletes crop records.',
       },
       {
         q: 'Which records does a Focal Person see?',
-        a: 'Only those of the barangays assigned to them. When creating or editing the account under Admin > User Management, the Admin chooses what the Focal Person monitors (Farmers, Fisherfolk or Both) and their barangays, as many as needed. A barangay has at most one Farmers and one Fisherfolk Focal Person: one already taken for the same sector cannot be ticked and shows who holds it, and it is free again when it is removed from that person or their account is deactivated. A new account holds its barangays while it is still waiting to be activated by e-mail, and the Admin can edit or deactivate it meanwhile. A farmer or fisherfolk belongs to the barangay they live in and a cooperative to the barangay it is registered in, and their parcels, crops, ponds, cycles, harvests, disasters, assistance and visits go with them. Lists, totals, the Dashboard, Forecasting, reports, downloads and notifications count only those, and a record of another barangay is not found, even from a direct link. A Focal Person registers and imports only people of their own barangays; other rows of a file are refused, and the duplicate check says only Already registered in another barangay. Only an Admin can move someone to another barangay. A cooperative of theirs may have members who live elsewhere: its member list and report name them, but their records cannot be opened. A Focal Person who monitors only Farmers, or only Fisherfolk, sees only that sector: the other sector\'s pages are not in the menu, its records cannot be opened, and the Dashboard, reports, downloads and notifications leave it out. Both, and an account whose sector is not set yet, see both. A Focal Person with no barangay assigned sees no records. The Admin sees everything.',
+        a: 'Only those of the barangays assigned to them. When creating or editing the account under Admin > User Management, the Admin chooses what the Focal Person monitors (Farmers, Fisherfolk or Both) and their barangays, as many as needed. A barangay has at most one Farmers and one Fisherfolk Focal Person: one already taken for the same sector cannot be ticked and shows who holds it, and it is free again when it is removed from that person or their account is deactivated. A new account holds its barangays while it is still waiting to be activated by e-mail, and the Admin can edit or deactivate it meanwhile. A farmer or fisherfolk belongs to the barangay they live in and an organization to the barangay it is registered in, and their parcels, crops, ponds, cycles, harvests, disasters, assistance and visits go with them. Lists, totals, the Dashboard, Forecasting, reports, downloads and notifications count only those, and a record of another barangay is not found, even from a direct link. A Focal Person registers and imports only people of their own barangays; other rows of a file are refused, and the duplicate check says only Already registered in another barangay. Only an Admin can move someone to another barangay. An organization of theirs may have members who live elsewhere: its member list and report name them, but their records cannot be opened. A Focal Person who monitors only Farmers, or only Fisherfolk, sees only that sector: the other sector\'s pages are not in the menu, its records cannot be opened, and the Dashboard, reports, downloads and notifications leave it out. Both, and an account whose sector is not set yet, see both. A Focal Person with no barangay assigned sees no records. The Admin sees everything.',
       },
       {
         q: 'Where do I add a crop or change its growth duration?',
@@ -288,20 +288,20 @@ export const SECTIONS = [
         roles: ADMIN,
       },
       {
-        q: 'How do I know which cooperatives have an account?',
-        a: 'Open Cooperatives > Cooperative Accounts. It lists the cooperatives whose account has been activated, with a tab for farmers and one for fisherfolk cooperatives: name, registration number, barangay, sign-in email, and whether they have signed in or are still waiting. Search by name, registration number or email, or filter by barangay. Press a row to open the cooperative. A cooperative that is not listed has no activated account.',
+        q: 'How do I know which organizations have an account?',
+        a: 'Open Organizations > Organization Accounts. It lists the organizations whose account has been activated, with a tab for farmers and one for fisherfolk organizations: name, registration number, barangay, sign-in email, and whether they have signed in or are still waiting. Search by name, registration number or email, or filter by barangay. Press a row to open the organization. An organization that is not listed has no activated account.',
       },
       {
         q: 'How do I know who already has an account?',
         a: 'Open Registration > Citizen Accounts. It lists the farmers and fisherfolk whose account has been activated, with a tab for each. Signed in means they use their own password; Waiting to sign in means they were given the temporary password and have not used it yet (the date shows until when). Search by name, RSBSA number or email, or filter by barangay. Press a row to open the profile, where Set Up Account and Regenerate Password are. Someone not listed has no activated account.',
       },
       {
-        q: 'How do I set up a login for a farmer, fisherfolk or cooperative, and what is the temporary password?',
+        q: 'How do I set up a login for a farmer, fisherfolk or organization, and what is the temporary password?',
         a: 'Open their record and press Set Up Account (Regenerate Password if the account is already active). Enter the email they will sign in with and press Generate and Activate. The system makes a temporary password: a simple word and five numbers, such as Bangus48271. It is shown to you once on the screen and is also emailed to that address together with the sign-in details, so read it to the person as well in case the email is slow. The emails a citizen gets about their account (account ready, password reset, password changed) are written in Tagalog; staff accounts get them in English. They sign in with it, choose their own password, and must do so within 3 days or the setup is cancelled and has to be done again. If the email cannot be sent, the screen tells you and you read the password to them.',
       },
       {
         q: 'How do I give someone an account?',
-        a: 'Admin > User Management. Create the account and choose its role. Farmers, fisherfolk and cooperatives get their own accounts from their record.',
+        a: 'Admin > User Management. Create the account and choose its role. Farmers, fisherfolk and organizations get their own accounts from their record.',
         roles: ADMIN,
       },
       {

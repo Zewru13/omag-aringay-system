@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 HEADER = 'HTTP_X_ACTING_MEMBER'
 NOT_ALLOWED = 'That cannot be done for a member.'
-NOT_A_MEMBER = 'That is not a current member of your cooperative.'
+NOT_A_MEMBER = 'That is not a current member of your organization.'
 READS = ('GET', 'HEAD', 'OPTIONS')
 
 # The cooperative's own account: these run as the cooperative even while it is working for a member.
@@ -183,7 +183,7 @@ def _tell_member(acting):
         notify_user(recipient=owner, actor=acting.user, verb=f"{done} on your {'crops' if farm else 'ponds and cages'}",
                     record_type='crop' if farm else 'stocking', record_id=None, record_label=acting.cooperative[:255])
     except Exception:
-        logger.exception('Telling a member what their cooperative did failed (non-fatal): %s %s', acting.kind, acting.member_id)
+        logger.exception('Telling a member what their organization did failed (non-fatal): %s %s', acting.kind, acting.member_id)
 
 
 def install():

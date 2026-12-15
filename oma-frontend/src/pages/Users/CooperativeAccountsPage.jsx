@@ -72,7 +72,7 @@ export default function CooperativeAccountsPage() {
   const filtered = Boolean(search || filters.barangay || filters.status)
 
   return (
-    <PageLayout title="Cooperative Accounts" subtitle="The cooperatives that already have an activated account.">
+    <PageLayout title="Organization Accounts" subtitle="The organizations that already have an activated account.">
       <div className="space-y-4">
         <PillTabs ariaLabel="Kind of account" tabs={tabs} value={type === 'FISHERFOLK_ORG' ? 'fisherfolk' : 'farmers'}
           onChange={(id) => { setAddress(id === 'fisherfolk' ? { tab: 'fisherfolk' } : {}); setPage(1) }} />
@@ -80,7 +80,7 @@ export default function CooperativeAccountsPage() {
           className=""
           search={typed}
           onSearchChange={setTyped}
-          searchPlaceholder="Search a cooperative, registration number or email…"
+          searchPlaceholder="Search an organization, registration number or email…"
           activeCount={Object.values(filters).filter(Boolean).length}
         >
           <label className={SELECT_LABEL}>
@@ -112,7 +112,7 @@ export default function CooperativeAccountsPage() {
                 rowClickLabel={(row) => `Open ${row.name}`}
                 phoneTitleKey="name"
                 phoneSubtitleKey="barangay"
-                phoneOpenLabel="Open cooperative"
+                phoneOpenLabel="Open organization"
                 emptyState={<p className="px-4 py-10 text-center text-[13px] text-[#7A8E7A]">{filtered ? 'No account matches.' : 'No account has been activated yet.'}</p>}
               />
             </div>

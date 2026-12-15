@@ -1,6 +1,7 @@
 import uuid
 
 from django.db import transaction
+from django.db.models import Q
 from rest_framework import generics
 from rest_framework import status as drf_status
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
@@ -93,10 +94,15 @@ class BeneficiaryRecordDetailView(PendingOnlyEditMixin, generics.RetrieveUpdateA
     """
     queryset = BeneficiaryRecord.objects.select_related('farmer')
     serializer_class = BeneficiaryRecordUpdateSerializer
-    permission_classes = [IsAuthenticated, IsOrgMemberRecordCitizen]
     org_linked_record_type = 'FARMERS_ORG'   # a farmer id here must never be matched by a fisherfolk organization
     http_method_names = ['get', 'patch']
     lookup_field = 'id'
+
+    def get_permissions(self):
+        # An organization reads what its members were given; only OMAg staff change it.
+        if self.request.method == 'GET':
+            return [IsAuthenticated(), IsOrgMemberRecordCitizen()]
+        return [IsAuthenticated(), IsAdminOrEvaluator()]
 
     def get_object_person_id(self, obj):
         return obj.farmer_id
@@ -129,14 +135,8 @@ class BeneficiaryAdHocListCreateView(CurrentStatusMixin, RecentAssistanceCheckMi
     org_linked_record_type = 'FARMERS_ORG'
 
     def get_permissions(self):
-        # Batch 12: LIST stays staff-only — an ORGANIZATION citizen browsing
-        # every record here would see other organizations'/staff's
-        # submissions for shared members. CREATE opens to them via
-        # IsOrgMemberRecordCitizen, which staff pass through unconditionally
-        # either way.
-        if self.request.method == 'GET':
-            return [IsAuthenticated(), IsAdminOrEvaluator()]
-        return [IsAuthenticated(), IsOrgMemberRecordCitizen()]
+        # Listing and recording assistance are both for OMAg staff.
+        return [IsAuthenticated(), IsAdminOrEvaluator()]
 
     def get_target_person_id(self, request):
         return request.data.get('farmer')
@@ -184,10 +184,15 @@ class FisherfolkBeneficiaryRecordDetailView(PendingOnlyEditMixin, generics.Retri
     """Fisherfolk equivalent of BeneficiaryRecordDetailView."""
     queryset = FisherfolkBeneficiaryRecord.objects.select_related('fisherfolk')
     serializer_class = FisherfolkBeneficiaryRecordUpdateSerializer
-    permission_classes = [IsAuthenticated, IsOrgMemberRecordCitizen]
     org_linked_record_type = 'FISHERFOLK_ORG'   # a fisherfolk id here must never be matched by a farmers' organization
     http_method_names = ['get', 'patch']
     lookup_field = 'id'
+
+    def get_permissions(self):
+        # An organization reads what its members were given; only OMAg staff change it.
+        if self.request.method == 'GET':
+            return [IsAuthenticated(), IsOrgMemberRecordCitizen()]
+        return [IsAuthenticated(), IsAdminOrEvaluator()]
 
     def get_object_person_id(self, obj):
         return obj.fisherfolk_id
@@ -206,9 +211,9 @@ class FisherfolkBeneficiaryAdHocListCreateView(CurrentStatusMixin, RecentAssista
     def get_permissions(self):
         if self.request.method == 'GET':
             # The Admin Fisheries Assistance page is reused by fisherfolk accounts read-only: a fisherfolk
-            # citizen lists only their OWN assistance (scoped below). Creating stays staff/organization.
+            # citizen lists only their OWN assistance (scoped below). Creating is for OMAg staff.
             return [IsAuthenticated(), IsStaffOrFisherfolk()]
-        return [IsAuthenticated(), IsOrgMemberRecordCitizen()]
+        return [IsAuthenticated(), IsAdminOrEvaluator()]
 
     def get_target_person_id(self, request):
         return request.data.get('fisherfolk')
@@ -293,17 +298,14 @@ class MyFisherfolkBeneficiaryHistoryView(CurrentStatusMixin, generics.ListAPIVie
         ).select_related('fisherfolk', 'recorded_by').order_by('-date_given', '-id')
 
 
+def _of_organization(model, user):
+    """What an organization account is shown: what the office distributed to that organization, and what the account itself recorded
+    back when it could. Never another organization's, and never a person's other assistance."""
+    return model.objects.filter(Q(distributed_by_organization_id=user.linked_record_id) | Q(recorded_by=user))
+
+
 class MyOrgBeneficiaryHistoryView(CurrentStatusMixin, generics.ListAPIView):
-    """
-    Batch 12: an ORGANIZATION citizen's own reporting history — records
-    THEY submitted (recorded_by = themselves). Deliberately NOT "every
-    record touching this org's members" — an organization is never a
-    beneficiary subject itself, and surfacing other organizations'/staff's
-    submissions for the same member is explicitly out of this batch's
-    scope (Step 4). Different filter shape from MyBeneficiaryHistoryView
-    on purpose: that one is farmer_id=self (person is the subject), this
-    one is recorded_by=self (org is the reporter).
-    """
+    """An ORGANIZATION citizen's assistance records, one row each (see _of_organization)."""
     serializer_class = BeneficiaryRecordCreateSerializer
     permission_classes = [IsAuthenticated, IsCitizen]
     pagination_class = None
@@ -311,9 +313,7 @@ class MyOrgBeneficiaryHistoryView(CurrentStatusMixin, generics.ListAPIView):
     def get_queryset(self):
         if self.request.user.linked_record_type != 'FARMERS_ORG':
             return BeneficiaryRecord.objects.none()
-        return BeneficiaryRecord.objects.filter(
-            recorded_by=self.request.user,
-        ).select_related('farmer').prefetch_related('photos').order_by('-date_given', '-id')
+        return _of_organization(BeneficiaryRecord, self.request.user).select_related('farmer').prefetch_related('photos').order_by('-date_given', '-id')
 
 
 class MyOrgFisherfolkBeneficiaryHistoryView(CurrentStatusMixin, generics.ListAPIView):
@@ -325,15 +325,13 @@ class MyOrgFisherfolkBeneficiaryHistoryView(CurrentStatusMixin, generics.ListAPI
     def get_queryset(self):
         if self.request.user.linked_record_type != 'FISHERFOLK_ORG':
             return FisherfolkBeneficiaryRecord.objects.none()
-        return FisherfolkBeneficiaryRecord.objects.filter(
-            recorded_by=self.request.user,
-        ).select_related('fisherfolk').order_by('-date_given', '-id')
+        return _of_organization(FisherfolkBeneficiaryRecord, self.request.user).select_related('fisherfolk').order_by('-date_given', '-id')
 
 
 class MyOrgDistributionsView(CurrentStatusMixin, APIView):
     """An organization's own assistance history as distributions (one entry per distribution, expandable to its
     members), with the filters `status` (a status or `needs-follow-up`), `assistance_type`, `date_from`, `date_to`,
-    `member` and `source_agency`. Only records this organization account recorded, never another organization's."""
+    `member` and `source_agency` (see _of_organization)."""
     permission_classes = [IsAuthenticated, IsCitizen]
     org_linked_record_type = 'FARMERS_ORG'
     record_model = BeneficiaryRecord
@@ -342,7 +340,7 @@ class MyOrgDistributionsView(CurrentStatusMixin, APIView):
     def get(self, request):
         if request.user.linked_record_type != self.org_linked_record_type:
             return Response([])
-        queryset = self.record_model.objects.filter(recorded_by=request.user).select_related(self.person_field)
+        queryset = _of_organization(self.record_model, request.user).select_related(self.person_field)
         records = filter_records(queryset, self.person_field, request.query_params)
         return Response(build_distributions(records, self.person_field))
 
@@ -388,10 +386,9 @@ class FisherfolkStaffDistributionsView(StaffDistributionsView):
 class BulkIndividualAssistanceView(APIView):
     """Give one assistance to several selected farmers in one request: one record each, all sharing one distribution id (so they are one
     row in the staff table). Body: `farmer_ids` plus the fields of one assistance record; `dry_run` only checks. The answer lists, per
-    person, `created` / `would_create` or `error` with the reason, and the record id. Staff may choose anyone; an organization account
-    only its own current members. Each person is saved on its own, so one refusal never blocks the rest."""
-    permission_classes = [IsAuthenticated]
-    org_linked_record_type = 'FARMERS_ORG'
+    person, `created` / `would_create` or `error` with the reason, and the record id. OMAg staff only. Each person is saved on its
+    own, so one refusal never blocks the rest."""
+    permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
     record_model = BeneficiaryRecord
     person_model = Farmer
     serializer_class = BeneficiaryRecordCreateSerializer
@@ -400,15 +397,8 @@ class BulkIndividualAssistanceView(APIView):
     type_domain = 'crop'
     MAX_PEOPLE = 500
 
-    def _allowed(self, user):
-        if user.role in ('ADMIN', 'EVALUATOR'):
-            return True
-        return user.role == 'CITIZEN' and user.linked_record_type == self.org_linked_record_type
-
     def post(self, request):
         user = request.user
-        if not self._allowed(user):
-            raise PermissionDenied('You do not have permission to perform this action.')
         raw = request.data.get(self.ids_key)
         if not isinstance(raw, list) or not raw:
             raise ValidationError({self.ids_key: ['Choose at least one person.']})
@@ -443,9 +433,6 @@ class BulkIndividualAssistanceView(APIView):
                 results.append({'person_id': person_id, 'name': '', 'id_number': '', 'barangay': '', 'status': 'error', 'reason': 'This person was not found.'})
                 continue
             row = {'person_id': person.id, 'name': person.full_name, 'id_number': person.rsbsa_number or '', 'barangay': person.barangay}
-            if user.role == 'CITIZEN' and not self._is_member(user, person):
-                results.append({**row, 'status': 'error', 'reason': 'Not a current member of your cooperative.'})
-                continue
             serializer = self.serializer_class(data={**shared, self.person_field: person.id})
             if not serializer.is_valid():
                 message = '; '.join(f'{field}: {" ".join(str(m) for m in msgs)}' for field, msgs in serializer.errors.items())
@@ -472,13 +459,8 @@ class BulkIndividualAssistanceView(APIView):
             remember_new_choices(self.type_domain, user, shared)
         return Response({'distribution': str(batch), 'results': results})
 
-    def _is_member(self, user, person):
-        from accounts.permissions import _person_is_org_member
-        return _person_is_org_member(user.linked_record_type, user.linked_record_id, person.id, current_only=True)
-
 
 class FisherfolkBulkIndividualAssistanceView(BulkIndividualAssistanceView):
-    org_linked_record_type = 'FISHERFOLK_ORG'
     record_model = FisherfolkBeneficiaryRecord
     person_model = Fisherfolk
     serializer_class = FisherfolkBeneficiaryRecordCreateSerializer
@@ -489,19 +471,12 @@ class FisherfolkBulkIndividualAssistanceView(BulkIndividualAssistanceView):
 
 class AssistanceRemovalView(APIView):
     """Take entries out of the list before the recipient confirms them: body {domain: 'crop'|'fisheries', record_ids: [...]}
-    or {domain, distribution: <group id>}. Staff may remove any entry; an organization account only what it recorded."""
-    permission_classes = [IsAuthenticated]
+    or {domain, distribution: <group id>}. OMAg staff only."""
+    permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def post(self, request):
         user = request.user
         domain = request.data.get('domain')
-        denied = Response({'detail': 'You do not have permission to perform this action.'}, status=403)
-        if user.role == 'CITIZEN':
-            expected = {'crop': 'FARMERS_ORG', 'fisheries': 'FISHERFOLK_ORG'}.get(domain)
-            if expected is None or user.linked_record_type != expected:
-                return denied
-        elif user.role not in ('ADMIN', 'EVALUATOR'):
-            return denied
         record_ids = request.data.get('record_ids')
         if record_ids is not None and not isinstance(record_ids, list):
             raise ValidationError({'record_ids': ['Send a list of record ids.']})

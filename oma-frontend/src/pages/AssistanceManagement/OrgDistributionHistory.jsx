@@ -1,16 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { ChevronDown, ChevronRight, Trash2 } from 'lucide-react'
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import api from '../../api/axiosInstance.js'
-import ConfirmDialog from '../../components/UI/ConfirmDialog.jsx'
 import ErrorMessage from '../../components/UI/ErrorMessage.jsx'
 import FilterPanel from '../../components/UI/FilterPanel.jsx'
 import ListPrintButton from '../../components/ListPrintButton.jsx'
-import RowActions from '../../components/UI/RowActions.jsx'
 import StatusPill from '../../components/UI/StatusPill.jsx'
-import { useToast } from '../../context/ToastContext.jsx'
 import { formatDateTime, formatStamp } from '../../utils/distributionHelpers.js'
 import { emptyAssistanceText } from './assistanceGroups.js'
-import { STATUS_LABELS, SUMMARY_TONE, canRemove, timeText } from './assistanceStatus.js'
+import { STATUS_LABELS, SUMMARY_TONE, timeText } from './assistanceStatus.js'
 import { typesWithCustom } from './assistanceFieldHelpers.js'
 import { buildDistributionsReportSpec, historyFilterPairs } from './assistanceHistoryReport.js'
 import useAssistanceAgencies from './useAssistanceAgencies.js'
@@ -18,7 +15,7 @@ import useAssistanceChoices from './useAssistanceChoices.js'
 import { DATE_FILTER_BOX, DATE_FILTER_LABEL } from '../../components/UI/DateRangeFields.jsx'
 
 // An organization's assistance history as distributions: one row per distribution, expandable to the members it went to.
-// Used by the crop and the fisheries assistance pages in organization mode.
+// Used by the crop and the fisheries assistance pages in organization mode. Read only: OMAg staff record and change assistance.
 
 const DOMAINS = {
   crop: {
@@ -40,7 +37,6 @@ const EMPTY_FILTERS = { status: '', assistance_type: '', date_from: '', date_to:
 
 const SELECT = 'rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-[#1E4620] focus:outline-none'
 
-const removableCount = (item) => item.members.filter(canRemove).length
 // The day, then the time and the place of a distribution that has them.
 const whenText = (item) => (item.distribution_time ? `${formatDateTime(item.date_given, null)}, ${timeText(item.distribution_time)}` : formatDateTime(item.date_given, item.recorded_at))
 
@@ -51,7 +47,7 @@ function StatusCounts({ counts }) {
 }
 
 // The members a distribution went to, with each one's status; shared by the table row and the phone card.
-function MemberList({ item, onRemove }) {
+function MemberList({ item }) {
   return (
     <ul className="divide-y divide-[#EEF2EE] rounded-lg border border-[#E2E8E2] bg-white" aria-label="Members in this distribution">
       {item.members.map((m) => (
@@ -60,11 +56,6 @@ function MemberList({ item, onRemove }) {
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <StatusPill status={m.status}>{STATUS_LABELS[m.status] || m.status}</StatusPill>
             {m.confirmed_at && <span className="text-[12px] text-[#7A8E7A]">confirmed {formatStamp(m.confirmed_at)}</span>}
-            {canRemove(m) && (
-              <button type="button" onClick={() => onRemove(m)} className="text-[12px] font-semibold text-rose-700 hover:underline">
-                Remove from the list
-              </button>
-            )}
           </span>
         </li>
       ))}
@@ -72,11 +63,10 @@ function MemberList({ item, onRemove }) {
   )
 }
 
-export default function OrgDistributionHistory({ domain = 'crop', group = 'current', refreshKey = 0, onChanged, organizationName = '' }) {
+export default function OrgDistributionHistory({ domain = 'crop', group = 'current', organizationName = '' }) {
   const config = DOMAINS[domain]
   const typeChoices = useAssistanceChoices(domain === 'fisheries' ? 'fisheries' : 'crop')
   const agencies = useAssistanceAgencies()
-  const { showToast } = useToast()
   const [filters, setFilters] = useState(EMPTY_FILTERS)
   const [memberInput, setMemberInput] = useState('')
   const [member, setMember] = useState('')
@@ -84,9 +74,6 @@ export default function OrgDistributionHistory({ domain = 'crop', group = 'curre
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [expanded, setExpanded] = useState(new Set())
-  const [removing, setRemoving] = useState(null) // { item, member? }
-  const [isBusy, setIsBusy] = useState(false)
-  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
     const handle = setTimeout(() => setMember(memberInput.trim()), 300)
@@ -101,7 +88,7 @@ export default function OrgDistributionHistory({ domain = 'crop', group = 'curre
     return p
   }, [filters, member, group])
 
-  // Loads on mount, on every filter change, when the page bumps refreshKey (a new distribution) and after a removal.
+  // Loads on mount and on every filter change.
   useEffect(() => {
     let cancelled = false
     api.get(config.url, { params })
@@ -109,10 +96,9 @@ export default function OrgDistributionHistory({ domain = 'crop', group = 'curre
       .catch(() => { if (!cancelled) setError('Failed to load the assistance history.') })
       .finally(() => { if (!cancelled) setIsLoading(false) })
     return () => { cancelled = true }
-  }, [config.url, params, refreshKey, reloadKey])
+  }, [config.url, params])
 
   const activeCount = Object.values(filters).filter(Boolean).length
-  const filtersActive = activeCount > 0 || Boolean(member)
   const setFilter = (key) => (e) => setFilters((f) => ({ ...f, [key]: e.target.value }))
   const clearFilters = () => { setFilters(EMPTY_FILTERS); setMemberInput(''); setMember('') }
   const toggle = (id) => setExpanded((prev) => {
@@ -121,42 +107,6 @@ export default function OrgDistributionHistory({ domain = 'crop', group = 'curre
     else next.add(id)
     return next
   })
-
-  const confirmRemoval = async () => {
-    const { item, member: one } = removing
-    setIsBusy(true)
-    try {
-      // The row only lists the members that match the current filters, so remove exactly those (never the whole batch).
-      const body = { domain, record_ids: one ? [one.record_id] : item.members.filter(canRemove).map((m) => m.record_id) }
-      const r = await api.post('/interventions/assistance-removals/', body)
-      const { removed = [], kept = [] } = r.data
-      showToast(
-        `${removed.length} entr${removed.length === 1 ? 'y' : 'ies'} removed from the list`
-          + (kept.length ? `; ${kept.length} stayed because their receipt was confirmed earlier.` : '.'),
-        removed.length ? 'success' : 'info',
-      )
-      setRemoving(null)
-      setReloadKey((k) => k + 1)
-      onChanged?.()
-    } catch (err) {
-      const data = err?.response?.data
-      showToast((data && (data.detail || Object.values(data)[0]?.[0])) || 'The entries could not be removed.', 'error')
-    } finally {
-      setIsBusy(false)
-    }
-  }
-
-  const removalMessage = () => {
-    if (!removing) return ''
-    if (removing.member) {
-      return `${removing.member.name} will be removed from this distribution (use this for someone who will not, or did not, claim it). The entry is kept for audit but disappears from the list.`
-    }
-    const removable = removableCount(removing.item)
-    const kept = removing.item.member_count - removable
-    return `${removable} entr${removable === 1 ? 'y' : 'ies'} will be removed from the list. Use this when those members will not, or did not, claim it.`
-      + (kept ? ` ${kept} confirmed earlier will stay.` : '')
-      + (filtersActive ? ' Only the members shown by your filters are affected.' : '')
-  }
 
   return (
     <div className="space-y-4">
@@ -206,7 +156,6 @@ export default function OrgDistributionHistory({ domain = 'crop', group = 'curre
           )}
           {items.map((item) => {
             const isOpen = expanded.has(item.id)
-            const removable = removableCount(item)
             return (
               <div key={item.id} className="rounded-xl border border-[#E2E8E2] bg-white p-3.5">
                 <div className="flex items-start justify-between gap-2">
@@ -223,18 +172,14 @@ export default function OrgDistributionHistory({ domain = 'crop', group = 'curre
                   {item.source_agencies?.length > 0 ? ` · ${item.source_agencies.join(', ')}` : ''}
                 </p>
                 <p className="mt-0.5"><StatusCounts counts={item.status_counts} /></p>
-                <div className="mt-3 grid grid-cols-2 gap-2">
+                <div className="mt-3 grid gap-2">
                   <button type="button" aria-expanded={isOpen} onClick={() => toggle(item.id)}
                     className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-[#C8D5C8] px-2 text-[12px] font-semibold text-[#1B4D2E] hover:bg-[#F0F4F0]">
                     {isOpen ? <ChevronDown size={14} aria-hidden="true" /> : <ChevronRight size={14} aria-hidden="true" />}
                     {isOpen ? 'Hide members' : 'Show members'}
                   </button>
-                  <button type="button" disabled={removable === 0} onClick={() => setRemoving({ item })}
-                    className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-rose-200 px-2 text-[12px] font-semibold text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-40">
-                    <Trash2 size={13} aria-hidden="true" /> Remove
-                  </button>
                 </div>
-                {isOpen && <div className="mt-3"><MemberList item={item} onRemove={(m) => setRemoving({ item, member: m })} /></div>}
+                {isOpen && <div className="mt-3"><MemberList item={item} /></div>}
               </div>
             )
           })}
@@ -250,21 +195,19 @@ export default function OrgDistributionHistory({ domain = 'crop', group = 'curre
                 <th className="px-3 py-3">Quantity</th>
                 <th className="px-3 py-3">Members</th>
                 <th className="px-3 py-3">Status</th>
-                <th className="px-3 py-3">Action</th>
               </tr>
             </thead>
             <tbody>
               {isLoading && items.length === 0 && (
-                <tr><td colSpan={7} className="px-4 py-8 text-center text-[#7A8E7A]">Loading...</td></tr>
+                <tr><td colSpan={6} className="px-4 py-8 text-center text-[#7A8E7A]">Loading...</td></tr>
               )}
               {!isLoading && items.length === 0 && (
-                <tr><td colSpan={7} className="px-4 py-8 text-center text-[#7A8E7A]">
+                <tr><td colSpan={6} className="px-4 py-8 text-center text-[#7A8E7A]">
                   {activeCount || member ? 'No distributions match these filters.' : emptyAssistanceText(group)}
                 </td></tr>
               )}
               {items.map((item) => {
                 const isOpen = expanded.has(item.id)
-                const removable = removableCount(item)
                 return [
                   <tr key={item.id} className="cursor-pointer border-t border-[#EEF2EE] hover:bg-[#F5F7F5]"
                     onClick={() => toggle(item.id)} data-testid="distribution-row">
@@ -288,18 +231,12 @@ export default function OrgDistributionHistory({ domain = 'crop', group = 'curre
                       <StatusPill tone={SUMMARY_TONE[item.summary_status] || 'slate'}>{item.summary_status}</StatusPill>
                       <span className="mt-1 block"><StatusCounts counts={item.status_counts} /></span>
                     </td>
-                    <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>
-                      {/* Disabled (not hidden) when nothing is left to remove. */}
-                      <RowActions alwaysMenu actions={[
-                        { key: 'remove', label: removable === 0 ? 'Remove (nothing to remove)' : 'Remove from the list', icon: Trash2, tone: 'rose', disabled: removable === 0, onClick: () => setRemoving({ item }) },
-                      ]} />
-                    </td>
                   </tr>,
                   isOpen && (
                     <tr key={`${item.id}-members`} className="bg-[#F9FAF9]">
                       <td />
-                      <td colSpan={6} className="px-3 py-3">
-                        <MemberList item={item} onRemove={(m) => setRemoving({ item, member: m })} />
+                      <td colSpan={5} className="px-3 py-3">
+                        <MemberList item={item} />
                       </td>
                     </tr>
                   ),
@@ -311,15 +248,6 @@ export default function OrgDistributionHistory({ domain = 'crop', group = 'curre
         </>
       )}
 
-      {removing && (
-        <ConfirmDialog
-          title="Remove from the list?"
-          message={removalMessage()}
-          confirmLabel={isBusy ? 'Removing...' : 'Remove'}
-          onConfirm={confirmRemoval}
-          onCancel={() => { if (!isBusy) setRemoving(null) }}
-        />
-      )}
     </div>
   )
 }

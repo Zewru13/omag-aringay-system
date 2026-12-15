@@ -54,7 +54,7 @@ const COLUMNS = [
   { key: 'species_name_cell',   label: 'SPECIES' },
   { key: 'fisherfolk_cell',     label: 'FISHERFOLK' },
   { key: 'pond_location',       label: 'BARANGAY' },
-  { key: 'organization_cell',   label: 'COOPERATIVE' },
+  { key: 'organization_cell',   label: 'ORGANIZATION' },
   { key: 'ownership_cell',      label: 'OWNERSHIP' },
   { key: 'culture_type',        label: 'CULTURE TYPE' },
   { key: 'cycle_cell',          label: 'CYCLE' },
@@ -349,7 +349,7 @@ function StockingMobileCard({ row, expanded, unitsState, onToggle, onRetryUnits,
     ['Date Stocked', row.date_stocked_fmt],
     ['Expected Harvest', row.expected_harvest_fmt],
     ['Barangay', row.pond_location],
-    ['Cooperative', row.organization_cell],
+    ['Organization', row.organization_cell],
     ['PCIC Insured', row.pcic_cell],
   ]
   const btn = 'flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border px-2 text-[13px] font-medium transition-colors'

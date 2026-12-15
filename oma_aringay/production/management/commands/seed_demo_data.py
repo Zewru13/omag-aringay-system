@@ -50,7 +50,7 @@ SEED_TAG = 'Created by seed_demo_data command.'
 
 ORGANIZATIONS = [
     {
-        'name': 'Basca Integrated Farmers Cooperative' + DEMO_ASSOC_SUFFIX,
+        'name': 'Basca Integrated Farmers Organization' + DEMO_ASSOC_SUFFIX,
         'barangay': 'Basca',
         'contact_person': 'Eduardo Ramil Santos',
         'contact_number': '09171234001',

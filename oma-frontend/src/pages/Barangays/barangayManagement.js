@@ -12,15 +12,15 @@ const at = (path, barangay) => {
 const COLUMNS = {
   FARMERS: [
     { key: 'farmers', label: 'Farmers', path: '/farmers?tab=registry' },
-    { key: 'farmers_cooperatives', label: 'Farmers Cooperatives', path: '/farmers?tab=organizations' },
+    { key: 'farmers_cooperatives', label: 'Farmers Organizations', path: '/farmers?tab=organizations' },
     { key: 'farmer_accounts', label: 'Farmer Accounts', path: '/citizen-accounts' },
-    { key: 'farmers_cooperative_accounts', label: 'Cooperative Accounts', path: '/cooperative-accounts' },
+    { key: 'farmers_cooperative_accounts', label: 'Organization Accounts', path: '/cooperative-accounts' },
   ],
   FISHERFOLK: [
     { key: 'fisherfolk', label: 'Fisherfolk', path: '/fisherfolk?tab=registry' },
-    { key: 'fisherfolk_cooperatives', label: 'Fisherfolk Cooperatives', path: '/fisherfolk?tab=organizations' },
+    { key: 'fisherfolk_cooperatives', label: 'Fisherfolk Organizations', path: '/fisherfolk?tab=organizations' },
     { key: 'fisherfolk_accounts', label: 'Fisherfolk Accounts', path: '/citizen-accounts?tab=fisherfolk' },
-    { key: 'fisherfolk_cooperative_accounts', label: 'Cooperative Accounts', path: '/cooperative-accounts?tab=fisherfolk' },
+    { key: 'fisherfolk_cooperative_accounts', label: 'Organization Accounts', path: '/cooperative-accounts?tab=fisherfolk' },
   ],
 }
 

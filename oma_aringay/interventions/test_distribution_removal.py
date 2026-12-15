@@ -1,4 +1,4 @@
-"""Staff or the cooperative can take a person off a distribution who is still scheduled, or who never came to claim it. Entries
+"""Staff can take a person off a distribution who is still scheduled, or who never came to claim it. Entries
 whose receipt somebody confirmed while receipt had to be confirmed stay. A removed row is kept in the database for audit but
 vanishes from every list and no longer counts."""
 import itertools
@@ -81,7 +81,7 @@ class RemovalTests(APITestCase):
 
     def distribute(self, domain, member_idx=(0, 1, 2), when=None, quantity='1 unit'):
         cfg, ctx = DOMAINS[domain], self.ctx[domain]
-        self.client.force_authenticate(ctx['user'])
+        self.client.force_authenticate(self.staff)
         res = self.client.post(cfg['distribute'].format(ctx['org'].id), {
             'assistance_type': cfg['type'], 'source_agencies': ['DA'], 'quantity': quantity,
             **SCHEDULE, 'date_given': str(when or timezone.localdate()), 'member_ids': [ctx['people'][i].id for i in member_idx],
@@ -91,10 +91,10 @@ class RemovalTests(APITestCase):
 
     def records(self, domain):
         cfg = DOMAINS[domain]
-        return list(cfg['record'].all_objects.filter(recorded_by=self.ctx[domain]['user']).order_by('id'))
+        return list(cfg['record'].all_objects.filter(distributed_by_organization=self.ctx[domain]['org']).order_by('id'))
 
     def remove(self, domain, user=None, **body):
-        self.client.force_authenticate(user or self.ctx[domain]['user'])
+        self.client.force_authenticate(user or self.staff)
         body['domain'] = domain
         return self.client.post(URL, body, format='json')
 
@@ -116,9 +116,9 @@ class RemovalTests(APITestCase):
             self.assertEqual(res.data['kept'], [])
             for record in self.records(domain):
                 self.assertEqual(record.status, 'REMOVED')
-                self.assertEqual(record.removed_by, self.ctx[domain]['user'])
+                self.assertEqual(record.removed_by, self.staff)
                 self.assertIsNotNone(record.removed_at)
-            self.assertEqual(cfg['record'].objects.filter(recorded_by=self.ctx[domain]['user']).count(), 0)
+            self.assertEqual(cfg['record'].objects.filter(distributed_by_organization=self.ctx[domain]['org']).count(), 0)
             self.client.force_authenticate(self.ctx[domain]['user'])
             self.assertEqual(self.client.get(cfg['history']).data, [])
 
@@ -160,29 +160,7 @@ class RemovalTests(APITestCase):
             self.assertEqual(group['member_count'], 1)
             self.assertEqual(group['summary_status'], 'Received')
 
-    def test_a_legacy_group_id_removes_its_members(self):
-        for domain, cfg in DOMAINS.items():
-            self.distribute(domain, (0, 1))
-            cfg['record'].all_objects.filter(recorded_by=self.ctx[domain]['user']).update(distribution_batch=None)
-            self.client.force_authenticate(self.ctx[domain]['user'])
-            gid = self.client.get(cfg['history']).data[0]['id']
-            self.assertTrue(gid.startswith('legacy-'))
-            res = self.remove(domain, distribution=gid)
-            self.assertEqual(len(res.data['removed']), 2)
-
     # scope and permissions --------------------------------------------------------------
-    def test_another_organizations_unknown_or_mixed_ids_are_refused_and_nothing_is_removed(self):
-        for domain, cfg in DOMAINS.items():
-            self.distribute(domain, (0,))
-            mine = self.records(domain)[0]
-            self.client.force_authenticate(self.ctx[domain]['rival_user'])
-            res = self.client.post(URL, {'domain': domain, 'record_ids': [mine.id]}, format='json')
-            self.assertEqual(res.status_code, 400, domain)
-            self.assertEqual(self.remove(domain, record_ids=[mine.id, 999999999]).status_code, 400)
-            self.assertEqual(self.records(domain)[0].status, 'CONFIRMED')
-            self.client.force_authenticate(self.ctx[domain]['rival_user'])
-            self.assertEqual(self.client.post(URL, {'domain': domain, 'distribution': 'legacy-nothing'}, format='json').status_code, 400)
-
     def test_staff_can_remove_and_a_plain_citizen_cannot(self):
         for domain in DOMAINS:
             self.distribute(domain, (0,))
@@ -195,10 +173,6 @@ class RemovalTests(APITestCase):
 
     def test_a_bad_request_body_is_refused(self):
         self.assertEqual(self.remove('crop', record_ids=[]).status_code, 400)
-        self.client.force_authenticate(self.ctx['crop']['user'])
-        # an organization may only name its own domain; staff naming an unknown one is a plain bad request
-        self.assertEqual(self.client.post(URL, {'domain': 'nope', 'record_ids': [1]}, format='json').status_code, 403)
-        self.assertEqual(self.client.post(URL, {'domain': 'crop'}, format='json').status_code, 400)
         self.client.force_authenticate(self.staff)
         self.assertEqual(self.client.post(URL, {'domain': 'nope', 'record_ids': [1]}, format='json').status_code, 400)
         self.assertEqual(self.client.post(URL, {'domain': 'crop', 'record_ids': 'x'}, format='json').status_code, 400)
@@ -226,11 +200,11 @@ class RemovalTests(APITestCase):
             rival_url = cfg['distribute'].format(ctx['rival'].id)
             body = {'assistance_type': cfg['type'], 'source_agencies': ['DA'], 'quantity': '1',
                     **SCHEDULE, 'date_given': str(timezone.localdate()), 'dry_run': True}
-            self.client.force_authenticate(ctx['rival_user'])
+            self.client.force_authenticate(self.staff)
             blocked = self.client.post(rival_url, body, format='json')
             self.assertIn('would_block', [r['status'] for r in blocked.data['results'] if r['person_id'] == ctx['people'][0].id])
             self.remove(domain, record_ids=[self.records(domain)[0].id])
-            self.client.force_authenticate(ctx['rival_user'])
+            self.client.force_authenticate(self.staff)
             freed = self.client.post(rival_url, body, format='json')
             self.assertIn('would_create', [r['status'] for r in freed.data['results'] if r['person_id'] == ctx['people'][0].id])
 
@@ -243,7 +217,7 @@ class RemovalTests(APITestCase):
             entries = list(AuditLogEntry.objects.order_by('-id')[:AuditLogEntry.objects.count() - before])
             self.assertEqual(len(entries), 1, (domain, [e.object_repr for e in entries]))   # one entry for the whole removal
             self.assertTrue(entries[0].object_repr.startswith('Removed people from an assistance distribution'), entries[0].object_repr)
-            self.assertEqual(entries[0].user_id, self.ctx[domain]['user'].id, domain)
+            self.assertEqual(entries[0].user_id, self.staff.id, domain)
 
     # concurrency ------------------------------------------------------------------------
     def test_an_entry_confirmed_between_the_read_and_the_lock_is_kept(self):
@@ -286,7 +260,7 @@ class RemovalClosesOpenRequestsTests(RemovalTests):
             untouched.refresh_from_db()
             self.assertEqual(pending.status, 'REJECTED', domain)
             self.assertIn('removed', pending.rejection_reason.lower())
-            self.assertEqual(pending.reviewed_by, self.ctx[domain]['user'])
+            self.assertEqual(pending.reviewed_by, self.staff)
             self.assertIsNotNone(pending.reviewed_at)
             self.assertEqual(untouched.status, 'PENDING', domain)
 

@@ -55,6 +55,7 @@ def make_citizen(username, record_type, record_id):
 class MemberSelectionTests(APITestCase):
     @classmethod
     def setUpTestData(cls):
+        cls.staff = User.objects.create_user(username='dm-staff', password='pw', role='ADMIN', email='dm-staff@x.test')
         cls.ctx = {}
         for domain, cfg in DOMAINS.items():
             org = make_org(cfg['org'], f'Pick {domain}')
@@ -79,7 +80,7 @@ class MemberSelectionTests(APITestCase):
         return data
 
     def distribute(self, domain, **extra):
-        self.client.force_authenticate(self.ctx[domain]['user'])
+        self.client.force_authenticate(self.staff)
         return self.client.post(DOMAINS[domain]['url'].format(self.ctx[domain]['org'].id), self.body(domain, **extra), format='json')
 
     def records(self, domain):
@@ -157,7 +158,7 @@ class MemberSelectionTests(APITestCase):
         for domain, url in (('farmers', '/api/interventions/beneficiaries/adhoc/'),
                             ('fisherfolk', '/api/interventions/fisherfolk-beneficiaries/adhoc/')):
             person = self.ctx[domain]['people'][0]
-            self.client.force_authenticate(self.ctx[domain]['user'])
+            self.client.force_authenticate(self.staff)
             body = {DOMAINS[domain]['person_field']: person.id, 'assistance_type': DOMAINS[domain]['type'],
                     'source_agencies': ['DA'], 'quantity': '1', **SCHEDULE, 'date_given': str(timezone.localdate())}
             res = self.client.post(url, body, format='json')
