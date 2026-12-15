@@ -34,8 +34,8 @@ eq(['Planted', 'Near Harvest', 'Total Loss'].map((status) => memberStatusText({ 
 eq(['Stocked', 'Late', 'Near Harvest'].map((status) => memberStatusText({ status }, 'FISHERFOLK')), ['Growing', 'Late', 'Ready to harvest'], 'a stock as on the cycles page')
 
 const farm = accountNav('orgFarm'), fish = accountNav('orgFish')
-eq(farm.main.map((e) => e.label), ['Home', 'Members', 'Crops', 'Assistance', 'More'], 'farmers organization menu')
-eq(fish.main.map((e) => e.label), ['Home', 'Members', 'Ponds', 'Assistance', 'More'], 'fisherfolk organization menu')
+eq(farm.main.map((e) => e.label), ['Home', 'Members', 'Records', 'Assistance', 'More'], 'farmers organization menu')
+eq(fish.main.map((e) => e.label), ['Home', 'Members', 'Records', 'Assistance', 'More'], 'fisherfolk organization menu')
 ok(farm.more.some((e) => e.to === '/my-organization?tab=equipment'), 'equipment moved under More')
 eq(activeNavKey(farm, '/member-records/5/disasters'), 'records', 'a member\'s screens light Crops')
 eq(activeNavKey(farm, '/my-organization', '?tab=equipment'), 'more', 'equipment lights More')

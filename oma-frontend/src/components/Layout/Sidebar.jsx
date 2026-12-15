@@ -5,7 +5,7 @@ import { Activity, AlertTriangle, BarChart2, Building2, ChevronDown, ClipboardLi
 import { useLocation, NavLink } from "react-router-dom";
 import { useAccountAuth } from "../../context/AuthContext.jsx";
 import { accountIcon } from "../../pages/Account/accountIcons.js";
-import { accountKind, accountNav, accountTheme, activeNavKey } from "../../pages/Account/accountNav.js";
+import { accountKind, accountNav, accountTheme, activeNavKey, activeSideKey } from "../../pages/Account/accountNav.js";
 import logo from "../../assets/LOGO OMAg-small.png";
 
 // ─── Nav structure ──────────────────────────────────────────────────────────
@@ -347,8 +347,12 @@ function Sidebar({ isOpen, onClose, isCollapsed }) {
   const kind = accountKind({ isFarmer, isFisherfolk, isOrg, orgType });
   const isMember = (user?.linked_record?.organization_names?.length || 0) > 0;
   const ownNav = kind ? accountNav(kind, { isMember }) : null;
-  const ownActive = ownNav ? activeNavKey(ownNav, location.pathname, location.search) : null;
-  const moreGroup = ownNav && { key: "more", label: "More", icon: Menu, items: ownNav.more.map((entry) => ({ to: entry.to, icon: accountIcon(entry.icon), label: entry.label })) };
+  // An organization's computer sidebar lists its working pages in the open (`side`) and keeps the rest under More (`sideMore`); the phone's five
+  // tabs and More screen read `main` and `more`.
+  const ownActive = ownNav ? (ownNav.side ? activeSideKey(ownNav, location.pathname, location.search) : activeNavKey(ownNav, location.pathname, location.search)) : null;
+  const ownEntries = ownNav ? (ownNav.side || ownNav.main).filter((entry) => entry.key !== "more") : [];
+  const moreEntries = ownNav ? (ownNav.sideMore || ownNav.more) : [];
+  const moreGroup = ownNav && { key: "more", label: "More", icon: Menu, items: moreEntries.map((entry) => ({ to: entry.to, icon: accountIcon(entry.icon), label: entry.label })) };
   const isAdmin = user?.role === "ADMIN";
 
   return (
@@ -416,7 +420,7 @@ function Sidebar({ isOpen, onClose, isCollapsed }) {
         <nav className="flex-1 py-3">
           {ownNav ? (
             <>
-              {ownNav.main.filter((entry) => entry.key !== "more").map((entry) => (
+              {ownEntries.map((entry) => (
                 <LeafItem key={entry.key} to={entry.to} icon={accountIcon(entry.icon)} label={entry.label} isCollapsed={isCollapsed} active={ownActive === entry.key} />
               ))}
               {isCollapsed && <div className="mx-auto w-8 border-t border-nav-rail my-2" />}

@@ -377,7 +377,7 @@ ROUTES.update(dict.fromkeys((
     'notifications/<int:pk>/read/',
     'notifications/read-all/',
     'organizations/member-records/',
-    'organizations/member-totals/', 'organizations/member-reports/',
+    'organizations/member-totals/', 'organizations/member-reports/', 'organizations/member-parcels/',
     'organizations/my-equipment/',
     'organizations/my-equipment/loans/<int:loan_id>/cancel/',
     'organizations/my-equipment/loans/<int:loan_id>/return/',

@@ -18,7 +18,7 @@ import { cropChoiceLabel, sortDisasters, stockLabel } from './myDisasters.js'
 import RecordList from './RecordList.jsx'
 import StatusBadge from './StatusBadge.jsx'
 
-// A cooperative's "Member disasters" page: the damage on its members (whoever logged it), ongoing first.
+// A cooperative's Crop / Fisheries Disaster Reports page: the damage on its members (whoever logged it), ongoing first.
 // Report a disaster asks whose it is, then opens the farmer's own two steps (or the fisherfolk's own form, ponds and cages only), so the
 // fields, photos and rules are the same. Details also prints and downloads. The server limits everything here to those members.
 
@@ -83,7 +83,7 @@ export default function MemberDisastersPage() {
 
   return (
     <AccountPage
-      title="Member disasters"
+      title={fish ? 'Fisheries Disaster Reports' : 'Crop Disaster Reports'}
       helper="Damage on your members."
       action={<Button icon={AlertTriangle} onClick={() => setOpen({ kind: 'member' })}>Report a disaster</Button>}
     >
