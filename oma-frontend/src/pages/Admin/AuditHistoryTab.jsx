@@ -8,7 +8,7 @@ import ErrorMessage from '../../components/UI/ErrorMessage.jsx'
 import LoadingSpinner from '../../components/UI/LoadingSpinner.jsx'
 import SearchBar from '../../components/UI/SearchBar.jsx'
 import NumberedPages from './NumberedPages.jsx'
-import { historyLink } from './auditLog.js'
+import { historyLink, moduleLabel } from './auditLog.js'
 import { HISTORY_TABS, MATCH_LIMIT, pickerRows, pickerUrl } from './historyTabs.js'
 
 // One history tab: search for a farmer, fisherfolk or cooperative, pick one, and read what is on record about them, newest first.
@@ -118,7 +118,7 @@ function History({ kind, id, onClear }) {
       </div>
       <DataTable
         columns={COLUMNS}
-        data={rows.map((row, i) => ({ id: i + 1, date: formatDay(row.date), what: row.what, module: row.module }))}
+        data={rows.map((row, i) => ({ id: i + 1, date: formatDay(row.date), what: row.what, module: moduleLabel(row.module) }))}
         isLoading={isLoading}
         phoneTitleKey="what"
         phoneSubtitleKey="date"

@@ -46,8 +46,8 @@ eq(labelsIn(fish, 'function StockingRowActions', '<RowActions').filter((l) => !/
 
 // ── the same column order on both monitoring tables
 const columns = (source) => [...source.slice(source.indexOf('const COLUMNS = ['), source.indexOf('\n]', source.indexOf('const COLUMNS = ['))).matchAll(/label: '([^']+)'/g)].map((m) => m[1])
-eq(columns(crop), ['CROP', 'VARIETY', 'FARMER', 'BARANGAY', 'COOPERATIVE', 'DATE PLANTED', 'EXPECTED HARVEST', 'LOGS', 'PCIC INSURED', 'STATUS', 'ACTIONS'], 'crop columns')
-eq(columns(fish), ['SPECIES', 'FISHERFOLK', 'BARANGAY', 'COOPERATIVE', 'OWNERSHIP', 'CULTURE TYPE', 'CYCLE', 'DATE STOCKED', 'EXPECTED HARVEST', 'PCIC INSURED', 'STATUS', 'ACTIONS'], 'pond columns')
+eq(columns(crop), ['CROP', 'VARIETY', 'FARMER', 'BARANGAY', 'ORGANIZATION', 'DATE PLANTED', 'EXPECTED HARVEST', 'LOGS', 'PCIC INSURED', 'STATUS', 'ACTIONS'], 'crop columns')
+eq(columns(fish), ['SPECIES', 'FISHERFOLK', 'BARANGAY', 'ORGANIZATION', 'OWNERSHIP', 'CULTURE TYPE', 'CYCLE', 'DATE STOCKED', 'EXPECTED HARVEST', 'PCIC INSURED', 'STATUS', 'ACTIONS'], 'pond columns')
 
 // ── page numbers instead of Show more on Parcel Records
 for (const file of ['CropInformation/CropInformationPage.jsx', 'CropInformation/GroupedParcelsTable.jsx']) {

@@ -123,7 +123,7 @@ class OrganizationOfficerSerializer(serializers.ModelSerializer):
         ).exists()
         if not is_member:
             raise serializers.ValidationError(
-                'This farmer is not a member of this cooperative, or their membership is inactive.'
+                'This farmer is not a member of this organization, or their membership is inactive.'
             )
         return value
 
@@ -248,7 +248,7 @@ class _RegistrationNumberLimit:
         kind = 'farmers' if self.Meta.model is FarmersOrganization else 'fisherfolk'
         for validator in (field.validators if field else []):
             if isinstance(validator, UniqueValidator):
-                validator.message = f'A {kind} cooperative with this registration number already exists.'
+                validator.message = f'A {kind} organization with this registration number already exists.'
         return fields
 
     def validate_registration_number(self, value):
@@ -461,14 +461,14 @@ class FisherfolkOrganizationOfficerSerializer(serializers.ModelSerializer):
             ).first()
             if not member:
                 raise serializers.ValidationError(
-                    {'fisherfolk': 'This fisherfolk is not a member of this cooperative.'}
+                    {'fisherfolk': 'This fisherfolk is not a member of this organization.'}
                 )
             # Toggle-not-delete batch: same mirror-image guard as the
             # farmers side — an inactive membership can't hold an officer
             # position.
             if not member.is_active:
                 raise serializers.ValidationError(
-                    {'fisherfolk': "This fisherfolk's membership in this cooperative is inactive."}
+                    {'fisherfolk': "This fisherfolk's membership in this organization is inactive."}
                 )
             data['member'] = member
             data['full_name'] = fisherfolk.full_name

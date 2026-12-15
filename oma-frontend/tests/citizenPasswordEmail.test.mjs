@@ -21,7 +21,7 @@ const reveal = read('src/utils/passwordReveal.js')
 ok(reveal.includes('3 * 24 * 60 * 60 * 1000') && reveal.includes('if (lastLogin)'), 'it is kept for the 3 days of the setup, and ends at the first sign-in')
 
 const help = read('src/pages/Help/helpContent.js')
-ok(help.includes('How do I set up a login for a farmer, fisherfolk or cooperative, and what is the temporary password?'), 'Help answers how a login is set up')
+ok(help.includes('How do I set up a login for a farmer, fisherfolk or organization, and what is the temporary password?'), 'Help answers how a login is set up')
 ok(help.includes('a simple word and five numbers') && help.includes('also emailed to that address'), 'and says what the password looks like and that it is emailed')
 ok(help.includes('are written in Tagalog; staff accounts get them in English'), 'Help says the citizen emails are in Tagalog')
 ok(!/Bangus#|\[#@!\$%\]/.test(help), 'no old-style password example')

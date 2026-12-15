@@ -217,17 +217,6 @@ class ScheduleTests(APITestCase):
             self.assertEqual((response.json()['removed'], [k['id'] for k in response.json()['kept']]), ([], [record.id]), domain)
             self.client.force_authenticate(self.staff)
 
-    def test_a_cooperative_removes_what_it_recorded_even_after_the_time(self):
-        for domain, cfg in DOMAINS.items():
-            self.client.force_authenticate(self.ctx[domain]['org_user'])
-            response = self.client.post(cfg['distribute'].format(self.ctx[domain]['org'].id),
-                                        body(domain, date_given=today().isoformat(), distribution_time='00:00'), format='json')
-            self.assertEqual(response.status_code, 200, (domain, response.content))
-            record = cfg['record'].objects.order_by('id').first()
-            self.assertEqual(self.remove(domain, record, self.ctx[domain]['org_user']).json()['removed'], [record.id], domain)
-            self.client.force_authenticate(self.staff)
-
-
 class ConfirmationIsGoneTests(APITestCase):
     def test_the_confirmation_addresses_are_gone(self):
         for path in (

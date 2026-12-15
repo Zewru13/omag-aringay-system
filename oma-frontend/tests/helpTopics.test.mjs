@@ -13,7 +13,7 @@ const ok = (value, label) => { assert.ok(value, label); n++ }
 const eq = (actual, expected, label) => { assert.deepEqual(actual, expected, label); n++ }
 
 const KINDS = ['admin', 'focal', 'farmer', 'fisherfolk', 'org']
-eq(help.GROUPS.map((g) => [g.id, g.label]), [['admin', 'Admin'], ['focal', 'Focal Person'], ['farmer', 'Farmer'], ['fisherfolk', 'Fisherfolk'], ['org', 'Cooperative']], 'the account types')
+eq(help.GROUPS.map((g) => [g.id, g.label]), [['admin', 'Admin'], ['focal', 'Focal Person'], ['farmer', 'Farmer'], ['fisherfolk', 'Fisherfolk'], ['org', 'Organization']], 'the account types')
 eq(help.groupsFor('admin').map((g) => g.id), [...KINDS, 'system'], 'an Admin reads every group, and About This System')
 for (const kind of ['focal', 'farmer', 'fisherfolk', 'org']) eq(help.groupsFor(kind).map((g) => g.id), [kind, 'system'], `${kind} reads only its own`)
 
@@ -45,8 +45,8 @@ const titles = (kind) => new Set(help.flatTopics(help.groupsFor(kind)).map((t) =
 for (const label of staffMenu) ok(titles('admin').has(label), `Admin: a topic for "${label}"`)
 ok(titles('admin').has('Audit Log'), 'Admin: a topic for the Audit Log (in the account menu)')
 const folders = (kind) => help.groupsFor(kind)[0].topics.filter((t) => t.topics).map((t) => t.title)
-eq(folders('admin'), ['Registration', 'Cooperatives', 'Crop Management', 'Fisheries Management', 'Forecasting', 'Assistance', 'Disaster', 'Admin'], 'the groups that open, as in the menu')
-eq(folders('focal'), ['Registration', 'Cooperatives', 'Crop Management', 'Fisheries Management', 'Forecasting', 'Assistance', 'Disaster'], 'a Focal Person has no Admin pages')
+eq(folders('admin'), ['Registration', 'Organizations', 'Crop Management', 'Fisheries Management', 'Forecasting', 'Assistance', 'Disaster', 'Admin'], 'the groups that open, as in the menu')
+eq(folders('focal'), ['Registration', 'Organizations', 'Crop Management', 'Fisheries Management', 'Forecasting', 'Assistance', 'Disaster'], 'a Focal Person has no Admin pages')
 ok(!titles('focal').has('User Management') && !titles('focal').has('Backup & Restore'), 'and no Admin topics')
 for (const [kind, nav] of [['farmer', 'farmer'], ['fisherfolk', 'fisherfolk'], ['org', 'orgFarm']]) {
   const entries = accountNav(nav, { isMember: kind === 'farmer' })
@@ -67,7 +67,7 @@ for (const wrong of [null, '0', '9', 'x', '-1', '1.5']) eq(help.pictureIndex(wro
 
 // how many, and for whom
 eq(help.countLine(help.groupsFor('farmer')), `${help.flatTopics(help.groupsFor('farmer')).length} topics · farmer`, 'a farmer')
-eq(help.countLine(help.groupsFor('admin')), `${help.flatTopics(help.groupsFor('admin')).length} topics · admin, focal person, farmer, fisherfolk and cooperative`, 'an admin')
+eq(help.countLine(help.groupsFor('admin')), `${help.flatTopics(help.groupsFor('admin')).length} topics · admin, focal person, farmer, fisherfolk and organization`, 'an admin')
 
 // Search help: the topics that match, each opened on the picture that has the words
 const admin = help.groupsFor('admin')
@@ -101,7 +101,7 @@ for (const kind of ['farmer', 'fisherfolk', 'org']) {
   ok(phone.screens.filter((id) => SCREENS[id].phone && id !== 'login-phone').length >= 3, `${kind}: phone pictures`)
 }
 const equipment = help.findTopic(help.groupsFor('org'), 'org.equipment')
-ok(equipment.screens.includes('org-loans') && /Items \/ Loans/.test(SCREENS['org-equipment'].legend.map((r) => r.label).join(' ')), 'the cooperative\'s Equipment shows Items, Loans')
+ok(equipment.screens.includes('org-loans') && /Items \/ Loans/.test(SCREENS['org-equipment'].legend.map((r) => r.label).join(' ')), 'the organization\'s Equipment shows Items, Loans')
 
 // every picture a topic shows is one the screenshot tool can take again; the words of the citizen topics name today's pages
 const { SCREENS: SPECS } = await imp('scripts/manual/screens.mjs')

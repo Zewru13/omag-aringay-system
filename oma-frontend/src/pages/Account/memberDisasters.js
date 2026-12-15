@@ -18,5 +18,5 @@ export const reportedText = (row) => [row.farmer_name, row.fisherfolk_name, row.
 
 // Why there is nothing to report on. `memberCount` is how many members the cooperative may report for; `what` names what they lack.
 export const nothingToReportText = (memberCount, what) => (memberCount === 0
-  ? 'Your cooperative has no current members yet.'
+  ? 'Your organization has no current members yet.'
   : `None of your members has ${what} right now.`)

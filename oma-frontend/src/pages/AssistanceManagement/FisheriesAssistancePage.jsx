@@ -223,7 +223,7 @@ export default function FisheriesAssistancePage() {
             <Upload size={15} className="mr-1" /> Import File
           </Button>
           <Button variant="outline" onClick={() => setShowDistribute(true)}>
-            <Users size={15} className="mr-1" /> Distribute to Cooperatives
+            <Users size={15} className="mr-1" /> Distribute to Organizations
           </Button>
           <Button onClick={() => setShowPeople(true)}>
             <Plus size={15} className="mr-1" /> Distribute Fisherfolk Assistance
@@ -312,7 +312,7 @@ export default function FisheriesAssistancePage() {
           details={[
             { label: 'Fisherfolk', value: viewing.fisherfolk_full_name },
             { label: 'Fisherfolk Type', value: viewing.fisherfolk_type },
-            { label: 'Cooperative', value: viewing.attributed_fisherfolk_organization_name },
+            { label: 'Organization', value: viewing.attributed_fisherfolk_organization_name },
             { label: 'Assistance Type', value: viewing.assistance_type },
             { label: 'Item Type', value: viewing.item_type || viewing.equipment_type },
             ...(viewing.assistance_type === 'Training' ? [{ label: 'Type of Training', value: viewing.training_type }] : []),
@@ -332,7 +332,7 @@ export default function FisheriesAssistancePage() {
   )
 
   return (
-    <PageLayout title="Fisheries Assistance" subtitle="Government and cooperative assistance given to fisherfolk.">
+    <PageLayout title="Fisheries Assistance" subtitle="Government and organization assistance given to fisherfolk.">
       {innerContent}
     </PageLayout>
   )

@@ -946,7 +946,7 @@ class MultiStockDisasterReportCreateView(generics.CreateAPIView):
             except (TypeError, ValueError):
                 raise ValidationError({'fisherfolk': ['Select a fisherfolk.']})
             if cooperative and owner_id not in loggable_member_ids(request.user, 'FISHERFOLK'):
-                raise PermissionDenied('You can only report a disaster for a current member of your cooperative.')
+                raise PermissionDenied('You can only report a disaster for a current member of your organization.')
             if not Fisherfolk.objects.filter(pk=owner_id).exists():
                 raise ValidationError({'fisherfolk': ['Fisherfolk not found.']})
         photos = _validated_damage_photos(request)
@@ -1183,7 +1183,7 @@ class MemberDisasterTargetsView(APIView):
 
     def get(self, request):
         if not is_cooperative_for(request.user, 'FISHERFOLK'):
-            raise PermissionDenied('This list is for a fisherfolk cooperative.')
+            raise PermissionDenied('This list is for a fisherfolk organization.')
         members = loggable_member_ids(request.user, 'FISHERFOLK')
         found = _stocks_with_something_to_lose(StockingRecord.objects.filter(fisherfolk_id__in=members))
         stocks = []

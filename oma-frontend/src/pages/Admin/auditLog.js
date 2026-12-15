@@ -27,7 +27,9 @@ const MODULES = [
   'Fisheries Settings', 'Activity Settings', 'Assistance Settings', 'Classification Settings', 'Harvest Unit Settings', 'User Management',
   'Signatories', 'Backup & Restore', 'Sign-in & Account',
 ]
-export const MODULE_OPTIONS = [{ label: 'All modules', value: '' }, ...MODULES.map((name) => ({ label: name, value: name }))]
+// The server saves the module as 'Cooperatives' (older entries carry it too), but the office calls those organizations.
+export const moduleLabel = (name) => (name === 'Cooperatives' ? 'Organizations' : name)
+export const MODULE_OPTIONS = [{ label: 'All modules', value: '' }, ...MODULES.map((name) => ({ label: moduleLabel(name), value: name }))]
 
 // The numbers to offer under the list: the first and the last page and the ones around the page shown, '…' where some are skipped.
 export function pageNumbers(current, total) {

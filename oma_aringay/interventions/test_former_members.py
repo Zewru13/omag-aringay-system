@@ -62,46 +62,6 @@ class FormerMemberTests(APITestCase):
         return self.client.post(f"/api/interventions/{cfg['path']}/adhoc/bulk/",
                                 self.body(domain, **{f"{cfg['field']}_ids": [p.id for p in people]}, **extra), format='json')
 
-    def test_a_former_member_is_refused_when_one_person_is_given_assistance(self):
-        for domain, ctx in self.ctx.items():
-            self.end_membership(domain)
-            self.client.force_authenticate(ctx['user'])
-            res = self.one(domain, ctx['former'])
-            self.assertEqual(res.status_code, 403, (domain, res.content))
-            self.assertEqual(self.given(domain, ctx['former']), 0, domain)
-
-    def test_selected_people_skips_the_former_member_and_serves_the_current_one(self):
-        for domain, ctx in self.ctx.items():
-            self.end_membership(domain)
-            self.client.force_authenticate(ctx['user'])
-            for dry_run in (True, False):
-                res = self.selected(domain, [ctx['current'], ctx['former']], **({'dry_run': True} if dry_run else {}))
-                self.assertEqual(res.status_code, 200, (domain, res.content))
-                rows = {r['person_id']: r for r in res.data['results']}
-                self.assertEqual(rows[ctx['current'].id]['status'], 'would_create' if dry_run else 'created', domain)
-                self.assertEqual((rows[ctx['former'].id]['status'], rows[ctx['former'].id]['reason']),
-                                 ('error', 'Not a current member of your cooperative.'), domain)
-            self.assertEqual((self.given(domain, ctx['current']), self.given(domain, ctx['former'])), (1, 0), domain)
-
-    def test_someone_who_rejoins_can_be_given_assistance_again(self):
-        for domain, ctx in self.ctx.items():
-            self.end_membership(domain)
-            DOMAINS[domain]['member'].objects.filter(pk=ctx['rows']['former'].pk).update(is_active=True)
-            self.client.force_authenticate(ctx['user'])
-            self.assertEqual(self.one(domain, ctx['former']).status_code, 201, domain)
-
-    def test_what_was_given_before_stays_and_can_still_be_corrected(self):
-        for domain, ctx in self.ctx.items():
-            cfg = DOMAINS[domain]
-            self.client.force_authenticate(ctx['user'])
-            record_id = self.one(domain, ctx['former']).data['id']
-            self.end_membership(domain)
-            history = self.client.get(f"/api/interventions/{cfg['history']}/").data
-            self.assertIn(record_id, [m['record_id'] for group in history for m in group['members']], domain)
-            res = self.client.patch(f"/api/interventions/{cfg['path']}/{record_id}/detail/", {'remarks': 'corrected'}, format='json')
-            self.assertEqual(res.status_code, 200, (domain, res.content))
-            self.assertEqual(self.given(domain, ctx['former']), 1, domain)
-
     def test_the_office_can_still_give_to_anyone(self):
         for domain, ctx in self.ctx.items():
             self.end_membership(domain)

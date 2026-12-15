@@ -49,7 +49,7 @@ export default function CreateOrganizationModal({ type: assocType = 'farmers', o
   }, [step])
   const [handover,     setHandover]     = useState(null)
 
-  const typeLabel = assocType === 'farmers' ? "Farmers' Cooperative" : 'Fisherfolk Cooperative'
+  const typeLabel = assocType === 'farmers' ? "Farmers' Organization" : 'Fisherfolk Organization'
 
   const set = (field, value) => {
     setForm(changeOrganization(form, field, value))
@@ -142,7 +142,7 @@ export default function CreateOrganizationModal({ type: assocType = 'farmers', o
       >
         <div className="space-y-3 text-[13px] text-[#4A5E4A]">
           <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-amber-800">
-            The email could not be sent{handover.reason ? ` (${handover.reason.replace(/\.$/, '')})` : ''}. Give the cooperative this password
+            The email could not be sent{handover.reason ? ` (${handover.reason.replace(/\.$/, '')})` : ''}. Give the organization this password
             yourself. It is shown only now.
           </p>
           <div>
@@ -177,15 +177,15 @@ export default function CreateOrganizationModal({ type: assocType = 'farmers', o
       {step === 'equipment' && nextButton('next-equipment', 'Next: Members')}
       {step === 'members' && nextButton('next-members', 'Next: Review and Save')}
       {step === 'review' && (
-        <Button key="save" type="button" isLoading={isSubmitting} disabled={isSubmitting} onClick={handleSave}>Add Cooperative</Button>
+        <Button key="save" type="button" isLoading={isSubmitting} disabled={isSubmitting} onClick={handleSave}>Add Organization</Button>
       )}
     </div>
   )
 
   return (
     <ModalShell
-      title="Add New Cooperative"
-      subtitle={`Create a new ${assocType === 'farmers' ? "farmers' cooperative" : 'fisherfolk cooperative'} in Aringay.`}
+      title="Add New Organization"
+      subtitle={`Create a new ${assocType === 'farmers' ? "farmers' organization" : 'fisherfolk organization'} in Aringay.`}
       icon={Building2}
       onClose={() => { if (!isSubmitting) onClose() }}
       maxWidth="max-w-4xl"
@@ -207,13 +207,13 @@ export default function CreateOrganizationModal({ type: assocType = 'farmers', o
           {step === 'equipment' && (
             <FormSection title="Equipment">
               <div className="space-y-3 p-3">
-                <p className="text-[12px] text-[#7A8E7A]">Optional. The equipment the cooperative has now; it can also be added later from the cooperative's page.</p>
+                <p className="text-[12px] text-[#7A8E7A]">Optional. The equipment the organization has now; it can also be added later from the organization's page.</p>
                 <EquipmentLinesEditor type={assocType} lines={equipment} onChange={setEquipment} />
                 <div className="mt-3 rounded-xl border border-[#E2E8E2] bg-[#F9FAF9] p-3">
                   <p className="mb-1 text-[12px] font-semibold text-[#1A2B1A]">Import equipment from a file</p>
-                  <p className="mb-2 text-[12px] text-[#7A8E7A]">Attach the equipment file. Once the cooperative is saved, the Import Equipment window opens with the file so you can check it before it is imported.</p>
+                  <p className="mb-2 text-[12px] text-[#7A8E7A]">Attach the equipment file. Once the organization is saved, the Import Equipment window opens with the file so you can check it before it is imported.</p>
                   <ImportFileAttach chooseLabel="Import equipment" templateUrl={`/organizations/${assocType}/equipment/import/template/`}
-                    templateFilename={`${assocType}_cooperative_equipment_import_template.xlsx`} file={equipmentFile} onFile={setEquipmentFile} />
+                    templateFilename={`${assocType}_organization_equipment_import_template.xlsx`} file={equipmentFile} onFile={setEquipmentFile} />
                 </div>
               </div>
             </FormSection>
@@ -223,7 +223,7 @@ export default function CreateOrganizationModal({ type: assocType = 'farmers', o
           {step === 'members' && (
             <FormSection title="Members">
               <div className="space-y-3 p-3">
-                <p className="text-[12px] text-[#7A8E7A]">Optional. Pick registered {assocType === 'farmers' ? 'farmers' : 'fisherfolk'} or import a members file. They are added when the cooperative is saved; more can be added later from its page.</p>
+                <p className="text-[12px] text-[#7A8E7A]">Optional. Pick registered {assocType === 'farmers' ? 'farmers' : 'fisherfolk'} or import a members file. They are added when the organization is saved; more can be added later from its page.</p>
                 <MembersEditor type={assocType} lines={members} onChange={setMembers} registered={form.date_registered}
                   importFile={importFile} onImportFile={setImportFile} />
               </div>

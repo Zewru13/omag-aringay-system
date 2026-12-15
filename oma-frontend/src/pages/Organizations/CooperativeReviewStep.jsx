@@ -11,7 +11,7 @@ function FileNote({ file, window: opens }) {
   if (!file) return null
   return (
     <p className="border-t border-[#F0F4F0] bg-[#F9FAF9] px-3 py-2 text-[12.5px] text-[#4A5E4A]">
-      Attached file: <span className="break-all font-medium text-[#1A2B1A]">{file.name}</span>. Once the cooperative is saved, the {opens}{' '}
+      Attached file: <span className="break-all font-medium text-[#1A2B1A]">{file.name}</span>. Once the organization is saved, the {opens}{' '}
       window opens with it, so you can check it before it is imported.
     </p>
   )
@@ -21,7 +21,7 @@ export default function CooperativeReviewStep({ form, agencyOptions, equipment, 
   const people = reviewMembers(members, form.date_registered, today)
   return (
     <div className="space-y-3" data-testid="cooperative-review">
-      <p className="text-[13px] text-[#1A2B1A]">Check everything, then press <span className="font-semibold">Add Cooperative</span>. Nothing has been saved yet.</p>
+      <p className="text-[13px] text-[#1A2B1A]">Check everything, then press <span className="font-semibold">Add Organization</span>. Nothing has been saved yet.</p>
 
       <FormSection title="Details">
         <dl className="grid gap-x-4 gap-y-2 p-3 md:grid-cols-2">
@@ -56,7 +56,7 @@ export default function CooperativeReviewStep({ form, agencyOptions, equipment, 
       </FormSection>
 
       <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-[12px] text-[#7A8E7A]">
-        Officers can be assigned after this cooperative is created and has members — from the cooperative's detail page.
+        Officers can be assigned after this organization is created and has members — from the organization's detail page.
       </p>
     </div>
   )

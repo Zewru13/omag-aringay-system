@@ -141,13 +141,13 @@ class CustomAssistanceTypeTests(APITestCase):
         self.assertEqual(self.client.post(DOMAINS['fisheries']['adhoc'], self.record_body('fisheries', 'Never Added'), format='json').status_code, 400)
         self.assertEqual(self.client.post(DOMAINS['fisheries']['adhoc'], self.record_body('fisheries', 'Net Repair Kit'), format='json').status_code, 201)
 
-    def test_an_organization_can_distribute_a_custom_type(self):
+    def test_a_custom_type_can_be_distributed_to_an_organization(self):
         self.add('Pesticide', ['crop', 'fisheries'])
         for domain, cfg in ORG_DOMAINS.items():
             org = make_org(cfg['org'], f'Custom {domain}')
             person = make_person(domain, 'Member')
             cfg['member'].objects.create(organization=org, date_joined=date(2025, 1, 1), is_main=True, **{cfg['person_field']: person})
-            self.client.force_authenticate(make_citizen(f'cat-org-{domain}', cfg['link'], org.id))
+            self.client.force_authenticate(self.admin)
             body = {'assistance_type': 'Pesticide', 'source_agencies': ['DA'], 'quantity': '1 box', **SCHEDULE, 'date_given': self.today}
             self.assertEqual(self.client.post(cfg['url'].format(org.id), body, format='json').status_code, 200, domain)
             self.assertEqual(self.client.post(cfg['url'].format(org.id), {**body, 'assistance_type': 'Made Up'}, format='json').status_code, 400, domain)

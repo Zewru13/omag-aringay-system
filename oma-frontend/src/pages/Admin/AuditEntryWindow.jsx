@@ -4,7 +4,7 @@ import Button from '../../components/UI/Button.jsx'
 import ModalShell from '../../components/UI/ModalShell.jsx'
 import StatusPill from '../../components/UI/StatusPill.jsx'
 import { formatDateTime } from '../../utils/dateFormat.js'
-import { actionLabel, actionTone, changeHeading, historyLink, moreText, noDetailsText, peopleOf, shownValue } from './auditLog.js'
+import { actionLabel, actionTone, changeHeading, historyLink, moduleLabel, moreText, noDetailsText, peopleOf, shownValue } from './auditLog.js'
 
 // One Audit Log entry in full: when, who, what was done, and the old and new values of the records it changed.
 const CELL = 'break-words border border-border px-3 py-2 text-left align-top text-[13px]'
@@ -62,7 +62,7 @@ function AuditEntryWindow({ entry, onClose }) {
           <dt className="font-semibold text-text-muted">Action</dt>
           <dd><StatusPill tone={actionTone(entry.action)}>{actionLabel(entry.action)}</StatusPill></dd>
           <dt className="font-semibold text-text-muted">Module</dt>
-          <dd className="text-text-primary">{entry.module || '—'}</dd>
+          <dd className="text-text-primary">{moduleLabel(entry.module) || '—'}</dd>
           <dt className="font-semibold text-text-muted">Description</dt>
           <dd className="break-words text-text-primary">{entry.object_repr}</dd>
         </dl>

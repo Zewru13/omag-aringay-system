@@ -35,8 +35,8 @@ export default {
    },
    {
     "n": 6,
-    "label": "Cooperatives",
-    "desc": "Farmers Cooperatives and Fisherfolk Cooperatives: each one's members, officers and equipment."
+    "label": "Organizations",
+    "desc": "Farmers Organizations and Fisherfolk Organizations: each one's members, officers and equipment."
    },
    {
     "n": 7,
@@ -56,7 +56,7 @@ export default {
    {
     "n": 10,
     "label": "Assistance",
-    "desc": "Crop Assistance and Fisheries Assistance: help given to farmers, fisherfolk and cooperatives."
+    "desc": "Crop Assistance and Fisheries Assistance: help given to farmers, fisherfolk and organizations."
    },
    {
     "n": 11,
@@ -110,8 +110,8 @@ export default {
    },
    {
     "n": 6,
-    "label": "Cooperatives",
-    "desc": "Farmers Cooperatives and Fisherfolk Cooperatives: each one's members, officers and equipment."
+    "label": "Organizations",
+    "desc": "Farmers Organizations and Fisherfolk Organizations: each one's members, officers and equipment."
    },
    {
     "n": 7,
@@ -131,7 +131,7 @@ export default {
    {
     "n": 10,
     "label": "Assistance",
-    "desc": "Crop Assistance and Fisheries Assistance: help given to farmers, fisherfolk and cooperatives."
+    "desc": "Crop Assistance and Fisheries Assistance: help given to farmers, fisherfolk and organizations."
    },
    {
     "n": 11,
@@ -161,12 +161,12 @@ export default {
    {
     "n": 2,
     "label": "Crop Sector",
-    "desc": "Registered Farmers (with how many were registered this month) and Farmers Cooperatives that are active and registered."
+    "desc": "Registered Farmers (with how many were registered this month) and Farmers Organizations that are active and registered."
    },
    {
     "n": 3,
     "label": "Fisheries Sector",
-    "desc": "Registered Fisherfolk (with this month's new ones) and Fisherfolk Cooperatives that are active and registered."
+    "desc": "Registered Fisherfolk (with this month's new ones) and Fisherfolk Organizations that are active and registered."
    },
    {
     "n": 4,
@@ -251,12 +251,12 @@ export default {
    {
     "n": 2,
     "label": "Crop Sector",
-    "desc": "Registered farmers and active farmers cooperatives."
+    "desc": "Registered farmers and active farmers organizations."
    },
    {
     "n": 3,
     "label": "Fisheries Sector",
-    "desc": "Registered fisherfolk and active fisherfolk cooperatives."
+    "desc": "Registered fisherfolk and active fisherfolk organizations."
    },
    {
     "n": 4,
@@ -470,8 +470,8 @@ export default {
    },
    {
     "n": 10,
-    "label": "Farmer Cooperative",
-    "desc": "Optional. Click the box and type part of the cooperative's name: the list narrows as you type. Pick it (or Not a member) and the farmer becomes one of its members from the start. It can be changed later from the profile."
+    "label": "Farmer Organization",
+    "desc": "Optional. Click the box and type part of the organization's name: the list narrows as you type. Pick it (or Not a member) and the farmer becomes one of its members from the start. It can be changed later from the profile."
    },
    {
     "n": 11,
@@ -481,7 +481,7 @@ export default {
    {
     "n": 12,
     "label": "Add machinery",
-    "desc": "Adds one machinery line: choose the machinery, how many, and whether it is Owned, Borrowed, Rented or Cooperative-Owned. Machinery belongs to the farmer, not to a parcel. Leave it empty if there is none."
+    "desc": "Adds one machinery line: choose the machinery, how many, and whether it is Owned, Borrowed, Rented or Organization-Owned. Machinery belongs to the farmer, not to a parcel. Leave it empty if there is none."
    },
    {
     "n": 13,
@@ -508,7 +508,7 @@ export default {
  "admin-farmer-profile": {
   "audience": "admin",
   "title": "Farmer profile",
-  "purpose": "Everything about one farmer: ID, details, cooperative, machinery, farm parcels, crops and visits.",
+  "purpose": "Everything about one farmer: ID, details, organization, machinery, farm parcels, crops and visits.",
   "image": "/manual/admin/farmer-profile.png",
   "width": 1280,
   "height": 1150,
@@ -555,8 +555,8 @@ export default {
    },
    {
     "n": 9,
-    "label": "Cooperative",
-    "desc": "Every cooperative the farmer belongs to. The main one is marked Main; a membership that ended is grayed and marked Inactive."
+    "label": "Organization",
+    "desc": "Every organization the farmer belongs to. The main one is marked Main; a membership that ended is grayed and marked Inactive."
    },
    {
     "n": 10,
@@ -675,8 +675,8 @@ export default {
    },
    {
     "n": 9,
-    "label": "Fisherfolk Cooperative",
-    "desc": "Optional. Click the box and type part of the cooperative's name: the list narrows as you type. Pick it (or Not a member) to make the fisherfolk one of its members."
+    "label": "Fisherfolk Organization",
+    "desc": "Optional. Click the box and type part of the organization's name: the list narrows as you type. Pick it (or Not a member) to make the fisherfolk one of its members."
    },
    {
     "n": 10,
@@ -698,7 +698,7 @@ export default {
  "admin-fisherfolk-profile": {
   "audience": "admin",
   "title": "Fisherfolk profile",
-  "purpose": "Everything about one fisherfolk: ID, details, registration numbers, cooperatives, records, stocking and ponds.",
+  "purpose": "Everything about one fisherfolk: ID, details, registration numbers, organizations, records, stocking and ponds.",
   "image": "/manual/admin/fisherfolk-profile.png",
   "width": 1280,
   "height": 1400,
@@ -745,8 +745,8 @@ export default {
    },
    {
     "n": 9,
-    "label": "Cooperative",
-    "desc": "The cooperatives the fisherfolk belongs to."
+    "label": "Organization",
+    "desc": "The organizations the fisherfolk belongs to."
    },
    {
     "n": 10,
@@ -767,8 +767,8 @@ export default {
  },
  "admin-organizations": {
   "audience": "admin",
-  "title": "Cooperatives > Farmers Cooperatives",
-  "purpose": "Each cooperative with its members, officers and equipment. Fisherfolk Cooperatives works the same way.",
+  "title": "Organizations > Farmers Organizations",
+  "purpose": "Each organization with its members, officers and equipment. Fisherfolk Organizations works the same way.",
   "image": "/manual/admin/organizations.png",
   "width": 1280,
   "height": 800,
@@ -776,7 +776,7 @@ export default {
    {
     "n": 1,
     "label": "Search box",
-    "desc": "Type to find a cooperative by name or address. The table updates as you type."
+    "desc": "Type to find an organization by name or address. The table updates as you type."
    },
    {
     "n": 2,
@@ -785,23 +785,23 @@ export default {
    },
    {
     "n": 3,
-    "label": "Import Cooperatives",
-    "desc": "Registers many cooperatives from a spreadsheet, with a preview first."
+    "label": "Import Organizations",
+    "desc": "Registers many organizations from a spreadsheet, with a preview first."
    },
    {
     "n": 4,
-    "label": "Add Cooperative",
+    "label": "Add Organization",
     "desc": "Opens the registration form, with equipment and members inside it."
    },
    {
     "n": 5,
     "label": "Columns",
-    "desc": "Cooperative name, address, contact person, contact number and Actions."
+    "desc": "Organization name, address, contact person, contact number and Actions."
    },
    {
     "n": 6,
     "label": "Actions menu",
-    "desc": "The three dots of a row open the menu of that cooperative (next picture)."
+    "desc": "The three dots of a row open the menu of that organization (next picture)."
    },
    {
     "n": 7,
@@ -812,33 +812,33 @@ export default {
  },
  "admin-org-menu": {
   "audience": "admin",
-  "title": "The menu of a cooperative",
-  "purpose": "What the three-dot menu of a cooperative does.",
+  "title": "The menu of an organization",
+  "purpose": "What the three-dot menu of an organization does.",
   "image": "/manual/admin/org-menu.png",
   "width": 1280,
   "height": 800,
   "legend": [
    {
     "n": 1,
-    "label": "Edit cooperative",
-    "desc": "Opens the Edit Cooperative form: the same fields as Add Cooperative, plus the Members section to add more members."
+    "label": "Edit organization",
+    "desc": "Opens the Edit Organization form: the same fields as Add Organization, plus the Members section to add more members."
    },
    {
     "n": 2,
-    "label": "View cooperative profile",
-    "desc": "Opens the cooperative's own page: members, equipment inventory, what it confirmed for members, and its officers."
+    "label": "View organization profile",
+    "desc": "Opens the organization's own page: members, equipment inventory, what it confirmed for members, and its officers."
    },
    {
     "n": 3,
     "label": "Add assistance",
-    "desc": "Opens the Assistance page with this cooperative already chosen, to distribute help to its members."
+    "desc": "Opens the Assistance page with this organization already chosen, to distribute help to its members."
    }
   ]
  },
  "admin-add-organization": {
   "audience": "admin",
-  "title": "Add New Cooperative: step 1, Details",
-  "purpose": "Registers a cooperative in four steps; the first asks for its details.",
+  "title": "Add New Organization: step 1, Details",
+  "purpose": "Registers an organization in four steps; the first asks for its details.",
   "image": "/manual/admin/add-organization.png",
   "width": 1280,
   "height": 1300,
@@ -851,11 +851,11 @@ export default {
    {
     "n": 2,
     "label": "Steps",
-    "desc": "Add Cooperative is four steps: 1 Details, 2 Equipment, 3 Members, 4 Review and Save. The filled circles are the steps you have reached; nothing is saved until the last one."
+    "desc": "Add Organization is four steps: 1 Details, 2 Equipment, 3 Members, 4 Review and Save. The filled circles are the steps you have reached; nothing is saved until the last one."
    },
    {
     "n": 3,
-    "label": "Cooperative Name",
+    "label": "Organization Name",
     "desc": "Required. The name as registered with the agency."
    },
    {
@@ -876,7 +876,7 @@ export default {
    {
     "n": 7,
     "label": "Email, contact person and number",
-    "desc": "Required. The cooperative's email, then one box for the full name of the contact person and a mobile number (09XXXXXXXXX). The report papers use them."
+    "desc": "Required. The organization's email, then one box for the full name of the contact person and a mobile number (09XXXXXXXXX). The report papers use them."
    },
    {
     "n": 8,
@@ -892,8 +892,8 @@ export default {
  },
  "admin-edit-organization": {
   "audience": "admin",
-  "title": "Edit Cooperative form",
-  "purpose": "Changes a cooperative's details and adds more members.",
+  "title": "Edit Organization form",
+  "purpose": "Changes an organization's details and adds more members.",
   "image": "/manual/admin/edit-organization.png",
   "width": 1280,
   "height": 1300,
@@ -901,11 +901,11 @@ export default {
    {
     "n": 1,
     "label": "Form title",
-    "desc": "The same fields as Add New Cooperative, filled with the current details."
+    "desc": "The same fields as Add New Organization, filled with the current details."
    },
    {
     "n": 2,
-    "label": "Cooperative Name",
+    "label": "Organization Name",
     "desc": "Required. The name as registered with the agency."
    },
    {
@@ -926,17 +926,17 @@ export default {
    {
     "n": 6,
     "label": "Email, contact person and number",
-    "desc": "Required. The cooperative's email, then one box for the full name of the contact person and a mobile number (09XXXXXXXXX). The report papers use them."
+    "desc": "Required. The organization's email, then one box for the full name of the contact person and a mobile number (09XXXXXXXXX). The report papers use them."
    },
    {
     "n": 7,
     "label": "Members",
-    "desc": "Add Members opens a table of registered farmers who are not members yet. Import members attaches a spreadsheet; when the cooperative is saved its Import Members window opens so you can check it first."
+    "desc": "Add Members opens a table of registered farmers who are not members yet. Import members attaches a spreadsheet; when the organization is saved its Import Members window opens so you can check it first."
    },
    {
     "n": 8,
-    "label": "Update Cooperative",
-    "desc": "Saves the changes. Equipment is managed on the cooperative's page."
+    "label": "Update Organization",
+    "desc": "Saves the changes. Equipment is managed on the organization's page."
    }
   ]
  },
@@ -951,7 +951,7 @@ export default {
    {
     "n": 1,
     "label": "Window title",
-    "desc": "Lists only the registered farmers who are not members of this cooperative yet."
+    "desc": "Lists only the registered farmers who are not members of this organization yet."
    },
    {
     "n": 2,
@@ -981,14 +981,14 @@ export default {
    {
     "n": 7,
     "label": "Add selected",
-    "desc": "Puts the ticked farmers on the cooperative's member list. They are saved when the cooperative is saved."
+    "desc": "Puts the ticked farmers on the organization's member list. They are saved when the organization is saved."
    }
   ]
  },
  "admin-org-detail": {
   "audience": "admin",
-  "title": "Cooperative profile",
-  "purpose": "One cooperative: its registration, contact, members, equipment, earlier confirmations and officers.",
+  "title": "Organization profile",
+  "purpose": "One organization: its registration, contact, members, equipment, earlier confirmations and officers.",
   "image": "/manual/admin/org-detail.png",
   "width": 1280,
   "height": 1000,
@@ -996,17 +996,17 @@ export default {
    {
     "n": 1,
     "label": "Profile header",
-    "desc": "The cooperative's name, registration number, address, date registered and the agency it is registered with. The tag at the top right says which kind of cooperative it is."
+    "desc": "The organization's name, registration number, address, date registered and the agency it is registered with. The tag at the top right says which kind of organization it is."
    },
    {
     "n": 2,
     "label": "Set Up Account / Regenerate Password",
-    "desc": "First asks for the email the cooperative signs in with, then makes a new random password and shows it once, to be read to its officer. Until an account exists it says Set Up Account. The person must sign in and set their own password within 3 days, or it has to be set up again. Rest the pointer on the icon to read its name."
+    "desc": "First asks for the email the organization signs in with, then makes a new random password and shows it once, to be read to its officer. Until an account exists it says Set Up Account. The person must sign in and set their own password within 3 days, or it has to be set up again. Rest the pointer on the icon to read its name."
    },
    {
     "n": 3,
-    "label": "Cooperative Details",
-    "desc": "The date the cooperative was organized and when it was added to the system. The registration number, agency, date registered and address are in the profile header."
+    "label": "Organization Details",
+    "desc": "The date the organization was organized and when it was added to the system. The registration number, agency, date registered and address are in the profile header."
    },
    {
     "n": 4,
@@ -1021,12 +1021,12 @@ export default {
    {
     "n": 6,
     "label": "Equipment Inventory",
-    "desc": "How many equipment lines the cooperative owns. View opens the inventory."
+    "desc": "How many equipment lines the organization owns. View opens the inventory."
    },
    {
     "n": 7,
     "label": "Earlier Confirmations",
-    "desc": "What the cooperative confirmed for its members back when receipt was confirmed. Nothing new is added here. View opens it."
+    "desc": "What the organization confirmed for its members back when receipt was confirmed. Nothing new is added here. View opens it."
    },
    {
     "n": 8,
@@ -1037,8 +1037,8 @@ export default {
  },
  "admin-org-equipment": {
   "audience": "admin",
-  "title": "Cooperative profile: Equipment Inventory",
-  "purpose": "What the cooperative owns, as staff see it.",
+  "title": "Organization profile: Equipment Inventory",
+  "purpose": "What the organization owns, as staff see it.",
   "image": "/manual/admin/org-equipment.png",
   "width": 1280,
   "height": 900,
@@ -1062,8 +1062,8 @@ export default {
  },
  "admin-org-confirmed": {
   "audience": "admin",
-  "title": "Cooperative profile: Earlier Confirmations",
-  "purpose": "What the cooperative confirmed for its members before confirming was removed.",
+  "title": "Organization profile: Earlier Confirmations",
+  "purpose": "What the organization confirmed for its members before confirming was removed.",
   "image": "/manual/admin/org-confirmed.png",
   "width": 1280,
   "height": 800,
@@ -1071,7 +1071,7 @@ export default {
    {
     "n": 1,
     "label": "Earlier Confirmations",
-    "desc": "A table with a row for each assistance the cooperative confirmed for its members. Click a row to see who was confirmed and their proof photos; the row menu prints or downloads the report of the whole assistance, and each member has a report of their own."
+    "desc": "A table with a row for each assistance the organization confirmed for its members. Click a row to see who was confirmed and their proof photos; the row menu prints or downloads the report of the whole assistance, and each member has a report of their own."
    }
   ]
  },
@@ -1091,7 +1091,7 @@ export default {
    {
     "n": 2,
     "label": "Member",
-    "desc": "Search this cooperative's members by name and choose one. Only members can be officers."
+    "desc": "Search this organization's members by name and choose one. Only members can be officers."
    },
    {
     "n": 3,
@@ -1102,8 +1102,8 @@ export default {
  },
  "admin-fisherfolk-orgs": {
   "audience": "admin",
-  "title": "Cooperatives > Fisherfolk Cooperatives",
-  "purpose": "The same page for fisherfolk cooperatives.",
+  "title": "Organizations > Fisherfolk Organizations",
+  "purpose": "The same page for fisherfolk organizations.",
   "image": "/manual/admin/fisherfolk-organizations.png",
   "width": 1280,
   "height": 800,
@@ -1111,7 +1111,7 @@ export default {
    {
     "n": 1,
     "label": "Search box",
-    "desc": "Type to find a cooperative by name or address. The table updates as you type."
+    "desc": "Type to find an organization by name or address. The table updates as you type."
    },
    {
     "n": 2,
@@ -1120,18 +1120,18 @@ export default {
    },
    {
     "n": 3,
-    "label": "Import Cooperatives",
-    "desc": "Registers many fisherfolk cooperatives from a spreadsheet."
+    "label": "Import Organizations",
+    "desc": "Registers many fisherfolk organizations from a spreadsheet."
    },
    {
     "n": 4,
-    "label": "Add Cooperative",
+    "label": "Add Organization",
     "desc": "The same form as for farmers, with fisherfolk as members and fishing equipment."
    },
    {
     "n": 5,
     "label": "Columns and Actions",
-    "desc": "Name, address, contact person and number; the Actions menu has Edit cooperative, View cooperative profile and Add assistance."
+    "desc": "Name, address, contact person and number; the Actions menu has Edit organization, View organization profile and Add assistance."
    }
   ]
  },
@@ -1296,7 +1296,7 @@ export default {
    {
     "n": 2,
     "label": "Farmer information",
-    "desc": "The farmer the parcel belongs to, with the home barangay and the cooperative (or No cooperative)."
+    "desc": "The farmer the parcel belongs to, with the home barangay and the organization (or No organization)."
    },
    {
     "n": 3,
@@ -1431,7 +1431,7 @@ export default {
    {
     "n": 1,
     "label": "Search box",
-    "desc": "Type to find a crop by farmer name, RSBSA number, crop or cooperative. The table updates as you type."
+    "desc": "Type to find a crop by farmer name, RSBSA number, crop or organization. The table updates as you type."
    },
    {
     "n": 2,
@@ -1441,7 +1441,7 @@ export default {
    {
     "n": 3,
     "label": "Columns",
-    "desc": "Crop, variety, farmer, cooperative, barangay, date planted, expected harvest, Logs (how many activities were recorded), PCIC insured, status and Actions. Beside the status, a red triangle means a disaster is on record for the crop."
+    "desc": "Crop, variety, farmer, organization, barangay, date planted, expected harvest, Logs (how many activities were recorded), PCIC insured, status and Actions. Beside the status, a red triangle means a disaster is on record for the crop."
    },
    {
     "n": 4,
@@ -1856,7 +1856,7 @@ export default {
    {
     "n": 2,
     "label": "Farmer",
-    "desc": "The name, barangay and cooperative of the farmer."
+    "desc": "The name, barangay and organization of the farmer."
    },
    {
     "n": 3,
@@ -1956,7 +1956,7 @@ export default {
    {
     "n": 3,
     "label": "Columns",
-    "desc": "Ownership (Tenant, Lease or Owner), species, fisherfolk, culture type (pond or cage), cycle number, date stocked, expected harvest, cooperative, pond location, status (a small red alert icon beside it means a disaster is on record for the cycle) and Actions. The estimated and actual harvest of each pond or cage are in the row that opens when you click it."
+    "desc": "Ownership (Tenant, Lease or Owner), species, fisherfolk, culture type (pond or cage), cycle number, date stocked, expected harvest, organization, pond location, status (a small red alert icon beside it means a disaster is on record for the cycle) and Actions. The estimated and actual harvest of each pond or cage are in the row that opens when you click it."
    },
    {
     "n": 4,
@@ -2036,7 +2036,7 @@ export default {
    {
     "n": 2,
     "label": "Edit",
-    "desc": "Opens the Start Production Cycle form filled in with the cycle: change the cooperative, culture phase, species (until anything is recorded for the cycle), water source, fingerling source, pond location, the stocking and target harvest dates, ownership, and the survival rate, body weight and seed cost. The fisherfolk and the ponds or cages are shown, not edited (PCIC insurance is changed per pond or cage)."
+    "desc": "Opens the Start Production Cycle form filled in with the cycle: change the organization, culture phase, species (until anything is recorded for the cycle), water source, fingerling source, pond location, the stocking and target harvest dates, ownership, and the survival rate, body weight and seed cost. The fisherfolk and the ponds or cages are shown, not edited (PCIC insurance is changed per pond or cage)."
    },
    {
     "n": 3,
@@ -2070,8 +2070,8 @@ export default {
    },
    {
     "n": 2,
-    "label": "Cooperative",
-    "desc": "Optional. The cooperative the production counts for, if the fisherfolk belongs to one."
+    "label": "Organization",
+    "desc": "Optional. The organization the production counts for, if the fisherfolk belongs to one."
    },
    {
     "n": 3,
@@ -2281,7 +2281,7 @@ export default {
    {
     "n": 2,
     "label": "Search box",
-    "desc": "Type to find a crop by farmer, RSBSA number, crop or cooperative. The table updates as you type."
+    "desc": "Type to find a crop by farmer, RSBSA number, crop or organization. The table updates as you type."
    },
    {
     "n": 3,
@@ -2423,7 +2423,7 @@ export default {
  "admin-crop-assistance": {
   "audience": "admin",
   "title": "Assistance > Crop Assistance",
-  "purpose": "Help given to farmers and farmers cooperatives. Fisheries Assistance works the same way.",
+  "purpose": "Help given to farmers and farmers organizations. Fisheries Assistance works the same way.",
   "image": "/manual/admin/crop-assistance.png",
   "width": 1280,
   "height": 800,
@@ -2440,8 +2440,8 @@ export default {
    },
    {
     "n": 3,
-    "label": "Distribute to Cooperatives",
-    "desc": "Gives one assistance to the members of the cooperatives you tick (next pictures)."
+    "label": "Distribute to Organizations",
+    "desc": "Gives one assistance to the members of the organizations you tick (next pictures)."
    },
    {
     "n": 4,
@@ -2456,7 +2456,7 @@ export default {
    {
     "n": 6,
     "label": "Columns",
-    "desc": "The date, time and place, who it was given to (the cooperative, or the names of the farmers when it went to selected people), assistance type, source agency, quantity and status."
+    "desc": "The date, time and place, who it was given to (the organization, or the names of the farmers when it went to selected people), assistance type, source agency, quantity and status."
    },
    {
     "n": 7,
@@ -2542,8 +2542,8 @@ export default {
  },
  "admin-distribute": {
   "audience": "admin",
-  "title": "Distribute to Cooperatives window",
-  "purpose": "Gives one or more assistance to the members of several cooperatives.",
+  "title": "Distribute to Organizations window",
+  "purpose": "Gives one or more assistance to the members of several organizations.",
   "image": "/manual/admin/distribute.png",
   "width": 1280,
   "height": 1300,
@@ -2566,7 +2566,7 @@ export default {
    {
     "n": 4,
     "label": "Add Another Assistance",
-    "desc": "Gives a second (up to five) assistance to the same cooperatives in one step. Each assistance has its own type, quantity and source agency; the date, time, place and description are shared. The same type cannot be chosen twice. Remove Assistance takes one away again."
+    "desc": "Gives a second (up to five) assistance to the same organizations in one step. Each assistance has its own type, quantity and source agency; the date, time, place and description are shared. The same type cannot be chosen twice. Remove Assistance takes one away again."
    },
    {
     "n": 5,
@@ -2580,18 +2580,18 @@ export default {
    },
    {
     "n": 7,
-    "label": "Search cooperatives",
-    "desc": "Find a cooperative by name."
+    "label": "Search organizations",
+    "desc": "Find an organization by name."
    },
    {
     "n": 8,
     "label": "Tick boxes",
-    "desc": "Tick each cooperative to give it the assistance, or the top box to tick every cooperative on the page. Your ticks are kept across pages. The table shows the barangay and the number of members."
+    "desc": "Tick each organization to give it the assistance, or the top box to tick every organization on the page. Your ticks are kept across pages. The table shows the barangay and the number of members."
    },
    {
     "n": 9,
     "label": "Review Distribution",
-    "desc": "Checks with the server what would happen and saves nothing: it shows who would be blocked (a person who got the same type from another cooperative in the last 30 days), lets you untick people, then Confirm and Distribute saves it. The result has Print Report."
+    "desc": "Checks with the server what would happen and saves nothing: it shows who would be blocked (a person who got the same type from another organization in the last 30 days), lets you untick people, then Confirm and Distribute saves it. The result has Print Report."
    }
   ]
  },
@@ -2606,7 +2606,7 @@ export default {
    {
     "n": 1,
     "label": "Same details",
-    "desc": "Assistance type, source agency, quantity and unit, the distribution date, time and place, and the description: exactly as in Distribute to Cooperatives, including Add Another Assistance to give more than one in a single step."
+    "desc": "Assistance type, source agency, quantity and unit, the distribution date, time and place, and the description: exactly as in Distribute to Organizations, including Add Another Assistance to give more than one in a single step."
    },
    {
     "n": 2,
@@ -2628,7 +2628,7 @@ export default {
  "admin-fisheries-assistance": {
   "audience": "admin",
   "title": "Assistance > Fisheries Assistance",
-  "purpose": "The same page for fisherfolk and fisherfolk cooperatives.",
+  "purpose": "The same page for fisherfolk and fisherfolk organizations.",
   "image": "/manual/admin/fisheries-assistance.png",
   "width": 1280,
   "height": 800,
@@ -2645,8 +2645,8 @@ export default {
    },
    {
     "n": 3,
-    "label": "Distribute to Cooperatives",
-    "desc": "Gives one assistance to the members of the fisherfolk cooperatives you tick."
+    "label": "Distribute to Organizations",
+    "desc": "Gives one assistance to the members of the fisherfolk organizations you tick."
    },
    {
     "n": 4,
@@ -2811,7 +2811,7 @@ export default {
    {
     "n": 1,
     "label": "Report type",
-    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Cooperatives; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Cooperative Assistance. The filters under it change with the report."
+    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Organizations; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Organization Assistance. The filters under it change with the report."
    },
    {
     "n": 2,
@@ -2842,7 +2842,7 @@ export default {
  },
  "admin-report-registered": {
   "audience": "admin",
-  "title": "Report: Registered Farmers, Fisherfolk & Cooperatives",
+  "title": "Report: Registered Farmers, Fisherfolk & Organizations",
   "purpose": "Registration records, ready to print.",
   "image": "/manual/admin/report-registered.png",
   "width": 1280,
@@ -2851,12 +2851,12 @@ export default {
    {
     "n": 1,
     "label": "Report type",
-    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Cooperatives; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Cooperative Assistance. The filters under it change with the report."
+    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Organizations; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Organization Assistance. The filters under it change with the report."
    },
    {
     "n": 2,
     "label": "Report on",
-    "desc": "Chooses what the report is about: Farmers, Fisherfolk, Farmers Cooperatives or Fisherfolk Cooperatives."
+    "desc": "Chooses what the report is about: Farmers, Fisherfolk, Farmers Organizations or Fisherfolk Organizations."
    },
    {
     "n": 3,
@@ -2906,7 +2906,7 @@ export default {
    {
     "n": 1,
     "label": "Report type",
-    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Cooperatives; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Cooperative Assistance. The filters under it change with the report."
+    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Organizations; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Organization Assistance. The filters under it change with the report."
    },
    {
     "n": 2,
@@ -2936,7 +2936,7 @@ export default {
    {
     "n": 7,
     "label": "Print-ready preview",
-    "desc": "The report as it will print: the letterhead, the title, the period, the tables and the signature lines of the signers you chose. It changes as you change the filters or the signers. Its columns: Barangay, farmer, cooperative, crop, area planted and area harvested (ha), the estimated and actual harvest dates, and the estimated yield and actual yield (kg)."
+    "desc": "The report as it will print: the letterhead, the title, the period, the tables and the signature lines of the signers you chose. It changes as you change the filters or the signers. Its columns: Barangay, farmer, organization, crop, area planted and area harvested (ha), the estimated and actual harvest dates, and the estimated yield and actual yield (kg)."
    }
   ]
  },
@@ -2951,7 +2951,7 @@ export default {
    {
     "n": 1,
     "label": "Report type",
-    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Cooperatives; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Cooperative Assistance. The filters under it change with the report."
+    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Organizations; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Organization Assistance. The filters under it change with the report."
    },
    {
     "n": 2,
@@ -2981,7 +2981,7 @@ export default {
    {
     "n": 7,
     "label": "Print-ready preview",
-    "desc": "The report as it will print: the letterhead, the title, the period, the tables and the signature lines of the signers you chose. It changes as you change the filters or the signers. Its columns: Barangay, fisherfolk, cooperative, species, culture type, date stocked, harvest date, quantity (kg) and whether it is the final harvest of the cycle."
+    "desc": "The report as it will print: the letterhead, the title, the period, the tables and the signature lines of the signers you chose. It changes as you change the filters or the signers. Its columns: Barangay, fisherfolk, organization, species, culture type, date stocked, harvest date, quantity (kg) and whether it is the final harvest of the cycle."
    }
   ]
  },
@@ -2996,7 +2996,7 @@ export default {
    {
     "n": 1,
     "label": "Report type",
-    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Cooperatives; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Cooperative Assistance. The filters under it change with the report."
+    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Organizations; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Organization Assistance. The filters under it change with the report."
    },
    {
     "n": 2,
@@ -3037,8 +3037,8 @@ export default {
  },
  "admin-report-org-assistance": {
   "audience": "admin",
-  "title": "Report: Cooperative Assistance",
-  "purpose": "The assistance cooperatives gave to their members.",
+  "title": "Report: Organization Assistance",
+  "purpose": "The assistance organizations gave to their members.",
   "image": "/manual/admin/report-org-assistance.png",
   "width": 1280,
   "height": 1400,
@@ -3046,17 +3046,17 @@ export default {
    {
     "n": 1,
     "label": "Report type",
-    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Cooperatives; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Cooperative Assistance. The filters under it change with the report."
+    "desc": "Chooses the report: Registered Farmers, Fisherfolk & Organizations; Crop Records Harvested; Fisheries Production Harvested; Aquaculture Records; Fisheries Disaster Reports; Crop / Parcel Disaster Reports; or Organization Assistance. The filters under it change with the report."
    },
    {
     "n": 2,
     "label": "Report on",
-    "desc": "Chooses Farmers Cooperatives, Fisherfolk Cooperatives, Individual Farmers or Individual Fisherfolk. The two cooperative reports show what each cooperative gave to its members; the individual ones show the assistance given directly to farmers or fisherfolk, not through a cooperative (there the search box finds the person)."
+    "desc": "Chooses Farmers Organizations, Fisherfolk Organizations, Individual Farmers or Individual Fisherfolk. The two organization reports show what each organization gave to its members; the individual ones show the assistance given directly to farmers or fisherfolk, not through an organization (there the search box finds the person)."
    },
    {
     "n": 3,
     "label": "Search box",
-    "desc": "Type to find the cooperative. The table updates as you type."
+    "desc": "Type to find the organization. The table updates as you type."
    },
    {
     "n": 4,
@@ -3086,7 +3086,7 @@ export default {
    {
     "n": 9,
     "label": "Print-ready preview",
-    "desc": "The report as it will print: the letterhead, the title, the period, the tables and the signature lines of the signers you chose. It changes as you change the filters or the signers. Click a row to see that one record's individual report. Its columns: Cooperative, date given, assistance, source agency, quantity, how many members received it, how many confirmed, and the status. Under it, the Recipients table names every member who received the assistance: cooperative, recipient, recipient type, barangay, assistance, source agency, date given, quantity, status and date confirmed. The individual reports have only the Recipients table, without the cooperative."
+    "desc": "The report as it will print: the letterhead, the title, the period, the tables and the signature lines of the signers you chose. It changes as you change the filters or the signers. Click a row to see that one record's individual report. Its columns: Organization, date given, assistance, source agency, quantity, how many members received it, how many confirmed, and the status. Under it, the Recipients table names every member who received the assistance: organization, recipient, recipient type, barangay, assistance, source agency, date given, quantity, status and date confirmed. The individual reports have only the Recipients table, without the organization."
    }
   ]
  },
@@ -3101,7 +3101,7 @@ export default {
    {
     "n": 1,
     "label": "Tabs",
-    "desc": "Crop Options (the crops), Categories, Seed Sources, Varieties, Input Types (fertilizers, pesticides and so on) and Equipment Types (one list of machinery names: it is the Machinery dropdown of a farmer and the Equipment dropdown of a farmers cooperative, and it starts filled with the usual names). Each tab has its own table."
+    "desc": "Crop Options (the crops), Categories, Seed Sources, Varieties, Input Types (fertilizers, pesticides and so on) and Equipment Types (one list of machinery names: it is the Machinery dropdown of a farmer and the Equipment dropdown of a farmers organization, and it starts filled with the usual names). Each tab has its own table."
    },
    {
     "n": 2,
@@ -3226,7 +3226,7 @@ export default {
    {
     "n": 1,
     "label": "Tabs",
-    "desc": "Species, Categories, Feed Types (for the Feeding Log, with the feeding stages and their durations), Diseases (for the Health Log), Fingerling Sources (for Start Production Cycle), Equipment Types (the Equipment dropdown of fisherfolk cooperatives; it starts filled with the usual names) and Fishing Gear (for Log Catch)."
+    "desc": "Species, Categories, Feed Types (for the Feeding Log, with the feeding stages and their durations), Diseases (for the Health Log), Fingerling Sources (for Start Production Cycle), Equipment Types (the Equipment dropdown of fisherfolk organizations; it starts filled with the usual names) and Fishing Gear (for Log Catch)."
    },
    {
     "n": 2,
@@ -3381,7 +3381,7 @@ export default {
    {
     "n": 1,
     "label": "Account kinds",
-    "desc": "Staff (Admin and Focal Person), Fisherfolk, Farmers and Cooperatives: one table for each kind of account."
+    "desc": "Staff (Admin and Focal Person), Fisherfolk, Farmers and Organizations: one table for each kind of account."
    },
    {
     "n": 2,
@@ -3401,7 +3401,7 @@ export default {
    {
     "n": 5,
     "label": "Columns",
-    "desc": "Name, email, role and Actions. The Staff tab also has a status column. Farmer, fisherfolk and cooperative accounts are never deactivated; those tabs list the accounts that are set up."
+    "desc": "Name, email, role and Actions. The Staff tab also has a status column. Farmer, fisherfolk and organization accounts are never deactivated; those tabs list the accounts that are set up."
    },
    {
     "n": 6,
@@ -3421,7 +3421,7 @@ export default {
    {
     "n": 1,
     "label": "Tabs",
-    "desc": "All Activity lists every action. Farmer History, Fisherfolk History and Cooperative History show what is on record about one of them (the third picture)."
+    "desc": "All Activity lists every action. Farmer History, Fisherfolk History and Organization History show what is on record about one of them (the third picture)."
    },
    {
     "n": 2,
@@ -3441,7 +3441,7 @@ export default {
    {
     "n": 5,
     "label": "An entry",
-    "desc": "Click a row to see its details. When it is about one farmer, fisherfolk or cooperative, View history opens that history."
+    "desc": "Click a row to see its details. When it is about one farmer, fisherfolk or organization, View history opens that history."
    },
    {
     "n": 6,
@@ -3626,7 +3626,7 @@ export default {
    {
     "n": 1,
     "label": "Your name and picture",
-    "desc": "Your name, Farmer, and your RSBSA number, with the picture of your kind of account (a man or a woman for a farmer or fisherfolk, a group for a cooperative). It is set by the system and cannot be changed."
+    "desc": "Your name, Farmer, and your RSBSA number, with the picture of your kind of account (a man or a woman for a farmer or fisherfolk, a group for an organization). It is set by the system and cannot be changed."
    },
    {
     "n": 2,
@@ -3736,7 +3736,7 @@ export default {
    {
     "n": 1,
     "label": "Page heading",
-    "desc": "Help recorded for you by the office or your cooperative."
+    "desc": "Help recorded for you by the office or your organization."
    },
    {
     "n": 2,
@@ -3763,7 +3763,7 @@ export default {
  "farmer-equipment": {
   "audience": "farmer",
   "title": "Borrow equipment (Farmer)",
-  "purpose": "Equipment your cooperative lends, under More.",
+  "purpose": "Equipment your organization lends, under More.",
   "image": "/manual/farmer/equipment.png",
   "width": 1280,
   "height": 800,
@@ -3771,7 +3771,7 @@ export default {
    {
     "n": 1,
     "label": "Available to borrow",
-    "desc": "Your cooperative's equipment with units free now. Open one to ask for it: how many units and when you will return it."
+    "desc": "Your organization's equipment with units free now. Open one to ask for it: how many units and when you will return it."
    },
    {
     "n": 2,
@@ -3816,7 +3816,7 @@ export default {
    {
     "n": 1,
     "label": "Page heading",
-    "desc": "Help recorded for you by the office or your cooperative."
+    "desc": "Help recorded for you by the office or your organization."
    },
    {
     "n": 2,
@@ -3846,7 +3846,7 @@ export default {
    {
     "n": 1,
     "label": "Your name and picture",
-    "desc": "Your name, Fisherfolk, and your RSBSA number, with the picture of your kind of account (a man or a woman for a farmer or fisherfolk, a group for a cooperative). It is set by the system and cannot be changed."
+    "desc": "Your name, Fisherfolk, and your RSBSA number, with the picture of your kind of account (a man or a woman for a farmer or fisherfolk, a group for an organization). It is set by the system and cannot be changed."
    },
    {
     "n": 2,
@@ -3872,8 +3872,8 @@ export default {
  },
  "org-home": {
   "audience": "org",
-  "title": "Home (Cooperative)",
-  "purpose": "What needs your cooperative today.",
+  "title": "Home (Organization)",
+  "purpose": "What needs your organization today.",
   "image": "/manual/org/home.png",
   "width": 1280,
   "height": 800,
@@ -3896,7 +3896,7 @@ export default {
    {
     "n": 4,
     "label": "Page heading",
-    "desc": "The cooperative's name, the kind of account and today's date."
+    "desc": "The organization's name, the kind of account and today's date."
    },
    {
     "n": 5,
@@ -3912,8 +3912,8 @@ export default {
  },
  "org-members": {
   "audience": "org",
-  "title": "Members (Cooperative)",
-  "purpose": "Everyone in your cooperative.",
+  "title": "Members (Organization)",
+  "purpose": "Everyone in your organization.",
   "image": "/manual/org/members.png",
   "width": 1280,
   "height": 800,
@@ -3926,7 +3926,7 @@ export default {
    {
     "n": 2,
     "label": "Log activity",
-    "desc": "For your current members: choose the work and the date once, tick their crops (cycles for a fisherfolk cooperative), and it is saved on each. Report disaster, beside it, records damage for a member: choose the member, then their crops or ponds."
+    "desc": "For your current members: choose the work and the date once, tick their crops (cycles for a fisherfolk organization), and it is saved on each. Report disaster, beside it, records damage for a member: choose the member, then their crops or ponds."
    },
    {
     "n": 3,
@@ -3941,7 +3941,7 @@ export default {
    {
     "n": 5,
     "label": "Columns",
-    "desc": "The name, the RSBSA number, the position, the date joined and whether this is the person's main cooperative."
+    "desc": "The name, the RSBSA number, the position, the date joined and whether this is the person's main organization."
    },
    {
     "n": 6,
@@ -3952,7 +3952,7 @@ export default {
  },
  "org-add-member": {
   "audience": "org",
-  "title": "Add member (Cooperative)",
+  "title": "Add member (Organization)",
   "purpose": "Only registered farmers or fisherfolk can be added.",
   "image": "/manual/org/add-member.png",
   "width": 1280,
@@ -3961,14 +3961,14 @@ export default {
    {
     "n": 1,
     "label": "Add member",
-    "desc": "Search a name and pick the person, then search for the next and pick again: everyone picked is listed under Members to Add. Choose the date joined and add them all together. Someone already in another cooperative is shown, and can belong to both."
+    "desc": "Search a name and pick the person, then search for the next and pick again: everyone picked is listed under Members to Add. Choose the date joined and add them all together. Someone already in another organization is shown, and can belong to both."
    }
   ]
  },
  "org-equipment": {
   "audience": "org",
-  "title": "Equipment (Cooperative)",
-  "purpose": "What your cooperative owns, and what it lends.",
+  "title": "Equipment (Organization)",
+  "purpose": "What your organization owns, and what it lends.",
   "image": "/manual/org/equipment.png",
   "width": 1280,
   "height": 800,
@@ -3997,7 +3997,7 @@ export default {
  },
  "org-officers": {
   "audience": "org",
-  "title": "Officers (Cooperative)",
+  "title": "Officers (Organization)",
   "purpose": "Who holds each position now, under More.",
   "image": "/manual/org/officers.png",
   "width": 1280,
@@ -4022,48 +4022,43 @@ export default {
  },
  "org-assistance": {
   "audience": "org",
-  "title": "Assistance (Cooperative)",
-  "purpose": "Assistance your cooperative gave its members.",
+  "title": "Assistance (Organization)",
+  "purpose": "Assistance given to your members.",
   "image": "/manual/org/assistance.png",
   "width": 1280,
   "height": 800,
   "legend": [
    {
     "n": 1,
-    "label": "Distribute assistance",
-    "desc": "Records new assistance. It asks first whether it goes to one member or to all members."
-   },
-   {
-    "n": 2,
     "label": "Scheduled / History",
     "desc": "Scheduled is what members can still claim. History is what has passed, with Earlier confirmations under it."
    },
    {
-    "n": 3,
+    "n": 2,
     "label": "Search member",
     "desc": "Type a member's name to find the assistance given to that person."
    },
    {
-    "n": 4,
+    "n": 3,
     "label": "Filters",
     "desc": "Narrows the list by status, kind of assistance, source agency and dates."
    },
    {
-    "n": 5,
+    "n": 4,
     "label": "Columns",
     "desc": "The date, time and place, what was given and by which agency, how much, how many members, and the status."
    },
    {
-    "n": 6,
+    "n": 5,
     "label": "One distribution",
-    "desc": "One row for each time you gave assistance. Click the row to see its members (next picture)."
+    "desc": "One row for each distribution to your members. Click the row to see its members (next picture)."
    }
   ]
  },
  "org-profile": {
   "audience": "org",
-  "title": "Cooperative profile",
-  "purpose": "Your cooperative's details and account.",
+  "title": "Organization profile",
+  "purpose": "Your organization's details and account.",
   "image": "/manual/org/profile.png",
   "width": 1280,
   "height": 1400,
@@ -4071,7 +4066,7 @@ export default {
    {
     "n": 1,
     "label": "Your name and picture",
-    "desc": "The cooperative's name and its registration number, with the picture of your kind of account (a man or a woman for a farmer or fisherfolk, a group for a cooperative). It is set by the system and cannot be changed."
+    "desc": "The organization's name and its registration number, with the picture of your kind of account (a man or a woman for a farmer or fisherfolk, a group for an organization). It is set by the system and cannot be changed."
    },
    {
     "n": 2,
@@ -4282,7 +4277,7 @@ export default {
  },
  "org-p-home": {
   "audience": "org",
-  "title": "Home on a phone (Cooperative)",
+  "title": "Home on a phone (Organization)",
   "purpose": "The same Home, with the menu along the bottom.",
   "image": "/manual/org/phone-home.png",
   "phone": true,
@@ -4308,7 +4303,7 @@ export default {
  },
  "org-p-members": {
   "audience": "org",
-  "title": "Members on a phone (Cooperative)",
+  "title": "Members on a phone (Organization)",
   "purpose": "One card per member.",
   "image": "/manual/org/phone-members.png",
   "phone": true,
@@ -4365,7 +4360,7 @@ export default {
  "admin-report-individual": {
   "audience": "admin",
   "title": "Report: an individual report",
-  "purpose": "The report of one farmer, fisherfolk or cooperative.",
+  "purpose": "The report of one farmer, fisherfolk or organization.",
   "image": "/manual/admin/report-individual.png",
   "width": 1280,
   "height": 1400,
@@ -4398,7 +4393,7 @@ export default {
    {
     "n": 6,
     "label": "Print-ready preview",
-    "desc": "The individual report as it will print: the details of the record, then its parcels and cooperatives (or members), with the signature lines."
+    "desc": "The individual report as it will print: the details of the record, then its parcels and organizations (or members), with the signature lines."
    }
   ]
  },
@@ -4669,8 +4664,8 @@ export default {
  },
  "admin-org-members": {
   "audience": "admin",
-  "title": "Cooperative profile: Members",
-  "purpose": "The members of the cooperative.",
+  "title": "Organization profile: Members",
+  "purpose": "The members of the organization.",
   "image": "/manual/admin/org-members.png",
   "width": 1280,
   "height": 900,
@@ -4688,14 +4683,14 @@ export default {
    {
     "n": 3,
     "label": "Members table",
-    "desc": "Full name, RSBSA number, position, date joined and Main (marks the cooperative that is this member's main one when they belong to several; Set as main changes it)."
+    "desc": "Full name, RSBSA number, position, date joined and Main (marks the organization that is this member's main one when they belong to several; Set as main changes it)."
    }
   ]
  },
  "admin-org-officers": {
   "audience": "admin",
-  "title": "Cooperative profile: Officers",
-  "purpose": "The officers of the cooperative and their terms.",
+  "title": "Organization profile: Officers",
+  "purpose": "The officers of the organization and their terms.",
   "image": "/manual/admin/org-officers.png",
   "width": 1280,
   "height": 1000,
@@ -4708,7 +4703,7 @@ export default {
    {
     "n": 2,
     "label": "Assign Officer",
-    "desc": "Gives a position to one of the cooperative's members (next picture)."
+    "desc": "Gives a position to one of the organization's members (next picture)."
    },
    {
     "n": 3,
@@ -4798,7 +4793,7 @@ export default {
    {
     "n": 1,
     "label": "Pages",
-    "desc": "Forecast, Borrow equipment (when you belong to a cooperative), My profile, Help, and Log out."
+    "desc": "Forecast, Borrow equipment (when you belong to an organization), My profile, Help, and Log out."
    }
   ]
  },
@@ -4969,7 +4964,7 @@ export default {
  },
  "org-item-details": {
   "audience": "org",
-  "title": "An item's details (Cooperative)",
+  "title": "An item's details (Organization)",
   "purpose": "One kind of equipment, by condition.",
   "image": "/manual/org/item-details.png",
   "width": 1280,
@@ -4984,7 +4979,7 @@ export default {
  },
  "org-loans": {
   "audience": "org",
-  "title": "Loans (Cooperative)",
+  "title": "Loans (Organization)",
   "purpose": "Borrow requests, what is out, and what came back.",
   "image": "/manual/org/loans.png",
   "width": 1280,
@@ -5004,21 +4999,6 @@ export default {
     "n": 3,
     "label": "Mark returned",
     "desc": "When units come back: returned, damaged or never returned."
-   }
-  ]
- },
- "org-distribute-choice": {
-  "audience": "org",
-  "title": "Distribute assistance (Cooperative)",
-  "purpose": "Who receives it?",
-  "image": "/manual/org/distribute-choice.png",
-  "width": 1280,
-  "height": 800,
-  "legend": [
-   {
-    "n": 1,
-    "label": "One member or all members",
-    "desc": "Give to one member: pick the members by name. Give to all members: every current member gets the same. Both then ask what is given, by which agency, and the date, time and place to claim it."
    }
   ]
  },
@@ -5097,7 +5077,7 @@ export default {
  },
  "org-p-equipment": {
   "audience": "org",
-  "title": "Equipment on a phone (Cooperative)",
+  "title": "Equipment on a phone (Organization)",
   "purpose": "Answer borrow requests with one tap.",
   "image": "/manual/org/phone-equipment.png",
   "phone": true,
@@ -5124,7 +5104,7 @@ export default {
  "admin-audit-log-history": {
   "audience": "admin",
   "title": "Farmer History",
-  "purpose": "Everything on record about one farmer, newest first. Fisherfolk History and Cooperative History work the same way.",
+  "purpose": "Everything on record about one farmer, newest first. Fisherfolk History and Organization History work the same way.",
   "image": "/manual/admin/audit-log-history.png",
   "width": 1280,
   "height": 1000,
@@ -5148,7 +5128,7 @@ export default {
  },
  "org-assistance-members": {
   "audience": "org",
-  "title": "A distribution's members (Cooperative)",
+  "title": "A distribution's members (Organization)",
   "purpose": "Who is on the list of one distribution.",
   "image": "/manual/org/assistance-members.png",
   "width": 1280,
@@ -5158,11 +5138,6 @@ export default {
     "n": 1,
     "label": "Members",
     "desc": "Everyone who was given this assistance, each with a status. Nobody has to confirm anything."
-   },
-   {
-    "n": 2,
-    "label": "Remove from the list",
-    "desc": "Takes off a member who did not claim it."
    }
   ]
  },
@@ -5192,7 +5167,7 @@ export default {
    {
     "n": 4,
     "label": "Columns",
-    "desc": "Ownership, cycle, species, fisherfolk, barangay, where the pond or cage is, culture type, cooperative, date stocked and whether it has PCIC insurance. Follow a cycle and record its harvest in Aquaculture Monitoring."
+    "desc": "Ownership, cycle, species, fisherfolk, barangay, where the pond or cage is, culture type, organization, date stocked and whether it has PCIC insurance. Follow a cycle and record its harvest in Aquaculture Monitoring."
    }
   ]
  },
@@ -5308,8 +5283,8 @@ export default {
  },
  "admin-add-organization-equipment": {
   "audience": "admin",
-  "title": "Add New Cooperative: step 2, Equipment",
-  "purpose": "The equipment the cooperative has now (optional).",
+  "title": "Add New Organization: step 2, Equipment",
+  "purpose": "The equipment the organization has now (optional).",
   "image": "/manual/admin/add-organization-equipment.png",
   "width": 1280,
   "height": 1000,
@@ -5317,7 +5292,7 @@ export default {
    {
     "n": 1,
     "label": "Steps",
-    "desc": "Add Cooperative is four steps: 1 Details, 2 Equipment, 3 Members, 4 Review and Save. The filled circles are the steps you have reached; nothing is saved until the last one."
+    "desc": "Add Organization is four steps: 1 Details, 2 Equipment, 3 Members, 4 Review and Save. The filled circles are the steps you have reached; nothing is saved until the last one."
    },
    {
     "n": 2,
@@ -5327,7 +5302,7 @@ export default {
    {
     "n": 3,
     "label": "Import equipment",
-    "desc": "Attaches a spreadsheet of equipment. Once the cooperative is saved, the Import Equipment window opens with the file so it can be checked before it is imported. Download template gives the file to fill in."
+    "desc": "Attaches a spreadsheet of equipment. Once the organization is saved, the Import Equipment window opens with the file so it can be checked before it is imported. Download template gives the file to fill in."
    },
    {
     "n": 4,
@@ -5337,14 +5312,14 @@ export default {
    {
     "n": 5,
     "label": "Next: Members",
-    "desc": "Opens step 3. Equipment is optional: leave it empty to add it later from the cooperative's page."
+    "desc": "Opens step 3. Equipment is optional: leave it empty to add it later from the organization's page."
    }
   ]
  },
  "admin-add-organization-members": {
   "audience": "admin",
-  "title": "Add New Cooperative: step 3, Members",
-  "purpose": "The members the cooperative starts with (optional).",
+  "title": "Add New Organization: step 3, Members",
+  "purpose": "The members the organization starts with (optional).",
   "image": "/manual/admin/add-organization-members.png",
   "width": 1280,
   "height": 1000,
@@ -5352,17 +5327,17 @@ export default {
    {
     "n": 1,
     "label": "Steps",
-    "desc": "Add Cooperative is four steps: 1 Details, 2 Equipment, 3 Members, 4 Review and Save. The filled circles are the steps you have reached; nothing is saved until the last one."
+    "desc": "Add Organization is four steps: 1 Details, 2 Equipment, 3 Members, 4 Review and Save. The filled circles are the steps you have reached; nothing is saved until the last one."
    },
    {
     "n": 2,
     "label": "Members",
-    "desc": "Add Members opens a table of registered farmers who are not members yet. Import members attaches a spreadsheet; when the cooperative is saved its Import Members window opens so you can check it first."
+    "desc": "Add Members opens a table of registered farmers who are not members yet. Import members attaches a spreadsheet; when the organization is saved its Import Members window opens so you can check it first."
    },
    {
     "n": 3,
     "label": "Import members",
-    "desc": "Attaches a members file (RSBSA number, position, date joined). Once the cooperative is saved, the Import Members window opens with the file so it can be checked before it is imported."
+    "desc": "Attaches a members file (RSBSA number, position, date joined). Once the organization is saved, the Import Members window opens with the file so it can be checked before it is imported."
    },
    {
     "n": 4,
@@ -5378,8 +5353,8 @@ export default {
  },
  "admin-add-organization-review": {
   "audience": "admin",
-  "title": "Add New Cooperative: step 4, Review and Save",
-  "purpose": "Everything in one place to check before the cooperative is saved.",
+  "title": "Add New Organization: step 4, Review and Save",
+  "purpose": "Everything in one place to check before the organization is saved.",
   "image": "/manual/admin/add-organization-review.png",
   "width": 1280,
   "height": 1200,
@@ -5387,7 +5362,7 @@ export default {
    {
     "n": 1,
     "label": "Steps",
-    "desc": "Add Cooperative is four steps: 1 Details, 2 Equipment, 3 Members, 4 Review and Save. The filled circles are the steps you have reached; nothing is saved until the last one."
+    "desc": "Add Organization is four steps: 1 Details, 2 Equipment, 3 Members, 4 Review and Save. The filled circles are the steps you have reached; nothing is saved until the last one."
    },
    {
     "n": 2,
@@ -5406,8 +5381,8 @@ export default {
    },
    {
     "n": 5,
-    "label": "Add Cooperative",
-    "desc": "Saves the cooperative with its equipment and members. Nothing is saved before this button."
+    "label": "Add Organization",
+    "desc": "Saves the organization with its equipment and members. Nothing is saved before this button."
    }
   ]
  }

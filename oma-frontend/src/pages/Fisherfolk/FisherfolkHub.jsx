@@ -14,7 +14,7 @@ function FisherfolkHub() {
   const activeTab = rawTab === 'associations' ? 'organizations' : rawTab
 
   return (
-    <PageLayout title="Fisherfolk" subtitle="Manage fisherfolk registry and cooperatives">
+    <PageLayout title="Fisherfolk" subtitle="Manage fisherfolk registry and organizations">
       {activeTab === 'registry'      && <FisherfolkPage             asTab />}
       {activeTab === 'organizations' && <FisherfolkOrganizationsPage asTab />}
     </PageLayout>

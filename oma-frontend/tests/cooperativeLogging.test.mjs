@@ -37,7 +37,7 @@ eq(feedingProblem({ date: '2026-11-27', feedType: 'Starter', feedOther: '', feed
 eq(asMemberCycles(undefined), [])
 
 // ── why the list is empty ──
-ok(/no current members yet/.test(nothingToLogText(0, 'a growing crop')), 'nobody the cooperative may log for')
+ok(/no current members yet/.test(nothingToLogText(0, 'a growing crop')), 'nobody the organization may log for')
 eq(nothingToLogText(3, 'a growing crop'), 'None of your members has a growing crop right now.')
 
 // ── the screens ──
@@ -54,4 +54,4 @@ for (const piece of ['forMembers', 'MEMBER_CYCLES_URL', 'asMemberCycles', 'nothi
 // no harvest is offered to a cooperative here
 ok(!/harvest/i.test(members), 'Members offers no harvest')
 
-console.log('cooperative logging: all checks passed')
+console.log('organization logging: all checks passed')

@@ -23,7 +23,7 @@ assert.ok(SECTIONS.length > 0); n++
 for (const [label, help] of [['Admin', admin], ['Focal Person', focal]]) {
   const text = everything(help)
   for (const [what, needle] of [
-    ['distributing to several cooperatives', 'Distribute to Cooperatives gives one assistance to the members of the cooperatives you tick'],
+    ['distributing to several organizations', 'Distribute to Organizations gives one assistance to the members of the organizations you tick'],
     ['ending a term with a reason', 'Transferred Registration'],
     ['the Others reason', 'choose Others'],
     ['lending to several members', 'Lend equipment'],
@@ -37,7 +37,7 @@ for (const [label, help] of [['Admin', admin], ['Focal Person', focal]]) {
     ['importing crops into a parcel', 'Import crops'],
     ['the farmer\'s machinery', 'Machinery belongs to the farmer'],
     ['no Land Preparation or Planting', 'Land Preparation and Planting are never suggested'],
-    ['equipment when registering a cooperative', 'Equipment section'],
+    ['equipment when registering an organization', 'Equipment section'],
     ['saving a farmer and going on to parcels', 'Save Farmer & Add Farm Parcels'],
     ['the three steps of Add Farm Parcels', 'Review and Save'],
     ['another parcel', 'Add another parcel'],
@@ -63,15 +63,15 @@ for (const [label, help] of [['Admin', admin], ['Focal Person', focal]]) {
 // ── what was removed or renamed is not explained any more
 for (const [label, help] of [['Admin', admin], ['Focal Person', focal]]) {
   const text = everything(help)
-  for (const gone of ['awaiting confirmation', 'reported as not received', 'marked resolved', 'Borrowed tab', 'Borrowed History', 'Distribute to Organizations', 'press Add Parcel', 'Save Farmer and Add Farm Parcels', 'Organization-Owned', 'no print button for one cycle']) {
+  for (const gone of ['awaiting confirmation', 'reported as not received', 'marked resolved', 'Borrowed tab', 'Borrowed History', 'Distribute to Cooperatives', 'press Add Parcel', 'Save Farmer and Add Farm Parcels', 'Cooperative-Owned', 'no print button for one cycle']) {
     assert.ok(!text.includes(gone), `${label} help should not mention "${gone}"`); n++
   }
-  assert.ok(!/\borganizations?\b/i.test(text), `${label} help should say cooperative, not organization`); n++
+  assert.ok(!/\bcooperatives?\b/i.test(text), `${label} help should say organization, not cooperative`); n++
 }
 
 // ── the individual report of one record
 for (const [label, help] of [['Admin', admin], ['Focal Person', focal]]) {
-  assert.ok(questions(help).includes('How do I get the report of just one farmer, fisherfolk or cooperative?'), `${label} help should say how to get an individual report`); n++
+  assert.ok(questions(help).includes('How do I get the report of just one farmer, fisherfolk or organization?'), `${label} help should say how to get an individual report`); n++
   assert.ok(!everything(help).includes('Preview PDF') && !everything(help).includes('Download Excel') && !everything(help).includes('All records (bulk)'), `${label} help should not mention the removed report buttons`); n++
 }
 

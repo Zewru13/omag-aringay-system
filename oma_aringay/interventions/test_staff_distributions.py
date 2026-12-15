@@ -83,17 +83,6 @@ class StaffDistributionTests(APITestCase):
             r = self.client.post(URLS[domain]['bulk'], shared(domain, **{URLS[domain]['ids']: []}), format='json')
             self.assertEqual(r.status_code, 400, (domain, r.content))
 
-    def test_an_organization_gives_only_to_its_own_members(self):
-        for domain, cfg in DOMAINS.items():
-            org = make_org(cfg['org'], 'Own Org')
-            member, outsider = make_person(domain, 'Gus'), make_person(domain, 'Hal')
-            cfg['member'].objects.create(organization=org, **{cfg['person_field']: member}, date_joined=date(2022, 1, 1))
-            self.client.force_authenticate(make_citizen(f'sd-org-{domain}', cfg['link'], org.id))
-            r = self.bulk(domain, [member, outsider])
-            self.assertEqual(r.status_code, 200, (domain, r.content))
-            self.assertEqual([x['status'] for x in r.json()['results']], ['created', 'error'], domain)
-            self.client.force_authenticate(self.staff)
-
     def test_a_farmer_account_cannot_give_assistance(self):
         citizen = User.objects.create_user(username='sd-cit', password='pw', role='CITIZEN', email='sdc@x.test')
         self.client.force_authenticate(citizen)

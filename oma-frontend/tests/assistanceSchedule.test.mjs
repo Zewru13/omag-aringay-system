@@ -36,7 +36,7 @@ const [, second] = assistanceLines(filled(), [{ ...makeAssistanceForm(TODAY), as
 eq([second.distribution_time, second.distribution_place], ['09:00', 'Barangay Hall'], 'one schedule for every assistance of a distribution')
 const sent = peopleRequest(filled({ distribution_place: '  Barangay Hall  ' }), { idsKey: 'farmer_ids', ids: [1] })
 eq([sent.distribution_time, sent.distribution_place], ['09:00', 'Barangay Hall'], 'sent for chosen people')
-eq(organizationRequest(filled(), {}).distribution_place, 'Barangay Hall', 'and for a cooperative')
+eq(organizationRequest(filled(), {}).distribution_place, 'Barangay Hall', 'and for an organization')
 
 // ── what the statuses are called
 eq([STATUS_LABELS.PENDING, STATUS_LABELS.CONFIRMED], ['Scheduled', 'Received'], 'Scheduled, then Received')
@@ -59,7 +59,7 @@ for (const [todos, route] of [[farmerTodos({ assistance: [scheduled] }), '/crop-
   eq(todos.map((t) => [t.title, t.detail, t.actions]), [['Claim your assistance: Seeds, 2 sack', 'Nov 28, 2026 · 9:00 AM · Barangay Hall', [{ label: 'View assistance', primary: true, to: route }]]], `claim it (${route})`)
 }
 eq(farmerTodos({ assistance: [{ ...scheduled, status: 'CONFIRMED' }] }), [], 'nothing once received')
-eq(orgTodos({ confirmables: [{ id: 1 }], loans: [] }, { assistancePath: '/crop-assistance' }), [], 'a cooperative has nothing to confirm')
+eq(orgTodos({ confirmables: [{ id: 1 }], loans: [] }, { assistancePath: '/crop-assistance' }), [], 'an organization has nothing to confirm')
 
 // ── cooperative links and report filters
 eq([orgAssistanceTab('?tab=confirm'), orgAssistanceTab('?tab=history'), orgAssistanceTab('')], ['history', 'history', 'todo'], 'an old Confirm link opens History')

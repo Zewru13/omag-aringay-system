@@ -29,11 +29,11 @@ def equipment(kind):
     """The equipment addresses of one kind of cooperative ('farmers' or 'fisherfolk')."""
     base = f'organizations/{kind}/'
     return {
-        base + 'equipment/<int:equip_id>/condition/': does(UPDATE, 'Changed the condition of cooperative equipment'),
+        base + 'equipment/<int:equip_id>/condition/': does(UPDATE, 'Changed the condition of organization equipment'),
         base + 'equipment/<int:equip_id>/repair/': does(UPDATE, 'Recorded an equipment repair'),
-        base + 'equipment/<int:equip_id>/lend/': does(UPDATE, 'Lent cooperative equipment'),
-        base + 'equipment/<int:equip_id>/lend-many/': does(UPDATE, 'Lent cooperative equipment to several members'),
-        base + '<int:pk>/equipment-lend/': does(UPDATE, 'Lent cooperative equipment'),
+        base + 'equipment/<int:equip_id>/lend/': does(UPDATE, 'Lent organization equipment'),
+        base + 'equipment/<int:equip_id>/lend-many/': does(UPDATE, 'Lent organization equipment to several members'),
+        base + '<int:pk>/equipment-lend/': does(UPDATE, 'Lent organization equipment'),
         base + 'equipment-loans/<int:loan_id>/approve/': does(APPROVE, 'Approved an equipment loan'),
         base + 'equipment-loans/<int:loan_id>/reject/': does(REJECT, 'Rejected an equipment loan'),
         base + 'equipment-loans/<int:loan_id>/return/': does(UPDATE, 'Recorded returned equipment'),
@@ -43,20 +43,20 @@ def equipment(kind):
 def cooperative(kind, words):
     base = f'organizations/{kind}/'
     return {
-        base + 'import/': does(IMPORT, f'Imported {words} cooperatives from a spreadsheet'),
-        base: thing(f'a {words} cooperative'),
-        base + '<int:pk>/': thing(f'a {words} cooperative'),
-        base + '<int:pk>/members/import/': does(IMPORT, 'Imported cooperative members from a spreadsheet'),
-        base + '<int:pk>/members/': does(CREATE, 'Added cooperative members'),
-        base + '<int:pk>/members/<int:member_id>/': does(UPDATE, "Changed a cooperative member's status"),
-        base + '<int:pk>/members/<int:member_id>/set-main/': does(UPDATE, "Set a member's main cooperative"),
-        base + 'members/<int:member_id>/': does(UPDATE, "Changed a cooperative member's status"),
-        base + '<int:pk>/distribute-assistance/': does(CREATE, 'Gave assistance to cooperative members'),
-        base + '<int:pk>/equipment/import/': does(IMPORT, 'Imported cooperative equipment from a spreadsheet'),
-        base + '<int:pk>/equipment/': does(CREATE, 'Added cooperative equipment'),
-        base + 'equipment/<int:equip_id>/': does(DELETE, 'Removed cooperative equipment'),
-        base + '<int:pk>/officers/': does(CREATE, 'Assigned a cooperative officer'),
-        base + 'officers/<int:officer_id>/end-term/': does(UPDATE, "Ended a cooperative officer's term"),
+        base + 'import/': does(IMPORT, f'Imported {words} organizations from a spreadsheet'),
+        base: thing(f'a {words} organization'),
+        base + '<int:pk>/': thing(f'a {words} organization'),
+        base + '<int:pk>/members/import/': does(IMPORT, 'Imported organization members from a spreadsheet'),
+        base + '<int:pk>/members/': does(CREATE, 'Added organization members'),
+        base + '<int:pk>/members/<int:member_id>/': does(UPDATE, "Changed an organization member's status"),
+        base + '<int:pk>/members/<int:member_id>/set-main/': does(UPDATE, "Set a member's main organization"),
+        base + 'members/<int:member_id>/': does(UPDATE, "Changed an organization member's status"),
+        base + '<int:pk>/distribute-assistance/': does(CREATE, 'Gave assistance to organization members'),
+        base + '<int:pk>/equipment/import/': does(IMPORT, 'Imported organization equipment from a spreadsheet'),
+        base + '<int:pk>/equipment/': does(CREATE, 'Added organization equipment'),
+        base + 'equipment/<int:equip_id>/': does(DELETE, 'Removed organization equipment'),
+        base + '<int:pk>/officers/': does(CREATE, 'Assigned an organization officer'),
+        base + 'officers/<int:officer_id>/end-term/': does(UPDATE, "Ended an organization officer's term"),
         **equipment(kind),
     }
 
@@ -90,8 +90,8 @@ ROUTES = {
     'accounts/users/<int:id>/': does(UPDATE, 'Updated a user account'),
     'accounts/users/<int:id>/reactivate/': does(UPDATE, 'Reactivated a user account'),
     'accounts/users/<int:id>/regenerate-password/': does(UPDATE, 'Issued a new temporary password to a staff account'),
-    'accounts/users/<int:id>/set-citizen-password/': does(UPDATE, 'Set up a farmer, fisherfolk or cooperative account'),
-    'accounts/users/<int:id>/regenerate-citizen-password/': does(UPDATE, 'Issued a new temporary password to a farmer, fisherfolk or cooperative account'),
+    'accounts/users/<int:id>/set-citizen-password/': does(UPDATE, 'Set up a farmer, fisherfolk or organization account'),
+    'accounts/users/<int:id>/regenerate-citizen-password/': does(UPDATE, 'Issued a new temporary password to a farmer, fisherfolk or organization account'),
 
     # ── farmers ──
     'farmers/': thing('a farmer'),

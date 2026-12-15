@@ -154,29 +154,23 @@ def _lock_records(model, ids):
     return list(model.all_objects.select_for_update().filter(pk__in=ids).order_by('pk'))
 
 
-def _resolve_ids(model, user, is_staff, record_ids, distribution):
+def _resolve_ids(model, user, record_ids, distribution):
+    """The entries a removal names, limited to what this staff member may reach (a Focal Person: their barangays' only)."""
     if record_ids is not None:
         ids = sorted({int(i) for i in record_ids})
         if not ids:
             raise ValidationError({'record_ids': ['Choose at least one entry to remove.']})
-        found = scoped(model.all_objects.all(), user).filter(pk__in=ids)   # a Focal Person: their barangays' entries only
-        if not is_staff:
-            found = found.filter(recorded_by=user)
-        if found.count() != len(ids):
+        if scoped(model.all_objects.all(), user).filter(pk__in=ids).count() != len(ids):
             raise ValidationError({'detail': 'Some records were not found.'})
         return ids
     if not distribution:
         raise ValidationError({'detail': 'Send record_ids or a distribution id.'})
-    scope = scoped(model.objects.all(), user) if is_staff else model.objects.filter(recorded_by=user)
     if str(distribution).startswith('legacy-'):
-        if is_staff:
-            raise ValidationError({'detail': 'Use record_ids for older distributions.'})
-        ids = [r.id for r in scope if group_id(r) == distribution]
-    else:
-        try:
-            ids = list(scope.filter(distribution_batch=distribution).values_list('id', flat=True))
-        except Exception:
-            ids = []
+        raise ValidationError({'detail': 'Use record_ids for older distributions.'})
+    try:
+        ids = list(scoped(model.objects.all(), user).filter(distribution_batch=distribution).values_list('id', flat=True))
+    except Exception:
+        ids = []
     if not ids:
         raise ValidationError({'detail': 'Distribution not found.'})
     return ids
@@ -189,8 +183,7 @@ def remove_records(domain, user, record_ids=None, distribution=None):
     if domain not in DOMAIN_MODELS:
         raise ValidationError({'domain': ['Use "crop" or "fisheries".']})
     model, person_field = DOMAIN_MODELS[domain]
-    is_staff = user.role in ('ADMIN', 'EVALUATOR')
-    ids = _resolve_ids(model, user, is_staff, record_ids, distribution)
+    ids = _resolve_ids(model, user, record_ids, distribution)
     mark_distributions_received()
 
     removed, kept, to_tell = [], [], []

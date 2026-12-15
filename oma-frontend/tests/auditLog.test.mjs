@@ -46,7 +46,7 @@ const modulesFile = read('../../oma_aringay/auditlog/modules.py')
 const named = Object.fromEntries([...modulesFile.matchAll(/^([A-Z_]+) = '([^']+)'$/gm)].map((m) => [m[1], m[2]]))
 const listed = modulesFile.match(/^MODULES = \(([^)]*)\)/m)[1].split(',').map((s) => s.trim()).filter(Boolean).map((key) => named[key])
 eq(listed.length, 17)
-eq(MODULE_OPTIONS.slice(1), listed.map((name) => ({ label: name, value: name })))
+eq(MODULE_OPTIONS.slice(1), listed.map((name) => ({ label: name === 'Cooperatives' ? 'Organizations' : name, value: name })))
 
 // numbered pages: the first, the last and the neighbours of the one shown
 eq(pageNumbers(1, 137), [1, 2, 3, 4, '…', 137])
@@ -85,7 +85,7 @@ eq(target('tab=nonsense&id=abc'), { tab: 'all', kind: '', id: null })
 eq(target('tab=farmer&id=-4'), { tab: 'farmer', kind: '', id: null })
 
 const page = read('../src/pages/Admin/AuditLogPage.jsx')
-for (const words of ['All Activity', 'Farmer History', 'Fisherfolk History', 'Cooperative History', 'useSearchParams']) ok(page.includes(words), `the page has ${words}`)
+for (const words of ['All Activity', 'Farmer History', 'Fisherfolk History', 'Organization History', 'useSearchParams']) ok(page.includes(words), `the page has ${words}`)
 const activity = read('../src/pages/Admin/AuditActivityTab.jsx')
 // the page layout shows no titles or subtitles, so the line is part of the tab itself
 ok(/<h2[^>]*>All Activity<\/h2>\s*<p[^>]*>Every action in the system, newest first: who did it, what they did, and to whom\.<\/p>/.test(activity),

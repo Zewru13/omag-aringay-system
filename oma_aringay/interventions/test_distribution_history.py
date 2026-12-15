@@ -79,7 +79,7 @@ class DistributionHistoryTests(APITestCase):
     # helpers -----------------------------------------------------------------
     def distribute(self, domain, member_idx, when=None, kind=None, quantity='1 unit', agencies=('DA',)):
         cfg, ctx = DOMAINS[domain], self.ctx[domain]
-        self.client.force_authenticate(ctx['user'])
+        self.client.force_authenticate(self.staff)
         body = {'assistance_type': kind or cfg['type'], 'source_agencies': list(agencies), 'quantity': quantity,
                 **SCHEDULE, 'date_given': str(when or timezone.localdate()), 'member_ids': [ctx['people'][i].id for i in member_idx]}
         today = timezone.localdate()
@@ -165,7 +165,7 @@ class DistributionHistoryTests(APITestCase):
         for domain in DOMAINS:
             self.distribute(domain, [0, 1], when=timezone.localdate() + timedelta(days=6))
             self.assertEqual(self.history(domain).data[0]['summary_status'], 'Scheduled')
-            records = list(DOMAINS[domain]['record'].objects.filter(recorded_by=self.ctx[domain]['user']).order_by('id'))
+            records = list(DOMAINS[domain]['record'].objects.filter(distributed_by_organization=self.ctx[domain]['org']).order_by('id'))
             self.set_status(domain, records[0].id, DistributionStatus.CONFIRMED)
             DOMAINS[domain]['record'].objects.filter(pk=records[0].id).update(date_given=timezone.localdate())
             summaries = [g['summary_status'] for g in self.history(domain).data]
@@ -178,7 +178,7 @@ class DistributionHistoryTests(APITestCase):
     def test_removed_members_are_left_out_of_counts_and_the_summary(self):
         for domain in DOMAINS:
             self.distribute(domain, [0, 1, 2])
-            records = list(DOMAINS[domain]['record'].objects.filter(recorded_by=self.ctx[domain]['user']).order_by('id'))
+            records = list(DOMAINS[domain]['record'].objects.filter(distributed_by_organization=self.ctx[domain]['org']).order_by('id'))
             DOMAINS[domain]['record'].all_objects.filter(pk=records[0].pk).update(status=DistributionStatus.REMOVED)
             self.set_status(domain, records[1].id, DistributionStatus.CONFIRMED)
             self.set_status(domain, records[2].id, DistributionStatus.CONFIRMED)
@@ -227,7 +227,7 @@ class DistributionHistoryTests(APITestCase):
     def test_needs_follow_up_selects_not_received_and_filters_combine(self):
         for domain in DOMAINS:
             ids = self.seed_filter_data(domain)
-            record = DOMAINS[domain]['record'].objects.filter(recorded_by=self.ctx[domain]['user'],
+            record = DOMAINS[domain]['record'].objects.filter(distributed_by_organization=self.ctx[domain]['org'],
                                                               assistance_type=DOMAINS[domain]['other_type']).get()
             self.set_status(domain, record.id, DistributionStatus.NOT_RECEIVED)
             self.assertEqual(self.ids(self.history(domain, status='needs-follow-up')), [ids['other_old']])
@@ -236,7 +236,7 @@ class DistributionHistoryTests(APITestCase):
     def test_a_status_filter_keeps_only_the_matching_members_in_a_group(self):
         for domain in DOMAINS:
             self.distribute(domain, [0, 1])
-            records = list(DOMAINS[domain]['record'].objects.filter(recorded_by=self.ctx[domain]['user']).order_by('id'))
+            records = list(DOMAINS[domain]['record'].objects.filter(distributed_by_organization=self.ctx[domain]['org']).order_by('id'))
             self.set_status(domain, records[1].id, DistributionStatus.NOT_RECEIVED)
             group = self.history(domain, status='CONFIRMED').data[0]
             self.assertEqual(group['member_count'], 1)

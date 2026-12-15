@@ -10,7 +10,7 @@ import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { DATE_FILTER_BOX, DATE_FILTER_LABEL } from '../../components/UI/DateRangeFields.jsx'
 import AuditEntryWindow from './AuditEntryWindow.jsx'
 import NumberedPages from './NumberedPages.jsx'
-import { ACTION_OPTIONS, MODULE_OPTIONS, historyLink, rowPerson } from './auditLog.js'
+import { ACTION_OPTIONS, MODULE_OPTIONS, historyLink, moduleLabel, rowPerson } from './auditLog.js'
 
 // The All Activity tab: every action, newest first, with a search, the filters and numbered pages. A row opens its details; a row
 // about exactly one farmer, fisherfolk or cooperative also links to that history.
@@ -157,7 +157,7 @@ export default function AuditActivityTab() {
                 className="cursor-pointer rounded-xl border border-[#E2E8E2] bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] active:bg-[#F9FAF9]">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[#7A8E7A]">
                   <p>{formatTimestamp(entry.timestamp)}</p>
-                  <p>{entry.module || '—'}</p>
+                  <p>{moduleLabel(entry.module) || '—'}</p>
                 </div>
                 <p className="mt-2 break-words text-[13px] font-semibold text-[#1A2B1A]">{entry.object_repr}</p>
                 <div className="mt-2"><Who user={entry.user} /></div>
@@ -191,7 +191,7 @@ export default function AuditActivityTab() {
                         </button>
                         <HistoryLink entry={entry} />
                       </td>
-                      <td className="px-4 py-[13px] text-[12px] text-[#7A8E7A]">{entry.module || '—'}</td>
+                      <td className="px-4 py-[13px] text-[12px] text-[#7A8E7A]">{moduleLabel(entry.module) || '—'}</td>
                     </tr>
                   ))}
                 </tbody>

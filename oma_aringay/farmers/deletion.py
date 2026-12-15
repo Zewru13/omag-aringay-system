@@ -12,8 +12,8 @@ PLAIN_NAMES = {
     'BeneficiaryRecord': 'assistance record',
     'FarmerMachinery': 'machinery record',
     'FarmVisit': 'farm visit',
-    'FarmersOrganizationMember': 'cooperative membership',
-    'OrganizationOfficer': 'cooperative officer position',
+    'FarmersOrganizationMember': 'organization membership',
+    'OrganizationOfficer': 'organization officer position',
     'FarmersOrganizationEquipmentLoan': 'equipment loan',
 }
 

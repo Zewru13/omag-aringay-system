@@ -178,7 +178,7 @@ def fisherfolk_events(fisher):
 
 
 def cooperative_events(coop, models):
-    yield event(coop.date_registered or coop.date_created, 'Cooperative registered', COOPERATIVES)
+    yield event(coop.date_registered or coop.date_created, 'Organization registered', COOPERATIVES)
     person = models['person']
     for row in models['member'].objects.filter(organization=coop).select_related(person):
         ended = '' if row.is_active else ' (ended)'

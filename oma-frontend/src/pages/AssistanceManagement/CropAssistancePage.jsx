@@ -212,7 +212,7 @@ export default function CropAssistancePage() {
           <Upload size={15} className="mr-1" /> Import File
         </Button>
         <Button variant="outline" onClick={() => setShowDistribute(true)}>
-          <Users size={15} className="mr-1" /> Distribute to Cooperatives
+          <Users size={15} className="mr-1" /> Distribute to Organizations
         </Button>
         <Button onClick={() => setShowPeople(true)}>
           <Plus size={15} className="mr-1" /> Distribute Farmer Assistance
@@ -287,7 +287,7 @@ export default function CropAssistancePage() {
           onClose={() => setViewing(null)}
           details={[
             { label: 'Farmer', value: viewing.farmer_full_name },
-            { label: 'Cooperative', value: viewing.attributed_organization_name },
+            { label: 'Organization', value: viewing.attributed_organization_name },
             { label: 'Assistance Type', value: viewing.assistance_type },
             ...(viewing.assistance_type === 'Training' ? [{ label: 'Type of Training', value: viewing.training_type }] : []),
             { label: 'Source Agency', value: (viewing.source_agencies || []).join(', ') },
@@ -306,7 +306,7 @@ export default function CropAssistancePage() {
   )
 
   return (
-    <PageLayout title="Crop Assistance" subtitle="Government and cooperative assistance given to farmers.">
+    <PageLayout title="Crop Assistance" subtitle="Government and organization assistance given to farmers.">
       {innerContent}
     </PageLayout>
   )

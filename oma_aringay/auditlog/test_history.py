@@ -282,7 +282,7 @@ class CooperativeHistoryTests(HistoryTestBase):
             ('2026-03-01', 'Left Behind became Auditor', 'Cooperatives'),
             ('2026-02-02', f'{self.gone.full_name} joined (ended)', 'Cooperatives'),
             ('2026-02-01', f'{self.member.full_name} joined', 'Cooperatives'),
-            ('2026-01-02', 'Cooperative registered', 'Cooperatives'),
+            ('2026-01-02', 'Organization registered', 'Cooperatives'),
         ])
         self.assertEqual(subject['facts'], [
             {'label': 'Registration number', 'value': self.coop.registration_number}, {'label': 'Barangay', 'value': self.coop.barangay},

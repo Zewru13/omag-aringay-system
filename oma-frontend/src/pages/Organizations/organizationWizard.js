@@ -36,7 +36,7 @@ const first = (value) => (Array.isArray(value) ? value[0] : value)
 
 // The server's answer when it refuses the new cooperative: { step, message, fields }, the step being where it can be fixed.
 export function serverRefusal(data) {
-  const fallback = { step: 'details', message: 'Unable to create cooperative.', fields: {} }
+  const fallback = { step: 'details', message: 'Unable to create organization.', fields: {} }
   if (!data || typeof data !== 'object') return fallback
   const fields = {}
   for (const key of Object.keys(EMPTY_ORGANIZATION)) {
@@ -60,7 +60,7 @@ const day = (value) => (value ? new Date(`${value}T00:00:00`).toLocaleDateString
 export function reviewDetails(form, agencyOptions = []) {
   const text = (value) => String(value ?? '').trim() || '—'
   return [
-    ['Cooperative Name', text(form.name)],
+    ['Organization Name', text(form.name)],
     ['Barangay', text(form.barangay)],
     ['Street Address', text(form.street_address)],
     ['Date Organized', day(form.date_organized)],

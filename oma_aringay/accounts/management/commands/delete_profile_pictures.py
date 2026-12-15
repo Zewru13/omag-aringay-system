@@ -17,13 +17,13 @@ PICTURES = [
     (User, 'profile_picture', 'staff profile picture'),
     (Farmer, 'profile_picture', 'farmer profile picture'),
     (Fisherfolk, 'profile_picture', 'fisherfolk profile picture'),
-    (FarmersOrganization, 'logo', 'farmers cooperative logo'),
-    (FisherfolkOrganization, 'logo', 'fisherfolk cooperative logo'),
+    (FarmersOrganization, 'logo', 'farmers organization logo'),
+    (FisherfolkOrganization, 'logo', 'fisherfolk organization logo'),
 ]
 
 
 class Command(BaseCommand):
-    help = 'Delete every uploaded profile picture and cooperative logo (dry run unless --yes).'
+    help = 'Delete every uploaded profile picture and organization logo (dry run unless --yes).'
 
     def add_arguments(self, parser):
         parser.add_argument('--yes', action='store_true', help='Really delete them (otherwise only count).')

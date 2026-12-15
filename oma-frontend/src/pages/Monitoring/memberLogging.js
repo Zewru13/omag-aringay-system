@@ -11,5 +11,5 @@ export const asMemberCycles = (records) => (records || []).map((cycle) => ({ ...
 
 // Why the window has nothing to tick. `memberCount` is how many members the cooperative may log for; `what` names what they lack.
 export const nothingToLogText = (memberCount, what) => (memberCount === 0
-  ? 'Your cooperative has no current members yet.'
+  ? 'Your organization has no current members yet.'
   : `None of your members has ${what} right now.`)

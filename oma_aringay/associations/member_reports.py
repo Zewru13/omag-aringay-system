@@ -228,7 +228,7 @@ class MemberReportView(APIView):
         scope = Scope(request)
         title, stats, sections = REPORTS[name](scope)
         organization = scope.organization.name
-        doc = make_document(title, organization, stats, sections, heading=f'Cooperative {title} Report',
+        doc = make_document(title, organization, stats, sections, heading=f'Organization {title} Report',
                             period=period_text(scope.frm, scope.to), detail=organization)
-        doc['prepared_role'] = 'Cooperative Representative'     # the cooperative makes this one, not the office's records officer
-        return respond(doc, request, f'cooperative_{name}_report')
+        doc['prepared_role'] = 'Organization Representative'     # the cooperative makes this one, not the office's records officer
+        return respond(doc, request, f'organization_{name}_report')

@@ -347,7 +347,7 @@ class OrgAssistanceIsolationTests(APITestCase):
 
     def test_a_cooperative_cannot_take_off_or_edit_another_cooperatives_record(self):
         self.client.force_authenticate(self.user1)
-        self.assertEqual(self._remove('crop', self.rec2).status_code, 400)
+        self.assertEqual(self._remove('crop', self.rec2).status_code, 403)
         edit = self.client.patch(f'/api/interventions/beneficiaries/{self.rec2.id}/detail/', {'remarks': 'x'}, format='json')
         self.assertIn(edit.status_code, (403, 404), edit.content)
         self.rec2.refresh_from_db()

@@ -136,7 +136,7 @@ function HarvestedCropTab() {
   }
 
   const HEADERS = [
-    'BARANGAY', 'FARMER', 'COOPERATIVE', 'CROP',
+    'BARANGAY', 'FARMER', 'ORGANIZATION', 'CROP',
     'AREA PLANTED (HA)', 'AREA HARVESTED (HA)',
     'ESTIMATED HARVEST DATE', 'ACTUAL HARVEST DATE', 'ESTIMATED YIELD (KG)',
   ]
@@ -148,7 +148,7 @@ function HarvestedCropTab() {
     period: periodText(filters.start_date, filters.end_date),
     detail: detailFromFilters([
       ['Barangay', filters.barangay],
-      ['Cooperative', organizations.find(a => String(a.id) === String(filters.organization))?.name],
+      ['Organization', organizations.find(a => String(a.id) === String(filters.organization))?.name],
       ['Crop', filters.crop_name],
       ['Yield performance', yieldLabels[filters.yield_performance]],
     ]),
@@ -174,9 +174,9 @@ function HarvestedCropTab() {
             <BarangaySelect value={filters.barangay} onChange={e => set('barangay', e.target.value)} includeAllOption />
           </div>
           <div className="max-md:w-full">
-            <label className={labelCls}>Cooperative</label>
+            <label className={labelCls}>Organization</label>
             <select className={baseInputClasses} value={filters.organization} onChange={e => set('organization', e.target.value)}>
-              <option value="">All Cooperatives</option>
+              <option value="">All Organizations</option>
               {organizations.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
             </select>
           </div>
@@ -296,7 +296,7 @@ function FisheriesProductionTab() {
   }
 
   const HEADERS = [
-    'BARANGAY', 'FISHERFOLK', 'COOPERATIVE',
+    'BARANGAY', 'FISHERFOLK', 'ORGANIZATION',
     'SPECIES', 'CULTURE TYPE',
     'DATE STOCKED', 'HARVEST DATE',
     'QUANTITY (KG)',
@@ -308,7 +308,7 @@ function FisheriesProductionTab() {
     period: periodText(filters.start_date, filters.end_date),
     detail: detailFromFilters([
       ['Pond barangay', filters.barangay],
-      ['Cooperative', organizations.find(a => String(a.id) === String(filters.organization))?.name],
+      ['Organization', organizations.find(a => String(a.id) === String(filters.organization))?.name],
       ['Species', speciesList.find(sp => String(sp.id) === String(filters.species))?.species_name],
       ['Culture type', filters.culture_type],
     ]),
@@ -333,9 +333,9 @@ function FisheriesProductionTab() {
             <BarangaySelect value={filters.barangay} onChange={e => set('barangay', e.target.value)} includeAllOption />
           </div>
           <div className="max-md:w-full">
-            <label className={labelCls}>Cooperative</label>
+            <label className={labelCls}>Organization</label>
             <select className={baseInputClasses} value={filters.organization} onChange={e => set('organization', e.target.value)}>
-              <option value="">All Cooperatives</option>
+              <option value="">All Organizations</option>
               {organizations.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
             </select>
           </div>

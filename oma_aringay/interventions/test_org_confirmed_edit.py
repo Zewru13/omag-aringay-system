@@ -38,7 +38,7 @@ DOMAINS = {
 }
 
 
-class OrganizationEditsOnlyPendingRecordsTests(APITestCase):
+class RecordEditTests(APITestCase):
     @classmethod
     def setUpTestData(cls):
         n = next(_N)
@@ -78,25 +78,6 @@ class OrganizationEditsOnlyPendingRecordsTests(APITestCase):
         self.client.force_authenticate(user)
         return self.client.patch(f'/api/interventions/{DOMAINS[domain][1]}/{record.pk}/detail/', {'remarks': remarks}, format='json')
 
-    def test_an_organization_can_edit_its_pending_record(self):
-        for domain in DOMAINS:
-            record = self.make_record(domain, DistributionStatus.PENDING)
-            res = self.patch(domain, record, self.org_users[domain])
-            self.assertEqual(res.status_code, 200, (domain, res.data))
-            self.assertEqual(type(record).objects.get(pk=record.pk).remarks, 'changed')
-
-    def test_an_organization_cannot_edit_its_confirmed_record(self):
-        for domain in DOMAINS:
-            record = self.make_record(domain, DistributionStatus.CONFIRMED)
-            res = self.patch(domain, record, self.org_users[domain])
-            self.assertEqual(res.status_code, 400, (domain, res.data))
-            self.assertEqual(type(record).objects.get(pk=record.pk).remarks, '')
-
-    def test_an_organization_cannot_edit_a_record_that_is_awaiting_confirmation(self):
-        for domain in DOMAINS:
-            record = self.make_record(domain, DistributionStatus.AWAITING_CONFIRMATION)
-            self.assertEqual(self.patch(domain, record, self.org_users[domain]).status_code, 400)
-
     def test_staff_can_still_edit_a_confirmed_record(self):
         for domain in DOMAINS:
             record = self.make_record(domain, DistributionStatus.CONFIRMED)
@@ -105,7 +86,7 @@ class OrganizationEditsOnlyPendingRecordsTests(APITestCase):
             self.assertEqual(type(record).objects.get(pk=record.pk).remarks, 'changed')
 
 
-class StaffCorrectionsTests(OrganizationEditsOnlyPendingRecordsTests):
+class StaffCorrectionsTests(RecordEditTests):
     """Staff can still fix a typo on a record from before confirming was removed, but not on an older follow-up case."""
 
     def test_staff_can_edit_a_record_that_is_awaiting_confirmation(self):

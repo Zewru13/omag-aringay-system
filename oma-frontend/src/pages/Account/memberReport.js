@@ -26,4 +26,4 @@ export function reportParams(report, from, to) {
   return { report, date_from: usable ? from : '', date_to: usable ? to : '' }
 }
 
-export const reportStem = (id) => `cooperative_${id}_report`
+export const reportStem = (id) => `organization_${id}_report`

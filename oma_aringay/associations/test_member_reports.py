@@ -132,7 +132,7 @@ class MemberReportTests(ReportSetup):
                 response = self.client.get(URL, {'report': name, 'format': 'pdf', 'date_from': '2026-01-01', 'date_to': '2026-12-31'})
                 self.assertEqual((response.status_code, response['Content-Type']), (200, 'application/pdf'), name)
                 self.assertTrue(response.content.startswith(b'%PDF'))
-                self.assertIn(f'cooperative_{name}_report', response['Content-Disposition'])
+                self.assertIn(f'organization_{name}_report', response['Content-Disposition'])
 
     def test_the_pdf_is_signed_by_the_cooperative_not_by_an_office_records_officer(self):
         import io
@@ -141,5 +141,5 @@ class MemberReportTests(ReportSetup):
         self.as_(self.farm_coop)
         response = self.client.get(URL, {'report': 'members', 'format': 'pdf'})
         text = ' '.join(page.extract_text() for page in PdfReader(io.BytesIO(response.content)).pages)
-        self.assertIn('Cooperative Representative', text)
+        self.assertIn('Organization Representative', text)
         self.assertNotIn('Records Officer', text)

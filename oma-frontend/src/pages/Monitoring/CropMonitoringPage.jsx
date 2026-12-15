@@ -1446,7 +1446,7 @@ const COLUMNS = [
   { key: 'variety_col',     label: 'VARIETY' },
   { key: 'farmer_col',      label: 'FARMER' },
   { key: 'location_col',    label: 'BARANGAY' },
-  { key: 'organization_col', label: 'COOPERATIVE' },
+  { key: 'organization_col', label: 'ORGANIZATION' },
   { key: 'date_planted',    label: 'DATE PLANTED' },
   { key: 'expected_harvest_cell', label: 'EXPECTED HARVEST' },
   { key: 'logs_cell',       label: 'LOGS', center: true },
@@ -1679,7 +1679,7 @@ export default function CropMonitoringPage() {
         <FilterPanel
           search={search}
           onSearchChange={setSearch}
-          searchPlaceholder={isFarmer ? 'Search by crop or barangay...' : 'Search by farmer, RSBSA, crop, or cooperative...'}
+          searchPlaceholder={isFarmer ? 'Search by crop or barangay...' : 'Search by farmer, RSBSA, crop, or organization...'}
           activeCount={[statusFilter !== DEFAULT_STATUS, Boolean(seasonFilter), Boolean(yearFilter), Boolean(barangayFilter), Boolean(cropFilter), Boolean(pcicFilter), Boolean(plantedFrom), Boolean(plantedTo), !isFarmer && groupBy !== DEFAULT_GROUP].filter(Boolean).length}
         >
           {/* A farmer account always sees its own farm parcels, so it has no grouping choice. */}

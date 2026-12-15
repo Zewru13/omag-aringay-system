@@ -34,8 +34,8 @@ eq(['Planted', 'Near Harvest', 'Total Loss'].map((status) => memberStatusText({ 
 eq(['Stocked', 'Late', 'Near Harvest'].map((status) => memberStatusText({ status }, 'FISHERFOLK')), ['Growing', 'Late', 'Ready to harvest'], 'a stock as on the cycles page')
 
 const farm = accountNav('orgFarm'), fish = accountNav('orgFish')
-eq(farm.main.map((e) => e.label), ['Home', 'Members', 'Crops', 'Assistance', 'More'], 'farmers cooperative menu')
-eq(fish.main.map((e) => e.label), ['Home', 'Members', 'Ponds', 'Assistance', 'More'], 'fisherfolk cooperative menu')
+eq(farm.main.map((e) => e.label), ['Home', 'Members', 'Crops', 'Assistance', 'More'], 'farmers organization menu')
+eq(fish.main.map((e) => e.label), ['Home', 'Members', 'Ponds', 'Assistance', 'More'], 'fisherfolk organization menu')
 ok(farm.more.some((e) => e.to === '/my-organization?tab=equipment'), 'equipment moved under More')
 eq(activeNavKey(farm, '/member-records/5/disasters'), 'records', 'a member\'s screens light Crops')
 eq(activeNavKey(farm, '/my-organization', '?tab=equipment'), 'more', 'equipment lights More')
@@ -47,13 +47,13 @@ const auth = read('src/context/AuthContext.jsx')
 ok(/export function ActingAsMember/.test(auth) && /export function useAccountAuth/.test(auth), 'member screens get the member, the frame keeps the account')
 for (const file of ['src/components/Layout/PageLayout.jsx', 'src/components/Layout/Sidebar.jsx', 'src/components/Layout/Navbar.jsx',
   'src/components/Layout/NotificationBell.jsx', 'src/pages/Citizen/CitizenPhoneShell.jsx']) {
-  ok(/useAccountAuth\(\)/.test(read(file)) && !/useAuth\(\)/.test(read(file)), `${file} keeps the cooperative's own menu`)
+  ok(/useAccountAuth\(\)/.test(read(file)) && !/useAuth\(\)/.test(read(file)), `${file} keeps the organization's own menu`)
 }
 const workspace = read('src/pages/Account/MemberWorkspace.jsx')
 for (const piece of ['<Suspense', 'ActingAsMember', 'MyCropsPage', 'MyCyclesPage', 'MyDisastersPage', 'MyFisheriesDisastersPage', '/organizations/member-records/']) {
   ok(workspace.includes(piece), `the workspace has ${piece}`)
 }
-ok(/Working for/.test(read('src/pages/Account/AccountPage.jsx')), 'the bar says whom the cooperative works for')
+ok(/Working for/.test(read('src/pages/Account/AccountPage.jsx')), 'the bar says whom the organization works for')
 ok(/Open records/.test(read('src/pages/Account/MyMembersPage.jsx')) && /workspacePath\(m\[domain\.personField\]\)/.test(read('src/pages/Account/MyMembersPage.jsx')), 'a current member\'s records open from the Members list')
 
 console.log(`memberWorkspace: ${n} checks passed`)

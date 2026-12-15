@@ -144,7 +144,6 @@ export const FARMERS_ORG_DOMAIN = {
     const names = (cand.current_organizations || []).map((o) => o.name)
     return names.length > 0 ? names.join(', ') : null
   },
-  memberSearchUrl: (orgId) => `/organizations/farmers/${orgId}/members/`,
   memberIdOf: (m) => m.farmer,
   memberLabel: (m) => m.farmer_full_name,
   memberSubtitle: (m) => [m.farmer_rsbsa_number, m.farmer_barangay].filter(Boolean).join(' · '),
@@ -200,7 +199,6 @@ export const FISHERFOLK_ORG_DOMAIN = {
     return names.length > 0 ? names.join(', ') : null
   },
 
-  memberSearchUrl: (orgId) => `/organizations/fisherfolk/${orgId}/members/`,
   memberIdOf: (m) => m.fisherfolk,
   memberLabel: (m) => m.fisherfolk_full_name,
   memberSubtitle: (m) => [m.fisherfolk_rsbsa_number, m.fisherfolk_barangay].filter(Boolean).join(' · '),
