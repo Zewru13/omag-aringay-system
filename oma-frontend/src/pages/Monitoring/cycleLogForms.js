@@ -31,7 +31,21 @@ export const OTHER_FEED_OPTIONS = [
   'Custom Feed',
 ]
 
-export const unitLabel = (u) => `${u.unit_type === 'cage' ? 'Cage' : 'Pond'} ${u.unit_number}`
+// The Other Feed Type box: the fixed choices, then the feed names staff typed before (the feed_name list of core.RememberedChoice), then Custom Feed.
+// A name already chosen (a saved draft, or one since deleted from the list) stays in the box. Names are the same when they differ only in capitals
+// or spacing. Picking a remembered name saves it as the feed's name, exactly as if it had been typed under Custom Feed.
+export function otherFeedChoices(added, current = '') {
+  const same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase()
+  const fixed = OTHER_FEED_OPTIONS.filter((o) => o !== 'Custom Feed')
+  const names = [...fixed]
+  for (const name of [...(added || []), current]) {
+    const clean = String(name || '').trim()
+    if (clean && !same(clean, 'Custom Feed') && !names.some((n) => same(n, clean))) names.push(clean)
+  }
+  return [...names, 'Custom Feed']
+}
+
+export const unitLabel =(u) => `${u.unit_type === 'cage' ? 'Cage' : 'Pond'} ${u.unit_number}`
 
 export const HEALTH_OBSERVATION_OPTIONS = [
   'Fish Mortality',
