@@ -321,6 +321,7 @@ class RememberedChoice(models.Model):
         ('crop_disaster', 'Crop disaster type'), ('fisheries_disaster', 'Fisheries disaster type'),
         ('land_status', 'Crop status / land status'), ('fishing_ground', 'Fishing ground'), ('fishing_gear', 'Fishing gear'),
         ('catch_species', 'Species caught'), ('health_observation', 'Pond health observation'), ('end_term_reason', 'Reason a term ended'),
+        ('water_source', 'Water source'), ('culture_phase', 'Culture phase'), ('pond_location', 'Pond location'), ('disaster_equipment', 'Equipment damaged'),
     ]
 
     kind = models.CharField(max_length=20)

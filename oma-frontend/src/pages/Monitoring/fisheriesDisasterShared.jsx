@@ -1,5 +1,6 @@
 import PhotoListField from '../../components/UI/PhotoListField.jsx'
-import { MAX_DAMAGE_PHOTOS } from './fisheriesDisasterConstants.js'
+import useRememberedChoices from '../../hooks/useRememberedChoices.js'
+import { MAX_DAMAGE_PHOTOS, withAddedEquipment } from './fisheriesDisasterConstants.js'
 
 // Shared by the fisherfolk disaster forms (Log Disaster, and Report Disaster on a stock): the Photo
 // Documentation of Damage field with its live camera, and the Equipment Damaged checklist. Constants and
@@ -21,7 +22,9 @@ export function DamagePhotosField(props) {
 
 // Equipment Damaged checklist. `groups` = [{ label, options }]; a null label renders the options ungrouped.
 // `fill`: from lg up the list takes whatever height its (flex column) parent has, instead of a fixed maximum, so it can match a neighbouring column.
-export function EquipmentChecklist({ groups, selected, onToggle, otherValue, onOtherChange, inputClassName, fill = false }) {
+export function EquipmentChecklist({ groups: builtIn, selected, onToggle, otherValue, onOtherChange, inputClassName, fill = false }) {
+  // Equipment named under Other on earlier reports (kind disaster_equipment) is listed as its own group, before Other.
+  const groups = withAddedEquipment(builtIn, useRememberedChoices('disaster_equipment'))
   return (
     <>
       <div className={`${groups.some(g => g.label) ? 'max-h-56' : 'max-h-44'} ${fill ? 'lg:max-h-none lg:min-h-0 lg:flex-1' : ''} overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 space-y-2`}>
