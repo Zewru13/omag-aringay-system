@@ -1,6 +1,6 @@
 """The sector limit: a Focal Person who monitors only Farmers, or only Fisherfolk, gets nothing of the other sector - not listed, found,
-counted, exported, created or imported - inside their own barangays. "Both", a sector not chosen yet, the Admin and citizens are not limited
-by sector.
+counted, exported, created or imported - inside their own barangays. A Focal Person with no sector assigned yet gets nothing of either sector
+(never "Both"). "Both" works with both; the Admin and citizens are not limited by sector.
 
 Run ONLY against an isolated test database (never the shared Supabase database)."""
 import re
@@ -17,6 +17,7 @@ from core.test_support_scope import INSIDE, user
 from reports.test_focal_scope import readable
 
 MESSAGE = 'That is outside your assigned sector.'
+NO_SECTOR_MESSAGE = 'No sector is assigned to your account yet. Ask the Admin to assign one.'
 # What the records of each sector made by everything(barangay, 'More') are called; none may reach a person of the other sector.
 FARM_WORDS = ('MoreFarmer', 'More Farm Cooperative', 'More Variety', 'More Tractor', 'More Crop', 'More Greens', 'More weeding', 'More Storm')
 FISH_WORDS = ('MoreFisher', 'More Fish Cooperative', 'More Pond', 'More Boat', 'More Open', 'More Done', 'More Ground', 'More Cleaning', 'More nets')
@@ -49,7 +50,7 @@ class RecordTests(APITestCase):
                 self.assertEqual(sector, 'FISHERFOLK', label)
 
     def test_who_is_limited_by_sector(self):
-        self.assertEqual([sector_of(self.people[s]) for s in ('FARMERS', 'FISHERFOLK', 'BOTH', '')], ['FARMERS', 'FISHERFOLK', None, None])
+        self.assertEqual([sector_of(self.people[s]) for s in ('FARMERS', 'FISHERFOLK', 'BOTH', '')], ['FARMERS', 'FISHERFOLK', None, 'NONE'])
         self.assertIsNone(sector_of(self.admin))
         with override_settings(FOCAL_SCOPE_ENABLED=False):
             self.assertIsNone(sector_of(self.people['FARMERS']))
@@ -59,7 +60,7 @@ class RecordTests(APITestCase):
         for label in PATHS:
             model = apps.get_model(label)
             everyone = scoped(model._default_manager.all(), self.people['BOTH']).count()
-            self.assertEqual(scoped(model._default_manager.all(), self.people['']).count(), everyone, label)
+            self.assertEqual(scoped(model._default_manager.all(), self.people['']).count(), 0, f'{label} for a person with no sector')
             for sector in ('FARMERS', 'FISHERFOLK'):
                 count = scoped(model._default_manager.all(), self.people[sector]).count()
                 self.assertEqual(count, everyone if SECTOR_OF[label] == sector else 0, f'{label} for {sector}')
@@ -102,6 +103,19 @@ class AddressTests(APITestCase):
                         wrong.append((sector, method, route))
         self.assertEqual(wrong, [])
 
+    def test_no_sector_is_refused_both_sectors_addresses(self):
+        wrong = []
+        for route, kind in ROUTES.items():
+            if kind != 'SCOPED':
+                continue
+            of = route_sector(route)
+            for method in ('get', 'post'):
+                status, data = self.visit('', route, method)
+                refused = status == 403 and isinstance(data, dict) and str(data.get('detail')) == NO_SECTOR_MESSAGE
+                if refused != (of != 'ANY'):
+                    wrong.append((method, route, status))
+        self.assertEqual(wrong, [])
+
 
 @override_settings(FOCAL_SCOPE_ENABLED=True)
 class SharedPageTests(APITestCase):
@@ -140,13 +154,19 @@ class SharedPageTests(APITestCase):
         self.client.force_authenticate(self.people['FISHERFOLK'])
         data = self.client.get('/api/production/dashboard/activity-status/').json()
         self.assertEqual((data['sectors']['crop']['registered'], data['sectors']['fisheries']['registered']), (0, 1))
+        self.client.force_authenticate(self.people[''])
+        data = self.client.get('/api/production/dashboard/activity-status/').json()
+        self.assertEqual((data['sectors']['crop']['registered'], data['sectors']['fisheries']['registered']), (0, 0))
+
+    def test_no_page_shows_anything_to_a_person_with_no_sector(self):
+        self.assertEqual(self.shown(''), {})
 
     def test_the_signed_in_account_reports_its_limit(self):
         def limit(account):
             self.client.force_authenticate(account)
             return self.client.get('/api/accounts/me/').json()['sector_limit']
 
-        self.assertEqual([limit(self.people[s]) for s in ('FARMERS', 'FISHERFOLK', 'BOTH', '')], ['FARMERS', 'FISHERFOLK', None, None])
+        self.assertEqual([limit(self.people[s]) for s in ('FARMERS', 'FISHERFOLK', 'BOTH', '')], ['FARMERS', 'FISHERFOLK', None, 'NONE'])
 
     def test_notices_about_the_other_sector_are_not_shown(self):
         records, account = self.records, self.people['FISHERFOLK']

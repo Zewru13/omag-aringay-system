@@ -1,8 +1,8 @@
 // The Focal Person Dashboard: the line under the heading, the four counts and where each leads, and the ongoing disasters. `limit` is the
-// account's sector_limit ('FARMERS', 'FISHERFOLK', or null for Both / not set); `board` is /production/dashboard/activity-status/.
+// account's sector_limit ('FARMERS', 'FISHERFOLK', 'NONE' when no sector is assigned yet, or null for Both); `board` is /production/dashboard/activity-status/.
 // No screen and no network here.
 
-export const sectorsOf = (limit) => (limit === 'FARMERS' ? ['crop'] : limit === 'FISHERFOLK' ? ['fisheries'] : ['crop', 'fisheries'])
+export const sectorsOf = (limit) => (limit === 'NONE' ? [] : limit === 'FARMERS' ? ['crop'] : limit === 'FISHERFOLK' ? ['fisheries'] : ['crop', 'fisheries'])
 
 const SECTOR_WORDS = { FARMERS: 'Farmers', FISHERFOLK: 'Fisherfolk', BOTH: 'Farmers and Fisherfolk' }
 

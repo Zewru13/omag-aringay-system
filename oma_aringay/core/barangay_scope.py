@@ -5,7 +5,8 @@ cooperative by the barangay it is registered in, and everything of theirs with t
 fisherfolk and cooperative accounts, which have their own rules. A Focal Person with no barangay assigned gets nothing, never everything.
 
 A Focal Person who monitors only Farmers or only Fisherfolk (User.monitoring_sector) also gets nothing of the other sector: every kind of
-record belongs to one (SECTOR_OF). "Both", and a sector not chosen yet, are not limited by sector.
+record belongs to one (SECTOR_OF). "Both" works with both sectors. A sector not chosen yet (NO_SECTOR) gets nothing of either: the Admin
+has to assign one first, and an empty sector is never read as "Both".
 
 The limits apply only while settings.FOCAL_SCOPE_ENABLED is on (off until every address in core.scope_catalog marked SCOPED uses this module)."""
 from django.conf import settings
@@ -15,6 +16,7 @@ from rest_framework.exceptions import PermissionDenied
 
 OUTSIDE_MESSAGE = 'That is outside your assigned barangays.'
 SECTOR_MESSAGE = 'That is outside your assigned sector.'
+NO_SECTOR_MESSAGE = 'No sector is assigned to your account yet. Ask the Admin to assign one.'
 # A duplicate check looks at the whole municipality (nobody is registered twice) but says only this about a record elsewhere.
 ELSEWHERE = 'Already registered in another barangay'
 
@@ -98,11 +100,17 @@ def limit_of(user):
     return list(user.barangays or [])
 
 
+NO_SECTOR = 'NONE'   # a Focal Person the Admin has not assigned a sector to yet
+
+
 def sector_of(user):
-    """'FARMERS' or 'FISHERFOLK' when this account is limited to that one sector, otherwise None."""
+    """'FARMERS' or 'FISHERFOLK' when this account is limited to that one sector, NO_SECTOR when it has none assigned yet (it works with
+    neither), otherwise None (not limited by sector: the Admin, "Both", or anyone the Focal limits do not apply to)."""
     if limit_of(user) is None:
         return None
-    return user.monitoring_sector if user.monitoring_sector in ('FARMERS', 'FISHERFOLK') else None
+    if user.monitoring_sector == 'BOTH':
+        return None
+    return user.monitoring_sector if user.monitoring_sector in ('FARMERS', 'FISHERFOLK') else NO_SECTOR
 
 
 def excludes_sector(user, sector):

@@ -6,6 +6,7 @@ import WelcomeBand from '../../components/dashboard/WelcomeBand.jsx'
 import { formatDate, formatDateWithWeekday } from '../../utils/dateFormat.js'
 import BarangayActivityPanel from './BarangayActivityPanel.jsx'
 import DashPanel from './DashPanel.jsx'
+import { NO_SECTOR } from '../../utils/sectorAccess.js'
 import { areaLine, focalTiles, recentDisasters, sectorsOf } from './focalDashboard.js'
 
 // A Focal Person's Dashboard: only what needs doing in their own barangays and sector. Four counts that open the matching list, the
@@ -63,6 +64,25 @@ export default function FocalDashboard({ user }) {
   const limit = user?.sector_limit || null
   const disasters = recentDisasters(board, limit)
   const subtitle = `${formatDateWithWeekday(new Date())} · ${areaLine(user)}`
+
+  // No Monitoring Assignment yet: the account works with neither Farmers nor Fisherfolk until the Admin assigns one.
+  if (limit === NO_SECTOR) {
+    return (
+      <div className="flex flex-col gap-4 lg:gap-5">
+        <WelcomeBand title="What needs attention today" subtitle={subtitle} theme="staff" />
+        <div role="status" className="flex items-start gap-3 rounded-[var(--radius-md)] border border-border bg-surface p-5 shadow-sm">
+          <AlertTriangle size={20} aria-hidden="true" className="mt-0.5 shrink-0 text-[color:var(--color-semantic-warning)]" />
+          <div>
+            <p className="text-[15px] font-semibold text-text-primary">No sector is assigned to your account yet</p>
+            <p className="mt-1 text-[13.5px] leading-relaxed text-text-muted">
+              The Admin has not set whether you monitor Farmers, Fisherfolk or both, so you cannot open any farmer or fisheries records yet.
+              Ask the Admin to assign one. Your barangays stay as they are.
+            </p>
+          </div>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-4 lg:gap-5">

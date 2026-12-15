@@ -182,6 +182,7 @@ class RegisteredAccountsReportTests(APITestCase):
     def test_a_focal_person_gets_only_their_barangays(self):
         focal = User.objects.create_user(username='ra-focal', password='pw', role='EVALUATOR', email='ra-focal@x.test')
         focal.barangays = ['Dulao']
+        focal.monitoring_sector = 'BOTH'   # a Focal Person with no sector assigned sees neither sector
         focal.save()
         self.client.force_authenticate(focal)
         listed = {name for names in self.sections().values() for name in names}

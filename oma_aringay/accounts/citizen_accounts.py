@@ -141,13 +141,13 @@ class MyBarangaysView(APIView):
     def get(self, request):
         from django.db.models import Count
 
-        from core.barangay_scope import limit_of, sector_of
+        from core.barangay_scope import NO_SECTOR, limit_of, sector_of
         from core.constants import BARANGAY_CHOICES
 
         limit = limit_of(request.user)
         names = [name for name, _ in BARANGAY_CHOICES if limit is None or name in limit]
         mine = sector_of(request.user)
-        sectors = [mine] if mine else ['FARMERS', 'FISHERFOLK']
+        sectors = [] if mine == NO_SECTOR else ([mine] if mine else ['FARMERS', 'FISHERFOLK'])
         rows = {name: {'name': name} for name in names}
         for sector in sectors:
             for key, model, account_kind in self.COUNTS[sector]:

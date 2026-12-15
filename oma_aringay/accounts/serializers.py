@@ -89,7 +89,8 @@ class UserSerializer(serializers.ModelSerializer):
     other_linked_records = serializers.SerializerMethodField()
     # null: this account is not limited; a list: the only barangays it works with (the screens offer just these).
     barangay_limit = serializers.SerializerMethodField()
-    # null: not limited by sector; 'FARMERS' or 'FISHERFOLK': the only sector it works with (the screens show just that).
+    # null: not limited by sector; 'FARMERS' or 'FISHERFOLK': the only sector it works with (the screens show just that); 'NONE': a Focal
+    # Person with no sector assigned yet, who works with neither until the Admin assigns one.
     sector_limit = serializers.SerializerMethodField()
 
     class Meta:
