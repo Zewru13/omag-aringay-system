@@ -14,7 +14,7 @@ import { FORCED_OTHER, FORCED_REASONS } from '../Monitoring/harvestReport.js'
 import { needsTotalKg, unitPreview } from '../Monitoring/harvestUnits.js'
 import useHarvestUnitWeights from '../Monitoring/useHarvestUnitWeights.js'
 import { parcelLabel } from './parcelRecords.js'
-import { buildRequest, countLine, formProblem, makeRow, rowKg, rowProblem, rowsTotalKg, rowWeight, serverMessage, splitCrops } from './forcedHarvest.js'
+import { applyLimits, buildRequest, countLine, formProblem, makeRow, rowKg, rowProblem, rowsTotalKg, rowWeight, serverMessage, splitCrops } from './forcedHarvest.js'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 
@@ -70,7 +70,8 @@ export default function ForceHarvestCropsModal({ parcel = null, farmer = null, p
     if (hit) setPicked((p) => ({ ...p, [hit.record.id]: p[hit.record.id] || makeRow(hit.record) }))
   }, [records, offered, preselectId, setPicked])
   // A crop that stops being early when the date moves is taken off the selection.
-  const rows = Object.values(picked).filter((r) => offeredIds.has(r.id))
+  const rows = Object.values(picked).filter((r) => offeredIds.has(r.id)).map((r) => applyLimits(r, date))
+  const shownRow = (id) => (picked[id] ? applyLimits(picked[id], date) : undefined)   // the row as the date makes it (locked at 0, or limited)
   const allTicked = offered.length > 0 && offered.every((o) => picked[o.record.id])
   const problem = formProblem({ date, code, detail, rows }, today)
 
@@ -119,13 +120,26 @@ export default function ForceHarvestCropsModal({ parcel = null, farmer = null, p
   }
   // Qty / Unit: one cell, the quantity and the unit it was counted in (kg, sacks, cavan... whatever the crop allows); the kg it comes to sits
   // under them, so the total harvest follows from the quantity and the unit picked.
-  const qtyUnitCell = (row) => (
+  const qtyUnitCell = (row) => (row.locked ? lockedCell(row) : (
     <div className="space-y-1">
       <div className="flex items-center gap-1.5">
         <div className="w-24 shrink-0">{input(row, 'quantity', { placeholder: 'e.g. 1500', 'aria-label': `Quantity of ${row.label}` })}</div>
         <div className="w-36 shrink-0">{unitSelect(row)}</div>
       </div>
       {kgCell(row)}
+      {row.limitKg !== null && row.limitKg !== undefined && (
+        <span className="block text-[11.5px] text-[#7A8E7A]">Up to {fmtTotal(row.limitKg)} kg: the estimate for this area</span>
+      )}
+    </div>
+  ))
+  // Before the crop's first harvest day nothing has formed yet: the box is locked at 0 and 0 is what is recorded.
+  const lockedCell = (row) => (
+    <div className="space-y-1">
+      <div className="flex items-center gap-1.5">
+        <div className="w-24 shrink-0"><input className={`${baseInputClasses} bg-slate-50`} value="0" disabled aria-label={`Quantity of ${row.label}: nothing to harvest yet`} /></div>
+        <div className="w-36 shrink-0">{unitSelect(row)}</div>
+      </div>
+      <span className="block text-[11.5px] text-amber-700">Nothing to harvest yet: it can first give a harvest from {row.firstHarvestDate}. 0 is recorded.</span>
     </div>
   )
   const unitSelect = (row) => (
@@ -257,7 +271,7 @@ export default function ForceHarvestCropsModal({ parcel = null, farmer = null, p
             ) : isPhone ? (
               <ul className="space-y-2" aria-label="Crops that can be force harvested">
                 {offered.map(({ record, daysEarly }) => {
-                  const row = picked[record.id]
+                  const row = shownRow(record.id)
                   return (
                     <li key={record.id} className={`rounded-xl border p-3 ${row ? 'border-[#1B4D2E]/40 bg-[#F6FAF7]' : 'border-[#E2E8E2] bg-white'}`}>
                       <label className="flex cursor-pointer items-start gap-2.5">
@@ -271,12 +285,19 @@ export default function ForceHarvestCropsModal({ parcel = null, farmer = null, p
                         <div className="mt-2 grid grid-cols-2 gap-2">
                           <div><span className="mb-0.5 block text-[11px] font-medium text-slate-600">Area harvested (ha)</span>{input(row, 'area')}</div>
                           <div><span className="mb-0.5 block text-[11px] font-medium text-slate-600">Unit</span>{unitSelect(row)}</div>
-                          <div className="col-span-2"><span className="mb-0.5 block text-[11px] font-medium text-slate-600">Quantity harvested</span>{input(row, 'quantity', { placeholder: 'e.g. 1500' })}</div>
-                          <div className="col-span-2">
-                            <span className="mb-0.5 block text-[11px] font-medium text-slate-600">{needsTotalKg(rowWeight(row, weights)) ? 'Total weight (kg)' : 'Weight in kg'}</span>
-                            {kgCell(row)}
-                            {needsTotalKg(rowWeight(row, weights)) && <span className="mt-1 block text-[11px] text-amber-700">{unitPreview(row.quantity, row.unit, null)}</span>}
-                          </div>
+                          {row.locked ? (
+                            <div className="col-span-2">{lockedCell(row)}</div>
+                          ) : (
+                            <>
+                              <div className="col-span-2"><span className="mb-0.5 block text-[11px] font-medium text-slate-600">Quantity harvested</span>{input(row, 'quantity', { placeholder: 'e.g. 1500' })}</div>
+                              <div className="col-span-2">
+                                <span className="mb-0.5 block text-[11px] font-medium text-slate-600">{needsTotalKg(rowWeight(row, weights)) ? 'Total weight (kg)' : 'Weight in kg'}</span>
+                                {kgCell(row)}
+                                {needsTotalKg(rowWeight(row, weights)) && <span className="mt-1 block text-[11px] text-amber-700">{unitPreview(row.quantity, row.unit, null)}</span>}
+                                {row.limitKg !== null && row.limitKg !== undefined && <span className="mt-1 block text-[11px] text-[#7A8E7A]">Up to {fmtTotal(row.limitKg)} kg: the estimate for this area</span>}
+                              </div>
+                            </>
+                          )}
                           {rowError(row) && <p className="col-span-2 text-xs text-rose-600">{rowError(row)}</p>}
                         </div>
                       )}
@@ -304,7 +325,7 @@ export default function ForceHarvestCropsModal({ parcel = null, farmer = null, p
                   </thead>
                   <tbody>
                     {offered.map(({ record, daysEarly }) => {
-                      const row = picked[record.id]
+                      const row = shownRow(record.id)
                       return (
                         <tr key={record.id} className={`border-b border-[#F0F4F0] ${row ? 'bg-[#F6FAF7]' : ''}`}>
                           <td className={CELL}>

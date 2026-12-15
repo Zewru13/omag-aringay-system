@@ -30,9 +30,11 @@ class ForcedHarvestTests(APITestCase):
                                                land_ownership='Owner', barangay='Alaska')
         cls.rice, _ = CropType.objects.get_or_create(name='Forced Rice', defaults=dict(days_to_harvest=100))
         cls.rice.days_to_harvest = 100
+        cls.rice.first_harvest_day = 10   # these crops are 20 days old: they can already give a harvest
         cls.rice.save()
         cls.corn, _ = CropType.objects.get_or_create(name='Forced Corn', defaults=dict(days_to_harvest=90))
         cls.corn.days_to_harvest = 90
+        cls.corn.first_harvest_day = 10
         cls.corn.save()
 
     def setUp(self):

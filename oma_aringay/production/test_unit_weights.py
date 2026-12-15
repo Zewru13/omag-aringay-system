@@ -27,8 +27,8 @@ class HarvestUnitWeightTests(APITestCase):
         cls.farmer = Farmer.objects.create(
             rsbsa_number='01-033-02-019-%06d' % next(_RSBSA), first_name='Ana', last_name='Weight', gender='Female',
             birthdate=date(1985, 1, 1), barangay='Alaska', civil_status='Single')
-        cls.corn = CropType.objects.create(name='Weight Corn', days_to_harvest=100, allowed_units=['kg', 'Sack', 'Bundle'])
-        cls.garlic = CropType.objects.create(name='Weight Garlic', days_to_harvest=100, allowed_units=['kg', 'Sack', 'Bundle'])
+        cls.corn = CropType.objects.create(name='Weight Corn', days_to_harvest=100, allowed_units=['kg', 'Sack', 'Bundle'], first_harvest_day=10)
+        cls.garlic = CropType.objects.create(name='Weight Garlic', days_to_harvest=100, allowed_units=['kg', 'Sack', 'Bundle'], first_harvest_day=10)
         HarvestUnitWeight.objects.create(unit='Sack', crop_type=cls.corn, kg_per_unit='50', note='corn sack')
         HarvestUnitWeight.objects.create(unit='Sack', crop_type=None, kg_per_unit='30', note='any sack')
         HarvestUnitWeight.objects.create(unit='Bundle', crop_type=cls.garlic, kg_per_unit=None, note='no standard')

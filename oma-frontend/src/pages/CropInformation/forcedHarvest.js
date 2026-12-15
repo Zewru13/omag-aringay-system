@@ -54,7 +54,25 @@ export function makeRow(record) {
   return {
     id: record.id, label: cropLabel(record), cropTypeId: record.crop_type ?? null, plantedHa: planted, area: planted === null ? '' : String(planted),
     quantity: '', total: '', unit: KG, units,
+    firstHarvestDate: record.first_harvest_date || null, estimateKg: num(record.estimated_yield_kg),
   }
+}
+
+// The estimate for the area harvested (the whole estimate for the whole planted area), or null when the crop has no estimate: a forced harvest
+// cannot give more than this, because the estimate is for the right harvest date.
+export function estimateLimit(row) {
+  if (row.estimateKg === null || row.estimateKg <= 0) return null
+  const area = num(row.area)
+  if (!row.plantedHa || area === null) return row.estimateKg
+  return Math.round(row.estimateKg * Math.min(area / row.plantedHa, 1) * 100) / 100
+}
+
+// A row as the harvested date makes it: before the crop's first harvest day it gives nothing (the box is locked at 0); after it, the estimate
+// for the area is its limit. What was typed stays in the row, so moving the date back shows it again.
+export function applyLimits(row, harvestISO) {
+  const nothingYet = Boolean(row.firstHarvestDate) && Boolean(harvestISO) && harvestISO < row.firstHarvestDate
+  if (nothingYet) return { ...row, locked: true, quantity: '0', total: '0', limitKg: null }
+  return { ...row, locked: false, limitKg: estimateLimit(row) }
 }
 
 // The kg one unit of this row weighs: undefined while the weights load, null when it has no standard weight.
@@ -74,9 +92,16 @@ export function rowProblem(row, weights) {
   const area = num(row.area)
   if (area === null || area <= 0) return 'Enter the area harvested.'
   if (row.plantedHa !== null && area > row.plantedHa) return `Cannot be more than the area planted (${row.plantedHa} ha).`
+  if (row.locked) return ''   // nothing to harvest yet: 0 is recorded
   const quantity = quantityProblem(row.quantity)
   if (quantity) return quantity
-  return needsTotalKg(rowWeight(row, weights)) ? totalKgProblem(row.total) : ''
+  const total = needsTotalKg(rowWeight(row, weights)) ? totalKgProblem(row.total) : ''
+  if (total) return total
+  const kg = rowKg(row, weights)
+  if (row.limitKg !== null && row.limitKg !== undefined && kg !== null && kg > row.limitKg) {
+    return `A forced harvest cannot be more than the estimate for the area harvested (${row.limitKg.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} kg).`
+  }
+  return ''
 }
 
 // Why the form cannot be sent yet ('' when it can). `today` is YYYY-MM-DD.

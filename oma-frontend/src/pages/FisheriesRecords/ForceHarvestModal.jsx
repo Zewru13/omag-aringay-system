@@ -7,7 +7,7 @@ import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { DetailTable, FormCell, FormRow, FormRows, FormSection } from '../../components/UI/FormTable.jsx'
 import { EntryCell, EntryHead, EntryRow, EntryTable, EntryTh } from '../../components/UI/EntryTable.jsx'
 import {
-  buildPayload, errorMessage, estimateText, flattenCycles, fmtKg, groupByCycle, manilaToday, reviewRows, totalKg, validateForm,
+  buildPayload, earlyLimit, errorMessage, estimateText, flattenCycles, fmtKg, groupByCycle, manilaToday, reviewRows, totalKg, validateForm,
 } from './emergencyForceHarvest.js'
 import { fmtLong } from './stockingHelpers.js'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
@@ -198,6 +198,7 @@ export default function ForceHarvestModal({ stockingRecord, onClose, onRecorded 
                       group={group}
                       selected={selected}
                       actual={actual}
+                      date={date}
                       errors={showErrors ? errors.kg : {}}
                       onToggle={toggle}
                       onToggleCycle={() => toggleCycle(group)}
@@ -264,7 +265,7 @@ export default function ForceHarvestModal({ stockingRecord, onClose, onRecorded 
 }
 
 // One production cycle in the selection table: a cycle row (select all of its ponds / cages) and one row per pond / cage.
-function GroupRows({ group, selected, actual, errors, onToggle, onToggleCycle, onActual }) {
+function GroupRows({ group, selected, actual, date, errors, onToggle, onToggleCycle, onActual }) {
   const allSelected = group.rows.every((r) => selected.has(r.key))
   return (
     <>
@@ -311,6 +312,9 @@ function GroupRows({ group, selected, actual, errors, onToggle, onToggleCycle, o
                 aria-invalid={Boolean(errors[row.key])}
                 className={`${baseInputClasses} w-full tabular-nums md:w-28 md:text-right disabled:bg-[#F0F4F0] disabled:text-[#9AA89A]`}
               />
+              {on && earlyLimit(row, date) !== null && !errors[row.key] && (
+                <span className="mt-1 block text-[11.5px] text-[#7A8E7A]">Up to {fmtKg(earlyLimit(row, date))} kg when harvested this early</span>
+              )}
               <FieldError>{errors[row.key]}</FieldError>
             </EntryCell>
           </EntryRow>

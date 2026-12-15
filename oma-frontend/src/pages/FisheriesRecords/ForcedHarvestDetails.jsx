@@ -7,6 +7,7 @@ import { DetailTable, FormSection } from '../../components/UI/FormTable.jsx'
 import { EntryCell, EntryHead, EntryRow, EntryTable, EntryTh } from '../../components/UI/EntryTable.jsx'
 import { estimateText, fmtKg } from './emergencyForceHarvest.js'
 import { fmtLong } from './stockingHelpers.js'
+import { activitiesLine, varianceText } from '../Monitoring/forcedHarvestDetails.js'
 
 // The Forced Harvested status badge of an emergency Force Harvest (Aquaculture Monitoring ⋮ menu > Force Harvest) and the window it opens.
 // Separate from the red HP / HC badges of the Health Log Force Harvest, which are unchanged. The window shows the SAVED record
@@ -43,10 +44,29 @@ function ForcedHarvestTables({ d }) {
           </tbody>
           <tfoot>
             <EntryRow tone="bg-[#F9FAF9] font-bold">
-              <EntryCell colSpan={2}>Total actual harvest (kg)</EntryCell>
+              <EntryCell>Total (kg)</EntryCell>
+              <EntryCell className={`tabular-nums md:text-right ${d.estimated_total_kg == null ? 'italic font-normal text-[#7A8E7A]' : ''}`} data-testid="forced-harvest-estimated-total">{estimateText(d.estimated_total_kg)}</EntryCell>
               <EntryCell className="tabular-nums md:text-right" data-testid="forced-harvest-total">{fmtKg(d.total_actual_kg)}</EntryCell>
             </EntryRow>
           </tfoot>
+        </EntryTable>
+      </FormSection>
+      <FormSection title="Estimated vs Actual and Factors: Activities">
+        <EntryTable bare label="Factors: activities" testId="forced-harvest-factors">
+          <EntryHead>
+            <EntryTh className="md:text-right">Variance</EntryTh>
+            <EntryTh>Activities</EntryTh>
+            <EntryTh>Missed</EntryTh>
+            <EntryTh>Possible Factors</EntryTh>
+          </EntryHead>
+          <tbody>
+            <EntryRow>
+              <EntryCell label="Variance" className="tabular-nums md:text-right">{varianceText(d.variance_pct)}</EntryCell>
+              <EntryCell label="Activities">{activitiesLine(d.activities)}</EntryCell>
+              <EntryCell label="Missed">{d.activities?.missed?.length ? d.activities.missed.map((m) => `${m.activity} (Day ${m.scheduled_day})`).join(', ') : 'None'}</EntryCell>
+              <EntryCell label="Possible Factors">{d.factors || '—'}</EntryCell>
+            </EntryRow>
+          </tbody>
         </EntryTable>
       </FormSection>
     </div>
@@ -77,7 +97,7 @@ export function ForcedHarvestDetailsModal({ harvestId, harvestIds, onClose }) {
       icon={AlertTriangle}
       iconBg="bg-red-50"
       iconColor="text-red-600"
-      maxWidth="max-w-3xl"
+      maxWidth="max-w-5xl"
       onClose={onClose}
     >
       {loading && <p className="py-6 text-center text-[13px] italic text-[#7A8E7A]" role="status">Loading…</p>}

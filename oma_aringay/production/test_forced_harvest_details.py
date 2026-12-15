@@ -32,6 +32,7 @@ class ForcedHarvestDetailTests(APITestCase):
         cls.parcel_b = FarmParcel.objects.create(farmer=cls.owner, parcel_number='PB', area_hectares='5.00', land_ownership='Owner', barangay='Alaska')
         cls.rice, _ = CropType.objects.get_or_create(name='Detail Rice', defaults=dict(days_to_harvest=100))
         cls.rice.days_to_harvest = 100
+        cls.rice.first_harvest_day = 10   # the crops are 20 days old: they can already give a harvest
         cls.rice.save()
         cls.citizen_owner = User.objects.create_user(username='fd-own', password='pw', role='CITIZEN', email='fdo@x.test')
         UserLinkedRecord.objects.create(user=cls.citizen_owner, record_type=User.LinkedRecordType.FARMER, record_id=cls.owner.id, is_active=True)

@@ -69,8 +69,15 @@ export function flattenCycles(cycles) {
     unitId: unit.id,
     unitLabel: unit.label,
     estimate: unit.estimated_harvest_kg ?? null,
+    expectedDate: cycle.expected_harvest_date ?? null,
   })))
 }
+
+// A harvest more than this many days before the expected date cannot be more than the pond / cage's estimate (the estimate is for the right date).
+export const EARLY_DAYS = 7
+const dayNumber = (iso) => { const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number); return Date.UTC(y, m - 1, d) / 86400000 }
+export const earlyLimit = (row, dateISO) => (row.expectedDate && row.estimate != null && row.estimate !== '' && dateISO
+  && dayNumber(row.expectedDate) - dayNumber(dateISO) > EARLY_DAYS ? Number(row.estimate) : null)
 
 // The rows grouped by production cycle, in order: [{ stockingRecord, species, cycleLabel, cycleName, rows }].
 export function groupByCycle(rows) {
@@ -115,7 +122,10 @@ export function validateForm({ reason, date, today, rows, selected, actual }) {
   const chosen = selectedRows(rows, selected)
   if (chosen.length === 0) errors.selection = 'Select at least one pond or cage.'
   for (const row of chosen) {
-    if (Number.isNaN(parseKg(actual[row.key]))) errors.kg[row.key] = 'Enter the actual harvest (kg), more than 0.'
+    const kg = parseKg(actual[row.key])
+    const limit = earlyLimit(row, date)
+    if (Number.isNaN(kg)) errors.kg[row.key] = 'Enter the actual harvest (kg), more than 0.'
+    else if (limit !== null && kg > limit) errors.kg[row.key] = `Cannot be more than its estimate (${fmtKg(limit)} kg) when harvested more than ${EARLY_DAYS} days early.`
   }
   const ok = !errors.reason && !errors.date && !errors.selection && Object.keys(errors.kg).length === 0
   return { ok, errors }

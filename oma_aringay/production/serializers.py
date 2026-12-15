@@ -15,6 +15,7 @@ from farmers.area_rules import growing_area_problem
 from fisheries.models import HARVEST_TIMING_LABELS, harvest_timing
 from .display_status import crop_display_status
 from .forced_reasons import apply_forced_reason
+from .forced_limits import first_harvest_date, gives_nothing_yet, over_estimate_problem
 from .harvest_area import harvest_area_problem
 from .unit_weights import apply_unit_weight
 from .duplicates import ACTIVE_STATUSES, duplicate_message, find_active_duplicates, growing_area_on_parcel
@@ -169,7 +170,7 @@ class CropTypeSerializer(serializers.ModelSerializer):
             'id', 'name', 'days_to_harvest', 'yield_per_ha_kg',
             'category', 'category_name', 'subcategory', 'subcategory_name',
             'suggested_activities', 'allowed_units', 'remarks', 'is_active', 'planting_type',
-            'vegetative_start_day', 'flowering_start_day', 'fruiting_start_day', 'maturity_start_day',
+            'vegetative_start_day', 'flowering_start_day', 'fruiting_start_day', 'maturity_start_day', 'first_harvest_day',
         ]
         # DRF auto-adds a UniqueValidator to `name` from the model's
         # unique=True — it's case-sensitive-looking but MySQL's default
@@ -213,6 +214,13 @@ class CropTypeSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({
                 'vegetative_start_day': 'Growth-stage days must increase: Vegetative < Flowering < Fruiting < Maturity.',
             })
+        # The first day the crop can give a harvest (a forced harvest before it records 0): within the growing time. Blank: half of it.
+        first = data.get('first_harvest_day', getattr(self.instance, 'first_harvest_day', None))
+        days = data.get('days_to_harvest', getattr(self.instance, 'days_to_harvest', None))
+        if first is not None and first < 1:
+            raise serializers.ValidationError({'first_harvest_day': 'Enter a day from 1, or leave it blank.'})
+        if first is not None and days and first > days:
+            raise serializers.ValidationError({'first_harvest_day': f'It cannot be after the days to harvest ({days}).'})
         return data
 
     def get_remarks(self, obj):
@@ -548,6 +556,8 @@ class CropMonitoringRecordSerializer(RemembersTypedNames, PcicPhotoListMixin, se
     growth_stage           = serializers.SerializerMethodField()
     recommended_input_type_id   = serializers.SerializerMethodField()
     recommended_input_type_name = serializers.SerializerMethodField()
+    # The first day the crop can give a harvest (production/forced_limits.py): a forced harvest before it records 0.
+    first_harvest_date = serializers.SerializerMethodField()
 
     class Meta:
         model = CropMonitoringRecord
@@ -570,7 +580,7 @@ class CropMonitoringRecordSerializer(RemembersTypedNames, PcicPhotoListMixin, se
             'has_harvest', 'harvest_record_id', 'harvest_count', 'forced_harvest', 'disaster_report_count',
             'harvest_variance_days',
             'latest_harvest_date', 'actual_harvest_timing', 'actual_harvest_timing_label', 'actual_harvest_timing_days',
-            'growth_stage', 'recommended_input_type_id', 'recommended_input_type_name',
+            'growth_stage', 'recommended_input_type_id', 'recommended_input_type_name', 'first_harvest_date',
             'has_pcic_insurance', 'pcic_form_photo', 'pcic_form_photos',
         ]
         read_only_fields = [
@@ -585,7 +595,7 @@ class CropMonitoringRecordSerializer(RemembersTypedNames, PcicPhotoListMixin, se
             'has_disaster', 'disasters_count',
             'has_harvest', 'harvest_record_id', 'harvest_count', 'forced_harvest', 'disaster_report_count',
             'harvest_variance_days',
-            'growth_stage', 'recommended_input_type_id', 'recommended_input_type_name',
+            'growth_stage', 'recommended_input_type_id', 'recommended_input_type_name', 'first_harvest_date',
         ]
         extra_kwargs = {
             'farm_location_barangay': {'required': True, 'allow_blank': False},
@@ -879,6 +889,10 @@ class CropMonitoringRecordSerializer(RemembersTypedNames, PcicPhotoListMixin, se
     def typed_names(self, record):
         return {'land_status': record.land_status_other_specify if record.land_status == 'Other' else ''}
 
+    def get_first_harvest_date(self, obj):
+        first = first_harvest_date(obj)
+        return first.isoformat() if first else None
+
     # Every way of saving a crop record comes through here: a typed "Other" variety or seed source is added to the lists of Crop
     # Settings in the same transaction, so a refused or failed save adds nothing.
     def create(self, validated_data):
@@ -997,7 +1011,6 @@ def _validate_harvest_record(data, instance):
         })
 
     monitoring_record = data.get('monitoring_record', getattr(instance, 'monitoring_record', None))
-
     unit = data.get('unit_of_measure')
     if unit:
         standard = {code for code, _label in HarvestRecord.UNIT_OF_MEASURE_CHOICES}
@@ -1005,8 +1018,22 @@ def _validate_harvest_record(data, instance):
         if unit not in standard and unit not in crop_units:
             raise serializers.ValidationError({'unit_of_measure': f'"{unit}" is not a unit this crop is harvested in.'})
 
-    # What was counted becomes real kg (Settings > Harvest Units); see unit_weights.py.
-    data = apply_unit_weight(data, instance, monitoring_record)
+    # A forced harvest of a crop that cannot give anything yet records 0 (see forced_limits.py); any other harvest, what was counted becomes
+    # real kg (Settings > Harvest Units; see unit_weights.py).
+    forced = bool(data.get('force_harvest_reason') or getattr(instance, 'force_harvest_reason', ''))
+    if forced and monitoring_record and gives_nothing_yet(monitoring_record, start):
+        data['volume_kg'] = Decimal('0')
+        if data.get('quantity_harvested') is not None:
+            data['quantity_harvested'] = Decimal('0')
+        data['kg_per_unit'] = None
+    else:
+        data = apply_unit_weight(data, instance, monitoring_record)
+        if forced and monitoring_record:
+            problem = over_estimate_problem(
+                monitoring_record, data.get('area_harvested_hectares', getattr(instance, 'area_harvested_hectares', None)),
+                data.get('volume_kg', getattr(instance, 'volume_kg', None)))
+            if problem:
+                raise serializers.ValidationError({'volume_kg': problem})
 
     # The parcel must be one of the crop's own farmer: otherwise a harvest could carry someone else's parcel, and
     # the harvest detail would show that parcel owner's name and RSBSA number to whoever can read the harvest.

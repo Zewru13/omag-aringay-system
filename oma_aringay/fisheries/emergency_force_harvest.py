@@ -80,9 +80,38 @@ def eligible_cycles(fisherfolk_id):
             'cycle_name': stock.production_cycle.cycle_name,
             'culture_phase': stock.culture_phase or '',
             'date_stocked': str(stock.date_stocked) if stock.date_stocked else None,
+            'expected_harvest_date': str(stock.expected_harvest_date) if stock.expected_harvest_date else None,
             'units': rows,
         })
     return cycles
+
+
+FORCED_TOLERANCE_DAYS = 7   # a harvest this many days or fewer before the expected date is on time, not early
+
+
+def harvest_factors(harvest, units):
+    """Estimated vs Actual of one forced harvest and why it may have fallen short, worded like Yield Analysis's Possible Factors: the
+    estimate of the harvested ponds/cages, the kg recorded, the activities due by the harvest day (done and missed) and the disasters on the
+    stock. Activities scheduled after the harvest day were never due, so they are not counted."""
+    from core.utils import possible_factors_text
+    from .views import _stock_disasters, _stocking_activity_completion
+    stock = harvest.stocking_record
+    estimates = [calculate_estimated_harvest_kg(u.fingerling_count, stock.survival_rate_pct, stock.avg_body_weight_kg) for u in units]
+    estimate = sum(estimates, Decimal('0')) if estimates and all(e is not None for e in estimates) else None
+    actual = Decimal(str(harvest.quantity_kg or 0))
+    variance_pct = float(((actual - estimate) / estimate) * 100) if estimate else None
+    day = (harvest.harvest_date - stock.date_stocked).days if harvest.harvest_date and stock.date_stocked else None
+    _total, _done, _missed, breakdown = _stocking_activity_completion(stock)
+    due = [row for row in breakdown if day is None or row['scheduled_day'] <= day]
+    missed = [row for row in due if not row['completed']]
+    missed_high = [{'activity': row['activity'], 'scheduled_day': row['scheduled_day']} for row in missed if row['priority'] == 'HIGH']
+    return {
+        'estimated_total_kg': str(estimate) if estimate is not None else None,
+        'variance_pct': round(variance_pct, 2) if variance_pct is not None else None,
+        'activities': {'due': len(due), 'done': len(due) - len(missed),
+                       'missed': [{'activity': row['activity'], 'scheduled_day': row['scheduled_day']} for row in missed]},
+        'factors': possible_factors_text(variance_pct, missed_high, len(due) - len(missed), len(due), 'fisheries', _stock_disasters(stock)),
+    }
 
 
 def force_harvest_detail(harvest):
@@ -113,6 +142,7 @@ def force_harvest_detail(harvest):
             for u in units
         ],
         'total_actual_kg': str(harvest.quantity_kg),
+        **harvest_factors(harvest, units),
         'recorded_by_name': (getattr(harvest.recorded_by, 'full_name', None) or str(harvest.recorded_by)) if harvest.recorded_by_id else None,
         'date_recorded': harvest.date_recorded.isoformat() if harvest.date_recorded else None,
     }
@@ -206,6 +236,16 @@ def record_force_harvests(user, data):
                 _fail('cycles', f'{info["label"]} has already been harvested.')
             if info['force_harvest']:
                 _fail('cycles', f'{info["label"]} is awaiting the Health Log Force Harvest and must be harvested there.')
+
+        # A harvest more than a week before the expected date cannot be more than the estimate of that pond/cage: the estimate is for the
+        # right harvest date. On time or later, or with no estimate to compare with, there is no limit.
+        if stock.expected_harvest_date and (stock.expected_harvest_date - harvest_date).days > FORCED_TOLERANCE_DAYS:
+            for row in picked:
+                unit = row['production_unit']
+                limit = calculate_estimated_harvest_kg(unit.fingerling_count, stock.survival_rate_pct, stock.avg_body_weight_kg)
+                if limit is not None and row['quantity_kg'] > limit:
+                    _fail('cycles', f'{title}: {unit_label(unit)} cannot give more than its estimate ({limit} kg) when it is harvested early. '
+                                    'The estimate is for the right harvest date.')
 
         total = sum((row['quantity_kg'] for row in picked), Decimal('0'))
         # The cycle closes only once every one of its ponds/cages is harvested; units left out stay in stock.

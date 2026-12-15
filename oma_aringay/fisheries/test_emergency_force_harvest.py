@@ -558,3 +558,51 @@ class EmergencyForceHarvestTests(APITestCase):
         self.assertEqual(FisheriesHarvestRecord.objects.count(), 1)
         self.assertEqual(FisheriesHarvestUnit.objects.count(), 1)
         self.assertEqual(self.emergency_notes().count(), 1)
+
+    # ── an early harvest cannot be more than the estimate; the details say Estimated vs Actual and the factors ──
+    def test_a_harvest_more_than_a_week_early_cannot_be_more_than_the_pond_estimate(self):
+        _, stock, units = self.start_cycle(ponds=2)
+        limit = self.expected_estimate(stock, units[0])                      # its own fingerlings x survival rate x average weight
+        over = self.force([(stock, [(units[0], str(limit + Decimal('0.01')))])])
+        self.assertEqual(over.status_code, 400, over.data)
+        self.assertIn(f'estimate ({limit} kg)', str(over.data))
+        self.assertFalse(FisheriesHarvestRecord.objects.exists())
+        self.assertEqual(self.force([(stock, [(units[0], str(limit))])]).status_code, 201)
+
+    def test_the_limit_is_each_ponds_own_estimate(self):
+        _, stock, units = self.start_cycle(ponds=2)
+        first, second = self.expected_estimate(stock, units[0]), self.expected_estimate(stock, units[1])
+        self.assertNotEqual(first, second)
+        res = self.force([(stock, [(units[0], str(first)), (units[1], str(second + Decimal('0.01')))])])
+        self.assertEqual(res.status_code, 400, res.data)
+        self.assertIn('Pond 2', str(res.data))
+
+    def test_on_time_or_with_no_estimate_there_is_no_limit(self):
+        _, stock, units = self.start_cycle(ponds=1)
+        StockingRecord.objects.filter(pk=stock.pk).update(expected_harvest_date=date.today() + timedelta(days=7))   # a week or less before: on time
+        self.assertEqual(self.force([(stock, [(units[0], '500')])]).status_code, 201)
+        _, other, other_units = self.start_cycle(ff=self.ff_b, ponds=1)
+        StockingRecord.objects.filter(pk=other.pk).update(survival_rate_pct=None)                                   # no estimate to compare with
+        self.assertEqual(self.force([(other, [(other_units[0], '500')])]).status_code, 201)
+
+    def test_the_details_carry_estimated_vs_actual_and_the_factors_from_the_activities(self):
+        from fisheries.models import FisheriesActivityLog, SpeciesActivityStage
+        _, stock, units = self.start_cycle(ponds=2)
+        SpeciesActivityStage.objects.filter(species_option=self.species).delete()      # the species' own schedule, replaced by two steps
+        for name, day in (('Water Exchange', 1), ('Feeding Check', 90)):
+            SpeciesActivityStage.objects.create(species_option=self.species, activity_name=name, day_after_stocking=day, priority='HIGH')
+        estimate = self.expected_estimate(stock, units[0]) + self.expected_estimate(stock, units[1])
+        res = self.force([(stock, [(units[0], '10'), (units[1], '30')])])
+        self.assertEqual(res.status_code, 201, res.data)
+        detail = res.data['harvests'][0]
+        self.assertEqual((detail['estimated_total_kg'], detail['total_actual_kg']), (str(estimate), '40.00'))
+        self.assertEqual(detail['variance_pct'], round(float((Decimal('40') - estimate) / estimate * 100), 2))
+        # Feeding Check (day 90) was never due: the pond was harvested on day 1
+        self.assertEqual(detail['activities'], {'due': 1, 'done': 0, 'missed': [{'activity': 'Water Exchange', 'scheduled_day': 1}]})
+        self.assertEqual(detail['factors'], 'Missed: Water Exchange (Day 1)')
+        self.assertEqual(self.client.get(f'{FORCE}{detail["id"]}/').data['factors'], detail['factors'])
+
+    def test_eligible_cycles_tell_the_expected_harvest_date_for_the_early_limit(self):
+        _, stock, _ = self.start_cycle(ponds=1)
+        (cycle,) = self.eligible(stock).data['cycles']
+        self.assertEqual(cycle['expected_harvest_date'], str(StockingRecord.objects.get(pk=stock.pk).expected_harvest_date))

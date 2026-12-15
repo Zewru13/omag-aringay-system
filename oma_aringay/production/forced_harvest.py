@@ -15,6 +15,7 @@ already harvested or lost, or whose planting date is only an estimate, is refuse
 Every Admin account (not the one who recorded it) gets one notification for the whole event.
 """
 from datetime import date as _date, timedelta
+from decimal import Decimal
 
 from django.db import transaction
 from django.http import Http404
@@ -169,10 +170,42 @@ class ForcedHarvestMultiCreateView(APIView):
         return Response(data, status=drf_status.HTTP_201_CREATED)
 
 
+def harvest_factors(h):
+    """The Estimated vs Actual of one forced harvest and why it may have fallen short: the estimate for the area harvested, the kg recorded,
+    the activities that were due by the harvest day (done and missed) and the disasters on the crop, worded like Yield Analysis's Possible
+    Factors. Activities scheduled after the harvest day were never due, so they are not counted."""
+    from core.utils import possible_factors_text
+    from . import crop_disaster_logs
+    from .forced_limits import estimate_for_area
+    from .views import _activity_completion
+    record = h.monitoring_record
+    if record is None:
+        return {'estimated_kg': None, 'actual_kg': str(h.volume_kg), 'variance_pct': None, 'activities': None, 'factors': ''}
+    estimate = estimate_for_area(record, h.area_harvested_hectares)
+    actual = Decimal(str(h.volume_kg or 0))
+    variance_pct = float(((actual - estimate) / estimate) * 100) if estimate else None
+    harvest_day = (h.harvest_start_date - record.date_planted).days if h.harvest_start_date and record.date_planted else None
+    _total, _done, _missed, breakdown = _activity_completion(record)
+    due = [row for row in breakdown if harvest_day is None or row['scheduled_day'] <= harvest_day]
+    missed = [row for row in due if not row['completed']]
+    missed_high = [{'activity': row['activity'], 'scheduled_day': row['scheduled_day']} for row in missed if row['priority'] == 'HIGH']
+    disasters = [{'type': crop_disaster_logs.type_label(d), 'date': d.date_of_occurrence.isoformat(), 'is_total_loss': d.is_total_loss}
+                 for d in sorted(record.disaster_reports.all(), key=lambda d: (d.date_of_occurrence, d.pk))]
+    return {
+        'estimated_kg': str(estimate) if estimate is not None else None,
+        'actual_kg': str(actual),
+        'variance_pct': round(variance_pct, 2) if variance_pct is not None else None,
+        'activities': {'due': len(due), 'done': len(due) - len(missed),
+                       'missed': [{'activity': row['activity'], 'scheduled_day': row['scheduled_day']} for row in missed]},
+        'factors': possible_factors_text(variance_pct, missed_high, len(due) - len(missed), len(due), 'crop', disasters),
+    }
+
+
 # One crop of a forced harvest as the details window lists it.
 def _event_row(h):
     record = h.monitoring_record
     return {
+        **harvest_factors(h),
         'id': h.id,
         'crop': _crop_label(record) if record else h.crop_name,
         'parcel_number': (h.farm_parcel.parcel_number if h.farm_parcel_id else '') or '',

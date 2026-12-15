@@ -81,6 +81,12 @@ class CropType(models.Model):
     PLANTING_TYPE_CHOICES = [('Seed', 'Seed'), ('Tree', 'Tree'), ('Both', 'Seed or Tree')]
     planting_type = models.CharField(max_length=10, default='Seed', choices=PLANTING_TYPE_CHOICES)
 
+    # The first day after planting this crop can give a harvest. A forced harvest before that day records 0 (nothing has formed yet).
+    # Blank: half of the growing time (the day Record Harvest opens), so nothing has to be set for the rule to work.
+    first_harvest_day = models.PositiveIntegerField(
+        null=True, blank=True, help_text='First day after planting the crop can give a harvest. Blank: half of the growing time.',
+    )
+
     # Growth-stage day thresholds for input (fertilizer/pesticide) recommendation
     # — mirrors SpeciesOption.fingerling_start_day/juvenile_start_day/adult_start_day
     # exactly. NULL until OMAg staff configure them; nothing is fabricated as a
