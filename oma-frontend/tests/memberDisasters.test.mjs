@@ -21,9 +21,11 @@ eq([reportedText({ farmer_name: 'Ana', crop: 'Rice', disaster_type_label: 'Flood
 
 // ── the menu
 for (const kind of ['orgFarm', 'orgFish']) {
-  ok(accountNav(kind).more.some((e) => e.label === 'Member disasters' && e.to === '/disaster'), `${kind}: More has Member disasters`)
+  const label = kind === 'orgFish' ? 'Fisheries Disaster Reports' : 'Crop Disaster Reports'
+  ok(accountNav(kind).side.some((e) => e.label === label && e.to === '/disaster'), `${kind}: the sidebar has ${label}`)
+  ok(accountNav(kind).more.some((e) => e.label === label && e.to === '/disaster'), `${kind}: the phone's More has ${label}`)
 }
-ok(!accountNav('farmer').more.some((e) => e.label === 'Member disasters'), 'a farmer\'s menu is unchanged')
+ok(!accountNav('farmer').more.some((e) => /Disaster Reports/.test(e.label)), 'a farmer\'s menu is unchanged')
 
 // ── the screens
 ok(read('src/pages/Account/MyMembersPage.jsx').includes('Report disaster') && read('src/pages/Account/MyMembersPage.jsx').includes('/disaster?report=1'), 'the Members page has the button')

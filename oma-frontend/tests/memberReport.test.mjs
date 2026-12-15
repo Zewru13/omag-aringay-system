@@ -25,7 +25,7 @@ eq(reportStem('losses'), 'organization_losses_report', 'the file is named as the
 
 for (const kind of ['orgFarm', 'orgFish']) {
   const nav = accountNav(kind)
-  eq(nav.more.map((e) => e.label).slice(2, 5), ['Equipment', 'Reports', 'Officers'], `${kind}: Reports is under More, after Equipment`)
+  eq(nav.sideMore.map((e) => e.label).slice(0, 3), ['Equipment', 'Reports', 'Officers'], `${kind}: Reports is under More, after Equipment`)
   eq(activeNavKey(nav, '/member-reports'), 'more', `${kind}: and lights More`)
 }
 ok(!accountNav('farmer').more.some((e) => e.label === 'Reports'), 'a farmer has no organization reports')

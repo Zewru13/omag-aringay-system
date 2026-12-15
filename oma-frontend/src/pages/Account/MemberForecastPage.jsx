@@ -51,7 +51,7 @@ export default function MemberForecastPage() {
   const member = { key: 'member', label: 'Member', phone: 'title', render: (r) => r.member_name }
 
   return (
-    <AccountPage title="Forecast" helper="What your current members are expected to harvest, and how past harvests compared.">
+    <AccountPage title={kind === 'FISHERFOLK' ? 'Fisheries Forecasting' : 'Crop Forecasting'} helper="What your current members are expected to harvest, and how past harvests compared.">
       <div className="mb-4">
         <PillTabs
           ariaLabel="Forecast views"

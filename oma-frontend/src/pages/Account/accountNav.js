@@ -28,24 +28,25 @@ function personNav({ records, assistance, forecast }, isMember) {
   }
 }
 
-// A cooperative works on its members' crops or ponds (`records`); its equipment is under More.
-function orgNav(assistance, records) {
+// A cooperative works on its members' crops or ponds. The phone's tab bar keeps its five entries (`main`) and its More screen lists the rest
+// (`more`); the computer's sidebar (`side`, then `sideMore`) has the working pages in the open: records, monitoring, forecasting and disaster
+// reports, with Farm Parcels for a farmers organization. Only the farmers' or the fisherfolk's own pages are ever listed.
+function orgNav(assistance, { kind, records, parcels, monitoring, forecast, disasters }) {
+  const members = { key: 'members', to: '/my-organization', label: 'Members', icon: 'members' }
+  const assistanceEntry = { key: 'assistance', to: assistance, label: 'Assistance', icon: 'assistance' }
+  const working = [...(parcels ? [parcels] : []), monitoring, forecast, disasters]
+  const rest = [
+    { key: 'equipment', to: '/my-organization?tab=equipment', label: 'Equipment', icon: 'equipment' },
+    { key: 'reports', to: '/member-reports', label: 'Reports', icon: 'reports' },
+    { key: 'officers', to: '/my-organization?tab=officers', label: 'Officers', icon: 'officers' },
+    { ...PROFILE, label: 'Organization profile' }, HELP,
+  ]
   return {
-    main: [
-      HOME,
-      { key: 'members', to: '/my-organization', label: 'Members', icon: 'members' },
-      records,
-      { key: 'assistance', to: assistance, label: 'Assistance', icon: 'assistance' },
-      MORE,
-    ],
-    more: [
-      { key: 'member-disasters', to: '/disaster', label: 'Member disasters', icon: 'disaster' },
-      { key: 'forecast', to: '/member-forecast', label: 'Forecast', icon: 'forecast' },
-      { key: 'equipment', to: '/my-organization?tab=equipment', label: 'Equipment', icon: 'equipment' },
-      { key: 'reports', to: '/member-reports', label: 'Reports', icon: 'reports' },
-      { key: 'officers', to: '/my-organization?tab=officers', label: 'Officers', icon: 'officers' },
-      { ...PROFILE, label: 'Organization profile' }, HELP,
-    ],
+    main: [HOME, members, { ...records, label: 'Records' }, assistanceEntry, MORE],
+    more: [...working, ...rest],
+    side: [HOME, members, records, ...working, assistanceEntry],
+    sideMore: rest,
+    kind,
   }
 }
 
@@ -56,8 +57,25 @@ export function accountNav(kind, { isMember = false } = {}) {
   if (kind === 'fisherfolk') {
     return personNav({ records: { key: 'cycles', to: '/fisheries-monitoring', label: 'Cycles', icon: 'cycle' }, assistance: '/fisheries-assistance', forecast: '/fisheries-forecasting' }, isMember)
   }
-  if (kind === 'orgFish') return orgNav('/fisheries-assistance', { key: 'records', to: '/member-records', label: 'Ponds', icon: 'cycle' })
-  if (kind === 'orgFarm') return orgNav('/crop-assistance', { key: 'records', to: '/member-records', label: 'Crops', icon: 'crop' })
+  if (kind === 'orgFish') {
+    return orgNav('/fisheries-assistance', {
+      kind,
+      records: { key: 'records', to: '/member-records', label: 'Aquaculture Records', icon: 'cycle' },
+      monitoring: { key: 'monitoring', to: '/member-monitoring', label: 'Aquaculture Monitoring', icon: 'monitor' },
+      forecast: { key: 'forecast', to: '/member-forecast', label: 'Fisheries Forecasting', icon: 'forecast' },
+      disasters: { key: 'member-disasters', to: '/disaster', label: 'Fisheries Disaster Reports', icon: 'disaster' },
+    })
+  }
+  if (kind === 'orgFarm') {
+    return orgNav('/crop-assistance', {
+      kind,
+      records: { key: 'records', to: '/member-records', label: 'Crop Records', icon: 'crop' },
+      parcels: { key: 'parcels', to: '/member-parcels', label: 'Farm Parcels', icon: 'parcel' },
+      monitoring: { key: 'monitoring', to: '/member-monitoring', label: 'Crop Monitoring', icon: 'monitor' },
+      forecast: { key: 'forecast', to: '/member-forecast', label: 'Crop Forecasting', icon: 'forecast' },
+      disasters: { key: 'member-disasters', to: '/disaster', label: 'Crop Disaster Reports', icon: 'disaster' },
+    })
+  }
   return { main: [], more: [] }
 }
 
@@ -68,6 +86,18 @@ const pathOf = (to) => to.split('?')[0]
 const under = (pathname, path) => pathname === path || pathname.startsWith(`${path}/`)
 
 // The main entry a location belongs to (a page listed under More lights More); null when it is outside the menu.
+// The same for the computer sidebar of an organization (`side`): each working page lights its own entry; the rest light More.
+export function activeSideKey(nav, pathname, search = '') {
+  if (!nav.side) return activeNavKey(nav, pathname, search)
+  if (pathname === '/my-organization') {
+    const tab = new URLSearchParams(search).get('tab')
+    return ORG_TAB_KEY[tab] ? 'more' : 'members'
+  }
+  const entry = nav.side.find((e) => e.key !== 'home' && under(pathname, pathOf(e.to))) || nav.side.find((e) => under(pathname, pathOf(e.to)))
+  if (entry) return entry.key
+  return nav.sideMore.some((e) => under(pathname, pathOf(e.to))) ? 'more' : null
+}
+
 export function activeNavKey(nav, pathname, search = '') {
   if (pathname === '/my-organization' && nav.main.some((e) => e.key === 'members')) {
     return ORG_TAB_KEY[new URLSearchParams(search).get('tab')] || 'members'

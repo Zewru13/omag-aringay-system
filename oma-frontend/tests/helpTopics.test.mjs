@@ -112,7 +112,8 @@ for (const kind of KINDS) {
 const GONE = ['My Organization', 'Crop Monitoring', 'Fisheries Monitoring', 'Aquaculture Monitoring', 'Borrowed History', 'Borrowed tab', 'Distribute to Individual', 'Distribute to All Members', 'My Logged Disasters', 'Open crop']
 for (const kind of ['farmer', 'fisherfolk', 'org']) {
   const words = help.flatTopics(help.groupsFor(kind).filter((g) => g.id === kind)).map((t) => `${t.title} ${t.about} ${t.tip || ''}`).join(' ')
-  for (const gone of GONE) ok(!words.includes(gone), `${kind}: no topic names "${gone}", which is gone`)
+  // an organization has Crop Monitoring / Aquaculture Monitoring pages of its own (its members' monitoring); a farmer or fisherfolk has none
+  for (const gone of GONE.filter((g) => kind !== 'org' || !['Crop Monitoring', 'Aquaculture Monitoring'].includes(g))) ok(!words.includes(gone), `${kind}: no topic names "${gone}", which is gone`)
 }
 
 console.log(`helpTopics: ${n} checks passed`)

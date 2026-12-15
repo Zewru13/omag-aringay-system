@@ -51,8 +51,10 @@ eq(memberFigures('orgFish', { records: null, totals: null }, TODAY).map((f) => [
 
 for (const kind of ['orgFarm', 'orgFish']) {
   const nav = accountNav(kind)
-  ok(nav.more.some((e) => e.label === 'Forecast' && e.to === '/member-forecast'), `${kind}: Forecast is under More`)
-  eq(activeNavKey(nav, '/member-forecast'), 'more', `${kind}: and lights More`)
+  const label = kind === 'orgFish' ? 'Fisheries Forecasting' : 'Crop Forecasting'
+  ok(nav.side.some((e) => e.label === label && e.to === '/member-forecast'), `${kind}: ${label} is in the sidebar`)
+  ok(nav.more.some((e) => e.label === label && e.to === '/member-forecast'), `${kind}: and on the phone's More`)
+  eq(activeNavKey(nav, '/member-forecast'), 'more', `${kind}: which lights More on a phone`)
 }
 const app = read('src/App.jsx')
 ok(/path="\/member-forecast"[\s\S]{0,200}allowOrg=\{\["FARMERS_ORG", "FISHERFOLK_ORG"\]\}/.test(app), 'the page is for organizations only')

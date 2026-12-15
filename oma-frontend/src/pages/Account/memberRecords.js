@@ -23,3 +23,23 @@ export const membersWithNothing = (members) => (members || []).filter((m) => !m.
 
 // The same words as on the member's own Crops or Cycles page.
 export const memberStatusText = (row, kind) => (kind === 'FISHERFOLK' ? cycleStatusLabel({ display_status: row.status }) : cropStatusLabel(row))
+
+// Monitoring: only the work still running, the nearest harvest first (a record with no harvest date last).
+export function monitoringRows(rows, search) {
+  const open = searchRows(rows, search, (r) => `${r.member_name} ${r.name} ${r.place}`).filter((r) => !DONE.includes(r.status))
+  const day = (r) => (r.expected ? Date.parse(r.expected) : Infinity)
+  return [...open].sort((a, b) => day(a) - day(b))
+}
+
+// Farm Parcels: the organization's own members' parcels, searched by member, parcel number, barangay, ownership and crop (words in any order),
+// and narrowed by member, barangay and ownership.
+export function parcelRows(parcels, { search = '', member = '', barangay = '', ownership = '' } = {}) {
+  const found = searchRows(parcels || [], search, (p) => `${p.member_name} ${p.parcel_number} ${p.barangay} ${p.ownership} ${(p.crops || []).join(' ')}`)
+  return found.filter((p) => (!member || String(p.member_id) === String(member)) && (!barangay || p.barangay === barangay) && (!ownership || p.ownership === ownership))
+}
+
+// The choices of the barangay and ownership filters: only what the member parcels hold.
+export function parcelFilters(parcels) {
+  const sorted = (key) => [...new Set((parcels || []).map((p) => p[key]).filter(Boolean))].sort((a, b) => a.localeCompare(b))
+  return { barangays: sorted('barangay'), ownerships: sorted('ownership') }
+}

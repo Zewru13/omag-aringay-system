@@ -4,13 +4,15 @@ estimate (the cooperative's Forecast page and Home totals). Opening one works on
 
 GET /api/organizations/member-totals/ - the other Home totals: ongoing disasters, assistance the members received, equipment units.
 
+GET /api/organizations/member-parcels/ - a farmers' cooperative's current members' farm parcels, with the crops grown on each (its Farm Parcels page).
+
 The cooperative's account only, for its own members; read only."""
 from django.db.models import Q, Sum
 from rest_framework.permissions import BasePermission, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from farmers.models import Farmer
+from farmers.models import FarmCrop, FarmParcel, Farmer
 from fisheries import disaster_reports as fish_disasters
 from fisheries.models import Fisherfolk, StockingRecord, stocking_display_status
 from interventions.models import BeneficiaryRecord, FisherfolkBeneficiaryRecord
@@ -100,6 +102,49 @@ class MemberRecordsView(APIView):
         members = [{'id': m.id, 'name': m.full_name, 'records': counts.get(m.id, 0)}
                    for m in person.objects.filter(pk__in=member_ids).order_by('last_name', 'first_name', 'id')]
         return Response({'kind': kind, 'members': members, 'records': records})
+
+
+class IsFarmersCooperative(BasePermission):
+    def has_permission(self, request, view):
+        return is_cooperative_for(request.user, 'FARMER')
+
+
+def _crop_name(crop):
+    return crop.crop_name_other or crop.crop_name or ''   # the name typed under an Other choice, else the choice
+
+
+class MemberParcelsView(APIView):
+    """The farm parcels of the farmers' cooperative's current members (never anyone else's), each with the crops grown on it: those recorded
+    on the parcel itself and those monitored on it, and how many of the monitored ones are still growing."""
+    permission_classes = [IsAuthenticated, IsFarmersCooperative]
+
+    def get(self, request):
+        member_ids = loggable_member_ids(request.user, 'FARMER')
+        parcels = list(FarmParcel.objects.filter(farmer_id__in=member_ids).select_related('farmer').order_by('farmer__last_name', 'farmer__first_name', 'parcel_number', 'id'))
+        ids = [p.id for p in parcels]
+        names = {pid: [] for pid in ids}
+        for crop in FarmCrop.objects.filter(farm_parcel_id__in=ids).order_by('id'):
+            if _crop_name(crop):
+                names[crop.farm_parcel_id].append(_crop_name(crop))
+        records, growing = {pid: 0 for pid in ids}, {pid: 0 for pid in ids}
+        monitored = CropMonitoringRecord.objects.filter(farm_parcel_id__in=ids).select_related('crop_type').order_by('id')
+        for crop in monitored:
+            records[crop.farm_parcel_id] += 1
+            growing[crop.farm_parcel_id] += crop.status not in ('Harvested', 'Total Loss')
+            if crop.crop_type_id:
+                names[crop.farm_parcel_id].append(crop.crop_type.name)
+        rows, counts = [], {}
+        for parcel in parcels:
+            counts[parcel.farmer_id] = counts.get(parcel.farmer_id, 0) + 1
+            rows.append({
+                'id': parcel.id, 'member_id': parcel.farmer_id, 'member_name': parcel.farmer.full_name, 'parcel_number': parcel.parcel_number,
+                'barangay': parcel.barangay, 'area_hectares': str(parcel.area_hectares), 'ownership': parcel.land_ownership,
+                'farm_type': parcel.farm_type, 'cropping_schedule': parcel.cropping_schedule,
+                'crops': list(dict.fromkeys(names[parcel.id])), 'crop_records': records[parcel.id], 'growing': growing[parcel.id],
+            })
+        members = [{'id': m.id, 'name': m.full_name, 'parcels': counts.get(m.id, 0)}
+                   for m in Farmer.objects.filter(pk__in=member_ids).order_by('last_name', 'first_name', 'id')]
+        return Response({'kind': 'FARMER', 'members': members, 'parcels': rows})
 
 
 class MemberTotalsView(APIView):

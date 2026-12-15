@@ -52,6 +52,7 @@ const FisheriesAssistanceRoute = lazy(() => import("./pages/Account/accountRoute
 const CitizenHomePage = lazy(() => import("./pages/Citizen/CitizenHomePage.jsx"));
 const MoreScreen = lazy(() => import("./pages/Account/MoreScreen.jsx"));
 const MemberRecordsPage = lazy(() => import("./pages/Account/MemberRecordsPage.jsx"));
+const MemberParcelsPage = lazy(() => import("./pages/Account/MemberParcelsPage.jsx"));
 const MemberForecastPage = lazy(() => import("./pages/Account/MemberForecastPage.jsx"));
 const MemberReportsPage = lazy(() => import("./pages/Account/MemberReportsPage.jsx"));
 const MemberWorkspace = lazy(() => import("./pages/Account/MemberWorkspace.jsx"));
@@ -258,6 +259,22 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={[]} allowOrg={["FARMERS_ORG", "FISHERFOLK_ORG"]}>
                 <MemberRecordsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/member-monitoring"
+            element={
+              <ProtectedRoute allowedRoles={[]} allowOrg={["FARMERS_ORG", "FISHERFOLK_ORG"]}>
+                <MemberRecordsPage mode="monitoring" />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/member-parcels"
+            element={
+              <ProtectedRoute allowedRoles={[]} allowOrg={["FARMERS_ORG"]}>
+                <MemberParcelsPage />
               </ProtectedRoute>
             }
           />

@@ -17,9 +17,9 @@ eq(pairs(accountNav('farmer').more), [['Forecast', '/forecasting'], ['My profile
 eq(pairs(accountNav('farmer', { isMember: true }).more), [['Forecast', '/forecasting'], ['Borrow equipment', '/my-equipment'], ['My profile', '/my-profile'], ['Help', '/help']], 'a member can borrow')
 eq(pairs(accountNav('fisherfolk').main), [['Home', '/my-account'], ['Cycles', '/fisheries-monitoring'], ['Assistance', '/fisheries-assistance'], ['Disasters', '/disaster'], ['More', '/more']], 'fisherfolk menu')
 eq(pairs(accountNav('fisherfolk').more)[0], ['Forecast', '/fisheries-forecasting'], 'fisherfolk forecast')
-eq(pairs(accountNav('orgFarm').main), [['Home', '/my-account'], ['Members', '/my-organization'], ['Crops', '/member-records'], ['Assistance', '/crop-assistance'], ['More', '/more']], 'farmers organization menu')
-eq(pairs(accountNav('orgFish').main).slice(2, 4), [['Ponds', '/member-records'], ['Assistance', '/fisheries-assistance']], 'fisherfolk organization ponds and assistance')
-eq(pairs(accountNav('orgFarm').more), [['Member disasters', '/disaster'], ['Forecast', '/member-forecast'], ['Equipment', '/my-organization?tab=equipment'], ['Reports', '/member-reports'], ['Officers', '/my-organization?tab=officers'], ['Organization profile', '/my-profile'], ['Help', '/help']], 'organization More')
+eq(pairs(accountNav('orgFarm').main), [['Home', '/my-account'], ['Members', '/my-organization'], ['Records', '/member-records'], ['Assistance', '/crop-assistance'], ['More', '/more']], 'farmers organization menu')
+eq(pairs(accountNav('orgFish').main).slice(2, 4), [['Records', '/member-records'], ['Assistance', '/fisheries-assistance']], 'fisherfolk organization records and assistance')
+eq(pairs(accountNav('orgFarm').more).map(([label]) => label), ['Farm Parcels', 'Crop Monitoring', 'Crop Forecasting', 'Crop Disaster Reports', 'Equipment', 'Reports', 'Officers', 'Organization profile', 'Help'], 'organization More on the phone')
 for (const kind of ['farmer', 'fisherfolk', 'orgFarm', 'orgFish']) {
   const nav = accountNav(kind, { isMember: true })
   eq(nav.main.length, 5, `${kind}: five entries`)
