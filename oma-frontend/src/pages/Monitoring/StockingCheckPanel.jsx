@@ -1,36 +1,18 @@
-import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle } from 'lucide-react'
-import api from '../../api/axiosInstance.js'
 import StatusPill from '../../components/UI/StatusPill.jsx'
-import { densityText, fingerlingRangeText, recommendedText, statusTone, stockingCheckBody } from './aquacultureGuidance.js'
+import { densityText, fingerlingRangeText, recommendedText, statusTone } from './aquacultureGuidance.js'
 
 // The stocking check of Start Production Cycle: for each pond or cage typed, its actual density (per m² for a pond, per m³ for a cage), the reference range
 // for the species and culture system, the fingerling quantity that range allows, and whether the stocking is below, within or above it. The server works
-// it out from the Admin's Stocking References. A verdict never stops the cycle being saved; above the range it warns of possible overcrowding.
-export default function StockingCheckPanel({ species, system, weight, rows, unitLabel }) {
-  const body = useMemo(() => stockingCheckBody({ species, system, weight, rows }), [species, system, weight, rows])
-  const key = JSON.stringify(body)
-  const [state, setState] = useState({ key: null, data: null, failed: false })
-
-  useEffect(() => {
-    if (!body) return undefined
-    let cancelled = false
-    const timer = setTimeout(() => {
-      api.post('/monitoring/aquaculture-cycles/stocking-check/', body)
-        .then((r) => { if (!cancelled) setState({ key, data: r.data, failed: false }) })
-        .catch(() => { if (!cancelled) setState({ key, data: null, failed: true }) })
-    }, 400)
-    return () => { cancelled = true; clearTimeout(timer) }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
-
-  if (!body) {
+// it out from the Admin's Stocking References (see useStockingCheck). The most fingerlings a row may hold is enforced: the field stops there and the server refuses more.
+export default function StockingCheckPanel({ check, unitLabel }) {
+  if (check.idle) {
     return <p className="px-1 text-xs text-[#4A5E4A]" data-testid="stocking-check-idle">Choose the species and type the size and the number of fingerlings to see how the stocking compares with the recommended range.</p>
   }
-  if (state.key !== key) return <p className="px-1 text-xs text-[#4A5E4A]">Checking the stocking…</p>
-  if (state.failed || !state.data) return <p className="px-1 text-xs text-rose-700">The stocking check could not be loaded. You can still save the cycle.</p>
+  if (check.pending) return <p className="px-1 text-xs text-[#4A5E4A]">Checking the stocking…</p>
+  if (check.failed || !check.data) return <p className="px-1 text-xs text-rose-700">The stocking check could not be loaded. The server still holds each {unitLabel.toLowerCase()} to its limit when the cycle is saved.</p>
 
-  const { units, summary } = state.data
+  const { units, summary } = check.data
   const caution = units.find((u) => u.caution)?.caution
   const missing = [...new Set(units.flatMap((u) => u.missing || []))]
   const warnings = [...new Set(units.flatMap((u) => u.warnings || []))]
@@ -48,6 +30,7 @@ export default function StockingCheckPanel({ species, system, weight, rows, unit
               <th className="px-2 py-1.5">Actual density</th>
               <th className="px-2 py-1.5">Recommended density</th>
               <th className="px-2 py-1.5">Recommended quantity</th>
+              <th className="px-2 py-1.5">Maximum allowed</th>
               <th className="px-2 py-1.5">Status</th>
             </tr>
           </thead>
@@ -58,6 +41,7 @@ export default function StockingCheckPanel({ species, system, weight, rows, unit
                 <td className="px-2 py-1.5">{densityText(u.actual_density, u.basis)}</td>
                 <td className="px-2 py-1.5">{recommendedText(u.recommended)}</td>
                 <td className="px-2 py-1.5">{fingerlingRangeText(u.fingerling_range)}</td>
+                <td className="px-2 py-1.5 font-medium text-[#1E4620]">{u.fingerling_range ? `${u.fingerling_range.max.toLocaleString('en-US')} fingerlings` : '—'}</td>
                 <td className="px-2 py-1.5">{u.status ? <StatusPill tone={statusTone(u.status)}>{u.status}</StatusPill> : <span className="text-slate-400">—</span>}</td>
               </tr>
             ))}

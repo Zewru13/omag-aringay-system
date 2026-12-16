@@ -29,7 +29,8 @@ import { choiceStates, daysRunning, feedChoices, stageSuggestion } from './feedS
 import AddFeedTypeModal from './AddFeedTypeModal.jsx'
 import FeedingRecommendation from './FeedingRecommendation.jsx'
 import { useFeedingRecommendation } from './useFeedingRecommendation.js'
-import { entryWarning, warningMessage } from './aquacultureGuidance.js'
+import { feedLeft, feedLimitNote, feedProblem, warningMessage } from './aquacultureGuidance.js'
+import MissingFingerlingWeight from './MissingFingerlingWeight.jsx'
 import { ADD_FEED_TYPE, canAddFeedType, withFeedType } from './feedTypeAdd.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import {
@@ -262,9 +263,11 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
       .catch(() => {})
   }
   const feedingDate = form.feeding_date || todayISOLocal()
-  // What the guide recommends for this day (read again when the date changes or after a feeding is saved); it never refuses a feeding.
+  // What the guide recommends for this day, and the most each pond or cage may be given of it (read again when the date or the sampled weight changes, or after a
+  // feeding is saved). The field stops typing at what is left for the day, and the server refuses more.
   const [guidanceVersion, setGuidanceVersion] = useState(0)
-  const recommendation = useFeedingRecommendation(cycleId, feedingDate, guidanceVersion, showForm)
+  const recommendation = useFeedingRecommendation(cycleId, feedingDate, guidanceVersion, showForm, form.sampled_weight_g)
+  const unitRow = (u) => recommendation.rec?.units?.find(x => x.unit === u.id)
   const isHito = speciesName.trim().toLowerCase() === 'hito'
   const cycleAge = isHito ? null : daysRunning(cycle?.stocking_date, feedingDate)
   const baseChoices = feedChoices(feedTypes)
@@ -317,9 +320,14 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
       const bad = units.find(u => unitQty[u.id] !== undefined && unitQty[u.id] !== '' && !(parseFloat(unitQty[u.id]) >= 0))
       if (bad) { showToast(`${unitLabel(bad)}: feed quantity cannot be negative.`, 'error'); return }
       if (!(unitsTotal > 0)) { showToast('Enter a feed quantity for at least one pond/cage.', 'error'); return }
+      const over = units.map(u => feedProblem(unitLabel(u), unitQty[u.id], unitRow(u))).find(Boolean)
+      if (over) { showToast(over, 'error'); return }
     } else if (!(parseFloat(form.quantity_kg) >= 0.01)) {
       // A lone "." or "0" passes the field's `required`, so the minimum is checked here.
       showToast('Feed quantity must be at least 0.01 kg.', 'error'); return
+    } else {
+      const over = feedProblem('Feed quantity', form.quantity_kg, recommendation.rec?.total)
+      if (over) { showToast(over, 'error'); return }
     }
 
     setIsSaving(true)
@@ -334,7 +342,7 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
         notes: form.notes,
       })
       showToast('Feeding log added.', 'success')
-      // Overfeeding is a warning, never a refusal: the log is saved.
+      // A repeated overfeeding in the last days is still warned about (older logs may be above the guide); this one was within the limit.
       if (saved?.data?.warnings?.length) showToast(warningMessage(saved.data.warnings), 'warning')
       setGuidanceVersion(v => v + 1)
       setShowForm(false)
@@ -344,7 +352,13 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
       draft.clear()   // last: the reset above would otherwise start the draft again, and closing the window would keep it
       if (formOnly) onSaved?.()
       else fetch()
-    } catch { showToast('Failed to save.', 'error') }
+    } catch (err) {
+      // The server holds the feed to the guide's limit too: it says which pond or cage and by how much.
+      const data = err?.response?.data
+      const reason = [data?.unit_quantities, data?.quantity_kg, data?.sampled_weight_g, data?.detail].flat().find(m => typeof m === 'string')
+      showToast(reason || 'Failed to save.', 'error')
+      if (reason) setGuidanceVersion(v => v + 1)    // what is left for the day may have changed since the form was opened
+    }
     finally { setIsSaving(false) }
   }
   const handleDelete = async (id) => {
@@ -452,7 +466,9 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
             <p className="px-1 text-xs text-[#4A5E4A]">Other feeds are alternative/supplemental examples - not suitable for every species or system.</p>
           )}
 
-          {/* The guide's recommendation for this day: a reference to feed by, never a limit. */}
+          {/* A cycle with no fingerling weight has no limit yet: add it here. */}
+          {recommendation.rec?.needs_fingerling_weight && <MissingFingerlingWeight cycleId={cycleId} onSaved={() => setGuidanceVersion(v => v + 1)} />}
+          {/* The guide's recommendation for this day, and the most each pond or cage may be given of it. */}
           <FeedingRecommendation rec={recommendation.rec} loading={recommendation.loading} failed={recommendation.failed} />
 
           {/* 2 - feed per production unit (one row each); the total is always the sum of the unit quantities. */}
@@ -467,20 +483,20 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
                   <LogCell label="Pond/Cage" className="font-medium text-[#1A2B1A] md:w-[40%]">{unitLabel(u)}</LogCell>
                   <LogCell label="Feed Quantity (kg)">
                     <DecimalInput
-                      decimals={2} className={`${baseInputClasses} md:text-right`} aria-label={`${unitLabel(u)} feed quantity (kg)`}
+                      decimals={2} max={feedLeft(unitRow(u))} className={`${baseInputClasses} md:text-right`} aria-label={`${unitLabel(u)} feed quantity (kg)`}
                       value={unitQty[u.id] ?? ''} onChange={v => setUnitQty(q => ({ ...q, [u.id]: v }))}
                     />
-                    {entryWarning(recommendation.rec?.units?.find(x => x.unit === u.id), unitQty[u.id]) && (
-                      <p className="mt-1 text-[11px] text-amber-800" role="alert">{entryWarning(recommendation.rec.units.find(x => x.unit === u.id), unitQty[u.id])}</p>
-                    )}
+                    {feedLimitNote(unitRow(u)) && <p className="mt-1 text-right text-[11px] font-medium text-[#1E4620]" data-testid="feed-limit">{feedLimitNote(unitRow(u))}</p>}
+                    {feedProblem(unitLabel(u), unitQty[u.id], unitRow(u)) && <p className="mt-1 text-[11px] text-rose-700" role="alert">{feedProblem(unitLabel(u), unitQty[u.id], unitRow(u))}</p>}
                   </LogCell>
                 </LogRow>
               )) : (
                 <LogRow>
                   <LogCell label="Pond/Cage" className="font-medium text-[#1A2B1A] md:w-[40%]">Whole cycle</LogCell>
                   <LogCell label="Feed Quantity (kg) *">
-                    <DecimalInput decimals={2} className={`${baseInputClasses} md:text-right`} required aria-label="Feed quantity (kg)"
+                    <DecimalInput decimals={2} max={feedLeft(recommendation.rec?.total)} className={`${baseInputClasses} md:text-right`} required aria-label="Feed quantity (kg)"
                       value={form.quantity_kg} onChange={v => setForm(f => ({ ...f, quantity_kg: v }))} />
+                    {feedLimitNote(recommendation.rec?.total) && <p className="mt-1 text-right text-[11px] font-medium text-[#1E4620]" data-testid="feed-limit">{feedLimitNote(recommendation.rec.total)}</p>}
                   </LogCell>
                 </LogRow>
               )}

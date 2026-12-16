@@ -1556,6 +1556,7 @@ class StockingRecordSerializer(RemembersTypedNames, PcicPhotoListMixin, serializ
             if species is not None and species.pk != instance.species_id:
                 cycle_changes['species_farmed'] = species.species_name
             if not cycle.units.exists() and validated_data.get('number_of_fingerlings') is not None:
+                self._check_fingerling_limit(instance, cycle, validated_data)
                 cycle_changes['stocking_count'] = validated_data['number_of_fingerlings']   # with ponds/cages the count is their total, never typed
             elif cycle.units.exists():
                 validated_data.pop('number_of_fingerlings', None)
@@ -1563,6 +1564,19 @@ class StockingRecordSerializer(RemembersTypedNames, PcicPhotoListMixin, serializ
             if cycle_changes:
                 self._save_cycle(cycle, cycle_changes)
         return super().update(instance, validated_data)
+
+    def _check_fingerling_limit(self, instance, cycle, validated_data):
+        """A cycle made before ponds and cages were recorded has no units: its fingerling count is typed here, so the same limit applies when its area is
+        known (a cage also needs its depth, which such a cycle never had, so it has no limit)."""
+        from monitoring import guidance
+        area = cycle.area_sqm or ((validated_data.get('area_hectares') or instance.area_hectares or 0) * 10000) or None
+        species = validated_data.get('species') or instance.species
+        if area is None or species is None:
+            return
+        problems = guidance.fingerling_limit_problems(species, cycle.culture_system, [
+            {'label': 'This stocking', 'fingerlings': validated_data['number_of_fingerlings'], 'area_sqm': area, 'depth_m': None}])
+        if problems:
+            raise serializers.ValidationError({'number_of_fingerlings': problems[0]})
 
     def _save_cycle(self, cycle, changes):
         from monitoring.serializers import AquacultureProductionCycleSerializer

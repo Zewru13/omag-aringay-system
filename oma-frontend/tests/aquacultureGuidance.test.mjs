@@ -16,10 +16,12 @@ const ok = (value, label) => { assert.ok(value, label); n++ }
 const rows = [{ length_m: '10', width_m: '20', depth_m: '', actual: '600' }, { length_m: '5', width_m: '5', depth_m: '3', actual: '' }]
 eq(g.stockingCheckBody({ species: '4', system: 'Fishpond', weight: '5.5', rows }), {
   species: '4', culture_system: 'Fishpond', fingerling_weight_g: 5.5,
-  units: [{ length_m: 10, width_m: 20, fingerlings: 600 }, { length_m: 5, width_m: 5, depth_m: 3, fingerlings: 0 }],
-}, 'the ponds as typed, the depth only when typed')
+  units: [{ index: 0, length_m: 10, width_m: 20, fingerlings: 600 }, { index: 1, length_m: 5, width_m: 5, depth_m: 3, fingerlings: 0 }],
+}, 'the ponds as typed with their own row number, the depth only when typed')
+eq(g.stockingCheckBody({ species: '4', system: 'Fishpond', rows: [{ length_m: '', width_m: '', actual: '' }, { length_m: '10', width_m: '20', actual: '' }] }).units.map((u) => u.index), [1], 'a row left empty above does not renumber the one below')
+eq(g.stockingCheckBody({ species: '4', system: 'Fishpond', rows: [{ length_m: '10', width_m: '20', actual: '' }] }).units[0].fingerlings, 0, 'a size without a count still asks, so the limit shows before the count is typed')
 eq(g.stockingCheckBody({ species: '', system: 'Fishpond', rows }), null, 'nothing to ask without a species')
-eq(g.stockingCheckBody({ species: '4', system: 'Fishpond', rows: [{ length_m: '', width_m: '', actual: '' }] }), null, 'nothing to ask before anything is typed')
+eq(g.stockingCheckBody({ species: '4', system: 'Fishpond', rows: [{ length_m: '', width_m: '', actual: '' }] }), null, 'nothing to ask before a size is typed')
 eq(g.stockingCheckBody({ species: '4', system: 'Fishcage', weight: '', rows: [{ length_m: '4', width_m: '2', depth_m: '3', actual: '50' }] }).fingerling_weight_g, undefined, 'no weight typed: none sent')
 
 // ── the answers in words
@@ -45,12 +47,28 @@ eq(g.feedRange(null, null), '—', 'no guide')
 eq(g.rateText(2, 3), '2–3%', 'a rate range'); eq(g.rateText(6, 6), '6%', 'one rate'); eq(g.rateText(null, null), '—', 'no rate')
 eq([g.basisWord('recorded'), g.basisWord('estimated'), g.basisWord('sampled'), g.basisWord(undefined)], ['recorded', 'estimated', 'sampled', ''], 'where a figure comes from')
 
-// ── warnings: shown, never refused
-const unit = { unit: 7, label: 'Pond 1', daily_max_kg: 3, fed_kg: 1 }
-eq(g.entryWarning(unit, '1.5'), null, 'within the day\'s maximum with what was already fed')
-ok(/above the recommended maximum of 3 kg/.test(g.entryWarning(unit, '2.5')), 'over the day\'s maximum counting what was already fed')
-eq(g.entryWarning({ ...unit, daily_max_kg: null }, '50'), null, 'no guide, no warning')
-eq(g.entryWarning(unit, ''), null, 'nothing typed')
+// ── the feed limit: the most a pond or cage may be given today, and what is left of it
+const row = { unit: 7, label: 'Pond 1', max_allowed_kg: 3, remaining_kg: 2, fed_kg: 1 }
+eq(g.feedLeft(row), 2, 'what is left for the day'); eq(g.feedLeft({ ...row, remaining_kg: null }), null, 'no limit worked out'); eq(g.feedLeft(undefined), null, 'no row')
+eq(g.feedLimitNote(row), 'Most for the day: 3.00 kg. 1.00 kg is already logged. 2.00 kg left.', 'the note beside the field names the limit and what is logged')
+eq(g.feedLimitNote({ ...row, fed_kg: 0 }), 'Most for the day: 3.00 kg. 3.00 kg left.'.replace('3.00 kg left', '2.00 kg left'), 'nothing logged yet')
+eq(g.feedLimitNote({ ...row, max_allowed_kg: null }), null, 'no limit, no note')
+eq(g.feedProblem('Pond 1', '2', row), null, 'exactly what is left is allowed')
+ok(/Pond 1: 2\.50 kg is more than the 2\.00 kg left for the day \(most 3\.00 kg\)/.test(g.feedProblem('Pond 1', '2.5', row)), 'more than what is left is refused with the numbers')
+ok(/Sampled Weight/.test(g.feedProblem('Pond 1', '9', row)) && /Health Log/.test(g.feedProblem('Pond 1', '9', row)), 'the refusal says how to correct the figures')
+eq(g.feedProblem('Pond 1', '50', { ...row, remaining_kg: null }), null, 'no limit, nothing refused')
+eq(g.feedProblem('Pond 1', '', row), null, 'nothing typed')
+
+// ── the fingerling limit
+const check = { units: [{ unit: 1, size: 200, size_unit: 'm²', fingerling_range: { min: 200, max: 800 }, recommended: { unit: 'per_m2', min: 1, max: 4 }, missing: [] },
+  { unit: 2, size: null, size_unit: 'm³', fingerling_range: null, recommended: null, missing: ['cage depth (to work out the volume)'] }] }
+eq(g.fingerlingMax(check, 0), 800, 'the most the first pond may hold'); eq(g.fingerlingMax(check, 1), null, 'no limit without a depth'); eq(g.fingerlingMax(null, 0), null, 'no answer yet')
+eq(g.fingerlingLimitNote(check, 0), 'At most 800 fingerlings (200 m² × 4 fish/m²).', 'where the limit comes from')
+ok(/No limit yet. Missing: cage depth/.test(g.fingerlingLimitNote(check, 1)), 'what is missing is named, not a made-up limit')
+eq(g.clampCount('801', 800), '800', 'typing past the limit stops at it'); eq(g.clampCount('799', 800), '799', 'below the limit is kept'); eq(g.clampCount('99999', null), '99999', 'no limit, no stop'); eq(g.clampCount('', 800), '', 'empty stays empty')
+eq(g.fingerlingProblem('Pond 1', '800', 800), null, 'exactly the limit is allowed')
+ok(/Pond 1: 801 fingerlings is more than the 800 it may be stocked with/.test(g.fingerlingProblem('Pond 1', '801', 800)), 'a count above the limit is refused with the numbers')
+eq(g.fingerlingProblem('Pond 1', '801', null), null, 'no limit, nothing refused')
 eq(g.warningMessage([{ message: 'A.' }, { message: 'B.' }]), 'A. B.', 'the warnings as one notice')
 eq(g.warningMessage([]), '', 'none')
 
@@ -77,11 +95,15 @@ eq(unitRows(base.form, base.units)[0].depth_m, '3', 'the row keeps the depth')
 const start = read('src/pages/Monitoring/StartProductionCycleModal.jsx')
 ok(start.includes('StockingCheckPanel') && start.includes('Average Fingerling Weight'), 'Start Production Cycle shows the stocking check and asks the fingerling weight')
 ok(/Depth \(m\)/.test(start), 'a cage asks its depth')
+ok(start.includes('useStockingCheck') && start.includes('clampCount') && start.includes('fingerlingProblem'), 'the fingerling field stops at the limit and a count above it is not submitted')
 const panel = read('src/pages/Monitoring/StockingCheckPanel.jsx')
-ok(panel.includes('/monitoring/aquaculture-cycles/stocking-check/'), 'the panel asks the server')
+ok(read('src/pages/Monitoring/useStockingCheck.js').includes('/monitoring/aquaculture-cycles/stocking-check/'), 'the stocking check asks the server')
+ok(panel.includes('Maximum allowed'), 'the panel names the maximum allowed')
 ok(panel.includes('not a guaranteed safe limit') || panel.includes('caution'), 'the panel carries the caution')
 const feeding = read('src/pages/Monitoring/AquacultureCycleDetailModal.jsx')
 ok(feeding.includes('FeedingRecommendation') && feeding.includes('sampled_weight_g'), 'the Feeding Log shows the recommendation and takes a sampled weight')
+ok(feeding.includes('feedLeft(') && feeding.includes('feedProblem(') && feeding.includes('feed-limit'), 'the feed field is held to what is left for the day and shows the limit beside it')
+ok(feeding.includes('MissingFingerlingWeight') && read('src/pages/Monitoring/MissingFingerlingWeight.jsx').includes('avg_fingerling_weight_g'), 'a cycle with no fingerling weight can be completed from the Feeding Log')
 const rpanel = read('src/pages/Monitoring/FeedingRecommendation.jsx')
 ok(read('src/pages/Monitoring/useFeedingRecommendation.js').includes('/feeding-recommendation/'), 'the recommendation is read from the server')
 ok(/estimated/i.test(rpanel), 'estimates are labelled')
