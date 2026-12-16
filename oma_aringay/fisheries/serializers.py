@@ -1125,11 +1125,12 @@ class StockingReferenceSerializer(serializers.ModelSerializer):
 
 class FeedingGuideSerializer(serializers.ModelSerializer):
     species_name = serializers.CharField(source='species.species_name', read_only=True)
+    method_label = serializers.CharField(source='get_method_display', read_only=True)
 
     class Meta:
         model = FeedingGuide
-        fields = ['id', 'species', 'species_name', 'culture_system', 'min_weight_g', 'max_weight_g', 'rate_min_pct', 'rate_max_pct',
-                  'feed_type', 'feedings_per_day', 'source']
+        fields = ['id', 'species', 'species_name', 'culture_system', 'method', 'method_label', 'stage_label', 'stage_start_day', 'stage_end_day',
+                  'kg_per_1000_fish', 'min_weight_g', 'max_weight_g', 'rate_min_pct', 'rate_max_pct', 'feed_type', 'feedings_per_day', 'schedule', 'source']
         read_only_fields = ['id']
 
     def validate_culture_system(self, value):
@@ -1144,30 +1145,62 @@ class FeedingGuideSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         get = lambda name: attrs.get(name, getattr(self.instance, name, None))
+        method = get('method') or FeedingGuide.Method.BIOMASS
+        attrs['method'] = method
+        species, system = get('species'), get('culture_system') or ''
+        others = FeedingGuide.objects.filter(species=species, culture_system=system, method=method) if species is not None else FeedingGuide.objects.none()
+        if self.instance is not None:
+            others = others.exclude(pk=self.instance.pk)
+        if method == FeedingGuide.Method.STAGE:
+            self._check_stage_rule(attrs, get, others)
+        else:
+            self._check_biomass_rule(attrs, get, others)
+        return attrs
+
+    def _check_stage_rule(self, attrs, get, others):
+        start, end, rate = get('stage_start_day'), get('stage_end_day'), get('kg_per_1000_fish')
+        if start is None or start < 1:
+            raise serializers.ValidationError({'stage_start_day': 'Enter the day the stage starts (day 1 is the stocking day).'})
+        if end is not None and end < start:
+            raise serializers.ValidationError({'stage_end_day': 'The stage cannot end before it starts (leave it blank for "onward").'})
+        if rate is None or rate <= 0:
+            raise serializers.ValidationError({'kg_per_1000_fish': 'Enter the kg of feed per 1,000 fish per day (above 0).'})
+        if rate > 500:
+            raise serializers.ValidationError({'kg_per_1000_fish': 'That is more than 500 kg per 1,000 fish a day; check the figure.'})
+        # The stage is the same stage for the same feed: two rules must not cover the same days, or the guide would be ambiguous.
+        feed = (get('feed_type') or '').strip()
+        for other in others.filter(feed_type__iexact=feed):
+            if (end is None or other.stage_start_day <= end) and (other.stage_end_day is None or start <= other.stage_end_day):
+                span = f'day {other.stage_start_day}' + ('' if other.stage_end_day == other.stage_start_day else f' to {other.stage_end_day}' if other.stage_end_day else ' onward')
+                raise serializers.ValidationError({'stage_start_day': f'These days overlap another stage of the same species, system and feed ({span}).'})
+        for field in ('min_weight_g', 'max_weight_g', 'rate_min_pct', 'rate_max_pct'):
+            attrs[field] = None          # a stage rule carries none of the body-weight figures
+
+    def _check_biomass_rule(self, attrs, get, others):
         low, high = get('min_weight_g'), get('max_weight_g')
         rate_low, rate_high = get('rate_min_pct'), get('rate_max_pct')
-        if low is not None and low < 0:
+        if low is None:
+            raise serializers.ValidationError({'min_weight_g': 'Enter the lowest fish weight this row is for (g).'})
+        if low < 0:
             raise serializers.ValidationError({'min_weight_g': 'The minimum weight cannot be negative.'})
-        if low is not None and high is not None and high <= low:
+        if high is not None and high <= low:
             raise serializers.ValidationError({'max_weight_g': 'The maximum weight must be above the minimum (leave it blank for no upper limit).'})
-        if rate_low is not None and rate_low <= 0:
+        if rate_low is None or rate_high is None:
+            raise serializers.ValidationError({'rate_min_pct': 'Enter the feeding rate (% of body weight a day).'})
+        if rate_low <= 0:
             raise serializers.ValidationError({'rate_min_pct': 'The feeding rate must be above 0.'})
-        if rate_low is not None and rate_high is not None and rate_high < rate_low:
+        if rate_high < rate_low:
             raise serializers.ValidationError({'rate_max_pct': 'The maximum rate cannot be below the minimum.'})
-        if rate_high is not None and rate_high > 100:
+        if rate_high > 100:
             raise serializers.ValidationError({'rate_max_pct': 'A feeding rate cannot be above 100%.'})
         # Two rows of the same species and system must not cover the same weight: the guide would be ambiguous.
-        species, system = get('species'), get('culture_system') or ''
-        if species is not None and low is not None:
-            clash = FeedingGuide.objects.filter(species=species, culture_system=system)
-            if self.instance is not None:
-                clash = clash.exclude(pk=self.instance.pk)
-            for other in clash:
-                if (high is None or other.min_weight_g < high) and (other.max_weight_g is None or low < other.max_weight_g):
-                    raise serializers.ValidationError(
-                        {'min_weight_g': f'This weight range overlaps another row of the same species and system ({other.min_weight_g:g} g and up to '
-                                         f'{"no limit" if other.max_weight_g is None else format(other.max_weight_g, "g")} g).'})
-        return attrs
+        for other in others:
+            if (high is None or other.min_weight_g < high) and (other.max_weight_g is None or low < other.max_weight_g):
+                raise serializers.ValidationError(
+                    {'min_weight_g': f'This weight range overlaps another row of the same species and system ({other.min_weight_g:g} g and up to '
+                                     f'{"no limit" if other.max_weight_g is None else format(other.max_weight_g, "g")} g).'})
+        for field in ('stage_label', 'stage_start_day', 'stage_end_day', 'kg_per_1000_fish'):
+            attrs[field] = '' if field == 'stage_label' else None
 
 
 class DiseaseTypeSerializer(UniqueNameMixin, serializers.ModelSerializer):

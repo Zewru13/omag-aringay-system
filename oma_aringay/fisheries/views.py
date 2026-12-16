@@ -392,9 +392,18 @@ class FeedingGuideListCreateView(_AdminWriteSettingsMixin, generics.ListCreateAP
     serializer_class = FeedingGuideSerializer
 
     def get_queryset(self):
-        qs = FeedingGuide.objects.select_related('species').order_by('species__species_name', 'culture_system', 'min_weight_g')
+        qs = FeedingGuide.objects.select_related('species').order_by('species__species_name', 'culture_system', 'method', 'stage_start_day', 'min_weight_g')
         species = self.request.query_params.get('species')
         return qs.filter(species_id=species) if species and species.isdigit() else qs
+
+
+class FeedingGuideCoverageView(APIView):
+    """GET /api/fisheries/feeding-guides/coverage/ - which species and feed types still need a Feeding Guide (Admin only; read only)."""
+    permission_classes = [IsAuthenticated, IsAdmin]
+
+    def get(self, request):
+        from .feeding_coverage import coverage
+        return Response(coverage())
 
 
 class FeedingGuideDetailView(_AdminWriteSettingsMixin, generics.RetrieveUpdateDestroyAPIView):

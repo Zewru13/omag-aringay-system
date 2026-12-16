@@ -15,7 +15,7 @@ const TABS = [
   { value: 'species',    label: 'Species' },
   { value: 'categories', label: 'Categories' },
   { value: 'feed-types', label: 'Feed Types' },
-  { value: 'feeding-guides', label: 'Feeding Guides' },
+  { value: 'feeding-guides', label: 'Feeding Guide' },
   { value: 'stocking-references', label: 'Stocking References' },
   { value: 'diseases',   label: 'Diseases' },
   { value: 'fingerling-sources', label: 'Fingerling Sources' },

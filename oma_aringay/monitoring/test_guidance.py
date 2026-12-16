@@ -175,7 +175,8 @@ class FeedingTests(TestCase):
         self.assertTrue(any('feeding guide' in m for m in no_guide['missing']))
         no_weight = guidance.feeding_recommendation(self.cycle(weight_g=None), self.start)
         self.assertEqual(no_weight['units'], [])
-        self.assertTrue(any('fingerling weight' in m for m in no_weight['missing']))
+        self.assertTrue(any('growth-stage rule' in m for m in no_weight['missing']))      # no weight needed: the Admin's stage rule is what is missing
+        self.assertTrue(no_weight['needs_configuration'])
         gap = species('GF Gap')
         guide(gap, 0, 10, 5, 5)                                                      # a guide that stops at 10 g
         covered = guidance.feeding_recommendation(self.cycle(gap), self.start)

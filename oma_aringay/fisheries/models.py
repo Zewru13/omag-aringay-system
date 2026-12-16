@@ -465,27 +465,48 @@ class StockingReference(models.Model):
 
 
 class FeedingGuide(models.Model):
+    """One row of the Admin's Feeding Guide. Two kinds, chosen by `method`:
+      per_1000_fish - the growth-stage rule: kg of feed per 1,000 stocked fish per day, for a stage given as the cycle's age in days from its stocking date
+                      (stage_start_day to stage_end_day). Needs only the stocking count and the date: no fish weight.
+      biomass_pct   - the older rule: daily feed as a percentage of the fish's body weight, for a band of fish weights. Used for a cycle that has an actual
+                      sampled weight (or, as before, an estimated one from the fingerling weight)."""
+    class Method(models.TextChoices):
+        BIOMASS = 'biomass_pct', 'Percent of body weight'
+        STAGE = 'per_1000_fish', 'kg per 1,000 fish per day'
+
     species = models.ForeignKey(SpeciesOption, on_delete=models.CASCADE, related_name='feeding_guides')
     culture_system = models.CharField(max_length=20, blank=True)   # blank = any system of that species
-    # The fish weights (g) this row is for: from min_weight_g up to, not including, max_weight_g (blank = no upper limit).
-    min_weight_g = models.DecimalField(max_digits=10, decimal_places=2)
+    method = models.CharField(max_length=15, choices=Method.choices, default=Method.BIOMASS)
+    # biomass_pct rows: the fish weights (g) this row is for: from min_weight_g up to, not including, max_weight_g (blank = no upper limit).
+    min_weight_g = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     max_weight_g = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    # Daily feed as a percentage of the fish's body weight (biomass); a single figure has both ends equal.
-    rate_min_pct = models.DecimalField(max_digits=6, decimal_places=2)
-    rate_max_pct = models.DecimalField(max_digits=6, decimal_places=2)
-    feed_type = models.CharField(max_length=100, blank=True)
+    # biomass_pct rows: daily feed as a percentage of the fish's body weight (biomass); a single figure has both ends equal.
+    rate_min_pct = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
+    rate_max_pct = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
+    # per_1000_fish rows: the stage is the cycle's age in days (day 1 is the stocking day) from stage_start_day to stage_end_day, both included (blank end = onward);
+    # the daily feed is (stocked fish / 1,000) x kg_per_1000_fish.
+    stage_label = models.CharField(max_length=60, blank=True)
+    stage_start_day = models.PositiveIntegerField(null=True, blank=True)
+    stage_end_day = models.PositiveIntegerField(null=True, blank=True)
+    kg_per_1000_fish = models.DecimalField(max_digits=8, decimal_places=3, null=True, blank=True)
+    feed_type = models.CharField(max_length=100, blank=True)         # blank = any feed
     feedings_per_day = models.PositiveSmallIntegerField(null=True, blank=True)
+    schedule = models.CharField(max_length=200, blank=True)          # when to feed, e.g. "6:00 AM, 12:00 NN, 5:00 PM"
     source = models.CharField(max_length=300, blank=True)
 
     class Meta:
-        ordering = ['species__species_name', 'culture_system', 'min_weight_g']
+        ordering = ['species__species_name', 'culture_system', 'method', 'stage_start_day', 'min_weight_g']
         constraints = [
+            models.CheckConstraint(check=models.Q(method='biomass_pct') | (models.Q(kg_per_1000_fish__gt=0) & models.Q(stage_start_day__gte=1)),
+                                   name='feeding_guide_stage_rule_complete'),
             models.CheckConstraint(check=models.Q(rate_min_pct__gt=0), name='feeding_guide_rate_min_positive'),
             models.CheckConstraint(check=models.Q(rate_max_pct__gte=models.F('rate_min_pct')), name='feeding_guide_rate_max_not_below_min'),
             models.CheckConstraint(check=models.Q(min_weight_g__gte=0), name='feeding_guide_weight_min_non_negative'),
         ]
 
     def __str__(self):
+        if self.method == self.Method.STAGE:
+            return f'{self.species} {self.culture_system or "any"} day {self.stage_start_day}'
         return f'{self.species} {self.culture_system or "any"} {self.min_weight_g}g'
 
 

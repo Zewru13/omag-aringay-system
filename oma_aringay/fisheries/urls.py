@@ -7,6 +7,7 @@ from .views import (
     DiseaseTypeListCreateView,
     FeedTypeDetailView,
     FeedTypeListCreateView,
+    FeedingGuideCoverageView,
     FeedingGuideDetailView,
     FeedingGuideListCreateView,
     StockingReferenceDetailView,
@@ -99,6 +100,7 @@ urlpatterns = [
     path('stocking-references/', StockingReferenceListCreateView.as_view(), name='stocking-reference-list'),
     path('stocking-references/<int:pk>/', StockingReferenceDetailView.as_view(), name='stocking-reference-detail'),
     path('feeding-guides/', FeedingGuideListCreateView.as_view(), name='feeding-guide-list'),
+    path('feeding-guides/coverage/', FeedingGuideCoverageView.as_view(), name='feeding-guide-coverage'),
     path('feeding-guides/<int:pk>/', FeedingGuideDetailView.as_view(), name='feeding-guide-detail'),
 
     # ── Disease reference data (Batch 4) ────────────────────────────────────

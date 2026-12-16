@@ -81,11 +81,10 @@ export const basisWord = (basis) => BASIS[basis] || ''
 // holds for it. null when the server could not work out a limit.
 export const feedLeft = (row) => (row && row.remaining_kg != null ? row.remaining_kg : null)
 
-// Beside the feed field: the most for the day and what is left of it.
+// Beside the feed field: the recommended amount for the day (also the most), what is already logged and what is left.
 export function feedLimitNote(row) {
   if (!row || row.max_allowed_kg == null) return null
-  const fed = row.fed_kg > 0 ? ` ${two(row.fed_kg)} kg is already logged.` : ''
-  return `Most for the day: ${two(row.max_allowed_kg)} kg.${fed} ${two(row.remaining_kg)} kg left.`
+  return `Recommended today: ${two(row.max_allowed_kg)} kg (the most). Already logged: ${two(row.fed_kg || 0)} kg. Remaining: ${two(row.remaining_kg)} kg.`
 }
 
 // Why a typed quantity cannot be saved, or null: it is above what is left for the day.
@@ -93,7 +92,7 @@ export function feedProblem(label, entered, row) {
   const typed = num(entered)
   const left = feedLeft(row)
   if (left == null || !(typed > 0) || typed <= left + 1e-9) return null
-  return `${label}: ${two(typed)} kg is more than the ${two(left)} kg left for the day (most ${two(row.max_allowed_kg)} kg). Enter ${two(left)} kg or less, a Sampled Weight if the fish are bigger, or record deaths in the Health Log.`
+  return `${label}: ${two(typed)} kg is more than the ${two(left)} kg left for the day (most ${two(row.max_allowed_kg)} kg). Enter ${two(left)} kg or less.`
 }
 export const warningMessage = (warnings) => (warnings || []).map((w) => w.message).join(' ')
 
