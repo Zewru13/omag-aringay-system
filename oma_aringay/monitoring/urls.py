@@ -14,6 +14,8 @@ from .views import (
     AquacultureUnitDetailView,
     AquacultureUnitPcicFormView,
     EstimateHarvestView,
+    FeedingRecommendationView,
+    StockingCheckView,
     FarmVisitDetailView,
     FarmVisitListCreateView,
     FisheryInputLogDeleteView,
@@ -26,6 +28,8 @@ urlpatterns = [
     # Aquaculture Production Cycle — RESTORED from commit 4da000a0 (same paths the frontend already calls)
     path('aquaculture-cycles/', AquacultureProductionCycleListCreateView.as_view(), name='aquaculture-cycle-list'),
     path('aquaculture-cycles/estimate-harvest/', EstimateHarvestView.as_view(), name='aquaculture-cycle-estimate-harvest'),
+    path('aquaculture-cycles/stocking-check/', StockingCheckView.as_view(), name='aquaculture-stocking-check'),
+    path('aquaculture-cycles/<int:cycle_id>/feeding-recommendation/', FeedingRecommendationView.as_view(), name='aquaculture-feeding-recommendation'),
     # Start Production Cycle for several fisherfolk at once, all or nothing (monitoring/bulk_cycles.py)
     path('aquaculture-cycles/bulk-start/', AquacultureBulkStartView.as_view(), name='aquaculture-bulk-start'),
     path('aquaculture-cycles/<int:pk>/', AquacultureProductionCycleDetailView.as_view(), name='aquaculture-cycle-detail'),

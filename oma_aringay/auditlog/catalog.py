@@ -103,6 +103,7 @@ ROUTES = {
     'farmers/parcel-classifications/': thing('a parcel classification'),
     'farmers/parcel-classifications/<int:pk>/': thing('a parcel classification'),
     'farmers/rsbsa-import/preview/': None,
+    'monitoring/aquaculture-cycles/stocking-check/': None,   # the Start Production Cycle's stocking check: a calculation, nothing is saved
     'farmers/rsbsa-import/commit/': does(IMPORT, 'Imported the RSBSA registry'),
     'farmers/rsbsa-import/batches/<uuid:batch_id>/undo/': does(DELETE, 'Undid an RSBSA registry import'),
     'farmers/create/': thing('a farmer'),
@@ -141,6 +142,10 @@ ROUTES = {
     'fisheries/species/stages/<int:pk>/': thing('a species activity step'),
     'fisheries/feed-types/': thing('a feed type'),
     'fisheries/feed-types/<int:pk>/': thing('a feed type'),
+    'fisheries/stocking-references/': thing('a stocking reference'),
+    'fisheries/stocking-references/<int:pk>/': thing('a stocking reference'),
+    'fisheries/feeding-guides/': thing('a feeding guide'),
+    'fisheries/feeding-guides/<int:pk>/': thing('a feeding guide'),
     'fisheries/disease-types/': thing('a disease type'),
     'fisheries/disease-types/<int:pk>/': thing('a disease type'),
     'fisheries/stocking/<int:pk>/': thing('a stocking record'),

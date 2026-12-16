@@ -77,6 +77,8 @@ class AquacultureProductionCycle(models.Model):
     stocking_date = models.DateField()
     stocking_count = models.PositiveIntegerField(null=True, blank=True)
     stocking_density = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    # The average weight of one fingerling when stocked (g): the start of the growth the Feeding Log's recommendation follows. Optional.
+    avg_fingerling_weight_g = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
     area_sqm = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     target_harvest_date = models.DateField(null=True, blank=True)
     actual_harvest_date = models.DateField(null=True, blank=True)
@@ -114,6 +116,9 @@ class AquacultureProductionUnit(PcicInsurance):
     # Physical dimensions. NULL on units created before dimensions existed (only size_sqm is known there).
     length_m = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
     width_m = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
+    # The depth of a cage (m): with length and width it gives the volume a cage's stocking density is counted in. Empty for ponds (counted by area)
+    # and for cages saved before depth was asked.
+    depth_m = models.DecimalField(max_digits=6, decimal_places=2, null=True, blank=True)
     # Derived from length_m x width_m server-side for new units; legacy units keep their original value.
     size_sqm = models.DecimalField(max_digits=10, decimal_places=2)
     # ACTUAL number stocked (user-editable). Feeds the cycle's total and the linked StockingRecord.
@@ -149,6 +154,8 @@ class AquacultureFeedingLog(models.Model):
     feed_type = models.CharField(max_length=100)
     quantity_kg = models.DecimalField(max_digits=8, decimal_places=2)
     notes = models.CharField(max_length=200, blank=True)
+    # Optional: the average weight of a sample of the fish weighed that day (g). The Feeding Log's recommendation then follows the real weight.
+    sampled_weight_g = models.DecimalField(max_digits=8, decimal_places=2, null=True, blank=True)
 
     def __str__(self):
         return f'Feeding {self.feed_type} {self.quantity_kg}kg ({self.feeding_date})'

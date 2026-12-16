@@ -1,3 +1,6 @@
+from datetime import date as _date
+from decimal import Decimal, InvalidOperation
+
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import generics
@@ -16,6 +19,7 @@ from fisheries.notifications import queue_cycle_started
 
 from core.pcic import PcicFormPhotoMixin
 
+from . import guidance
 from .models import (
     AquacultureFeedingLog, AquacultureHealthLog, AquacultureProductionCycle, AquacultureProductionUnit,
     FarmVisit, FisheryInputLog,
@@ -133,6 +137,65 @@ class EstimateHarvestView(APIView):
         })
 
 
+def _decimal(value, label):
+    if value in (None, ''):
+        return None
+    try:
+        number = Decimal(str(value))
+    except InvalidOperation:
+        raise ValidationError({label: 'Enter a number.'})
+    if number < 0 or number > Decimal('99999999'):
+        raise ValidationError({label: 'Enter a number from 0 up.'})
+    return number
+
+
+class StockingCheckView(APIView):
+    """POST /api/monitoring/aquaculture-cycles/stocking-check/ - the Start Production Cycle's stocking check: for each pond or cage typed in the
+    form, its actual density (per m2 for a pond or pen, per m3 for a cage), the species' reference range, the fingerling quantity that range allows
+    and whether the stocking is below, within or above it. Nothing is stored and a verdict never stops a cycle being saved.
+    Body: { species (id or name), culture_system, fingerling_weight_g?, units: [{ length_m, width_m, depth_m?, fingerlings }] }"""
+    permission_classes = [IsAuthenticated, IsStaffOrFisherfolk]
+
+    def post(self, request):
+        body = request.data
+        units = body.get('units')
+        if not isinstance(units, list) or not units or len(units) > 200 or not all(isinstance(u, dict) for u in units):
+            raise ValidationError({'units': 'Send the ponds or cages as a list.'})
+        system = str(body.get('culture_system') or '')
+        weight = _decimal(body.get('fingerling_weight_g'), 'fingerling_weight_g')
+        species = guidance.species_of(body.get('species')) if body.get('species') not in (None, '') else None
+        checks = []
+        for number, unit in enumerate(units, start=1):
+            length, width = _decimal(unit.get('length_m'), 'length_m'), _decimal(unit.get('width_m'), 'width_m')
+            area = length * width if length and width else _decimal(unit.get('area_sqm'), 'area_sqm')
+            count = unit.get('fingerlings')
+            checks.append({'unit': number, **guidance.stocking_check(
+                species, system, int(count) if str(count or '').isdigit() else 0, area_sqm=area, depth_m=_decimal(unit.get('depth_m'), 'depth_m'),
+                fingerling_weight_g=weight)})
+        statuses = {c['status'] for c in checks if c['status']}
+        summary = (guidance.ABOVE if guidance.ABOVE in statuses else guidance.BELOW if statuses == {guidance.BELOW} else
+                   guidance.WITHIN if statuses else None)
+        return Response({'units': checks, 'summary': summary})
+
+
+class FeedingRecommendationView(APIView):
+    """GET /api/monitoring/aquaculture-cycles/<id>/feeding-recommendation/?date=YYYY-MM-DD - what the Feeding Log shows for a cycle: for each
+    pond or cage the estimated fish alive, their weight, the biomass, the guide's feeding rate and the daily feed and feed per feeding, with what
+    was fed that day and the overfeeding warnings. Read only; see monitoring.guidance."""
+    permission_classes = [IsAuthenticated, IsStaffOrFisherfolk]
+
+    def get(self, request, cycle_id):
+        cycle = _owned_cycle_or_404(request, cycle_id)
+        raw = request.query_params.get('date')
+        try:
+            day = _date.fromisoformat(raw) if raw else _date.today()
+        except ValueError:
+            raise ValidationError({'date': 'Use the form YYYY-MM-DD.'})
+        data = guidance.feeding_recommendation(cycle, day)
+        data['warnings'] = guidance.feeding_warnings(cycle, day) if not data['missing'] else []
+        return Response(data)
+
+
 class AquacultureProductionCycleDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = AquacultureProductionCycleSerializer
     permission_classes = [IsAuthenticated, IsStaffOrFisherfolk]
@@ -188,6 +251,16 @@ class AquacultureFeedingLogListCreateView(generics.ListCreateAPIView):
     def perform_create(self, serializer):
         cycle = _owned_cycle_or_404(self.request, self.kwargs['cycle_id'])
         serializer.save(production_cycle=cycle)
+
+    def create(self, request, *args, **kwargs):
+        response = super().create(request, *args, **kwargs)
+        # Overfeeding is warned about, never refused: the log is already saved. A failure of the guidance never undoes it.
+        try:
+            cycle = _owned_cycle_or_404(request, self.kwargs['cycle_id'])
+            response.data['warnings'] = guidance.feeding_warnings(cycle, _date.fromisoformat(str(response.data['feeding_date'])))
+        except Exception:  # noqa: BLE001
+            response.data['warnings'] = []
+        return response
 
 
 class AquacultureFeedingLogDeleteView(generics.DestroyAPIView):

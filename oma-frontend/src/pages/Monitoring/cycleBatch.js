@@ -17,7 +17,7 @@ export const CULTURE_PHASE_OPTIONS = ['Nursery Phase', 'Stocking Phase', 'Grow-o
 // Culture systems that are described by individual units (ponds / cages).
 export const UNIT_SYSTEMS = { Fishpond: 'Pond', Fishcage: 'Cage' }
 export const MAX_UNITS = 50
-export const EMPTY_UNIT = { length_m: '', width_m: '', fingerling_count: '' }
+export const EMPTY_UNIT = { length_m: '', width_m: '', depth_m: '', fingerling_count: '' }
 
 export const EMPTY_FORM = {
   organization: '',
@@ -33,6 +33,7 @@ export const EMPTY_FORM = {
   fingerling_source: '',
   stocking_count: '',
   area_sqm: '',
+  avg_fingerling_weight_g: '',
   unit_count: '',
   target_harvest_date: '',
 }
@@ -209,11 +210,15 @@ export function buildCyclePayload(entry, speciesList) {
     fingerling_source: f.fingerling_source,
     ...(unitLabel
       // Area and totals are derived server-side from length x width and the actual counts.
-      ? { units: unitRows(f, entry.units || []).map((u) => ({ length_m: parseFloat(u.length_m), width_m: parseFloat(u.width_m), fingerling_count: parseInt(u.actual) })) }
+      ? { units: unitRows(f, entry.units || []).map((u) => ({ length_m: parseFloat(u.length_m), width_m: parseFloat(u.width_m), fingerling_count: parseInt(u.actual),
+          // a cage's depth (optional) gives its volume; a pond is counted by area
+          ...(f.culture_system === 'Fishcage' && parseFloat(u.depth_m) > 0 ? { depth_m: parseFloat(u.depth_m) } : {}) })) }
       : {
           stocking_count: f.stocking_count ? parseInt(f.stocking_count) : null,
           area_sqm: f.area_sqm ? parseFloat(f.area_sqm) : null,
         }),
+    // optional: the average weight of one fingerling (g), the start of the growth the Feeding Log's recommendation follows
+    ...(parseFloat(f.avg_fingerling_weight_g) > 0 ? { avg_fingerling_weight_g: parseFloat(f.avg_fingerling_weight_g) } : {}),
     target_harvest_date: f.target_harvest_date || null,
     ...ownershipPayload(entry.owner),
     ...cyclePcicPayload(entry.pcic),

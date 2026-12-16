@@ -86,6 +86,8 @@ _FISH = {
     'reports/fisheries-yield-analysis/': 'GET',
     'monitoring/aquaculture-cycles/': 'GET,POST',
     'monitoring/aquaculture-cycles/estimate-harvest/': 'GET',
+    'monitoring/aquaculture-cycles/stocking-check/': 'POST',
+    'monitoring/aquaculture-cycles/<int:cycle_id>/feeding-recommendation/': 'GET',
     'monitoring/aquaculture-cycles/<int:pk>/': 'GET,PATCH',
     'monitoring/aquaculture-cycles/<int:cycle_id>/feeding/': 'GET,POST',
     'monitoring/aquaculture-cycles/feeding/<int:pk>/': 'DELETE',
