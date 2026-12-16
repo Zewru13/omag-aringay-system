@@ -14,10 +14,13 @@ daily feed and feed per feeding that follow:
 
 Fish alive is the number stocked less the deaths in the Health Log (recorded); with none recorded it is the species' default survival, spread over the
 culture period (estimated). The weight is the latest weighed sample when there is one, otherwise a straight line from the fingerling weight to the
-species' harvest weight over the culture period (estimated). feeding_warnings() sets what was actually fed against the guide's upper rate. A
-warning never stops a record being saved."""
+species' harvest weight over the culture period (estimated). feeding_warnings() sets what was actually fed against the guide's upper rate.
+
+The two limits are enforced: feed_limit_problems() (a feeding may not take a pond or cage past the guide's upper rate for the day, counting what the
+Feeding Log already holds for that day) and fingerling_limit_problems() (a pond or cage may not be stocked with more fingerlings than the highest
+reference density allows). Both say nothing, and block nothing, when the information for a limit is missing: no limit is invented."""
 from datetime import timedelta
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
 from math import ceil, floor
 
 from django.db.models import Sum
@@ -43,6 +46,11 @@ def _out(value, places=2):
     if value is None:
         return None
     return float(Decimal(str(value)).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP))
+
+
+def _down(value, places=2):
+    """A limit for the screens and for enforcement, rounded DOWN (never above what the calculation allows) and never below 0."""
+    return float(max(ZERO, Decimal(str(value)).quantize(Decimal(1).scaleb(-places), rounding=ROUND_DOWN)))
 
 
 def species_of(species):
@@ -180,17 +188,23 @@ def survival_on(stocked, deaths, recorded, default_survival_pct, stocking_date, 
 class _Facts:
     """Everything a cycle's recommendation reads, loaded once so several days can be worked out cheaply."""
 
-    def __init__(self, cycle):
+    def __init__(self, cycle, exclude_log_id=None, extra_sample=None):
+        """exclude_log_id: a feeding log being edited (its own old amount must not count against itself). extra_sample: (date, weight in g) weighed in the
+        entry being checked, which counts like a saved sample."""
         from monitoring.models import AquacultureFeedingLog, AquacultureFeedingLogUnit, AquacultureHealthLog
         self.cycle = cycle
         self.species = species_of(cycle.species_farmed)
         self.units = list(cycle.units.all())
         self.guides = list(FeedingGuide.objects.filter(species=self.species)) if self.species else []
         self.deaths = list(AquacultureHealthLog.objects.filter(production_cycle=cycle, mortality_count__gt=0).values_list('log_date', 'production_unit_id', 'mortality_count'))
-        self.samples = list(AquacultureFeedingLog.objects.filter(production_cycle=cycle, sampled_weight_g__isnull=False)
-                            .order_by('feeding_date', 'id').values_list('feeding_date', 'sampled_weight_g'))
-        self.logs = list(AquacultureFeedingLog.objects.filter(production_cycle=cycle).values_list('id', 'feeding_date', 'quantity_kg'))
-        self.by_unit = list(AquacultureFeedingLogUnit.objects.filter(feeding_log__production_cycle=cycle)
+        own_logs = AquacultureFeedingLog.objects.filter(production_cycle=cycle)
+        if exclude_log_id:
+            own_logs = own_logs.exclude(pk=exclude_log_id)
+        self.samples = list(own_logs.filter(sampled_weight_g__isnull=False).order_by('feeding_date', 'id').values_list('feeding_date', 'sampled_weight_g'))
+        if extra_sample is not None:
+            self.samples = sorted([*self.samples, (extra_sample[0], _num(extra_sample[1]))], key=lambda item: item[0])
+        self.logs = list(own_logs.values_list('id', 'feeding_date', 'quantity_kg'))
+        self.by_unit = list(AquacultureFeedingLogUnit.objects.filter(feeding_log__production_cycle=cycle).exclude(feeding_log_id=exclude_log_id or 0)
                             .values_list('feeding_log__feeding_date', 'production_unit_id', 'quantity_kg'))
 
     def fed(self, day, unit_id=None):
@@ -202,12 +216,13 @@ class _Facts:
 def _recommend(facts, on_date):
     cycle, species = facts.cycle, facts.species
     out = {'date': on_date.isoformat(), 'species': species.species_name if species else cycle.species_farmed, 'units': [], 'total': None,
-           'missing': [], 'estimated': False, 'caution': CAUTION}
+           'missing': [], 'estimated': False, 'caution': CAUTION, 'needs_fingerling_weight': False}
     if species is None:
         out['missing'].append('species (it is not in the species list)')
         return out
     if cycle.avg_fingerling_weight_g is None and not any(d <= on_date for d, _ in facts.samples):
         out['missing'].append('average fingerling weight (or a sampled weight)')
+        out['needs_fingerling_weight'] = True
     if not facts.guides:
         out['missing'].append(f'feeding guide for {species.species_name} (ask the Admin to add one)')
     if not facts.units:
@@ -242,8 +257,9 @@ def _recommend(facts, on_date):
             'weight_g': _out(weight), 'weight_basis': weight_source, 'biomass_kg': _out(biomass),
             'rate_min_pct': None, 'rate_max_pct': None, 'daily_min_kg': None, 'daily_max_kg': None, 'per_feeding_min_kg': None,
             'per_feeding_max_kg': None, 'feedings_per_day': None, 'feed_type': '', 'guide_source': '',
-            'fed_kg': _out(facts.fed(on_date, unit.id)),
+            'fed_kg': _out(facts.fed(on_date, unit.id)), 'max_allowed_kg': None, 'remaining_kg': None,
         }
+        fed_here = facts.fed(on_date, unit.id)
         if guide is None:
             guide_missing = True
         else:
@@ -252,6 +268,7 @@ def _recommend(facts, on_date):
                 'rate_min_pct': _out(guide.rate_min_pct), 'rate_max_pct': _out(guide.rate_max_pct), 'daily_min_kg': _out(low), 'daily_max_kg': _out(high),
                 'feedings_per_day': guide.feedings_per_day, 'feed_type': guide.feed_type, 'guide_source': guide.source,
             })
+            row['max_allowed_kg'], row['remaining_kg'] = _down(high), _down(high - fed_here)
             if guide.feedings_per_day:
                 row['per_feeding_min_kg'], row['per_feeding_max_kg'] = _out(low / guide.feedings_per_day, 3), _out(high / guide.feedings_per_day, 3)   # small amounts: grams matter
             sums['min'] += low
@@ -267,12 +284,15 @@ def _recommend(facts, on_date):
         'alive': _out(sums['alive'], 0), 'biomass_kg': _out(sums['biomass']), 'weight_g': _out(weight), 'weight_basis': weight_source,
         'daily_min_kg': None if guide_missing else _out(sums['min']), 'daily_max_kg': None if guide_missing else _out(sums['max']),
         'fed_kg': _out(facts.fed(on_date)),
+        'max_allowed_kg': None if guide_missing else _down(sums['max']),
+        'remaining_kg': None if guide_missing else _down(sums['max'] - facts.fed(on_date)),
     }
     return out
 
 
-def feeding_recommendation(cycle, on_date):
-    return _recommend(_Facts(cycle), on_date)
+def feeding_recommendation(cycle, on_date, sampled_weight_g=None):
+    """sampled_weight_g: a weighing being typed into the Feeding Log for `on_date`, so the limit shown follows it before it is saved."""
+    return _recommend(_Facts(cycle, extra_sample=(on_date, sampled_weight_g) if sampled_weight_g else None), on_date)
 
 
 def feeding_warnings(cycle, on_date):
@@ -301,3 +321,49 @@ def feeding_warnings(cycle, on_date):
             f'Feeding was above the recommended maximum on {over_days} of the last {REPEAT_WINDOW} days. Check the fish count, the weight and the '
             'feeding amounts, and the water quality.')})
     return warnings
+
+
+# ── Enforced limits ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def _kg(value):
+    return f'{Decimal(str(value)).normalize():f}'
+
+
+def feed_limit_problems(cycle, on_date, by_unit=None, total=None, sampled_weight_g=None, exclude_log_id=None):
+    """The reasons a feeding may not be saved: a pond or cage (or the cycle) being fed more than the guide's upper rate allows for `on_date`, counting what
+    the Feeding Log already holds for that day. [] when it is within the limit, and also when there is no limit to compare with (missing species,
+    fingerling weight, guide ...): nothing is invented. by_unit: {unit id: kg}; total: kg of the whole feeding; sampled_weight_g: a weighing made in this
+    very entry, which counts for the limit."""
+    facts = _Facts(cycle, exclude_log_id, (on_date, sampled_weight_g) if sampled_weight_g else None)
+    rec = _recommend(facts, on_date)
+    problems = []
+    for row in rec['units']:
+        qty = (by_unit or {}).get(row['unit'])
+        if qty and row['remaining_kg'] is not None and qty > Decimal(str(row['remaining_kg'])):
+            fed = f" {_kg(row['fed_kg'])} kg is already logged for the day, so {_kg(row['remaining_kg'])} kg is left." if row['fed_kg'] else ''
+            problems.append(
+                f"{row['label']}: {_kg(qty)} kg is more than the most it may be fed on {on_date.strftime('%b %d, %Y').replace(' 0', ' ')}, {_kg(row['max_allowed_kg'])} kg "
+                f"({_kg(row['alive'])} {row['alive_basis']} fish × {_kg(row['weight_g'])} g {row['weight_basis']} × {_kg(row['rate_max_pct'])}%).{fed} "
+                'If the fish are bigger, enter a Sampled Weight; if fish died, record it in the Health Log.')
+    tot = rec['total']
+    if not by_unit and total and tot and tot['remaining_kg'] is not None and total > Decimal(str(tot['remaining_kg'])):
+        problems.append(f"{_kg(total)} kg is more than the {_kg(tot['remaining_kg'])} kg this cycle may still be fed on {on_date.strftime('%b %d, %Y').replace(' 0', ' ')} "
+                        f"(most for the day {_kg(tot['max_allowed_kg'])} kg, already logged {_kg(tot['fed_kg'])} kg).")
+    return problems
+
+
+def fingerling_limit_problems(species, culture_system, units):
+    """The ponds or cages stocked with more fingerlings than the highest reference density allows for their size. units: [{'label', 'fingerlings',
+    'area_sqm', 'depth_m'}]. A unit with no limit (no reference for the species, no depth for a cage ...) is not listed: nothing is invented."""
+    problems = []
+    for unit in units:
+        check = stocking_check(species, culture_system, unit['fingerlings'], area_sqm=unit.get('area_sqm'), depth_m=unit.get('depth_m'))
+        limit = check['fingerling_range']['max'] if check['fingerling_range'] else None
+        if limit is None or unit['fingerlings'] <= limit:
+            continue
+        top = check['recommended']
+        per = 'm³' if check['basis'] == 'per_m3' else 'm²'
+        problems.append(
+            f"{unit['label']}: {unit['fingerlings']:,} fingerlings is more than the {limit:,} it may be stocked with. {check['size']:g} {per} of "
+            f"{species.species_name} holds at most {top['max']:g} fish per {per}.")
+    return problems

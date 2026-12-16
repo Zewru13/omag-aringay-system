@@ -16,6 +16,8 @@ import { CycleField, CycleRow, CycleRows, CycleSection } from './CycleFormTable.
 import CycleFisherfolkPicker from './CycleFisherfolkPicker.jsx'
 import { AddFingerlingSourceModal, AddSpeciesModal } from './AddCycleOptionModals.jsx'
 import StockingCheckPanel from './StockingCheckPanel.jsx'
+import { useStockingCheck } from './useStockingCheck.js'
+import { clampCount, fingerlingLimitNote, fingerlingMax, fingerlingProblem } from './aquacultureGuidance.js'
 import { ADD_SOURCE, ADD_SPECIES, canAddOptions, withSource, withSpecies } from './cycleAddOptions.js'
 import { organizationChoice, organizationHint, organizationPlaceholder } from './cycleOrganization.js'
 import {
@@ -218,6 +220,9 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
   const unitCount = shownUnits.length
   const totalFingerlings = shownUnits.reduce((s, u) => s + (parseInt(u.actual) > 0 ? parseInt(u.actual) : 0), 0)
   const totalArea = shownUnits.reduce((s, u) => s + u.area, 0)
+  // The stocking check, and the limit it works out for each pond or cage: the most fingerlings it may hold. The field stops typing at it and the server refuses more.
+  const stockingCheck = useStockingCheck({ species: form.species_option, system: form.culture_system, weight: form.avg_fingerling_weight_g, rows: shownUnits })
+  const limitProblem = shownUnits.map((u, i) => fingerlingProblem(`${unitLabel} ${i + 1}`, u.actual, fingerlingMax(stockingCheck.limits, i))).find(Boolean) || null
   // Estimated Harvest Biomass (kg): read-only preview from the backend, which applies the same
   // formula as StockingRecord.estimated_harvest_kg (fingerlings x survival % x avg body weight).
   // The submitted cycle never carries this value - the backend recalculates it on create.
@@ -342,7 +347,7 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
     e.preventDefault()
     if (!current || submitLock.current) return
     // The form on screen is checked first (and says what is missing); only then does Next move on, or Start Cycles save.
-    const problem = entryProblem(current, speciesList)
+    const problem = entryProblem(current, speciesList) || limitProblem
     if (problem) {
       setBatch(b => updateEntry(b, current.key, { problem }))
       showToast(`${where(step, current.ff?.full_name)}${problem}`, 'error')
@@ -620,8 +625,12 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
                             <td data-label="Number of fingerlings *" className="px-3 py-1.5 max-sm:block max-sm:p-0 max-sm:before:mb-1 max-sm:before:block max-sm:before:text-[11px] max-sm:before:font-semibold max-sm:before:uppercase max-sm:before:tracking-wide max-sm:before:text-slate-500 max-sm:before:content-[attr(data-label)] max-sm:col-span-2">
                               <input
                                 type="number" className={baseInputClasses} required min="1" step="1" aria-label={`${unitLabel} ${i + 1} number of fingerlings`}
-                                value={u.actual} onChange={e => setUnitField(i, 'fingerling_count', e.target.value)}
+                                max={fingerlingMax(stockingCheck.limits, i) ?? undefined}
+                                value={u.actual} onChange={e => setUnitField(i, 'fingerling_count', clampCount(e.target.value, fingerlingMax(stockingCheck.limits, i)))}
                               />
+                              {fingerlingLimitNote(stockingCheck.limits, i) && (
+                                <p className="mt-1 text-[11px] font-medium text-[#1E4620]" data-testid="fingerling-limit">{fingerlingLimitNote(stockingCheck.limits, i)}</p>
+                              )}
                             </td>
                           </tr>
                         ))}
@@ -638,7 +647,7 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
                       </tfoot>
                     </table>
                   </div>
-                  <StockingCheckPanel species={form.species_option} system={form.culture_system} weight={form.avg_fingerling_weight_g} rows={shownUnits} unitLabel={unitLabel} />
+                  <StockingCheckPanel check={stockingCheck} unitLabel={unitLabel} />
                   <div className="flex flex-wrap gap-x-8 gap-y-1 text-sm text-slate-800">
                     <span data-testid="estimated-biomass">
                       Estimated Harvest Biomass:{' '}

@@ -120,7 +120,34 @@ class AquacultureFeedingLogSerializer(RemembersTypedNames, serializers.ModelSeri
             data['quantity_kg'] = total
         elif self.instance is None and data.get('quantity_kg') is None:
             raise serializers.ValidationError({'quantity_kg': 'This field is required.'})
+        self._enforce_feed_limit(data)
         return data
+
+    def _enforce_feed_limit(self, data):
+        """A feeding may not take a pond or cage past the guide's upper rate for the day (see monitoring.guidance.feed_limit_problems). Nothing is refused when
+        the limit cannot be worked out, and a saved log is only re-checked when its amount, its date or its weighing changes."""
+        from . import guidance
+        instance = self.instance
+        if instance is not None and not {'quantity_kg', 'feeding_date', 'sampled_weight_g'} & set(data):
+            return
+        view = self.context.get('view')
+        cycle_id = self.context.get('cycle_id') or (view.kwargs.get('cycle_id') if view is not None else None) or (instance.production_cycle_id if instance else None)
+        day = data.get('feeding_date') or (instance.feeding_date if instance else None)
+        cycle = AquacultureProductionCycle.objects.filter(pk=cycle_id).first() if cycle_id else None
+        if cycle is None or day is None:
+            return
+        rows = data.get('unit_quantities')
+        if rows:
+            by_unit = {row['production_unit'].id: row['quantity_kg'] for row in rows}
+        elif instance is not None:
+            by_unit = {u.production_unit_id: u.quantity_kg for u in instance.unit_quantities.all()}
+        else:
+            by_unit = {}
+        sampled = data['sampled_weight_g'] if 'sampled_weight_g' in data else (instance.sampled_weight_g if instance else None)
+        problems = guidance.feed_limit_problems(cycle, day, by_unit, data.get('quantity_kg', instance.quantity_kg if instance else None), sampled,
+                                                exclude_log_id=instance.pk if instance else None)
+        if problems:
+            raise serializers.ValidationError({'unit_quantities' if by_unit else 'quantity_kg': problems[0]})
 
     @transaction.atomic
     def create(self, validated_data):
@@ -468,6 +495,17 @@ class AquacultureProductionCycleSerializer(RemembersTypedNames, serializers.Mode
                 raise serializers.ValidationError({'units': f'At most {self.MAX_UNITS} {label}s are allowed.'})
         elif units:
             raise serializers.ValidationError({'units': 'Pond/cage details apply only to Fishpond and Fishcage cycles.'})
+        if unit_type and units:
+            # A pond or cage may not be stocked with more fingerlings than the highest reference density allows for its size. No reference (or no cage depth)
+            # means no limit, so nothing is refused then.
+            from . import guidance
+            species = guidance.species_of(data.get('species_option') or data.get('species_farmed'))
+            if species is not None:
+                problems = guidance.fingerling_limit_problems(species, data.get('culture_system'), [
+                    {'label': f"{'Pond' if unit_type == 'pond' else 'Cage'} {n}", 'fingerlings': u['fingerling_count'], 'area_sqm': u['size_sqm'], 'depth_m': u.get('depth_m')}
+                    for n, u in enumerate(units, start=1)])
+                if problems:
+                    raise serializers.ValidationError({'units': problems[0]})
         if data.get('pcic_insured') and not data.get('species_option'):
             raise serializers.ValidationError({'pcic_insured': 'PCIC insurance is recorded with the stocking, so choose a species first.'})
         if any(u.get('has_pcic_insurance') for u in units) and not data.get('species_option'):

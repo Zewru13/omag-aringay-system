@@ -169,7 +169,8 @@ class StockingCheckView(APIView):
             length, width = _decimal(unit.get('length_m'), 'length_m'), _decimal(unit.get('width_m'), 'width_m')
             area = length * width if length and width else _decimal(unit.get('area_sqm'), 'area_sqm')
             count = unit.get('fingerlings')
-            checks.append({'unit': number, **guidance.stocking_check(
+            index = unit.get('index')   # the screen's own row number (0 first), so a row left empty above does not renumber the ones below it
+            checks.append({'unit': int(index) + 1 if str(index or '').isdigit() else number, **guidance.stocking_check(
                 species, system, int(count) if str(count or '').isdigit() else 0, area_sqm=area, depth_m=_decimal(unit.get('depth_m'), 'depth_m'),
                 fingerling_weight_g=weight)})
         statuses = {c['status'] for c in checks if c['status']}
@@ -191,7 +192,8 @@ class FeedingRecommendationView(APIView):
             day = _date.fromisoformat(raw) if raw else _date.today()
         except ValueError:
             raise ValidationError({'date': 'Use the form YYYY-MM-DD.'})
-        data = guidance.feeding_recommendation(cycle, day)
+        sampled = _decimal(request.query_params.get('sampled_weight_g'), 'sampled_weight_g')
+        data = guidance.feeding_recommendation(cycle, day, sampled or None)
         data['warnings'] = guidance.feeding_warnings(cycle, day) if not data['missing'] else []
         return Response(data)
 

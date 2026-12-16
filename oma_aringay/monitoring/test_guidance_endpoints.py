@@ -1,5 +1,5 @@
 """The endpoints of the stocking and feeding guidance: the Admin's Stocking References and Feeding Guides, the Start Production Cycle stocking check, the Feeding
-Log's recommendation, the optional cage depth / fingerling weight / sampled weight, and warnings that never refuse a saved record.
+Log's recommendation, the optional cage depth / fingerling weight / sampled weight, and the warnings about feeding already saved above the guide's rate.
 
 Run ONLY against an isolated test database (never the shared Supabase database)."""
 from datetime import date, timedelta
@@ -9,7 +9,7 @@ from rest_framework.test import APIClient
 
 from accounts.models import UserLinkedRecord
 from fisheries.models import FeedingGuide, StockingReference
-from monitoring.models import AquacultureFeedingLog, AquacultureProductionCycle, AquacultureProductionUnit
+from monitoring.models import AquacultureFeedingLog, AquacultureFeedingLogUnit, AquacultureProductionCycle, AquacultureProductionUnit
 from monitoring.tests import ProductionCycleBase
 
 REFS = '/api/fisheries/stocking-references/'
@@ -144,9 +144,9 @@ class StockingCheckTests(GuidanceEndpointBase):
         self.client.force_authenticate(None)
         self.assertEqual(self.check().status_code, 401)
 
-    def test_it_never_blocks_saving_a_cycle_and_the_new_fields_are_saved(self):
+    def test_the_new_fields_are_saved_and_a_cycle_without_them_is_as_before(self):
         r = self.post(avg_fingerling_weight_g='5.5', culture_system='Fishcage',
-                      units=[{'length_m': 4, 'width_m': 2, 'depth_m': 3, 'fingerling_count': 50000}])    # far above any range
+                      units=[{'length_m': 4, 'width_m': 2, 'depth_m': 3, 'fingerling_count': 800}])    # 24 m3 x 35 per m3 = 840 at most
         self.assertEqual(r.status_code, 201, r.content)
         cycle = AquacultureProductionCycle.objects.get(pk=r.json()['id'])
         unit = cycle.units.get()
@@ -206,16 +206,17 @@ class FeedingRecommendationEndpointTests(GuidanceEndpointBase):
         self.as_(self.user)
         self.assertEqual(self.client.get(self.url(), {'date': 'yesterday'}).status_code, 400)
 
-    def test_an_overfed_feeding_is_saved_with_a_warning_not_refused(self):
+    def test_an_overfed_feeding_is_refused_and_an_old_one_over_the_limit_still_warns(self):
         units = list(self.cycle.units.order_by('unit_number'))
-        r = self.feeding(self.cycle.id, unit_quantities=[{'production_unit': units[0].id, 'quantity_kg': '2'}, {'production_unit': units[1].id, 'quantity_kg': '0.01'}])
-        self.assertEqual(r.status_code, 201, r.content)
-        self.assertEqual(AquacultureFeedingLog.objects.filter(production_cycle=self.cycle).count(), 1)
-        warnings = r.json()['warnings']
+        r = self.feeding(self.cycle.id, unit_quantities=[{'production_unit': units[0].id, 'quantity_kg': '2'}])
+        self.assertEqual(r.status_code, 400, r.content)                       # 20 fish x 5 g x 6% is far below 2 kg (see test_guidance_limits)
+        self.assertEqual(AquacultureFeedingLog.objects.filter(production_cycle=self.cycle).count(), 0)
+        # a log saved before the limit existed stays, and the recommendation still warns about it
+        old = AquacultureFeedingLog.objects.create(production_cycle=self.cycle, feeding_date=date.today(), feed_type='Pellets', quantity_kg=2)
+        AquacultureFeedingLogUnit.objects.create(feeding_log=old, production_unit=units[0], quantity_kg=2)
+        warnings = self.client.get(self.url(), {'date': str(date.today())}).json()['warnings']
         self.assertEqual([w['code'] for w in warnings], ['over'])
         self.assertIn('Pond 1', warnings[0]['message'])
-        sensible = self.feeding(self.cycle.id, unit_quantities=[{'production_unit': units[1].id, 'quantity_kg': '0.01'}], feeding_date=str(date.today() - timedelta(days=0)))
-        self.assertEqual(sensible.status_code, 201)
 
     def test_a_sampled_weight_is_optional_and_checked_and_changes_the_next_recommendation(self):
         r = self.feeding(self.cycle.id, quantity_kg='0.02', sampled_weight_g='40')
