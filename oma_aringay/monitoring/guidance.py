@@ -196,6 +196,8 @@ class _Facts:
         self.species = species_of(cycle.species_farmed)
         self.units = list(cycle.units.all())
         self.guides = list(FeedingGuide.objects.filter(species=self.species)) if self.species else []
+        self.biomass_guides = [g for g in self.guides if g.method == FeedingGuide.Method.BIOMASS]
+        self.stage_rules = [g for g in self.guides if g.method == FeedingGuide.Method.STAGE]
         self.deaths = list(AquacultureHealthLog.objects.filter(production_cycle=cycle, mortality_count__gt=0).values_list('log_date', 'production_unit_id', 'mortality_count'))
         own_logs = AquacultureFeedingLog.objects.filter(production_cycle=cycle)
         if exclude_log_id:
@@ -213,18 +215,18 @@ class _Facts:
         return sum((q for d, u, q in self.by_unit if d == day and u == unit_id), ZERO)
 
 
-def _recommend(facts, on_date):
+def _biomass_plan(facts, on_date):
+    """The percent-of-body-weight calculation (see the module notes), for a cycle that has a weight to go on."""
     cycle, species = facts.cycle, facts.species
     out = {'date': on_date.isoformat(), 'species': species.species_name if species else cycle.species_farmed, 'units': [], 'total': None,
-           'missing': [], 'estimated': False, 'caution': CAUTION, 'needs_fingerling_weight': False}
+           'missing': [], 'estimated': False, 'caution': CAUTION, 'method': 'biomass', 'age_day': (on_date - cycle.stocking_date).days + 1}
     if species is None:
         out['missing'].append('species (it is not in the species list)')
         return out
     if cycle.avg_fingerling_weight_g is None and not any(d <= on_date for d, _ in facts.samples):
-        out['missing'].append('average fingerling weight (or a sampled weight)')
-        out['needs_fingerling_weight'] = True
-    if not facts.guides:
-        out['missing'].append(f'feeding guide for {species.species_name} (ask the Admin to add one)')
+        out['missing'].append('a fish weight (an average fingerling weight or a sampled weight)')
+    if not facts.biomass_guides:
+        out['missing'].append(f'percent-of-body-weight feeding guide for {species.species_name} (ask the Admin to add one)')
     if not facts.units:
         out['missing'].append('ponds or cages for this cycle')
     if on_date < cycle.stocking_date:
@@ -250,14 +252,15 @@ def _recommend(facts, on_date):
         alive, alive_source = survival_on(unit.fingerling_count, own + share, recorded_any, species.default_survival_rate_pct,
                                           cycle.stocking_date, on_date, duration)
         biomass = Decimal(str(alive)) * weight / Decimal('1000')
-        guide = _guide_for(facts.guides, cycle.culture_system, weight)
+        guide = _guide_for(facts.biomass_guides, cycle.culture_system, weight)
         row = {
             'unit': unit.id, 'label': f'{unit.get_unit_type_display()} {unit.unit_number}', 'stocked': unit.fingerling_count,
             'recorded_deaths': own + share, 'alive': _out(alive, 0), 'alive_basis': alive_source,
             'weight_g': _out(weight), 'weight_basis': weight_source, 'biomass_kg': _out(biomass),
             'rate_min_pct': None, 'rate_max_pct': None, 'daily_min_kg': None, 'daily_max_kg': None, 'per_feeding_min_kg': None,
             'per_feeding_max_kg': None, 'feedings_per_day': None, 'feed_type': '', 'guide_source': '',
-            'fed_kg': _out(facts.fed(on_date, unit.id)), 'max_allowed_kg': None, 'remaining_kg': None,
+            'fed_kg': _out(facts.fed(on_date, unit.id)), 'max_allowed_kg': None, 'remaining_kg': None, 'schedule': '',
+            'basis_text': f'{_out(alive, 0):g} {alive_source} fish × {_out(weight):g} g {weight_source} × rate',
         }
         fed_here = facts.fed(on_date, unit.id)
         if guide is None:
@@ -266,9 +269,10 @@ def _recommend(facts, on_date):
             low, high = biomass * guide.rate_min_pct / Decimal('100'), biomass * guide.rate_max_pct / Decimal('100')
             row.update({
                 'rate_min_pct': _out(guide.rate_min_pct), 'rate_max_pct': _out(guide.rate_max_pct), 'daily_min_kg': _out(low), 'daily_max_kg': _out(high),
-                'feedings_per_day': guide.feedings_per_day, 'feed_type': guide.feed_type, 'guide_source': guide.source,
+                'feedings_per_day': guide.feedings_per_day, 'feed_type': guide.feed_type, 'guide_source': guide.source, 'schedule': guide.schedule,
             })
             row['max_allowed_kg'], row['remaining_kg'] = _down(high), _down(high - fed_here)
+            row['basis_text'] = f"{_out(alive, 0):g} {alive_source} fish × {_out(weight):g} g {weight_source} × {_out(guide.rate_max_pct):g}%"
             if guide.feedings_per_day:
                 row['per_feeding_min_kg'], row['per_feeding_max_kg'] = _out(low / guide.feedings_per_day, 3), _out(high / guide.feedings_per_day, 3)   # small amounts: grams matter
             sums['min'] += low
@@ -286,20 +290,140 @@ def _recommend(facts, on_date):
         'fed_kg': _out(facts.fed(on_date)),
         'max_allowed_kg': None if guide_missing else _down(sums['max']),
         'remaining_kg': None if guide_missing else _down(sums['max'] - facts.fed(on_date)),
+        'basis_text': 'fish alive × weight × rate, all ponds and cages',
     }
     return out
 
 
-def feeding_recommendation(cycle, on_date, sampled_weight_g=None):
+# ── Growth-stage rule: kg per 1,000 stocked fish per day ─────────────────────────────────────────────────────────────────────────────
+
+def _stage_name(rule):
+    end = '' if rule.stage_end_day == rule.stage_start_day else (f'–{rule.stage_end_day}' if rule.stage_end_day else ' onward')
+    days = f'Day {rule.stage_start_day}{end}'
+    return f'{rule.stage_label} ({days})' if rule.stage_label else days
+
+
+def _pick_stage_rule(facts, age_day, feed_type):
+    """(rule, why not): the growth-stage rule for the cycle's species, system, age and feed. why not is one of 'none' (the species has no stage rule for this
+    system), 'stage' (none covers this age), 'feed' (rules cover this age but not for the feed chosen), 'choose_feed' (several feeds, none chosen)."""
+    system = facts.cycle.culture_system
+    mine = [g for g in facts.stage_rules if g.culture_system in ('', system)]
+    if not mine:
+        return None, 'none'
+    covering = [g for g in mine if g.stage_start_day <= age_day and (g.stage_end_day is None or age_day <= g.stage_end_day)]
+    if not covering:
+        return None, 'stage'
+    if any(g.culture_system == system for g in covering):
+        covering = [g for g in covering if g.culture_system == system]      # a rule for this very system outranks one for any system
+    feed = (feed_type or '').strip().lower()
+    if feed:
+        pool = [g for g in covering if g.feed_type.strip().lower() == feed] or [g for g in covering if not g.feed_type]
+        return (max(pool, key=lambda g: g.stage_start_day), None) if pool else (None, 'feed')
+    pool = [g for g in covering if not g.feed_type]
+    if not pool and len({g.feed_type.strip().lower() for g in covering}) == 1:
+        pool = covering
+    return (max(pool, key=lambda g: g.stage_start_day), None) if pool else (None, 'choose_feed')
+
+
+def _stage_plan(facts, on_date, rule, age_day):
+    """Daily feed = (stocked fish / 1,000) x the rule's kg per 1,000 fish per day, for each pond or cage (and for the whole cycle). The stocked count is the
+    count saved with the cycle: nothing here needs a fish weight."""
+    cycle, species = facts.cycle, facts.species
+    rate = rule.kg_per_1000_fish
+    out = {'date': on_date.isoformat(), 'species': species.species_name, 'units': [], 'total': None, 'missing': [], 'estimated': False, 'caution': CAUTION,
+           'method': 'stage', 'age_day': age_day, 'stage': _stage_name(rule), 'rate_kg_per_1000': _out(rate, 3), 'feed_type': rule.feed_type,
+           'feedings_per_day': rule.feedings_per_day, 'schedule': rule.schedule, 'guide_source': rule.source}
+    stocked_total = ZERO
+    for unit in facts.units:
+        stocked = Decimal(unit.fingerling_count)
+        daily = stocked / Decimal('1000') * rate
+        fed_here = facts.fed(on_date, unit.id)
+        row = {
+            'unit': unit.id, 'label': f'{unit.get_unit_type_display()} {unit.unit_number}', 'stocked': unit.fingerling_count, 'rate_kg_per_1000': _out(rate, 3),
+            'daily_min_kg': _out(daily), 'daily_max_kg': _out(daily), 'max_allowed_kg': _down(daily), 'remaining_kg': _down(daily - fed_here),
+            'fed_kg': _out(fed_here), 'feedings_per_day': rule.feedings_per_day, 'feed_type': rule.feed_type, 'schedule': rule.schedule, 'guide_source': rule.source,
+            'per_feeding_min_kg': None, 'per_feeding_max_kg': None,
+            'basis_text': f'{unit.fingerling_count:,} stocked fish ÷ 1,000 × {_out(rate, 3):g} kg per 1,000 fish per day ({_stage_name(rule)})',
+        }
+        if rule.feedings_per_day:
+            row['per_feeding_min_kg'] = row['per_feeding_max_kg'] = _out(daily / rule.feedings_per_day, 3)
+        out['units'].append(row)
+        stocked_total += stocked
+    if not facts.units:
+        stocked_total = Decimal(cycle.stocking_count or 0)        # a cycle made before ponds and cages were recorded: one figure for the whole cycle
+    daily_total = stocked_total / Decimal('1000') * rate
+    out['total'] = {
+        'alive': _out(stocked_total, 0), 'stocked': _out(stocked_total, 0), 'biomass_kg': None, 'weight_g': None, 'weight_basis': None,
+        'daily_min_kg': _out(daily_total), 'daily_max_kg': _out(daily_total), 'max_allowed_kg': _down(daily_total),
+        'remaining_kg': _down(daily_total - facts.fed(on_date)), 'fed_kg': _out(facts.fed(on_date)),
+        'basis_text': f'{_out(stocked_total, 0):,.0f} stocked fish ÷ 1,000 × {_out(rate, 3):g} kg per 1,000 fish per day ({_stage_name(rule)})',
+    }
+    return out
+
+
+def _nothing_to_go_on(facts, on_date, age_day, why, feed_type):
+    """The answer when no rule applies: what the Admin has to configure or what is missing from the cycle. No figure, and never a 0.00 kg."""
+    cycle, species = facts.cycle, facts.species
+    system = {'Fishpond': 'pond', 'Fishcage': 'cage'}.get(cycle.culture_system, cycle.culture_system or 'this system')
+    out = {'date': on_date.isoformat(), 'species': species.species_name if species else cycle.species_farmed, 'units': [], 'total': None, 'missing': [],
+           'estimated': False, 'caution': CAUTION, 'method': None, 'age_day': age_day, 'needs_configuration': False}
+    missing = out['missing']
+    if species is None:
+        missing.append('the species (it is not in the species list)')
+        return out
+    if not any(u.fingerling_count for u in facts.units) and not cycle.stocking_count:
+        missing.append('the number of stocked fish')
+    if why == 'none':
+        out['needs_configuration'] = True
+        missing.append(f'a feeding guide for {species.species_name} in a {system}: the Admin adds a growth-stage rule (kg per 1,000 fish per day) in Fisheries Settings → Feeding Guide')
+    elif why == 'stage':
+        out['needs_configuration'] = True
+        missing.append(f'a growth-stage rule for {species.species_name} in a {system} that covers day {age_day} of the cycle (Fisheries Settings → Feeding Guide)')
+    elif why == 'feed':
+        out['needs_configuration'] = True
+        missing.append(f'a growth-stage rule for {feed_type} at day {age_day} for {species.species_name} in a {system} (Fisheries Settings → Feeding Guide)')
+    elif why == 'choose_feed':
+        missing.append('the feed type: the guide has a different rate for each feed at this stage')
+    return out
+
+
+def _recommend(facts, on_date, feed_type=''):
+    """The recommendation for `on_date`: ONE method, never two added together.
+      1. a cycle with an actual sampled weight, and a percent-of-body-weight row for that weight  -> the body-weight plan;
+      2. otherwise the growth-stage rule (kg per 1,000 fish per day) for the cycle's age, species, system and feed;
+      3. otherwise, as before, the body-weight plan from the fingerling weight when one was saved (estimated);
+      4. otherwise what is missing or has to be configured."""
+    cycle, species = facts.cycle, facts.species
+    age_day = (on_date - cycle.stocking_date).days + 1
+    if species is None or on_date < cycle.stocking_date:
+        out = _nothing_to_go_on(facts, on_date, age_day, None, feed_type)
+        if species is not None:
+            out['missing'].append('a date on or after the stocking date')
+        return out
+    samples = [(d, w) for d, w in facts.samples if d <= on_date]
+    if samples and facts.units and facts.biomass_guides:
+        weight, _ = estimate_weight_g(cycle.stocking_date, on_date, cycle.avg_fingerling_weight_g, species.default_avg_body_weight_kg * 1000
+                                      if species.default_avg_body_weight_kg is not None else None, species.culture_duration_days, samples[-1])
+        if weight is not None and _guide_for(facts.biomass_guides, cycle.culture_system, weight) is not None:
+            return _biomass_plan(facts, on_date)
+    rule, why = _pick_stage_rule(facts, age_day, feed_type)
+    if rule is not None and (facts.units or cycle.stocking_count) and sum(u.fingerling_count for u in facts.units) + (cycle.stocking_count or 0) > 0:
+        return _stage_plan(facts, on_date, rule, age_day)
+    if rule is None and facts.units and facts.biomass_guides and cycle.avg_fingerling_weight_g is not None:
+        return _biomass_plan(facts, on_date)
+    return _nothing_to_go_on(facts, on_date, age_day, why if rule is None else None, feed_type)
+
+
+def feeding_recommendation(cycle, on_date, sampled_weight_g=None, feed_type=''):
     """sampled_weight_g: a weighing being typed into the Feeding Log for `on_date`, so the limit shown follows it before it is saved."""
-    return _recommend(_Facts(cycle, extra_sample=(on_date, sampled_weight_g) if sampled_weight_g else None), on_date)
+    return _recommend(_Facts(cycle, extra_sample=(on_date, sampled_weight_g) if sampled_weight_g else None), on_date, feed_type)
 
 
-def feeding_warnings(cycle, on_date):
+def feeding_warnings(cycle, on_date, feed_type=''):
     """The overfeeding warnings for `on_date` from what the Feeding Log already holds: each pond or cage fed above the guide's upper rate that day,
     and a repeated warning when 3 or more of the last 7 days were above it. Empty when there is no recommendation to compare with."""
     facts = _Facts(cycle)
-    today = _recommend(facts, on_date)
+    today = _recommend(facts, on_date, feed_type)
     warnings = []
     for row in today['units']:
         if row['daily_max_kg'] is not None and row['fed_kg'] and row['fed_kg'] > row['daily_max_kg']:
@@ -312,7 +436,7 @@ def feeding_warnings(cycle, on_date):
     over_days = 0
     for back in range(REPEAT_WINDOW):
         day = on_date - timedelta(days=back)
-        rec = _recommend(facts, day)['total']
+        rec = _recommend(facts, day, feed_type)['total']
         fed = facts.fed(day)
         if rec and rec['daily_max_kg'] is not None and fed and float(fed) > rec['daily_max_kg']:
             over_days += 1
@@ -329,13 +453,13 @@ def _kg(value):
     return f'{Decimal(str(value)).normalize():f}'
 
 
-def feed_limit_problems(cycle, on_date, by_unit=None, total=None, sampled_weight_g=None, exclude_log_id=None):
+def feed_limit_problems(cycle, on_date, by_unit=None, total=None, sampled_weight_g=None, exclude_log_id=None, feed_type=''):
     """The reasons a feeding may not be saved: a pond or cage (or the cycle) being fed more than the guide's upper rate allows for `on_date`, counting what
     the Feeding Log already holds for that day. [] when it is within the limit, and also when there is no limit to compare with (missing species,
     fingerling weight, guide ...): nothing is invented. by_unit: {unit id: kg}; total: kg of the whole feeding; sampled_weight_g: a weighing made in this
     very entry, which counts for the limit."""
     facts = _Facts(cycle, exclude_log_id, (on_date, sampled_weight_g) if sampled_weight_g else None)
-    rec = _recommend(facts, on_date)
+    rec = _recommend(facts, on_date, feed_type)
     problems = []
     for row in rec['units']:
         qty = (by_unit or {}).get(row['unit'])
@@ -343,12 +467,12 @@ def feed_limit_problems(cycle, on_date, by_unit=None, total=None, sampled_weight
             fed = f" {_kg(row['fed_kg'])} kg is already logged for the day, so {_kg(row['remaining_kg'])} kg is left." if row['fed_kg'] else ''
             problems.append(
                 f"{row['label']}: {_kg(qty)} kg is more than the most it may be fed on {on_date.strftime('%b %d, %Y').replace(' 0', ' ')}, {_kg(row['max_allowed_kg'])} kg "
-                f"({_kg(row['alive'])} {row['alive_basis']} fish × {_kg(row['weight_g'])} g {row['weight_basis']} × {_kg(row['rate_max_pct'])}%).{fed} "
-                'If the fish are bigger, enter a Sampled Weight; if fish died, record it in the Health Log.')
+                f"({row['basis_text']}).{fed} Enter {_kg(row['remaining_kg'])} kg or less."
+                + (' If the fish are bigger, enter a Sampled Weight; if fish died, record it in the Health Log.' if rec['method'] == 'biomass' else ''))
     tot = rec['total']
     if not by_unit and total and tot and tot['remaining_kg'] is not None and total > Decimal(str(tot['remaining_kg'])):
         problems.append(f"{_kg(total)} kg is more than the {_kg(tot['remaining_kg'])} kg this cycle may still be fed on {on_date.strftime('%b %d, %Y').replace(' 0', ' ')} "
-                        f"(most for the day {_kg(tot['max_allowed_kg'])} kg, already logged {_kg(tot['fed_kg'])} kg).")
+                        f"(most for the day {_kg(tot['max_allowed_kg'])} kg, already logged {_kg(tot['fed_kg'])} kg; {tot['basis_text']}).")
     return problems
 
 

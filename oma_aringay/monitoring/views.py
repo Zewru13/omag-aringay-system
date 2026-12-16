@@ -193,8 +193,9 @@ class FeedingRecommendationView(APIView):
         except ValueError:
             raise ValidationError({'date': 'Use the form YYYY-MM-DD.'})
         sampled = _decimal(request.query_params.get('sampled_weight_g'), 'sampled_weight_g')
-        data = guidance.feeding_recommendation(cycle, day, sampled or None)
-        data['warnings'] = guidance.feeding_warnings(cycle, day) if not data['missing'] else []
+        feed_type = (request.query_params.get('feed_type') or '').strip()[:100]      # the feed chosen in the form: the guide has a rate per feed
+        data = guidance.feeding_recommendation(cycle, day, sampled or None, feed_type)
+        data['warnings'] = guidance.feeding_warnings(cycle, day, feed_type) if not data['missing'] else []
         return Response(data)
 
 
@@ -259,7 +260,7 @@ class AquacultureFeedingLogListCreateView(generics.ListCreateAPIView):
         # Overfeeding is warned about, never refused: the log is already saved. A failure of the guidance never undoes it.
         try:
             cycle = _owned_cycle_or_404(request, self.kwargs['cycle_id'])
-            response.data['warnings'] = guidance.feeding_warnings(cycle, _date.fromisoformat(str(response.data['feeding_date'])))
+            response.data['warnings'] = guidance.feeding_warnings(cycle, _date.fromisoformat(str(response.data['feeding_date'])), str(response.data.get('feed_type') or ''))
         except Exception:  # noqa: BLE001
             response.data['warnings'] = []
         return response

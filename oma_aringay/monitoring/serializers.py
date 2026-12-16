@@ -145,7 +145,8 @@ class AquacultureFeedingLogSerializer(RemembersTypedNames, serializers.ModelSeri
             by_unit = {}
         sampled = data['sampled_weight_g'] if 'sampled_weight_g' in data else (instance.sampled_weight_g if instance else None)
         problems = guidance.feed_limit_problems(cycle, day, by_unit, data.get('quantity_kg', instance.quantity_kg if instance else None), sampled,
-                                                exclude_log_id=instance.pk if instance else None)
+                                                exclude_log_id=instance.pk if instance else None,
+                                                feed_type=(data.get('feed_type') if 'feed_type' in data else (instance.feed_type if instance else '')) or '')
         if problems:
             raise serializers.ValidationError({'unit_quantities' if by_unit else 'quantity_kg': problems[0]})
 

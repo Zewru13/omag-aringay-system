@@ -134,10 +134,10 @@ class MissingInformationTests(FeedLimitBase):
     def test_a_cycle_without_a_fingerling_weight_has_no_limit_until_one_is_added(self):
         AquacultureProductionCycle.objects.filter(pk=self.cycle.pk).update(avg_fingerling_weight_g=None)
         data = self.client.get(f'{self.CYCLES}{self.cycle.id}/feeding-recommendation/', {'date': str(date.today())}).json()
-        self.assertTrue(any('fingerling weight' in m for m in data['missing']))
+        self.assertTrue(any('growth-stage rule' in m for m in data['missing']))        # nothing to go on: the Admin's stage rule is what is missing
         self.assertEqual(data['units'], [])
         self.assertEqual(self.feed(u1='50').status_code, 201)             # nothing to compare with: saved, as before
-        r = self.client.patch(f'{self.CYCLES}{self.cycle.id}/', {'avg_fingerling_weight_g': '5'}, format='json')    # the user adds it
+        r = self.client.patch(f'{self.CYCLES}{self.cycle.id}/', {'avg_fingerling_weight_g': '5'}, format='json')    # a weight, if the office has one, still works
         self.assertEqual(r.status_code, 200, r.content)
         self.assertEqual(self.feed(u2='2.0').status_code, 400)            # now the limit applies to the same cycle, with no new cycle made
         self.assertEqual(AquacultureFeedingLog.objects.get(quantity_kg=Decimal('50')).quantity_kg, Decimal('50.00'))   # the old record is untouched

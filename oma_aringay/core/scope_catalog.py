@@ -284,6 +284,7 @@ ROUTES.update(dict.fromkeys((
     'fisheries/stocking-references/',
     'fisheries/stocking-references/<int:pk>/',
     'fisheries/feeding-guides/',
+    'fisheries/feeding-guides/coverage/',
     'fisheries/feeding-guides/<int:pk>/',
     'fisheries/fingerling-sources/',
     'fisheries/fingerling-sources/<int:pk>/',
