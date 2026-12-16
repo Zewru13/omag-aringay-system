@@ -25,6 +25,8 @@ from .models import (
     DiseaseType,
     EMERGENCY_FORCE_HARVEST_REASON_LABELS,
     FeedType,
+    FeedingGuide,
+    StockingReference,
     Fisherfolk,
     FisheriesActivityLog,
     FisheriesActivityType,
@@ -1081,6 +1083,91 @@ class FeedTypeSerializer(UniqueNameMixin, serializers.ModelSerializer):
         if other:
             raise serializers.ValidationError(f"Feeding order {value} is already used by '{other.name}'. Pick another number.")
         return value
+
+
+SYSTEMS = ('Fishpond', 'Fishcage', 'Fishpen')
+INTENSITIES = ('Extensive', 'Semi-intensive', 'Intensive')
+
+
+class StockingReferenceSerializer(serializers.ModelSerializer):
+    species_name = serializers.CharField(source='species.species_name', read_only=True)
+
+    class Meta:
+        model = StockingReference
+        fields = ['id', 'species', 'species_name', 'culture_system', 'intensity', 'unit', 'min_density', 'max_density', 'source', 'notes']
+        read_only_fields = ['id']
+
+    def validate_culture_system(self, value):
+        if value and value not in SYSTEMS:
+            raise serializers.ValidationError('Choose Fishpond, Fishcage or Fishpen, or leave it blank for any system.')
+        return value
+
+    def validate_intensity(self, value):
+        if value and value not in INTENSITIES:
+            raise serializers.ValidationError('Choose Extensive, Semi-intensive or Intensive, or leave it blank.')
+        return value
+
+    def validate(self, attrs):
+        low = attrs.get('min_density', getattr(self.instance, 'min_density', None))
+        high = attrs.get('max_density', getattr(self.instance, 'max_density', None))
+        if low is not None and low < 0:
+            raise serializers.ValidationError({'min_density': 'The minimum cannot be negative.'})
+        if low is not None and high is not None and high < low:
+            raise serializers.ValidationError({'max_density': 'The maximum cannot be below the minimum.'})
+        system = attrs.get('culture_system', getattr(self.instance, 'culture_system', ''))
+        unit = attrs.get('unit', getattr(self.instance, 'unit', ''))
+        if system == 'Fishcage' and unit and unit != StockingReference.Unit.PER_M3:
+            raise serializers.ValidationError({'unit': 'A cage is counted by volume: use fish per cubic metre.'})
+        if system in ('Fishpond', 'Fishpen') and unit == StockingReference.Unit.PER_M3:
+            raise serializers.ValidationError({'unit': 'A pond or pen is counted by area: use fish per square metre or per hectare.'})
+        return attrs
+
+
+class FeedingGuideSerializer(serializers.ModelSerializer):
+    species_name = serializers.CharField(source='species.species_name', read_only=True)
+
+    class Meta:
+        model = FeedingGuide
+        fields = ['id', 'species', 'species_name', 'culture_system', 'min_weight_g', 'max_weight_g', 'rate_min_pct', 'rate_max_pct',
+                  'feed_type', 'feedings_per_day', 'source']
+        read_only_fields = ['id']
+
+    def validate_culture_system(self, value):
+        if value and value not in SYSTEMS:
+            raise serializers.ValidationError('Choose Fishpond, Fishcage or Fishpen, or leave it blank for any system.')
+        return value
+
+    def validate_feedings_per_day(self, value):
+        if value is not None and not (1 <= value <= 24):
+            raise serializers.ValidationError('Feedings per day must be between 1 and 24.')
+        return value
+
+    def validate(self, attrs):
+        get = lambda name: attrs.get(name, getattr(self.instance, name, None))
+        low, high = get('min_weight_g'), get('max_weight_g')
+        rate_low, rate_high = get('rate_min_pct'), get('rate_max_pct')
+        if low is not None and low < 0:
+            raise serializers.ValidationError({'min_weight_g': 'The minimum weight cannot be negative.'})
+        if low is not None and high is not None and high <= low:
+            raise serializers.ValidationError({'max_weight_g': 'The maximum weight must be above the minimum (leave it blank for no upper limit).'})
+        if rate_low is not None and rate_low <= 0:
+            raise serializers.ValidationError({'rate_min_pct': 'The feeding rate must be above 0.'})
+        if rate_low is not None and rate_high is not None and rate_high < rate_low:
+            raise serializers.ValidationError({'rate_max_pct': 'The maximum rate cannot be below the minimum.'})
+        if rate_high is not None and rate_high > 100:
+            raise serializers.ValidationError({'rate_max_pct': 'A feeding rate cannot be above 100%.'})
+        # Two rows of the same species and system must not cover the same weight: the guide would be ambiguous.
+        species, system = get('species'), get('culture_system') or ''
+        if species is not None and low is not None:
+            clash = FeedingGuide.objects.filter(species=species, culture_system=system)
+            if self.instance is not None:
+                clash = clash.exclude(pk=self.instance.pk)
+            for other in clash:
+                if (high is None or other.min_weight_g < high) and (other.max_weight_g is None or low < other.max_weight_g):
+                    raise serializers.ValidationError(
+                        {'min_weight_g': f'This weight range overlaps another row of the same species and system ({other.min_weight_g:g} g and up to '
+                                         f'{"no limit" if other.max_weight_g is None else format(other.max_weight_g, "g")} g).'})
+        return attrs
 
 
 class DiseaseTypeSerializer(UniqueNameMixin, serializers.ModelSerializer):

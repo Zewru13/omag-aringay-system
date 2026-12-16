@@ -113,7 +113,7 @@ function staffTopics(focal) {
       topic('crop-settings', 'Crop Settings', 'The lists the crop forms use.', ['admin-crop-settings', 'admin-crop-settings-add', 'admin-crop-settings-edit'],
         'The suggested activities set here fill in Log Activity.'),
       topic('fisheries-settings', 'Fisheries Settings', 'The lists the fisheries forms use.', ['admin-fisheries-settings', 'admin-feed-types-settings'],
-        'Species set here carry their activity steps into every new cycle. On the Feed Types tab only an Admin sets each feed\'s Feeding Order and Duration (days): the Feeding Log follows them.'),
+        'Species set here carry their activity steps into every new cycle. On the Feed Types tab only an Admin sets each feed\'s Feeding Order and Duration (days): the Feeding Log follows them. The Feeding Guides tab holds the daily feeding rate for each species, culture system and fish weight, and the Stocking References tab the stocking range for each species and system: the Feeding Log\'s recommendation and the stocking check of Start Production Cycle read them, and nothing is assumed for a species that has none.'),
       topic('activity-settings', 'Activity Settings', 'The kinds of crop and fisheries activities.', ['admin-activity-settings'],
         'These are the choices of the activity type boxes.'),
       topic('assistance-settings', 'Assistance Settings', 'Source agencies, assistance types and their units.', ['admin-assistance-settings'],

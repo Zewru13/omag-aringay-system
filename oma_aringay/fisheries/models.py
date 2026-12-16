@@ -432,6 +432,63 @@ class FeedType(models.Model):
         return self.name
 
 
+# ─── Stocking references and feeding guides (aquaculture guidance) ──────────
+# What the Start Production Cycle stocking check and the Feeding Log recommendation compare with. Species-specific and configurable by the Admin;
+# nothing is assumed for a species, culture system or weight that has no row (the screens then say what is missing). Each row names its source.
+
+class StockingReference(models.Model):
+    class Unit(models.TextChoices):
+        PER_M2 = 'per_m2', 'fish per square metre'
+        PER_M3 = 'per_m3', 'fish per cubic metre'
+        PER_HA = 'per_ha', 'fish per hectare'
+
+    species = models.ForeignKey(SpeciesOption, on_delete=models.CASCADE, related_name='stocking_references')
+    # Fishpond, Fishcage or Fishpen (the cycle's culture system); blank = any system of that species.
+    culture_system = models.CharField(max_length=20, blank=True)
+    # Extensive / Semi-intensive / Intensive, when the source gives a range for each; blank when it does not.
+    intensity = models.CharField(max_length=20, blank=True)
+    unit = models.CharField(max_length=10, choices=Unit.choices)
+    min_density = models.DecimalField(max_digits=12, decimal_places=2)
+    max_density = models.DecimalField(max_digits=12, decimal_places=2)
+    source = models.CharField(max_length=300, blank=True)
+    notes = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ['species__species_name', 'culture_system', 'min_density']
+        constraints = [
+            models.CheckConstraint(check=models.Q(min_density__gte=0), name='stocking_reference_min_non_negative'),
+            models.CheckConstraint(check=models.Q(max_density__gte=models.F('min_density')), name='stocking_reference_max_not_below_min'),
+        ]
+
+    def __str__(self):
+        return f'{self.species} {self.culture_system or "any"} {self.intensity}'.strip()
+
+
+class FeedingGuide(models.Model):
+    species = models.ForeignKey(SpeciesOption, on_delete=models.CASCADE, related_name='feeding_guides')
+    culture_system = models.CharField(max_length=20, blank=True)   # blank = any system of that species
+    # The fish weights (g) this row is for: from min_weight_g up to, not including, max_weight_g (blank = no upper limit).
+    min_weight_g = models.DecimalField(max_digits=10, decimal_places=2)
+    max_weight_g = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    # Daily feed as a percentage of the fish's body weight (biomass); a single figure has both ends equal.
+    rate_min_pct = models.DecimalField(max_digits=6, decimal_places=2)
+    rate_max_pct = models.DecimalField(max_digits=6, decimal_places=2)
+    feed_type = models.CharField(max_length=100, blank=True)
+    feedings_per_day = models.PositiveSmallIntegerField(null=True, blank=True)
+    source = models.CharField(max_length=300, blank=True)
+
+    class Meta:
+        ordering = ['species__species_name', 'culture_system', 'min_weight_g']
+        constraints = [
+            models.CheckConstraint(check=models.Q(rate_min_pct__gt=0), name='feeding_guide_rate_min_positive'),
+            models.CheckConstraint(check=models.Q(rate_max_pct__gte=models.F('rate_min_pct')), name='feeding_guide_rate_max_not_below_min'),
+            models.CheckConstraint(check=models.Q(min_weight_g__gte=0), name='feeding_guide_weight_min_non_negative'),
+        ]
+
+    def __str__(self):
+        return f'{self.species} {self.culture_system or "any"} {self.min_weight_g}g'
+
+
 # ─── Disease reference data (Batch 4) ───────────────────────────────────────
 # Mirrors FisheriesDisasterResponseRule's disease_type -> recommendation
 # pattern, but seeded EMPTY of any cure — mechanism only. No disease names

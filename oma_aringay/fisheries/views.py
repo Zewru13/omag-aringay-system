@@ -43,6 +43,8 @@ from .models import (
     HARVEST_TIMING_LABELS,
     DiseaseType,
     FeedType,
+    FeedingGuide,
+    StockingReference,
     FisheriesActivityLog,
     FisheriesActivityType,
     FisheriesDisasterReport,
@@ -66,6 +68,8 @@ from .models import (
 from .serializers import (
     DiseaseTypeSerializer,
     FeedTypeSerializer,
+    FeedingGuideSerializer,
+    StockingReferenceSerializer,
     FisherfolkCreateSerializer,
     FisherfolkDetailSerializer,
     FisherfolkListSerializer,
@@ -358,6 +362,44 @@ class FeedTypeListCreateView(generics.ListCreateAPIView):
         if species_id:
             qs = qs.filter(species_options__id=species_id)
         return qs
+
+
+class _AdminWriteSettingsMixin:
+    """Reference data the guidance reads: any signed-in staff or fisherfolk reads it, only the Admin changes it."""
+    pagination_class = None
+
+    def get_permissions(self):
+        if self.request.method in ('GET', 'HEAD', 'OPTIONS'):
+            return [IsAuthenticated()]
+        return [IsAuthenticated(), IsAdmin()]
+
+
+class StockingReferenceListCreateView(_AdminWriteSettingsMixin, generics.ListCreateAPIView):
+    serializer_class = StockingReferenceSerializer
+
+    def get_queryset(self):
+        qs = StockingReference.objects.select_related('species').order_by('species__species_name', 'culture_system', 'min_density')
+        species = self.request.query_params.get('species')
+        return qs.filter(species_id=species) if species and species.isdigit() else qs
+
+
+class StockingReferenceDetailView(_AdminWriteSettingsMixin, generics.RetrieveUpdateDestroyAPIView):
+    serializer_class = StockingReferenceSerializer
+    queryset = StockingReference.objects.select_related('species')
+
+
+class FeedingGuideListCreateView(_AdminWriteSettingsMixin, generics.ListCreateAPIView):
+    serializer_class = FeedingGuideSerializer
+
+    def get_queryset(self):
+        qs = FeedingGuide.objects.select_related('species').order_by('species__species_name', 'culture_system', 'min_weight_g')
+        species = self.request.query_params.get('species')
+        return qs.filter(species_id=species) if species and species.isdigit() else qs
+
+
+class FeedingGuideDetailView(_AdminWriteSettingsMixin, generics.RetrieveUpdateDestroyAPIView):
+    serializer_class = FeedingGuideSerializer
+    queryset = FeedingGuide.objects.select_related('species')
 
 
 class FeedTypeDetailView(generics.RetrieveUpdateDestroyAPIView):

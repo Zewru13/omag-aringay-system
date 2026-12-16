@@ -7,6 +7,10 @@ from .views import (
     DiseaseTypeListCreateView,
     FeedTypeDetailView,
     FeedTypeListCreateView,
+    FeedingGuideDetailView,
+    FeedingGuideListCreateView,
+    StockingReferenceDetailView,
+    StockingReferenceListCreateView,
     FisherfolkListView,
     FisherfolkHarvestComparisonView,
     FisherfolkDetailView,
@@ -90,6 +94,12 @@ urlpatterns = [
     # ── Feed types (Batch 4) ─────────────────────────────────────────────────
     path('feed-types/', FeedTypeListCreateView.as_view(), name='feed-type-list'),
     path('feed-types/<int:pk>/', FeedTypeDetailView.as_view(), name='feed-type-detail'),
+
+    # ── Stocking references and feeding guides (the stocking check and the Feeding Log recommendation) ───────
+    path('stocking-references/', StockingReferenceListCreateView.as_view(), name='stocking-reference-list'),
+    path('stocking-references/<int:pk>/', StockingReferenceDetailView.as_view(), name='stocking-reference-detail'),
+    path('feeding-guides/', FeedingGuideListCreateView.as_view(), name='feeding-guide-list'),
+    path('feeding-guides/<int:pk>/', FeedingGuideDetailView.as_view(), name='feeding-guide-detail'),
 
     # ── Disease reference data (Batch 4) ────────────────────────────────────
     path('disease-types/', DiseaseTypeListCreateView.as_view(), name='disease-type-list'),

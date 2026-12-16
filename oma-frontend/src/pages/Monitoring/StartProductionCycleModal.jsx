@@ -15,6 +15,7 @@ import { EMPTY_OWNERSHIP, OWNERSHIP_OPTIONS, chooseOwnership, needsOwnerDetails 
 import { CycleField, CycleRow, CycleRows, CycleSection } from './CycleFormTable.jsx'
 import CycleFisherfolkPicker from './CycleFisherfolkPicker.jsx'
 import { AddFingerlingSourceModal, AddSpeciesModal } from './AddCycleOptionModals.jsx'
+import StockingCheckPanel from './StockingCheckPanel.jsx'
 import { ADD_SOURCE, ADD_SPECIES, canAddOptions, withSource, withSpecies } from './cycleAddOptions.js'
 import { organizationChoice, organizationHint, organizationPlaceholder } from './cycleOrganization.js'
 import {
@@ -563,6 +564,16 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
                     <PcicInsuranceField compact value={pcic} onChange={setPcic} subject="production cycle" uploadLabel="Upload document" />
                   </CycleField>
                 </CycleRow>
+                {unitLabel && (
+                  <CycleRow>
+                    <CycleField label="Average Fingerling Weight (g)" hint={<p className="mt-1 text-[11px] text-[#7A8E7A]">Optional. Used for the stocking check and to start the Feeding Log's recommendation.</p>}>
+                      <input
+                        type="number" className={baseInputClasses} min="0.01" max="5000" step="0.01" aria-label="Average Fingerling Weight (g)" placeholder="e.g. 5"
+                        value={form.avg_fingerling_weight_g || ''} onChange={e => set('avg_fingerling_weight_g', e.target.value)}
+                      />
+                    </CycleField>
+                  </CycleRow>
+                )}
               </CycleRows>
 
               {unitLabel && unitCount > 0 && (
@@ -577,6 +588,7 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
                           <th className="px-3 py-2">Length (m) <span className="text-red-500">*</span></th>
                           <th className="px-3 py-2">Width (m) <span className="text-red-500">*</span></th>
                           <th className="px-3 py-2">Area (m²)</th>
+                          {unitLabel === 'Cage' && <th className="px-3 py-2">Depth (m)</th>}
                           <th className="px-3 py-2">Number of Fingerlings <span className="text-red-500">*</span></th>
                         </tr>
                       </thead>
@@ -597,6 +609,14 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
                               />
                             </td>
                             <td data-label="Area (m²)" className="px-3 py-2 font-medium text-slate-800 max-sm:block max-sm:p-0 max-sm:before:mb-1 max-sm:before:block max-sm:before:text-[11px] max-sm:before:font-semibold max-sm:before:uppercase max-sm:before:tracking-wide max-sm:before:text-slate-500 max-sm:before:content-[attr(data-label)]" data-testid="unit-area">{u.area > 0 ? u.area.toFixed(2) : '—'}</td>
+                            {unitLabel === 'Cage' && (
+                              <td data-label="Depth (m)" className="px-3 py-1.5 max-sm:block max-sm:p-0 max-sm:before:mb-1 max-sm:before:block max-sm:before:text-[11px] max-sm:before:font-semibold max-sm:before:text-slate-500 max-sm:before:content-[attr(data-label)]">
+                                <input
+                                  type="number" className={baseInputClasses} min="0.1" max="100" step="0.1" aria-label={`${unitLabel} ${i + 1} depth (m)`} placeholder="m"
+                                  value={u.depth_m || ''} onChange={e => setUnitField(i, 'depth_m', e.target.value)}
+                                />
+                              </td>
+                            )}
                             <td data-label="Number of fingerlings *" className="px-3 py-1.5 max-sm:block max-sm:p-0 max-sm:before:mb-1 max-sm:before:block max-sm:before:text-[11px] max-sm:before:font-semibold max-sm:before:uppercase max-sm:before:tracking-wide max-sm:before:text-slate-500 max-sm:before:content-[attr(data-label)] max-sm:col-span-2">
                               <input
                                 type="number" className={baseInputClasses} required min="1" step="1" aria-label={`${unitLabel} ${i + 1} number of fingerlings`}
@@ -611,12 +631,14 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
                           <td className="px-3 py-2 max-sm:col-span-2 max-sm:p-0">TOTAL</td>
                           <td className="px-3 py-2 max-sm:hidden">—</td>
                           <td className="px-3 py-2 max-sm:hidden">—</td>
+                          {unitLabel === 'Cage' && <td className="px-3 py-2 max-sm:hidden">—</td>}
                           <td data-label="Total area (m²)" className="px-3 py-2 max-sm:block max-sm:p-0 max-sm:before:mb-1 max-sm:before:block max-sm:before:text-[11px] max-sm:before:font-semibold max-sm:before:uppercase max-sm:before:tracking-wide max-sm:before:text-slate-500 max-sm:before:content-[attr(data-label)]" data-testid="total-area">{totalArea.toFixed(2)}</td>
                           <td data-label="Total fingerlings" className="px-3 py-2 max-sm:block max-sm:p-0 max-sm:before:mb-1 max-sm:before:block max-sm:before:text-[11px] max-sm:before:font-semibold max-sm:before:uppercase max-sm:before:tracking-wide max-sm:before:text-slate-500 max-sm:before:content-[attr(data-label)]" data-testid="total-fingerlings">{fmtInt(totalFingerlings)}</td>
                         </tr>
                       </tfoot>
                     </table>
                   </div>
+                  <StockingCheckPanel species={form.species_option} system={form.culture_system} weight={form.avg_fingerling_weight_g} rows={shownUnits} unitLabel={unitLabel} />
                   <div className="flex flex-wrap gap-x-8 gap-y-1 text-sm text-slate-800">
                     <span data-testid="estimated-biomass">
                       Estimated Harvest Biomass:{' '}

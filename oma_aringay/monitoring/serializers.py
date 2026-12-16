@@ -83,9 +83,15 @@ class AquacultureFeedingLogSerializer(RemembersTypedNames, serializers.ModelSeri
 
     class Meta:
         model = AquacultureFeedingLog
-        fields = ['id', 'production_cycle', 'feeding_date', 'feed_type', 'quantity_kg', 'notes', 'unit_quantities']
+        fields = ['id', 'production_cycle', 'feeding_date', 'feed_type', 'quantity_kg', 'notes', 'unit_quantities', 'sampled_weight_g']
         read_only_fields = ['id', 'production_cycle']
-        extra_kwargs = {'quantity_kg': {'required': False}}
+        extra_kwargs = {'quantity_kg': {'required': False}, 'sampled_weight_g': {'required': False, 'allow_null': True}}
+
+    def validate_sampled_weight_g(self, value):
+        # Optional: the average weight of the fish weighed that day (g).
+        if value is not None and not (Decimal('0.01') <= value <= Decimal('20000')):
+            raise serializers.ValidationError('The sampled weight must be between 0.01 and 20,000 g.')
+        return value
 
     def validate(self, data):
         rows = data.get('unit_quantities')
@@ -206,7 +212,7 @@ class AquacultureProductionUnitSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = AquacultureProductionUnit
-        fields = ['id', 'unit_type', 'unit_number', 'length_m', 'width_m', 'size_sqm',
+        fields = ['id', 'unit_type', 'unit_number', 'length_m', 'width_m', 'depth_m', 'size_sqm',
                   'fingerling_count', 'has_pcic_insurance', 'pcic_form_photo', 'pcic_form_photos']
         # unit_type/unit_number come from the cycle's culture system and list order; size_sqm is
         # always derived from length x width.
@@ -218,7 +224,14 @@ class AquacultureProductionUnitSerializer(serializers.ModelSerializer):
     def get_pcic_form_photos(self, obj):
         return photo_list(obj, self.context.get('request'))
         # length/width are nullable for legacy units but mandatory for every newly submitted unit.
-        extra_kwargs = {'length_m': {'required': True, 'allow_null': False}, 'width_m': {'required': True, 'allow_null': False}}
+        extra_kwargs = {'length_m': {'required': True, 'allow_null': False}, 'width_m': {'required': True, 'allow_null': False},
+                        'depth_m': {'required': False, 'allow_null': True}}
+
+    def validate_depth_m(self, value):
+        # Optional: a cage's depth, for the volume its stocking density is counted in.
+        if value is not None and not (Decimal('0.1') <= value <= Decimal('100')):
+            raise serializers.ValidationError('Depth must be between 0.1 and 100 metres.')
+        return value
 
     def validate_length_m(self, value):
         if value <= 0:
@@ -251,8 +264,14 @@ class AquacultureUnitPcicSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = AquacultureProductionUnit
-        fields = ['id', 'unit_type', 'unit_number', 'has_pcic_insurance', 'pcic_form_photo', 'pcic_form_photos']
+        fields = ['id', 'unit_type', 'unit_number', 'depth_m', 'has_pcic_insurance', 'pcic_form_photo', 'pcic_form_photos']
         read_only_fields = ['id', 'unit_type', 'unit_number']
+
+    def validate_depth_m(self, value):
+        # A cage saved before depth was asked can have it added later.
+        if value is not None and not (Decimal('0.1') <= value <= Decimal('100')):
+            raise serializers.ValidationError('Depth must be between 0.1 and 100 metres.')
+        return value
 
     def get_pcic_form_photo(self, obj):
         return _photo_link(obj, self.context.get('request'))
@@ -337,7 +356,7 @@ class AquacultureProductionCycleSerializer(RemembersTypedNames, serializers.Mode
         model = AquacultureProductionCycle
         fields = [
             'id', 'fisherfolk', 'fisherfolk_name', 'fisherfolk_barangay', 'organization', 'organization_name',
-            'cycle_name', 'species_farmed', 'culture_system', 'stocking_date', 'stocking_count', 'stocking_density',
+            'cycle_name', 'species_farmed', 'culture_system', 'stocking_date', 'stocking_count', 'stocking_density', 'avg_fingerling_weight_g',
             'area_sqm', 'target_harvest_date', 'actual_harvest_date',
             'harvest_volume_kg',
             'status', 'area_cage_harvested', 'notes', 'recorded_by', 'date_recorded',
@@ -378,6 +397,12 @@ class AquacultureProductionCycleSerializer(RemembersTypedNames, serializers.Mode
     def get_stocking_record_id(self, obj):
         record = _first_stocking_record(obj)
         return record.id if record else None
+
+    def validate_avg_fingerling_weight_g(self, value):
+        # Optional: the average weight of one fingerling when stocked (g), the start of the growth the Feeding Log's recommendation follows.
+        if value is not None and not (Decimal('0.01') <= value <= Decimal('5000')):
+            raise serializers.ValidationError('The average fingerling weight must be between 0.01 and 5,000 g.')
+        return value
 
     def get_has_pcic_insurance(self, obj):
         units = list(obj.units.all())
@@ -499,7 +524,7 @@ class AquacultureProductionCycleSerializer(RemembersTypedNames, serializers.Mode
         AquacultureProductionUnit.objects.bulk_create([
             AquacultureProductionUnit(
                 production_cycle=cycle, unit_type=unit_type, unit_number=n,
-                length_m=u['length_m'], width_m=u['width_m'], size_sqm=u['size_sqm'],
+                length_m=u['length_m'], width_m=u['width_m'], depth_m=u.get('depth_m'), size_sqm=u['size_sqm'],
                 fingerling_count=u['fingerling_count'],
                 has_pcic_insurance=cycle_insured or bool(u.get('has_pcic_insurance')),
             )

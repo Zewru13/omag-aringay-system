@@ -27,6 +27,9 @@ import useRememberedChoices from '../../hooks/useRememberedChoices.js'
 import { LogCell, LogHead, LogRow, LogTable, LogTh } from './LogFormTable.jsx'
 import { choiceStates, daysRunning, feedChoices, stageSuggestion } from './feedStages.js'
 import AddFeedTypeModal from './AddFeedTypeModal.jsx'
+import FeedingRecommendation from './FeedingRecommendation.jsx'
+import { useFeedingRecommendation } from './useFeedingRecommendation.js'
+import { entryWarning, warningMessage } from './aquacultureGuidance.js'
 import { ADD_FEED_TYPE, canAddFeedType, withFeedType } from './feedTypeAdd.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import {
@@ -213,7 +216,7 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
   // What is typed in the form is a draft: still here when the cycle is opened again (see hooks/useDraftForm.js); it opens the form.
   const draft = useDraftForm(`feeding-log:${cycleId}`)
   const [showForm, setShowForm] = useState(draft.restored || formOnly)
-  const EMPTY_FEEDING_FORM = { feeding_date: todayISOLocal(), feed_type: '', feed_type_other: '', feed_custom: '', quantity_kg: '', notes: '' }
+  const EMPTY_FEEDING_FORM = { feeding_date: todayISOLocal(), feed_type: '', feed_type_other: '', feed_custom: '', quantity_kg: '', notes: '', sampled_weight_g: '' }
   const [form, setForm] = useDraftField(draft, 'form', EMPTY_FEEDING_FORM)
   // false = the Feed Type shown is the system's suggestion; true = the user picked one (never overwritten).
   const [feedTouched, setFeedTouched] = useDraftField(draft, 'feedTouched', false)
@@ -259,6 +262,9 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
       .catch(() => {})
   }
   const feedingDate = form.feeding_date || todayISOLocal()
+  // What the guide recommends for this day (read again when the date changes or after a feeding is saved); it never refuses a feeding.
+  const [guidanceVersion, setGuidanceVersion] = useState(0)
+  const recommendation = useFeedingRecommendation(cycleId, feedingDate, guidanceVersion, showForm)
   const isHito = speciesName.trim().toLowerCase() === 'hito'
   const cycleAge = isHito ? null : daysRunning(cycle?.stocking_date, feedingDate)
   const baseChoices = feedChoices(feedTypes)
@@ -318,15 +324,19 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
 
     setIsSaving(true)
     try {
-      await api.post(`/monitoring/aquaculture-cycles/${cycleId}/feeding/`, {
+      const saved = await api.post(`/monitoring/aquaculture-cycles/${cycleId}/feeding/`, {
         feeding_date: form.feeding_date,
         feed_type: normalizedFeedType,
+        ...(parseFloat(form.sampled_weight_g) > 0 ? { sampled_weight_g: form.sampled_weight_g } : {}),
         ...(hasUnits
           ? { unit_quantities: units.map(u => ({ production_unit: u.id, quantity_kg: unitValue(u) })) }
           : { quantity_kg: form.quantity_kg }),
         notes: form.notes,
       })
       showToast('Feeding log added.', 'success')
+      // Overfeeding is a warning, never a refusal: the log is saved.
+      if (saved?.data?.warnings?.length) showToast(warningMessage(saved.data.warnings), 'warning')
+      setGuidanceVersion(v => v + 1)
       setShowForm(false)
       setForm(EMPTY_FEEDING_FORM)
       setFeedTouched(false)
@@ -380,6 +390,7 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
               {feedType === 'Others' && <LogTh required>Other Feed Type</LogTh>}
               {feedType === 'Others' && form.feed_type_other === 'Custom Feed' && <LogTh required>Custom Feed Name</LogTh>}
               <LogTh>Notes</LogTh>
+              <LogTh>Sampled Weight (g)</LogTh>
             </LogHead>
             <tbody>
               <LogRow>
@@ -418,6 +429,10 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
                 <LogCell label="Notes">
                   <input className={baseInputClasses} value={form.notes} aria-label="Notes" onChange={e => setForm(f => ({ ...f, notes: e.target.value }))} placeholder="Optional" />
                 </LogCell>
+                <LogCell label="Sampled Weight (g)">
+                  <DecimalInput decimals={2} className={baseInputClasses} aria-label="Sampled average weight (g)" placeholder="Optional"
+                    value={form.sampled_weight_g ?? ''} onChange={v => setForm(f => ({ ...f, sampled_weight_g: v }))} />
+                </LogCell>
               </LogRow>
             </tbody>
           </LogTable>
@@ -437,6 +452,9 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
             <p className="px-1 text-xs text-[#4A5E4A]">Other feeds are alternative/supplemental examples - not suitable for every species or system.</p>
           )}
 
+          {/* The guide's recommendation for this day: a reference to feed by, never a limit. */}
+          <FeedingRecommendation rec={recommendation.rec} loading={recommendation.loading} failed={recommendation.failed} />
+
           {/* 2 - feed per production unit (one row each); the total is always the sum of the unit quantities. */}
           <LogTable label="Feed per pond or cage" testId="feeding-units-table">
             <LogHead>
@@ -452,6 +470,9 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
                       decimals={2} className={`${baseInputClasses} md:text-right`} aria-label={`${unitLabel(u)} feed quantity (kg)`}
                       value={unitQty[u.id] ?? ''} onChange={v => setUnitQty(q => ({ ...q, [u.id]: v }))}
                     />
+                    {entryWarning(recommendation.rec?.units?.find(x => x.unit === u.id), unitQty[u.id]) && (
+                      <p className="mt-1 text-[11px] text-amber-800" role="alert">{entryWarning(recommendation.rec.units.find(x => x.unit === u.id), unitQty[u.id])}</p>
+                    )}
                   </LogCell>
                 </LogRow>
               )) : (

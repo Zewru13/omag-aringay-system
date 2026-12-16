@@ -4,6 +4,8 @@ import PillTabs from '../../components/UI/PillTabs.jsx'
 import SpeciesOptionPage from './SpeciesOptionPage.jsx'
 import SpeciesCategoryPage from './SpeciesCategoryPage.jsx'
 import FeedTypePage from './FeedTypePage.jsx'
+import StockingReferencesTab from './StockingReferencesTab.jsx'
+import FeedingGuidesTab from './FeedingGuidesTab.jsx'
 import DiseaseSettingsPage from './DiseaseSettingsPage.jsx'
 import FingerlingSourcePage from './FingerlingSourcePage.jsx'
 import AddedNamesCard from '../../components/AddedNamesCard.jsx'
@@ -13,6 +15,8 @@ const TABS = [
   { value: 'species',    label: 'Species' },
   { value: 'categories', label: 'Categories' },
   { value: 'feed-types', label: 'Feed Types' },
+  { value: 'feeding-guides', label: 'Feeding Guides' },
+  { value: 'stocking-references', label: 'Stocking References' },
   { value: 'diseases',   label: 'Diseases' },
   { value: 'fingerling-sources', label: 'Fingerling Sources' },
   { value: 'equipment-types', label: 'Equipment Types' },
@@ -43,6 +47,8 @@ function FisheriesSettingsHub() {
       {activeTab === 'species'    && <SpeciesOptionPage   asTab />}
       {activeTab === 'categories' && <SpeciesCategoryPage asTab />}
       {activeTab === 'feed-types' && <FeedTypePage        asTab />}
+      {activeTab === 'feeding-guides' && <FeedingGuidesTab />}
+      {activeTab === 'stocking-references' && <StockingReferencesTab />}
       {activeTab === 'diseases'   && <DiseaseSettingsPage asTab />}
       {activeTab === 'fingerling-sources' && <FingerlingSourcePage asTab />}
       {activeTab === 'equipment-types' && <AssistanceOptionsTab domain="fisheries" kind="equipment" title="Equipment Types" singular="Equipment Type" example="Aerator" />}

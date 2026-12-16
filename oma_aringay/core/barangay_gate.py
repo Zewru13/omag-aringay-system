@@ -98,7 +98,7 @@ GATES = {
 
     'monitoring/aquaculture-cycles/<int:pk>/': {'pk': 'monitoring.AquacultureProductionCycle'},
     **{f'monitoring/aquaculture-cycles/<int:cycle_id>/{tail}/': {'cycle_id': 'monitoring.AquacultureProductionCycle'}
-       for tail in ('feeding', 'health', 'inputs')},
+       for tail in ('feeding', 'health', 'inputs', 'feeding-recommendation')},
     'monitoring/aquaculture-cycles/feeding/<int:pk>/': {'pk': 'monitoring.AquacultureFeedingLog'},
     'monitoring/aquaculture-cycles/health/<int:pk>/': {'pk': 'monitoring.AquacultureHealthLog'},
     'monitoring/aquaculture-inputs/<int:pk>/': {'pk': 'monitoring.FisheryInputLog'},
