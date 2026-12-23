@@ -14,6 +14,7 @@ from core.models import RememberedChoice
 from core.test_import_templates import TemplateSetup
 from farmers import parcel_crop_records_import, parcel_import, parcel_machinery_import
 from farmers.models import ParcelClassification
+from farmers.rsbsa_import import normalize_barangay
 from interventions.models import AssistanceAgency, AssistanceCustomType
 from production.models import CropType, SeedSource
 
@@ -86,6 +87,16 @@ class DropdownTests(DropdownSetup):
         self.assertNotIn('Zzz Help', fish['Assistance Type'][0])            # a crop type only
         self.assertIn('Zzz Agency', crop['Source Agency'][0])
         self.assertEqual((crop['Assistance Type'][1], crop['Source Agency'][1], crop['Season'][:2]), (True, False, (['Dry', 'Wet'], True)))
+
+    def test_the_registry_template_offers_the_barangays_and_accepts_what_an_export_pastes(self):
+        book = self.workbook('/api/farmers/rsbsa-import/template/')
+        self.assertEqual((book.sheetnames[0], book.active.title, book[LISTS_SHEET].sheet_state), ('RSBSA Registry', 'RSBSA Registry', 'hidden'))
+        lists = self.dropdowns(book)
+        self.assertEqual(set(lists), {'farmer_address_bgy', 'farmer_address_mun', 'farmer_address_prv', 'gender', 'farmer', 'farmworker', 'fisherfolk'})
+        self.assertEqual(lists['farmer_address_bgy'][0], BARANGAYS)
+        self.assertFalse(any(strict for _, strict, _ in lists.values()))          # pasted export spellings are never refused
+        for name in lists['farmer_address_bgy'][0]:
+            self.assertEqual(normalize_barangay(name), name)
 
     def test_every_other_template_has_its_dropdowns(self):
         o, f = self.farmers_org.id, self.fisher_org.id

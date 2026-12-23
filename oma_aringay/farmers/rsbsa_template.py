@@ -9,7 +9,8 @@ from rest_framework.views import APIView
 
 from accounts.permissions import IsAdminOrEvaluator
 from core.exports import SafeWorkbook
-from core.import_templates import HEADER_FILL, lay_out_import_sheet, workbook_response
+from core.constants import BARANGAY_CHOICES
+from core.import_templates import HEADER_FILL, Dropdown, add_dropdowns, lay_out_import_sheet, workbook_response
 
 from .rsbsa_import import EXPECTED_HEADERS_V2, RSBSA_SAMPLE_ROW
 
@@ -46,6 +47,18 @@ COLUMN_HELP = {
 }
 
 
+# For rows typed by hand. All are open: the rows of an export are pasted as they are, and its own spellings ("PANGAO AOAN EAST") must not be refused.
+REGISTRY_DROPDOWNS = {
+    'farmer_address_bgy': Dropdown([name for name, _ in BARANGAY_CHOICES], strict=False),
+    'farmer_address_mun': Dropdown(['Aringay'], strict=False),
+    'farmer_address_prv': Dropdown(['La Union'], strict=False),
+    'gender': Dropdown(['Male', 'Female'], strict=False),
+    'farmer': Dropdown(['YES', 'NO'], strict=False),
+    'farmworker': Dropdown(['YES', 'NO'], strict=False),
+    'fisherfolk': Dropdown(['YES', 'NO'], strict=False),
+}
+
+
 class RsbsaImportTemplateView(APIView):
     permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
@@ -72,4 +85,5 @@ class RsbsaImportTemplateView(APIView):
         for letter, width in (('A', 28), ('B', 38), ('C', 80)):
             help_sheet.column_dimensions[letter].width = width
 
+        add_dropdowns(book, data, EXPECTED_HEADERS_V2, REGISTRY_DROPDOWNS)
         return workbook_response(book, 'rsbsa_registry_import_template.xlsx')
