@@ -1,0 +1,175 @@
+"""The dropdowns of the import templates: which columns have one, that every choice of a fixed column is one the import accepts, that the lists
+follow Settings, and that a file filled from the dropdowns imports.
+
+Run ONLY against an isolated test database (never the shared Supabase database)."""
+import io
+
+import openpyxl
+from django.core.files.uploadedfile import SimpleUploadedFile
+
+from associations.models import FarmersOrganization, FisherfolkOrganization
+from core.constants import BARANGAY_CHOICES
+from core.import_templates import LISTS_SHEET
+from core.models import RememberedChoice
+from core.test_import_templates import TemplateSetup
+from farmers import parcel_crop_records_import, parcel_import, parcel_machinery_import
+from farmers.models import ParcelClassification
+from interventions.models import AssistanceAgency, AssistanceCustomType
+from production.models import CropType, SeedSource
+
+BARANGAYS = [value for value, _ in BARANGAY_CHOICES]
+PARCELS = '/api/farmers/parcels/import/template/'
+ALL_PARCELS = '/api/farmers/parcels/bulk-import/template/'
+CROPS = '/api/farmers/parcel-crops/template/'
+PLANTED = '/api/farmers/parcel-crop-records/template/'
+MACHINERY = '/api/farmers/parcel-machinery/template/'
+CROP_ASSISTANCE = '/api/interventions/beneficiaries/adhoc/import/template/'
+FISH_ASSISTANCE = '/api/interventions/fisherfolk-beneficiaries/adhoc/import/template/'
+
+
+class DropdownSetup(TemplateSetup):
+    def workbook(self, url):
+        res = self.client.get(url)
+        self.assertEqual(res.status_code, 200, f'{url}: {res.status_code}')
+        return openpyxl.load_workbook(io.BytesIO(res.content))
+
+    def dropdowns(self, book):
+        """{heading: (values, strict, cells)} of the first sheet, read back from the file as Excel would."""
+        sheet = book.worksheets[0]
+        headings = {cell.column_letter: cell.value for cell in sheet[3] if cell.value}
+        found = {}
+        for rule in sheet.data_validations.dataValidation:
+            name, area = rule.formula1.split('!')
+            self.assertEqual(name.strip("'"), LISTS_SHEET)
+            first, last = area.replace('$', '').split(':')
+            column = first.rstrip('0123456789')
+            values = [book[LISTS_SHEET][f'{column}{n}'].value for n in range(1, int(last[len(column):]) + 1)]
+            cells = str(rule.sqref)
+            letter = cells.split(':')[0].rstrip('0123456789')
+            found[headings[letter]] = (values, bool(rule.showErrorMessage), cells)
+        return found
+
+
+class DropdownTests(DropdownSetup):
+    def test_the_parcel_templates_offer_the_24_barangays_and_the_other_fixed_answers(self):
+        for url in (PARCELS, ALL_PARCELS):
+            with self.subTest(url):
+                lists = self.dropdowns(self.workbook(url))
+                values, strict, cells = lists['Barangay']
+                self.assertEqual((values, strict), (BARANGAYS, True))
+                self.assertEqual(len(values), 24)
+                self.assertTrue(cells.endswith('1004'))
+                self.assertEqual(cells.split(':')[0].lstrip('ABCDEFGHIJKLMNOPQRSTUVWXYZ'), '5')       # row 4 is the sample
+                self.assertEqual(lists['Land Ownership'][0], parcel_import.OWNERSHIPS)
+                self.assertEqual(lists['Cropping Schedule'][0], parcel_import.CROPPING_SCHEDULES)
+                self.assertEqual(lists['Main Crop (Yes/No)'][0:2], (['Yes', 'No'], True))
+                self.assertEqual(lists['Seeds Unit'][0], parcel_import.SEED_UNITS)
+                self.assertFalse(lists['Farm Type'][1])                 # another name may be typed
+                self.assertFalse(lists['Crop Name'][1])
+
+    def test_the_lists_sit_on_a_hidden_sheet_and_the_data_sheet_stays_first(self):
+        book = self.workbook(PARCELS)
+        self.assertEqual(book.sheetnames, ['Import', LISTS_SHEET])
+        self.assertEqual(book.active.title, 'Import')
+        self.assertEqual(book[LISTS_SHEET].sheet_state, 'hidden')
+
+    def test_names_added_in_settings_are_in_the_next_download(self):
+        ParcelClassification.objects.create(name='Zzz Classification')
+        RememberedChoice.objects.create(kind='farm_type', name='Zzz Farm')
+        AssistanceCustomType.objects.create(domain='crop', name='Zzz Help')
+        AssistanceAgency.objects.create(name='Zzz Agency')
+        parcels = self.dropdowns(self.workbook(PARCELS))
+        self.assertIn('Zzz Classification', parcels['Classifications'][0])
+        self.assertIn('Zzz Farm', parcels['Farm Type'][0])
+        crop, fish = self.dropdowns(self.workbook(CROP_ASSISTANCE)), self.dropdowns(self.workbook(FISH_ASSISTANCE))
+        self.assertIn('Zzz Help', crop['Assistance Type'][0])
+        self.assertNotIn('Zzz Help', fish['Assistance Type'][0])            # a crop type only
+        self.assertIn('Zzz Agency', crop['Source Agency'][0])
+        self.assertEqual((crop['Assistance Type'][1], crop['Source Agency'][1], crop['Season'][:2]), (True, False, (['Dry', 'Wet'], True)))
+
+    def test_every_other_template_has_its_dropdowns(self):
+        o, f = self.farmers_org.id, self.fisher_org.id
+        expected = {
+            CROPS: {'Crop Name', 'Main Crop (Yes/No)', 'Seed Source', 'Seeds Unit'},
+            PLANTED: {'Crop', 'Crop Status', 'Seed Source'},
+            MACHINERY: {'Machinery Type', 'Ownership'},
+            '/api/organizations/farmers/import/template/': {'Barangay', 'Registration Agency'},
+            '/api/organizations/fisherfolk/import/template/': {'Barangay', 'Registration Agency'},
+            f'/api/organizations/farmers/{o}/members/import/template/': {'Position'},
+            f'/api/organizations/fisherfolk/{f}/members/import/template/': {'Position'},
+            '/api/organizations/farmers/members/import/template/': {'Position'},
+            f'/api/organizations/farmers/{o}/equipment/import/template/': {'Equipment', 'Condition'},
+            f'/api/organizations/fisherfolk/{f}/equipment/import/template/': {'Equipment', 'Condition'},
+            '/api/organizations/fisherfolk/equipment/import/template/': {'Equipment', 'Condition'},
+        }
+        for url, headings in expected.items():
+            with self.subTest(url):
+                self.assertEqual(set(self.dropdowns(self.workbook(url))), headings)
+        farmers = self.dropdowns(self.workbook('/api/organizations/farmers/import/template/'))['Registration Agency'][0]
+        fishers = self.dropdowns(self.workbook('/api/organizations/fisherfolk/import/template/'))['Registration Agency'][0]
+        self.assertEqual(farmers, [c for c, _ in FarmersOrganization.REGISTRATION_AGENCY_CHOICES])
+        self.assertEqual(fishers, [c for c, _ in FisherfolkOrganization.REGISTRATION_AGENCY_CHOICES])
+
+    def test_the_import_accepts_every_choice_of_a_fixed_parcel_column(self):
+        lists = self.dropdowns(self.workbook(PARCELS))
+        base = {'Area (ha)': '1', 'Barangay': 'Alaska', 'Land Ownership': 'Owner'}
+        for heading in ('Barangay', 'Land Ownership', 'Cropping Schedule'):
+            for value in lists[heading][0]:
+                with self.subTest(heading=heading, value=value):
+                    cells = {**base, heading: value, 'Land Owner Name': 'Someone'}
+                    parcel_import.parse_parcel_cells([cells.get(h, '') for h in parcel_import.PARCEL_COLUMNS])
+        for heading in ('Seed Source', 'Seeds Unit', 'Main Crop (Yes/No)', 'Crop Name'):
+            for value in lists[heading][0]:
+                with self.subTest(heading=heading, value=value):
+                    cells = {'Crop Name': 'Palay (Rice)', 'Crop Area (ha)': '1', 'Variety Used': 'x', heading: value}
+                    parcel_import.parse_crop_cells([cells.get(h, '') for h in parcel_import.CROP_HEADERS])
+
+    def test_the_import_accepts_every_choice_of_a_planted_crop_and_a_machine(self):
+        lists = self.dropdowns(self.workbook(PLANTED))
+        crops = {c.name.lower(): c for c in CropType.objects.filter(is_active=True)}
+        seeds = {s.name.lower(): s.name for s in SeedSource.objects.filter(is_active=True)}
+        self.assertTrue(lists['Crop'][0])
+        for heading in ('Crop', 'Crop Status', 'Seed Source'):
+            for value in lists[heading][0]:
+                with self.subTest(heading=heading, value=value):
+                    cells = {'Crop': lists['Crop'][0][0], 'Date Planted': '2026-01-15', 'Area Planted (ha)': '1', 'Variety': 'x', heading: value}
+                    parcel_crop_records_import.parse_crop_record_cells(
+                        [cells.get(h, '') for h in parcel_crop_records_import.CROP_RECORD_HEADERS], crops, seeds)
+        machines = self.dropdowns(self.workbook(MACHINERY))
+        for heading in ('Machinery Type', 'Ownership'):
+            for value in machines[heading][0]:
+                with self.subTest(heading=heading, value=value):
+                    cells = {'Machinery Type': 'Hand Tractor', heading: value}
+                    parcel_machinery_import.parse_machinery_cells([cells.get(h, '') for h in parcel_machinery_import.MACHINERY_HEADERS])
+
+    def filled(self, url, row):
+        """The downloaded file with `row` ({heading: value}) typed on row 5, as a person filling it in would."""
+        book = self.workbook(url)
+        sheet = book.worksheets[0]
+        columns = {cell.value: cell.column for cell in sheet[3] if cell.value}
+        for heading, value in row.items():
+            sheet.cell(row=5, column=columns[heading], value=value)
+        buffer = io.BytesIO()
+        book.save(buffer)
+        return SimpleUploadedFile('filled.xlsx', buffer.getvalue())
+
+    def test_a_file_filled_from_the_dropdowns_imports(self):
+        o, f, number = self.farmers_org.id, self.fisher_org.id, self.farmer.rsbsa_number
+        cases = {
+            'parcel': (PARCELS, f'/api/farmers/{self.farmer.id}/parcels/import/',
+                       {'Area (ha)': '1.5', 'Barangay': BARANGAYS[-1], 'Land Ownership': 'Owner', 'Crop Name': 'Palay (Rice)', 'Crop Area (ha)': '1',
+                        'Main Crop (Yes/No)': 'Yes'}),
+            'assistance': (CROP_ASSISTANCE, '/api/interventions/beneficiaries/adhoc/import/',
+                           {'Farmer RSBSA Number': number, 'Assistance Type': 'Seeds', 'Date Given (YYYY-MM-DD)': '2026-02-01', 'Season': 'Dry'}),
+            'member': (f'/api/organizations/farmers/{o}/members/import/template/', f'/api/organizations/farmers/{o}/members/import/',
+                       {'RSBSA Number': number, 'Position': 'Member', 'Date Joined (YYYY-MM-DD)': '2026-02-01'}),
+            'equipment': (f'/api/organizations/fisherfolk/{f}/equipment/import/template/', f'/api/organizations/fisherfolk/{f}/equipment/import/',
+                          {'Equipment': None, 'Quantity': '2', 'Condition': 'Good'}),
+        }
+        cases['equipment'][2]['Equipment'] = self.dropdowns(self.workbook(cases['equipment'][0]))['Equipment'][0][0]
+        for name, (template_url, import_url, row) in cases.items():
+            with self.subTest(name):
+                res = self.client.post(import_url, {'file': self.filled(template_url, row), 'dry_run': 'true'}, format='multipart')
+                self.assertEqual(res.status_code, 200, res.content[:400])
+                rows = res.json()['rows']
+                self.assertEqual([r['status'] for r in rows], ['ready'], rows)

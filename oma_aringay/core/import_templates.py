@@ -2,14 +2,19 @@
 
 Row 1 says the yellow row is a sample, row 2 how to fill the file in, row 3 holds the column headings, row 4 is the sample (yellow, with
 an Excel comment) and the person types from row 5. The importers find the heading row by its text and skip the sample while it is left
-unchanged (see core.utils.read_template_rows)."""
+unchanged (see core.utils.read_template_rows).
+
+Columns with a fixed set of answers get a dropdown from row 5 down. The choices sit on a hidden second sheet (the importers read only the
+first), and are filled in when the file is downloaded, so names added in Settings appear in the next download."""
 import math
 from io import BytesIO
+from typing import NamedTuple
 
 from django.http import HttpResponse
 from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
+from openpyxl.worksheet.datavalidation import DataValidation
 
 from core.exports import SafeWorkbook
 
@@ -28,6 +33,15 @@ TEXT_WIDTH = 110
 DEFAULT_COLUMN_WIDTH = 9
 LINE_HEIGHT = 15
 MAX_ROW_HEIGHT = 409          # Excel's own limit
+DROPDOWN_ROWS = 1000          # the most rows the imports take at once (core.utils.read_template_rows)
+LISTS_SHEET = 'Lists'
+
+
+class Dropdown(NamedTuple):
+    """The choices of one column. strict: the import refuses anything else, so Excel does too; otherwise the list only helps with typing and
+    another value may be typed."""
+    values: list
+    strict: bool = True
 
 
 def _text_span(sheet, widths):
@@ -78,6 +92,43 @@ def lay_out_import_sheet(sheet, headers, widths, sample_row, note):
     sheet.cell(row=SAMPLE_ROW, column=1).comment = comment
 
 
+def _unique(values):
+    """The non-blank values as text, the first spelling of each kept, in the order given."""
+    seen, kept = set(), []
+    for value in values:
+        text = str(value).strip()
+        if text and text.casefold() not in seen:
+            seen.add(text.casefold())
+            kept.append(text)
+    return kept
+
+
+def add_dropdowns(book, sheet, headers, dropdowns):
+    """dropdowns: {column heading: Dropdown}. A heading with no choices gets no dropdown; a heading that is not on the sheet is a mistake
+    (ValueError)."""
+    lists = None
+    for header, dropdown in dropdowns.items():
+        column = get_column_letter(headers.index(header) + 1)
+        values = _unique(dropdown.values)
+        if not values:
+            continue
+        if lists is None:
+            lists = book.create_sheet(LISTS_SHEET)
+            lists.sheet_state = 'hidden'
+            used = 0
+        used += 1
+        source = get_column_letter(used)
+        for number, value in enumerate(values, 1):
+            lists.cell(row=number, column=used, value=value)
+        rule = DataValidation(type='list', formula1=f"'{LISTS_SHEET}'!${source}$1:${source}${len(values)}", allow_blank=True)
+        rule.showErrorMessage = dropdown.strict
+        if dropdown.strict:
+            rule.errorTitle = 'Choose from the list'
+            rule.error = f'{header}: pick one of the choices in the dropdown.'[:225]
+        rule.add(f'{column}{SAMPLE_ROW + 1}:{column}{SAMPLE_ROW + DROPDOWN_ROWS}')
+        sheet.add_data_validation(rule)
+
+
 def workbook_response(book, filename):
     buffer = BytesIO()
     book.save(buffer)
@@ -86,9 +137,11 @@ def workbook_response(book, filename):
     return response
 
 
-def import_template_response(filename, headers, widths, sample_row, note, sheet_title='Import'):
+def import_template_response(filename, headers, widths, sample_row, note, sheet_title='Import', dropdowns=None):
     book = SafeWorkbook()
     sheet = book.active
     sheet.title = sheet_title
     lay_out_import_sheet(sheet, headers, widths, sample_row, note)
+    if dropdowns:
+        add_dropdowns(book, sheet, headers, dropdowns)
     return workbook_response(book, filename)

@@ -51,7 +51,7 @@ from .serializers import (
     FisherfolkBeneficiaryRecordCreateSerializer,
     FisherfolkBeneficiaryRecordUpdateSerializer,
 )
-from core.import_templates import import_template_response
+from core.import_templates import Dropdown, import_template_response
 
 
 class PendingOnlyEditMixin(CurrentStatusMixin):
@@ -591,10 +591,16 @@ ASSISTANCE_SAMPLES = {'farmer': CROP_ASSISTANCE_TEMPLATE_SAMPLE, 'fisherfolk': F
 ASSISTANCE_NOTE_PREFIX = 'Assistance Type must be one of'
 
 
-def _assistance_import_template_response(filename, id_label, sample_row, type_note):
+def _assistance_import_template_response(filename, id_label, sample_row, type_note, domain):
     headers = [id_label, *ASSISTANCE_TEMPLATE_HEADERS[1:]]
+    # Source Agency is open: the import keeps whatever is typed.
+    dropdowns = {
+        'Assistance Type': Dropdown(valid_type_names(domain)),
+        'Source Agency': Dropdown(list(AssistanceAgency.objects.order_by('name').values_list('name', flat=True)), strict=False),
+        'Season': Dropdown(['Dry', 'Wet']),
+    }
     return import_template_response(filename, headers, ASSISTANCE_TEMPLATE_COL_WIDTHS, sample_row, type_note,
-                                    sheet_title='Assistance Import')
+                                    sheet_title='Assistance Import', dropdowns=dropdowns)
 
 
 def _run_assistance_import(person_model, record_model, serializer_class, person_field, text_field, file, dry_run, user):
@@ -770,6 +776,7 @@ class CropAssistanceImportTemplateView(APIView):
             'Farmer RSBSA Number',
             CROP_ASSISTANCE_TEMPLATE_SAMPLE,
             'Assistance Type must be one of: Fertilizer / Seeds / Equipment / Cash Assistance / Training / Other',
+            'crop',
         )
 
 
@@ -800,6 +807,7 @@ class FisheriesAssistanceImportTemplateView(APIView):
             FISHERIES_ASSISTANCE_TEMPLATE_SAMPLE,
             'Assistance Type must be one of: Fishing Gear / Boat/Vessel / Fingerlings/Seeds / Feed / '
             'Equipment / Cash Assistance / Training / Other',
+            'fisheries',
         )
 
 
