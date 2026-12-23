@@ -7,6 +7,7 @@ import { useAccountAuth } from "../../context/AuthContext.jsx";
 import { accountIcon } from "../../pages/Account/accountIcons.js";
 import { accountKind, accountNav, accountTheme, activeNavKey, activeSideKey } from "../../pages/Account/accountNav.js";
 import logo from "../../assets/LOGO OMAg-small.png";
+import { SYSTEM_NAME } from "../../constants/appInfo.js";
 
 // ─── Nav structure ──────────────────────────────────────────────────────────
 // Leaf items carry `to`, which may include a `?tab=` query — the same
@@ -398,12 +399,8 @@ function Sidebar({ isOpen, onClose, isCollapsed }) {
             />
           ) : (
             <div className="flex items-center gap-3 min-w-0">
-              <img src={logo} alt="OMAg Aringay seal" className="w-[68px] h-[68px] flex-shrink-0 object-contain" />
-              <p className="text-[13px] font-semibold text-nav-item-on leading-snug">
-                Aringay,
-                <br />
-                La Union
-              </p>
+              <img src={logo} alt="OMAg Aringay seal" className="w-[56px] h-[56px] flex-shrink-0 object-contain" />
+              <p className="min-w-0 text-[12px] font-semibold text-nav-item-on leading-snug">{SYSTEM_NAME}</p>
             </div>
           )}
           <button
