@@ -23,9 +23,12 @@ from core.constants import BARANGAY_CHOICES
 from core.idnumbers import by_id_key, id_key
 from core.import_batches import record_created, start_batch
 from core.remembered_choices import built_in, listed_spelling, remember
-from core.import_templates import Dropdown, import_template_response
+from core.import_templates import DependentDropdown, Dropdown, import_template_response
 from core.models import RememberedChoice
 from core.utils import ImportFileError, cell_text, read_template_rows, run_import_atomically
+
+from production.models import CropVariety
+from production.naming import normalize_name
 
 from . import area_rules
 from .models import FarmCrop, FarmParcel, Farmer, ParcelClassification
@@ -187,10 +190,28 @@ CROP_NOTE = (
     f'Main Crop: Yes for the one main crop, otherwise No. Seed Source: {", ".join(SEED_SOURCES)}. Seeds Unit: {", ".join(SEED_UNITS)}. '
     'No. of Trees is for tree crops only.'
 )
+def variety_choices(crop_names):
+    """{crop name: the active varieties Crop Settings holds for that crop}. A crop name is matched whole, or by its part before or inside the
+    brackets ("Bitter Gourd (Ampalaya)" is the crop type "Ampalaya"); a crop with no varieties is left out."""
+    by_crop = {}
+    for crop, variety in (CropVariety.objects.filter(is_active=True, crop_type__is_active=True).order_by('name')
+                          .values_list('crop_type__name', 'name')):
+        by_crop.setdefault(normalize_name(crop), []).append(variety)
+    choices = {}
+    for name in crop_names:
+        before, _, inside = name.partition('(')
+        keys = dict.fromkeys(normalize_name(part) for part in (name, before, inside))
+        found = [variety for key in keys if key for variety in by_crop.get(key, [])]
+        if found:
+            choices[name] = found
+    return choices
+
+
 def crop_dropdowns():
     """The dropdowns of the crop columns. Crop Name is open: a name that is not listed is recorded as Other with that text."""
     return {
         'Crop Name': Dropdown(CROP_NAMES, strict=False),
+        'Variety Used': DependentDropdown('Crop Name', variety_choices(CROP_NAMES)),
         'Main Crop (Yes/No)': Dropdown(['Yes', 'No']),
         'Seed Source': Dropdown(SEED_SOURCES),
         'Seeds Unit': Dropdown(SEED_UNITS),
