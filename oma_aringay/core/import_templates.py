@@ -44,6 +44,13 @@ class Dropdown(NamedTuple):
     strict: bool = True
 
 
+class DependentDropdown(NamedTuple):
+    """A list that follows another column of the same row (the varieties of the crop picked there). choices: {value of that column: [values]}.
+    Always open: another value may be typed, and a row whose value has no list simply offers none."""
+    parent: str
+    choices: dict
+
+
 def _text_span(sheet, widths):
     """(last column, its total width) of the cell the banner and the instructions are merged into."""
     total, column = 0, 0
@@ -104,25 +111,52 @@ def _unique(values):
 
 
 def add_dropdowns(book, sheet, headers, dropdowns):
-    """dropdowns: {column heading: Dropdown}. A heading with no choices gets no dropdown; a heading that is not on the sheet is a mistake
-    (ValueError)."""
-    lists = None
-    for header, dropdown in dropdowns.items():
-        column = get_column_letter(headers.index(header) + 1)
-        values = _unique(dropdown.values)
-        if not values:
-            continue
+    """dropdowns: {column heading: Dropdown or DependentDropdown}. A heading with no choices gets no dropdown; a heading that is not on the sheet
+    is a mistake (ValueError)."""
+    lists, used = None, 0
+
+    def lists_sheet():
+        nonlocal lists
         if lists is None:
             lists = book.create_sheet(LISTS_SHEET)
             lists.sheet_state = 'hidden'
-            used = 0
-        used += 1
-        source = get_column_letter(used)
-        for number, value in enumerate(values, 1):
-            lists.cell(row=number, column=used, value=value)
-        rule = DataValidation(type='list', formula1=f"'{LISTS_SHEET}'!${source}$1:${source}${len(values)}", allow_blank=True)
-        rule.showErrorMessage = dropdown.strict
-        if dropdown.strict:
+        return lists
+
+    for header, dropdown in dropdowns.items():
+        column = get_column_letter(headers.index(header) + 1)
+        dependent = isinstance(dropdown, DependentDropdown)
+        if dependent:
+            # one list column per value of the parent column: that value in row 1, its choices under it
+            blocks = [(key, _unique(values)) for key, values in dropdown.choices.items()]
+            blocks = [(key, values) for key, values in blocks if values]
+            if not blocks:
+                continue
+            sheet_of_lists = lists_sheet()
+            first = used + 1
+            for key, values in blocks:
+                used += 1
+                sheet_of_lists.cell(row=1, column=used, value=key)
+                for number, value in enumerate(values, 2):
+                    sheet_of_lists.cell(row=number, column=used, value=value)
+            parent = f'${get_column_letter(headers.index(dropdown.parent) + 1)}{SAMPLE_ROW + 1}'
+            start = f"'{LISTS_SHEET}'!${get_column_letter(first)}$2"
+            names = f"'{LISTS_SHEET}'!${get_column_letter(first)}$1:${get_column_letter(used)}$1"
+            shift = f'MATCH({parent},{names},0)-1'
+            tallest = max(len(values) for _, values in blocks)
+            formula = f'OFFSET({start},0,{shift},COUNTA(OFFSET({start},0,{shift},{tallest},1)),1)'
+        else:
+            values = _unique(dropdown.values)
+            if not values:
+                continue
+            sheet_of_lists = lists_sheet()
+            used += 1
+            source = get_column_letter(used)
+            for number, value in enumerate(values, 1):
+                sheet_of_lists.cell(row=number, column=used, value=value)
+            formula = f"'{LISTS_SHEET}'!${source}$1:${source}${len(values)}"
+        rule = DataValidation(type='list', formula1=formula, allow_blank=True)
+        rule.showErrorMessage = False if dependent else dropdown.strict
+        if rule.showErrorMessage:
             rule.errorTitle = 'Choose from the list'
             rule.error = f'{header}: pick one of the choices in the dropdown.'[:225]
         rule.add(f'{column}{SAMPLE_ROW + 1}:{column}{SAMPLE_ROW + DROPDOWN_ROWS}')

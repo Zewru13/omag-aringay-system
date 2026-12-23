@@ -13,10 +13,10 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.permissions import IsAdminOrEvaluator
-from core.import_templates import Dropdown, import_template_response
+from core.import_templates import DependentDropdown, Dropdown, import_template_response
 from production.models import CropType, SeedSource
 
-from .parcel_import import _choice, _decimal, _read, _text
+from .parcel_import import _choice, _decimal, _read, _text, variety_choices
 
 CROP_RECORD_HEADERS = [
     'Crop', 'Date Planted', 'Area Planted (ha)', 'Variety', 'Crop Status', 'Crop Owner Name', 'Seed Source', 'Qty of Seeds (kg)', 'Qty of Trees',
@@ -43,9 +43,11 @@ class ParcelCropRecordsTemplateView(APIView):
     permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def get(self, request):
-        # Seed Source is open: any other text is recorded as Other.
+        # Seed Source is open: any other text is recorded as Other. Variety follows the crop picked in the row and is open too.
+        crops = list(CropType.objects.filter(is_active=True).order_by('name').values_list('name', flat=True))
         dropdowns = {
-            'Crop': Dropdown(list(CropType.objects.filter(is_active=True).order_by('name').values_list('name', flat=True))),
+            'Crop': Dropdown(crops),
+            'Variety': DependentDropdown('Crop', variety_choices(crops)),
             'Crop Status': Dropdown(LAND_STATUSES),
             'Seed Source': Dropdown(list(SeedSource.objects.filter(is_active=True).order_by('name').values_list('name', flat=True)), strict=False),
         }

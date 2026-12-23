@@ -6,17 +6,18 @@ import io
 
 import openpyxl
 from django.core.files.uploadedfile import SimpleUploadedFile
+from openpyxl.utils import column_index_from_string
 
 from associations.models import FarmersOrganization, FisherfolkOrganization
 from core.constants import BARANGAY_CHOICES
 from core.import_templates import LISTS_SHEET
 from core.models import RememberedChoice
-from core.test_import_templates import TemplateSetup
+from core.test_import_templates import TemplateSetup, _routes
 from farmers import parcel_crop_records_import, parcel_import, parcel_machinery_import
 from farmers.models import ParcelClassification
 from farmers.rsbsa_import import normalize_barangay
 from interventions.models import AssistanceAgency, AssistanceCustomType
-from production.models import CropType, SeedSource
+from production.models import CropCategory, CropType, CropVariety, SeedSource
 
 BARANGAYS = [value for value, _ in BARANGAY_CHOICES]
 PARCELS = '/api/farmers/parcels/import/template/'
@@ -40,6 +41,10 @@ class DropdownSetup(TemplateSetup):
         headings = {cell.column_letter: cell.value for cell in sheet[3] if cell.value}
         found = {}
         for rule in sheet.data_validations.dataValidation:
+            if rule.formula1.startswith('OFFSET('):          # a list that follows another column: see dependent()
+                letter = str(rule.sqref).split(':')[0].rstrip('0123456789')
+                found[headings[letter]] = (None, bool(rule.showErrorMessage), str(rule.sqref))
+                continue
             name, area = rule.formula1.split('!')
             self.assertEqual(name.strip("'"), LISTS_SHEET)
             first, last = area.replace('$', '').split(':')
@@ -51,7 +56,47 @@ class DropdownSetup(TemplateSetup):
         return found
 
 
+    def dependent(self, book, heading):
+        """(formula, {parent value: its list}) of the list under `heading`, read from the hidden sheet as Excel would."""
+        sheet, lists = book.worksheets[0], book[LISTS_SHEET]
+        letters = {cell.value: cell.column_letter for cell in sheet[3] if cell.value}
+        formula = next(r.formula1 for r in sheet.data_validations.dataValidation if str(r.sqref).startswith(f'{letters[heading]}5:'))
+        first, last = formula.split("!$")[2].split('$')[0], formula.split(":$")[1].split('$')[0]
+        choices = {}
+        for index in range(column_index_from_string(first), column_index_from_string(last) + 1):
+            column = [lists.cell(row=n, column=index).value for n in range(1, lists.max_row + 1)]
+            choices[column[0]] = [value for value in column[1:] if value]
+        return formula, choices
+
+
 class DropdownTests(DropdownSetup):
+    def test_the_variety_list_follows_the_crop_in_the_row(self):
+        category, _ = CropCategory.objects.get_or_create(name='Test Category')
+        for crop in ('Ampalaya', 'Zz Crop'):
+            CropType.objects.get_or_create(name=crop, defaults={'days_to_harvest': 90, 'category': category})
+        CropVariety.objects.create(name='Zz Gourd One', crop_type=CropType.objects.get(name='Ampalaya'))
+        CropVariety.objects.create(name='Zz Variety', crop_type=CropType.objects.get(name='Zz Crop'))
+        CropVariety.objects.create(name='Zz Retired', crop_type=CropType.objects.get(name='Zz Crop'), is_active=False)
+        for url, crop_heading, heading in ((PLANTED, 'Crop', 'Variety'), (PARCELS, 'Crop Name', 'Variety Used'), (CROPS, 'Crop Name', 'Variety Used')):
+            with self.subTest(url):
+                book = self.workbook(url)
+                formula, choices = self.dependent(book, heading)
+                self.assertFalse(self.dropdowns(book)[heading][1])                  # another variety may be typed
+                crop_letter = next(c.column_letter for c in book.worksheets[0][3] if c.value == crop_heading)
+                self.assertIn(f'MATCH(${crop_letter}5,', formula)                    # the crop picked on the same row
+                crops = self.dropdowns(book)[crop_heading][0]
+                self.assertTrue(set(choices) <= set(crops), set(choices) - set(crops))
+                if url == PLANTED:
+                    self.assertEqual(choices['Zz Crop'], ['Zz Variety'])               # its own, and not the retired one
+                    self.assertIn('Zz Gourd One', choices['Ampalaya'])
+                    self.assertNotIn('Zz Variety', choices['Ampalaya'])
+                else:
+                    self.assertIn('Zz Gourd One', choices['Bitter Gourd (Ampalaya)'])   # matched by the name in the brackets
+
+    def test_a_crop_without_varieties_gets_no_list_and_none_at_all_means_no_column(self):
+        CropVariety.objects.all().delete()
+        self.assertNotIn('Variety', self.dropdowns(self.workbook(PLANTED)))
+
     def test_the_parcel_templates_offer_the_24_barangays_and_the_other_fixed_answers(self):
         for url in (PARCELS, ALL_PARCELS):
             with self.subTest(url):
@@ -98,11 +143,26 @@ class DropdownTests(DropdownSetup):
         for name in lists['farmer_address_bgy'][0]:
             self.assertEqual(normalize_barangay(name), name)
 
+    def test_no_template_of_the_system_is_left_without_dropdowns(self):
+        """Every route that serves a template, found from the URLs themselves, so a template added later cannot be forgotten."""
+        ids = {'farmers': self.farmers_org.id, 'fisherfolk': self.fisher_org.id}
+        urls = []
+        for route in _routes():
+            if route.startswith('api/') and route.endswith('template/'):
+                domain = 'fisherfolk' if '/fisherfolk/' in route else 'farmers'
+                urls.append('/' + route.replace('<int:pk>', str(ids[domain])))
+        self.assertGreaterEqual(len(urls), 18)
+        for url in urls:
+            with self.subTest(url):
+                book = self.workbook(url)
+                self.assertTrue(self.dropdowns(book), f'{url} has no dropdown')
+                self.assertNotEqual(book.active.title, LISTS_SHEET)
+
     def test_every_other_template_has_its_dropdowns(self):
         o, f = self.farmers_org.id, self.fisher_org.id
         expected = {
-            CROPS: {'Crop Name', 'Main Crop (Yes/No)', 'Seed Source', 'Seeds Unit'},
-            PLANTED: {'Crop', 'Crop Status', 'Seed Source'},
+            CROPS: {'Crop Name', 'Variety Used', 'Main Crop (Yes/No)', 'Seed Source', 'Seeds Unit'},
+            PLANTED: {'Crop', 'Variety', 'Crop Status', 'Seed Source'},
             MACHINERY: {'Machinery Type', 'Ownership'},
             '/api/organizations/farmers/import/template/': {'Barangay', 'Registration Agency'},
             '/api/organizations/fisherfolk/import/template/': {'Barangay', 'Registration Agency'},
