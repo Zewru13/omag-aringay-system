@@ -22,8 +22,9 @@ from core.barangay_scope import is_outside
 from core.constants import BARANGAY_CHOICES
 from core.idnumbers import by_id_key, id_key
 from core.import_batches import record_created, start_batch
-from core.remembered_choices import listed_spelling, remember
-from core.import_templates import import_template_response
+from core.remembered_choices import built_in, listed_spelling, remember
+from core.import_templates import Dropdown, import_template_response
+from core.models import RememberedChoice
 from core.utils import ImportFileError, cell_text, read_template_rows, run_import_atomically
 
 from . import area_rules
@@ -186,6 +187,30 @@ CROP_NOTE = (
     f'Main Crop: Yes for the one main crop, otherwise No. Seed Source: {", ".join(SEED_SOURCES)}. Seeds Unit: {", ".join(SEED_UNITS)}. '
     'No. of Trees is for tree crops only.'
 )
+def crop_dropdowns():
+    """The dropdowns of the crop columns. Crop Name is open: a name that is not listed is recorded as Other with that text."""
+    return {
+        'Crop Name': Dropdown(CROP_NAMES, strict=False),
+        'Main Crop (Yes/No)': Dropdown(['Yes', 'No']),
+        'Seed Source': Dropdown(SEED_SOURCES),
+        'Seeds Unit': Dropdown(SEED_UNITS),
+    }
+
+
+def parcel_dropdowns():
+    """The dropdowns of the parcel and crop columns, as Settings stand now. Farm Type is open (any name is accepted), and so is
+    Classifications: a dropdown picks one, several are typed with commas."""
+    remembered = RememberedChoice.objects.filter(kind='farm_type').order_by('name').values_list('name', flat=True)
+    return {
+        'Barangay': Dropdown(BARANGAY_NAMES),
+        'Land Ownership': Dropdown(OWNERSHIPS),
+        'Farm Type': Dropdown([*built_in('farm_type'), *remembered], strict=False),
+        'Classifications': Dropdown(list(ParcelClassification.objects.order_by('name').values_list('name', flat=True)), strict=False),
+        'Cropping Schedule': Dropdown(CROPPING_SCHEDULES),
+        **crop_dropdowns(),
+    }
+
+
 def parcel_note():
     """The template's instructions; the Classifications line names what Classification Settings offers right now."""
     offered = ', '.join(ParcelClassification.objects.order_by('name').values_list('name', flat=True)) or 'none set up yet'
@@ -204,14 +229,16 @@ class ParcelCropsTemplateView(APIView):
     permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def get(self, request):
-        return import_template_response('farm_parcel_crops_import_template.xlsx', CROP_HEADERS, CROP_WIDTHS, CROP_SAMPLE, CROP_NOTE)
+        return import_template_response('farm_parcel_crops_import_template.xlsx', CROP_HEADERS, CROP_WIDTHS, CROP_SAMPLE, CROP_NOTE,
+                                        dropdowns=crop_dropdowns())
 
 
 class ParcelImportTemplateView(APIView):
     permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def get(self, request):
-        return import_template_response('farm_parcels_import_template.xlsx', PARCEL_HEADERS, PARCEL_WIDTHS, PARCEL_SAMPLE + CROP_SAMPLE, parcel_note())
+        return import_template_response('farm_parcels_import_template.xlsx', PARCEL_HEADERS, PARCEL_WIDTHS, PARCEL_SAMPLE + CROP_SAMPLE, parcel_note(),
+                                        dropdowns=parcel_dropdowns())
 
 
 def _read(file, headers, sample, prefix, max_rows):
@@ -450,4 +477,5 @@ class ParcelAllFarmersTemplateView(APIView):
     permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def get(self, request):
-        return import_template_response('farm_parcels_all_farmers_import_template.xlsx', ALL_HEADERS, ALL_WIDTHS, ALL_SAMPLE, all_farmers_note())
+        return import_template_response('farm_parcels_all_farmers_import_template.xlsx', ALL_HEADERS, ALL_WIDTHS, ALL_SAMPLE, all_farmers_note(),
+                                        dropdowns=parcel_dropdowns())

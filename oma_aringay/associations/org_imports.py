@@ -18,7 +18,7 @@ from accounts.permissions import IsAdminOrEvaluator, IsOwnOrgOrStaff
 from core.barangay_scope import is_outside
 from core.idnumbers import by_id_key
 from core.import_batches import record_created, start_batch
-from core.import_templates import import_template_response
+from core.import_templates import Dropdown, import_template_response
 from core.utils import ImportFileError, cell_text, is_plain_int, read_template_rows, run_import_atomically
 from farmers.models import Farmer
 from fisheries.models import Fisherfolk
@@ -307,13 +307,18 @@ class _OrgImportView(APIView):
         return get_object_or_404(DOMAINS[self.domain]['org_model'], pk=pk)
 
 
+def _member_template(domain):
+    positions = DOMAINS[domain]['member_model'].Position.values
+    return import_template_response(
+        f'{domain}_organization_members_import_template.xlsx', MEMBER_HEADERS, MEMBER_WIDTHS,
+        ['01-033-02-019-000000', 'Member', '2026-01-15'], f'{MEMBER_NOTE_PREFIX} {", ".join(positions)}',
+        dropdowns={'Position': Dropdown(positions)})
+
+
 class MemberImportTemplateView(_OrgImportView):
     def get(self, request, pk):
         self.organization(pk)
-        positions = ', '.join(DOMAINS[self.domain]['member_model'].Position.values)
-        return import_template_response(
-            f'{self.domain}_organization_members_import_template.xlsx', MEMBER_HEADERS, MEMBER_WIDTHS,
-            ['01-033-02-019-000000', 'Member', '2026-01-15'], f'{MEMBER_NOTE_PREFIX} {positions}')
+        return _member_template(self.domain)
 
 
 class MemberRegistrationTemplateView(APIView):
@@ -322,10 +327,7 @@ class MemberRegistrationTemplateView(APIView):
     permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def get(self, request):
-        positions = ', '.join(DOMAINS[self.domain]['member_model'].Position.values)
-        return import_template_response(
-            f'{self.domain}_organization_members_import_template.xlsx', MEMBER_HEADERS, MEMBER_WIDTHS,
-            ['01-033-02-019-000000', 'Member', '2026-01-15'], f'{MEMBER_NOTE_PREFIX} {positions}')
+        return _member_template(self.domain)
 
 
 class MemberImportView(_OrgImportView):
@@ -359,15 +361,21 @@ def member_registration_template_view(domain):
     return type(f'{domain.title()}MemberRegistrationTemplateView', (MemberRegistrationTemplateView,), {'domain': domain})
 
 
+def _equipment_template(domain):
+    model = DOMAINS[domain]['equipment_model']
+    names = [v for v in model.EquipmentName.values if v != 'Other']
+    note = (f'{EQUIPMENT_NOTE_PREFIX} {", ".join(names)}. '
+            f'Anything else is recorded as Other with your text. Valid conditions: {", ".join(model.Condition.values)}.')
+    return import_template_response(
+        f'{domain}_organization_equipment_import_template.xlsx', EQUIPMENT_HEADERS, EQUIPMENT_WIDTHS, _equipment_sample(domain), note,
+        # Equipment is open: a name that is not listed is recorded as Other with that text.
+        dropdowns={'Equipment': Dropdown(names, strict=False), 'Condition': Dropdown(model.Condition.values)})
+
+
 class EquipmentImportTemplateView(_OrgImportView):
     def get(self, request, pk):
         self.organization(pk)
-        model = DOMAINS[self.domain]['equipment_model']
-        note = (f'{EQUIPMENT_NOTE_PREFIX} {", ".join(v for v in model.EquipmentName.values if v != "Other")}. '
-                f'Anything else is recorded as Other with your text. Valid conditions: {", ".join(model.Condition.values)}.')
-        return import_template_response(
-            f'{self.domain}_organization_equipment_import_template.xlsx', EQUIPMENT_HEADERS, EQUIPMENT_WIDTHS,
-            _equipment_sample(self.domain), note)
+        return _equipment_template(self.domain)
 
 
 class EquipmentRegistrationTemplateView(APIView):
@@ -376,12 +384,7 @@ class EquipmentRegistrationTemplateView(APIView):
     permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def get(self, request):
-        model = DOMAINS[self.domain]['equipment_model']
-        note = (f'{EQUIPMENT_NOTE_PREFIX} {", ".join(v for v in model.EquipmentName.values if v != "Other")}. '
-                f'Anything else is recorded as Other with your text. Valid conditions: {", ".join(model.Condition.values)}.')
-        return import_template_response(
-            f'{self.domain}_organization_equipment_import_template.xlsx', EQUIPMENT_HEADERS, EQUIPMENT_WIDTHS,
-            _equipment_sample(self.domain), note)
+        return _equipment_template(self.domain)
 
 
 def equipment_registration_template_view(domain):

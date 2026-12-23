@@ -59,7 +59,8 @@ from .serializers import (
     FisherfolkOrganizationOfficerSerializer,
     OrganizationOfficerSerializer,
 )
-from core.import_templates import import_template_response
+from core.constants import BARANGAY_CHOICES
+from core.import_templates import Dropdown, import_template_response
 
 
 # ─── Phase B: shared is_main resolution/enforcement ─────────────────────────
@@ -1503,6 +1504,13 @@ def _import_organizations(request, model, serializer_class, linked_record_type, 
     return response
 
 
+def _organization_import_dropdowns(model):
+    return {
+        'Barangay': Dropdown([value for value, _ in BARANGAY_CHOICES]),
+        'Registration Agency': Dropdown([code for code, _ in model.REGISTRATION_AGENCY_CHOICES]),
+    }
+
+
 class FarmersOrganizationImportTemplateView(APIView):
     permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
@@ -1511,7 +1519,7 @@ class FarmersOrganizationImportTemplateView(APIView):
             'farmers_organizations_import_template.xlsx', ORG_TEMPLATE_HEADERS, ORG_TEMPLATE_COL_WIDTHS,
             FARMERS_ORG_TEMPLATE_SAMPLE,
             'Registration Agency must be one of: SEC / CDA / DOLE',
-            sheet_title='Organization Import',
+            sheet_title='Organization Import', dropdowns=_organization_import_dropdowns(FarmersOrganization),
         )
 
 
@@ -1533,7 +1541,7 @@ class FisherfolkOrganizationImportTemplateView(APIView):
             'fisherfolk_organizations_import_template.xlsx', ORG_TEMPLATE_HEADERS, ORG_TEMPLATE_COL_WIDTHS,
             FISHERFOLK_ORG_TEMPLATE_SAMPLE,
             'Registration Agency must be one of: SEC / CDA / DOLE / BFAR',
-            sheet_title='Organization Import',
+            sheet_title='Organization Import', dropdowns=_organization_import_dropdowns(FisherfolkOrganization),
         )
 
 

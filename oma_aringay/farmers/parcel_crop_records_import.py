@@ -13,7 +13,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.permissions import IsAdminOrEvaluator
-from core.import_templates import import_template_response
+from core.import_templates import Dropdown, import_template_response
 from production.models import CropType, SeedSource
 
 from .parcel_import import _choice, _decimal, _read, _text
@@ -43,8 +43,14 @@ class ParcelCropRecordsTemplateView(APIView):
     permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
 
     def get(self, request):
+        # Seed Source is open: any other text is recorded as Other.
+        dropdowns = {
+            'Crop': Dropdown(list(CropType.objects.filter(is_active=True).order_by('name').values_list('name', flat=True))),
+            'Crop Status': Dropdown(LAND_STATUSES),
+            'Seed Source': Dropdown(list(SeedSource.objects.filter(is_active=True).order_by('name').values_list('name', flat=True)), strict=False),
+        }
         return import_template_response('farm_parcel_crops_planted_import_template.xlsx', CROP_RECORD_HEADERS, CROP_RECORD_WIDTHS,
-                                        CROP_RECORD_SAMPLE, _crop_record_note())
+                                        CROP_RECORD_SAMPLE, _crop_record_note(), dropdowns=dropdowns)
 
 
 def _planting_date(text):
