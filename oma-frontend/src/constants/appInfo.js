@@ -1,7 +1,8 @@
-// What the system is called. It is the main name on the sign-in page and the other pages outside the system; the headers
-// inside the system show the seal only. SYSTEM_TITLE is the capitals form for printed
+// What the system is called. It is the main name on the sign-in page and the other pages outside the system; inside, the side
+// menu shows the short name (SYSTEM_NAME) beside the seal and the top headers show the seal only. SYSTEM_TITLE is the capitals form for printed
 // papers (the backend has the same text in core.constants.SYSTEM_TITLE for PDFs and emails); SYSTEM_TITLE_READABLE is
 // the same words for headings on screen.
+export const SYSTEM_NAME = 'Integrated Agricultural Monitoring Management System'
 export const SYSTEM_TITLE_READABLE =
   'Integrated Agricultural Monitoring Management System for the Office of Municipal Agriculturist of Aringay, La Union'
 export const SYSTEM_TITLE =
