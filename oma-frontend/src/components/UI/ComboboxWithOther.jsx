@@ -4,6 +4,7 @@ import { ChevronDown } from 'lucide-react'
 import { baseInputClasses } from './FormField.jsx'
 import useRememberedChoices from '../../hooks/useRememberedChoices.js'
 import { addedChoices } from '../../utils/rememberedChoices.js'
+import { ADD_NEW, lastChoice } from '../../utils/addOptions.js'
 
 // Batch B: replaces every "select with an Other option that reveals a
 // second textbox elsewhere on the page" pattern with a single inline
@@ -62,6 +63,10 @@ function ComboboxWithOther({
   // The list of names typed under "Other" on earlier records (core.RememberedChoice kind). They are offered before "Other"; picking one
   // sets value to "Other" and otherValue to that name, so the form saves it exactly as if it had been typed.
   kind = null,
+  // With `onAdd`, the list ends with `addLabel` instead of Other: it opens the caller's add window and leaves the value as it is.
+  // A value that already is Other (an older record) still shows its typed name in the box.
+  onAdd = null,
+  addLabel = '+ Add',
 }) {
   const remembered = useRememberedChoices(kind)
   const baseId = useId()
@@ -80,7 +85,7 @@ function ComboboxWithOther({
   const otherInputRef = useRef(null)
   const listRef = useRef(null)
 
-  const allOptions = [...addedChoices(options.map(normalizeOption), remembered), { value: OTHER_SENTINEL, label: otherLabel }]
+  const allOptions = [...addedChoices(options.map(normalizeOption), remembered), lastChoice({ onAdd, addLabel, otherLabel })]
   const isOtherMode = value === OTHER_SENTINEL
 
   useEffect(() => {
@@ -156,6 +161,11 @@ function ComboboxWithOther({
   const closeDropdown = () => setIsOpen(false)
 
   const selectOption = (opt) => {
+    if (opt.value === ADD_NEW) {
+      setIsOpen(false)
+      onAdd()
+      return
+    }
     if (opt.value === OTHER_SENTINEL) {
       onChange(OTHER_SENTINEL)
     } else if (opt.added) {

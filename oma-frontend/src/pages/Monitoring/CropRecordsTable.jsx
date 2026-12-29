@@ -5,6 +5,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { AlertTriangle, ChevronDown, Trash2 } from 'lucide-react'
 import api from '../../api/axiosInstance.js'
+import { AddCropModal, AddVarietyModal } from '../../components/AddOptions/AddOptionWindows.jsx'
+import { useAuth } from '../../context/AuthContext.jsx'
+import { useToast } from '../../context/ToastContext.jsx'
+import { ADD_NEW, canAddOptions } from '../../utils/addOptions.js'
 import BARANGAYS from '../../constants/barangays.js'
 import { bulkCellInputClasses, bulkThClasses, bulkThCenterClasses } from '../../components/UI/bulkEntryStyles.js'
 import ComboboxWithOther from '../../components/UI/ComboboxWithOther.jsx'
@@ -114,7 +118,16 @@ function QuantityHeader({ title, canSwitch, choice, onPick }) {
   )
 }
 
-function CropRecordRow({ rec, index, total, cropTypes, seedSources, varieties, farmerId, showParcelColumn, farmerParcels, parcelLocked, error, areaError, onUpdate, onRemove }) {
+// Picking a crop: its variety starts empty (it belongs to the crop it was picked for), and how it is planted follows the crop type (Crop
+// Settings): seed, trees, or either (then it starts as seed).
+function pickCrop(onUpdate, recId, cropTypeId, cropType) {
+  onUpdate(recId, 'crop_type', cropTypeId)
+  onUpdate(recId, 'variety_used', '')
+  onUpdate(recId, 'variety_used_is_other', false)
+  onUpdate(recId, 'planting_material', defaultPlantingMaterial(cropType))
+}
+
+function CropRecordRow({ rec, index, total, cropTypes, seedSources, varieties, farmerId, showParcelColumn, farmerParcels, parcelLocked, error, areaError, onUpdate, onRemove, onAddCrop, onAddVariety }) {
   const set = (field, value) => onUpdate(rec._id, field, value)
   const { duplicates, isChecking } = useCropDuplicateCheck(farmerId, rec)
 
@@ -152,17 +165,14 @@ function CropRecordRow({ rec, index, total, cropTypes, seedSources, varieties, f
           <select className={`${bulkCellInputClasses} w-full`} value={rec.crop_type}
             onChange={e => {
               const next = e.target.value
-              set('crop_type', next)
-              // The variety belongs to the crop it was picked for: another crop starts with none.
-              set('variety_used', '')
-              set('variety_used_is_other', false)
-              // How the crop is planted follows its crop type (Crop Settings): seed, trees, or either (then it starts as seed).
-              set('planting_material', defaultPlantingMaterial(cropTypes.find(c => String(c.id) === next)))
+              if (next === ADD_NEW) { onAddCrop(rec); return }
+              pickCrop(onUpdate, rec._id, next, cropTypes.find(c => String(c.id) === next))
             }}>
             <option value="">Select crop…</option>
             {cropTypes.map(ct => (
               <option key={ct.id} value={ct.id}>{ct.name} ({ct.days_to_harvest}d)</option>
             ))}
+            {onAddCrop && <option value={ADD_NEW}>+ Add crop</option>}
           </select>
           {hasDuplicates && (
             <p className="mt-1.5 flex items-center gap-1 truncate text-[11px] text-amber-700" title={duplicateTitle}>
@@ -204,6 +214,8 @@ function CropRecordRow({ rec, index, total, cropTypes, seedSources, varieties, f
               else { set('variety_used_is_other', false); set('variety_used', v) }
             }}
             onOtherChange={(v) => set('variety_used', v)}
+            onAdd={onAddVariety ? () => onAddVariety(rec) : null}
+            addLabel="+ Add variety"
             required
             placeholder="e.g. NSIC Rc222"
             inputClassName={bulkCellInputClasses}
@@ -307,6 +319,15 @@ export default function CropRecordsTable({
   const switchChoices = new Set(switchableRecords.map(r => materialFor(cropTypeOf(r), r.planting_material)))
   const switchChoice = switchChoices.size === 1 ? [...switchChoices][0] : ''
   const pickQuantityMaterial = (material) => switchableRecords.forEach(r => onUpdate(r._id, 'planting_material', material))
+  // "+ Add crop" and "+ Add variety" (Admin and Focal Person): the window opens over the form and what it saves is chosen in that row.
+  const { user } = useAuth()
+  const { showToast } = useToast()
+  const canAdd = canAddOptions(user?.role)
+  const [adding, setAdding] = useState(null)   // { kind: 'crop' | 'variety', recId, cropTypeId }
+  const addVariety = (rec) => {
+    if (!rec.crop_type) { showToast('Choose the crop first.', 'error'); return }
+    setAdding({ kind: 'variety', recId: rec._id, cropTypeId: rec.crop_type })
+  }
 
   return (
     <div className="overflow-x-auto rounded-xl border border-[#E2E8E2] bg-white max-md:overflow-visible max-md:border-0 max-md:bg-transparent">
@@ -352,10 +373,21 @@ export default function CropRecordsTable({
               areaError={areaErrors[rec._id]}
               onUpdate={onUpdate}
               onRemove={onRemove}
+              onAddCrop={canAdd ? (row) => setAdding({ kind: 'crop', recId: row._id }) : null}
+              onAddVariety={canAdd ? addVariety : null}
             />
           ))}
         </tbody>
       </table>
+      {adding?.kind === 'crop' && (
+        <AddCropModal existing={cropTypes.map(c => c.name)} onClose={() => setAdding(null)}
+          onSaved={(crop) => pickCrop(onUpdate, adding.recId, String(crop.id), crop)} />
+      )}
+      {adding?.kind === 'variety' && (
+        <AddVarietyModal cropTypeId={adding.cropTypeId} cropName={cropTypes.find(c => String(c.id) === String(adding.cropTypeId))?.name}
+          existing={varieties.filter(v => String(v.crop_type) === String(adding.cropTypeId)).map(v => v.name)} onClose={() => setAdding(null)}
+          onSaved={(variety) => { onUpdate(adding.recId, 'variety_used', variety.name); onUpdate(adding.recId, 'variety_used_is_other', false) }} />
+      )}
     </div>
   )
 }

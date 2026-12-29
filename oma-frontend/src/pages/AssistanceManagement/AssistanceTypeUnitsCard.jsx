@@ -95,15 +95,17 @@ function UnitsModal({ row, onClose, onSaved }) {
 }
 
 // Add Assistance: the name of a new type, what it applies to and the units of its quantity box.
-function AddAssistanceModal({ onClose, onSaved }) {
+// Also the window of "+ Add assistance type" on the assistance forms: `initialDomain` is chosen already, `onSaved(name)`.
+export function AddAssistanceModal({ onClose, onSaved, initialDomain = '' }) {
   const { showToast } = useToast()
   const [name, setName] = useState('')
-  const [domain, setDomain] = useState('')
+  const [domain, setDomain] = useState(initialDomain)
   const [chosen, toggle] = useToggleSet(ASSISTANCE_UNITS)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    e.stopPropagation()   // it may be drawn over another form
     const form = { name, domain, units: [...chosen] }
     const problem = addAssistanceProblem(form)
     if (problem) { showToast(problem, 'error'); return }
@@ -111,7 +113,8 @@ function AddAssistanceModal({ onClose, onSaved }) {
     try {
       await api.post('/interventions/assistance-types/', addAssistanceBody(form))
       showToast('Assistance added.', 'success')
-      onSaved(); onClose()
+      const added = addAssistanceBody(form)
+      onSaved(added.name, added.domains); onClose()
     } catch (err) {
       const data = err?.response?.data
       showToast(data?.name?.[0] || data?.non_field_errors?.[0] || data?.domains?.[0] || data?.units?.[0] || 'Failed to add the assistance.', 'error')

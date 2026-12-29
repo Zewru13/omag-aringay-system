@@ -31,6 +31,10 @@ export const SECTIONS = [
         a: 'The stocking limit comes from the Stocking References and the feed from the Feeding Guide, both kept by the Admin in Fisheries Settings from BFAR, SEAFDEC or a verified feed maker\'s guide, named on each row; nothing is assumed for a species, system, stage or feed that has none. Stocking: a pond is counted by area (fish per m²) and a cage by volume (fish per m³, so a cage needs its depth); the most it may hold is the highest density in the species\' reference times its size, shown beside the field, and the system refuses more. Feeding: the Admin sets, for each species, culture system and feed, the kg of feed per 1,000 fish per day for each growth stage (the cycle\'s age in days or months from its stocking date). The Feeding Log works out the daily feed as (stocked fish ÷ 1,000) × that rate, for the stage the cycle is in today, and fills each pond or cage with what is left of it after the feed already logged that day (for example 2,000 fish at 6 kg per 1,000 fish a day is 12 kg). You may lower the quantity, but the field stops at what is left and the system refuses more. It follows the date and the feed chosen. No fish weight is needed. A cycle with a sampled weight uses the older percent-of-body-weight rows when the Admin has one for that weight; only one method is used at a time. Older cycles use the guide from what they already hold, and feed logged earlier is never changed. When nothing applies the screen says what the Admin still has to configure (Fisheries Settings, Feeding Guide, Setup status) instead of a figure.',
       },
       {
+        q: 'What does + Add do in a dropdown?',
+        a: 'For an Admin or Focal Person, the crop, variety, species, assistance type and machinery or equipment boxes end with a + Add choice. It opens a small window over your form: type the new entry, save it, and you are back on the same form with it chosen and everything else still typed. The entry is saved to its Settings list right away, even if you then cancel the form. Details such as a crop category or growth stages can be filled in later in Settings.',
+      },
+      {
         q: 'What happens to a name I type under Other?',
         a: 'When an Admin or Focal Person types a name in the box that opens under Other (a land status, a fishing ground, a fishing gear, a species caught, a pond health observation, a reason a term ended, an activity, a fertilizer, a feed name typed under Custom Feed in a Feeding Log, a disaster type and the like) and saves, the name joins that dropdown, so the next person picks it from the list instead of typing it again. A name that is already in the list is not added twice. An Admin can rename or remove an added name under Admin > Crop Settings or Fisheries Settings > Added Names; records already saved keep the name they were saved with.',
       },
@@ -40,7 +44,7 @@ export const SECTIONS = [
       },
       {
         q: 'Why does a crop need a variety?',
-        a: 'Every new crop record needs its variety, because a variety can have its own growth duration. Pick one from the list or choose Other and type it.',
+        a: 'Every new crop record needs its variety, because a variety can have its own growth duration. Pick one from the list. If it is not there, an Admin or Focal Person chooses + Add variety at the end of the list; other accounts choose Other and type it.',
       },
       {
         q: 'Seeds or trees: how is the quantity recorded?',
@@ -130,7 +134,7 @@ export const SECTIONS = [
       },
       {
         q: 'Where do the equipment names in the lists come from?',
-        a: 'From the settings: Crop Settings > Equipment Types for the machinery of a farmer and the equipment of a farmers organization, and Fisheries Settings > Equipment Types for a fisherfolk organization. Both lists start filled with the usual names. Add a name there and it appears in the dropdowns. Choose Other to type a name that is not on the list.',
+        a: 'From the settings: Crop Settings > Equipment Types for the machinery of a farmer and the equipment of a farmers organization, and Fisheries Settings > Equipment Types for a fisherfolk organization. Both lists start filled with the usual names. Add a name there and it appears in the dropdowns. An Admin or Focal Person can also add one from the dropdown itself with + Add machinery type (a farmer) or + Add equipment type (an organization). Other accounts choose Other and type the name.',
       },
       {
         q: 'Can I add equipment when I register an organization?',
@@ -175,7 +179,7 @@ export const SECTIONS = [
       },
       {
         q: 'How do I add a new type of assistance?',
-        a: 'An Admin opens Admin > Assistance Settings and presses Add Assistance above the Assistance Types table. Type the name, choose whether it applies to crop assistance, fisheries assistance or both, tick the units its quantity box should offer and press Add Assistance. The new type then appears in the Assistance Type box of every assistance form it applies to, before Other. Renaming or deleting it later never changes assistance that was already recorded.',
+        a: 'An Admin opens Admin > Assistance Settings and presses Add Assistance above the Assistance Types table. Type the name, choose whether it applies to crop assistance, fisheries assistance or both, tick the units its quantity box should offer and press Add Assistance. The new type then appears in the Assistance Type box of every assistance form it applies to. An Admin or Focal Person can also open the same window from that box, with + Add assistance type. Renaming or deleting it later never changes assistance that was already recorded.',
       },
       {
         q: 'How do I manage the distribution places?',
@@ -183,7 +187,7 @@ export const SECTIONS = [
       },
       {
         q: 'What does Other do in the assistance form?',
-        a: 'In Distribute Farmer / Fisherfolk Assistance and Distribute to Organizations, the Distribution Place box, the Assistance Type box and the Type of Equipment / Seed / Fertilizer / Training / Feed / Fishing Gear / Fingerlings box each end with Other. Choose it and type the name (an assistance type can be at most 30 characters, a place 200). The distribution is saved with that name, and when it is saved an Admin or Focal Person account also adds the name to the list in Assistance Settings, so it is in the dropdown next time. The review step only checks and never adds anything. A name that is already in the list (capitals, spaces and punctuation do not matter) is used as it is spelled there and not added twice. An organization account can type an Other name for its own distribution, but the lists stay as the staff keep them.',
+        a: 'In Distribute Farmer / Fisherfolk Assistance and Distribute to Organizations, the Distribution Place box and the Type of Equipment / Seed / Fertilizer / Training / Feed / Fishing Gear / Fingerlings box each end with Other. Choose it and type the name (a place can be at most 200 characters). For an Admin or Focal Person the Assistance Type box ends with + Add assistance type instead, which adds the type at once; an organization account sees Other there. The distribution is saved with that name, and when it is saved an Admin or Focal Person account also adds the name to the list in Assistance Settings, so it is in the dropdown next time. The review step only checks and never adds anything. A name that is already in the list (capitals, spaces and punctuation do not matter) is used as it is spelled there and not added twice. An organization account can type an Other name for its own distribution, but the lists stay as the staff keep them.',
       },
       {
         q: 'How do I give more than one assistance to the same people at once?',

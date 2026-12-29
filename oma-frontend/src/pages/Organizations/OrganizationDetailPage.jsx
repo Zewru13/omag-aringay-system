@@ -16,6 +16,8 @@ import ConfirmDialog from "../../components/UI/ConfirmDialog.jsx";
 import { baseInputClasses } from "../../components/UI/FormField.jsx";
 import { DetailTable, FormCell, FormRow, FormRows, FormSection } from "../../components/UI/FormTable.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
+import { AddEquipmentModal as AddEquipmentTypeModal } from "../../components/AddOptions/AddOptionWindows.jsx";
+import { canAddOptions } from "../../utils/addOptions.js";
 import { useToast } from "../../context/ToastContext.jsx";
 import useSuggestSearch from "../../hooks/useSuggestSearch.js";
 import { apiMessage, availabilityOf, conditionTone, groupEquipment, openRequestCount } from "../../utils/equipmentLoans.js";
@@ -819,6 +821,10 @@ export function AddEquipmentModal({ type, organizationId, onClose, onSuccess }) 
   // Crop Settings > Equipment Types for a farmers organization, Fisheries Settings > Equipment Types for a fisherfolk one.
   const knownEquipment = type === "farmers" ? FARMERS_EQUIPMENT : FISHERFOLK_EQUIPMENT;
   const equipmentChoices = useEquipmentOptions(type === "farmers" ? "crop" : "fisheries", knownEquipment);
+  // "+ Add equipment type" (Admin and Focal Person; an organization account only picks).
+  const { user } = useAuth();
+  const canAdd = canAddOptions(user?.role);
+  const [addingType, setAddingType] = useState(false);
 
   // What is typed is a draft: still here when the form is opened again (see hooks/useDraftForm.js).
   const draft = useDraftForm(`org-add-equipment:${type}:${organizationId}`);
@@ -899,7 +905,13 @@ export function AddEquipmentModal({ type, organizationId, onClose, onSuccess }) 
                   otherValue={form.equipment_name_other}
                   onChange={(v) => updateField("equipment_name", v)}
                   onOtherChange={(v) => updateField("equipment_name_other", v)}
+                  onAdd={canAdd ? () => setAddingType(true) : null}
+                  addLabel="+ Add equipment type"
                 />
+                {addingType && (
+                  <AddEquipmentTypeModal domain={type === "farmers" ? "crop" : "fisheries"} existing={equipmentChoices} onClose={() => setAddingType(false)}
+                    onSaved={(name) => setForm((prev) => ({ ...prev, equipment_name: name, equipment_name_other: "" }))} />
+                )}
               </FormCell>
             </FormRow>
             <FormRow>

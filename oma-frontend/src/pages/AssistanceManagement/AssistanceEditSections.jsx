@@ -1,10 +1,15 @@
+import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
 import DecimalInput from '../../components/UI/DecimalInput.jsx'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { FormCell, FormRow, FormRows, FormSection } from '../../components/UI/FormTable.jsx'
+import { useAuth } from '../../context/AuthContext.jsx'
+import { ADD_NEW, canAddOptions } from '../../utils/addOptions.js'
+import { AddAssistanceModal } from './AssistanceTypeUnitsCard.jsx'
 import { assistanceMinDate, choicesWith, isCashType, isTrainingType, typesWithCustom } from './assistanceFieldHelpers.js'
 import { SourceAgencyMultiSelect, TypeConditionalFields } from './sharedAssistanceFields.jsx'
-import useAssistanceChoices from './useAssistanceChoices.js'
+import useAssistanceChoices, { refreshAssistanceChoices } from './useAssistanceChoices.js'
+import { refreshAssistanceTypeUnits } from './useAssistanceTypeUnits.js'
 
 // The fields of Edit Assistance Record as a table form, for crop and fisheries alike (`domain`). The window, its drafts, the saving and the
 // deleting stay with each page; what is drawn is written once here.
@@ -15,6 +20,11 @@ import useAssistanceChoices from './useAssistanceChoices.js'
 export default function AssistanceEditSections({ domain, form, set, setAssistanceType, typeOptions, today, originalDate, years = [] }) {
   const crop = domain === 'crop'
   const typeChoices = useAssistanceChoices(domain)   // the types added in Assistance Settings join the built-in ones
+  const { user } = useAuth()
+  const canAdd = canAddOptions(user?.role)   // Admin and Focal Person: "+ Add assistance type" instead of Other
+  const [adding, setAdding] = useState(false)
+  // A record saved as Other keeps it (choicesWith).
+  const offered = typesWithCustom(typeOptions, typeChoices?.types).filter((o) => !canAdd || o !== 'Other')
   const cash = isCashType(form.assistance_type)
   const training = isTrainingType(form.assistance_type)
   const typeLabel = cash ? 'Amount (₱)' : 'Quantity'
@@ -25,10 +35,19 @@ export default function AssistanceEditSections({ domain, form, set, setAssistanc
         <FormRows label="Assistance details">
           <FormRow>
             <FormCell label="Assistance Type" required>
-              <select className={baseInputClasses} aria-label="Assistance Type" value={form.assistance_type} onChange={(e) => setAssistanceType(e.target.value)}>
+              <select className={baseInputClasses} aria-label="Assistance Type" value={form.assistance_type} onChange={(e) => (e.target.value === ADD_NEW ? setAdding(true) : setAssistanceType(e.target.value))}>
                 {!crop && <option value="">Select Assistance Type</option>}
-                {choicesWith(typesWithCustom(typeOptions, typeChoices?.types), form.assistance_type).map((o) => <option key={o} value={o}>{o}</option>)}
+                {choicesWith(offered, form.assistance_type).map((o) => <option key={o} value={o}>{o}</option>)}
+                {canAdd && <option value={ADD_NEW}>+ Add assistance type</option>}
               </select>
+              {adding && (
+                <AddAssistanceModal initialDomain={domain} onClose={() => setAdding(false)}
+                  onSaved={(name, domains) => {
+                    refreshAssistanceTypeUnits()
+                    refreshAssistanceChoices()
+                    if (domains.includes(domain)) setAssistanceType(name)
+                  }} />
+              )}
             </FormCell>
             <FormCell label="Date Given" required>
               <input type="date" className={baseInputClasses} aria-label="Date Given" value={form.date_received}

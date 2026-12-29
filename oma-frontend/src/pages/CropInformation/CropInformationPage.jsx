@@ -19,6 +19,9 @@ import { DetailTable, FormCell, FormRow, FormRows, FormSection, FormValue } from
 import { formatDate } from "../../utils/dateFormat.js";
 import ComboboxWithOther from "../../components/UI/ComboboxWithOther.jsx";
 import { useCropFormLookups } from "../Monitoring/useCropFormLookups.js";
+import { AddVarietyModal } from "../../components/AddOptions/AddOptionWindows.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
+import { canAddOptions } from "../../utils/addOptions.js";
 import api from "../../api/axiosInstance.js";
 import PageLayout from "../../components/Layout/PageLayout.jsx";
 import AddButton from "../../components/UI/AddButton.jsx";
@@ -367,6 +370,10 @@ function EditCropModal({ record, onClose, onSaved }) {
   const [cropTypes, setCropTypes] = useState([]);
   // The lists Variety and Seed Source are picked from (Crop Settings), as on Add Crop.
   const { seedSources, varieties } = useCropFormLookups();
+  // "+ Add variety" (Admin and Focal Person): the window opens over this one.
+  const { user } = useAuth();
+  const canAdd = canAddOptions(user?.role);
+  const [addingVariety, setAddingVariety] = useState(false);
 
   // Form
   const originalData = {
@@ -570,8 +577,15 @@ function EditCropModal({ record, onClose, onSaved }) {
                     ? { ...f, variety_used_is_other: true, variety_used: "" }
                     : { ...f, variety_used_is_other: false, variety_used: v }))}
                   onOtherChange={(v) => set("variety_used", v)}
+                  onAdd={canAdd && record.crop_type ? () => setAddingVariety(true) : null}
+                  addLabel="+ Add variety"
                   placeholder="Select…"
                 />
+                {addingVariety && (
+                  <AddVarietyModal cropTypeId={record.crop_type} cropName={record.crop_type_name} onClose={() => setAddingVariety(false)}
+                    existing={varieties.filter((v) => String(v.crop_type) === String(record.crop_type)).map((v) => v.name)}
+                    onSaved={(variety) => setForm((f) => ({ ...f, variety_used_is_other: false, variety_used: variety.name }))} />
+                )}
               </FormCell>
             </FormRow>
             <FormRow>

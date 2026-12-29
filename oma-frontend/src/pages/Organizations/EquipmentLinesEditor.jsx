@@ -1,6 +1,9 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
+import { AddEquipmentModal } from '../../components/AddOptions/AddOptionWindows.jsx'
 import ComboboxWithOther from '../../components/UI/ComboboxWithOther.jsx'
+import { useAuth } from '../../context/AuthContext.jsx'
+import { canAddOptions } from '../../utils/addOptions.js'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import useEquipmentOptions from '../../hooks/useEquipmentOptions.js'
 import { localToday } from '../../utils/inputGuards.js'
@@ -15,7 +18,11 @@ export default function EquipmentLinesEditor({ type, lines, onChange }) {
   const nextUid = useRef(1)
   const update = (uid, patch) => onChange(lines.map((line) => (line._uid === uid ? { ...line, ...patch } : line)))
   // Crop Settings > Equipment Types for a farmers organization, Fisheries Settings > Equipment Types for a fisherfolk one.
-  const choices = useEquipmentOptions(type === 'farmers' ? 'crop' : 'fisheries', equipmentChoicesFor(type))
+  const domain = type === 'farmers' ? 'crop' : 'fisheries'
+  const choices = useEquipmentOptions(domain, equipmentChoicesFor(type))
+  const { user } = useAuth()
+  const canAdd = canAddOptions(user?.role)
+  const [addingFor, setAddingFor] = useState(null)   // the line whose "+ Add equipment type" window is open
 
   return (
     <div className="space-y-3">
@@ -40,6 +47,8 @@ export default function EquipmentLinesEditor({ type, lines, onChange }) {
                 otherValue={line.equipment_name_other}
                 onChange={(v) => update(line._uid, { equipment_name: v })}
                 onOtherChange={(v) => update(line._uid, { equipment_name_other: v })}
+                onAdd={canAdd ? () => setAddingFor(line._uid) : null}
+                addLabel="+ Add equipment type"
               />
             </div>
             <div>
@@ -61,6 +70,10 @@ export default function EquipmentLinesEditor({ type, lines, onChange }) {
       <Button type="button" onClick={() => onChange([...lines, makeEquipmentLine(Date.now() + nextUid.current++)])} variant="primary" size="sm">
         <Plus size={13} aria-hidden="true" /> Add equipment
       </Button>
+      {addingFor !== null && (
+        <AddEquipmentModal domain={domain} existing={choices} onClose={() => setAddingFor(null)}
+          onSaved={(name) => update(addingFor, { equipment_name: name, equipment_name_other: '' })} />
+      )}
     </div>
   )
 }
