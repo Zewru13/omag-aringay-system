@@ -206,6 +206,10 @@ export const SECTIONS = [
         a: 'A person who already received the same assistance type from a different organization in the last 30 days cannot receive it again from another one. Only one organization\'s distribution of that type counts per person in that window.',
       },
       {
+        q: 'Do the import templates have lists to pick from?',
+        a: 'Yes. In the Excel template from Download template, click a cell from row 5 down in a column such as Barangay and press the arrow beside it. Columns like Variety follow the crop picked in the same row. A CSV file has no lists, and a copy downloaded earlier has to be downloaded again to get them.',
+      },
+      {
         q: 'I imported the wrong file. Can I undo it?',
         a: 'Yes. In the Import dialog choose Undo a recent import to review and reverse a recent import.',
       },

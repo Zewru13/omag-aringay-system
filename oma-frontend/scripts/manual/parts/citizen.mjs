@@ -150,7 +150,7 @@ export const CITIZEN = [
   // ───────────────────────────── Organization ─────────────────────────────
   O({ id: 'org-home', file: 'org/home.png', url: '/my-account', wait: 7000, title: 'Home (Organization)', purpose: 'What needs your organization today.',
     callouts: [
-      MENU('Home, Members, Assistance and Equipment.'), MENU_BTN, TOP,
+      MENU('Home, Members, the records, parcels, monitoring, forecasting and disaster reports of your members, and Assistance.'), MENU_BTN, TOP,
       TITLE('The organization\'s name, the kind of account and today\'s date.'),
       TODO,
       SUMMARY,
@@ -158,7 +158,7 @@ export const CITIZEN = [
   O({ id: 'org-members', file: 'org/members.png', url: '/my-organization', wait: 6000, title: 'Members (Organization)', purpose: 'Everyone in your organization.',
     callouts: [
       TITLE('Members: active first, then those no longer active.'),
-      { find: btn('Log activity'), label: 'Log activity', desc: 'For members who have no activated account: choose the work and the date once, tick their crops (cycles for a fisherfolk organization), and it is saved on each. Report disaster, beside it, records damage for such a member: choose the member, then their crops or ponds.' },
+      { find: btn('Log activity'), label: 'Log activity', desc: 'For your current members: choose the work and the date once, tick their crops (cycles for a fisherfolk organization), and it is saved on each. Report disaster, beside it, records damage for a member: choose the member, then their crops or ponds.' },
       { find: [btn('Add member'), btn('Import')], label: 'Add member / Import', desc: 'Add member finds registered people by name, several at a time. Import adds many from a spreadsheet (download its template first).' },
       SEARCH_BOX('a member, an RSBSA number or a position'),
       COLUMNS('The name, the RSBSA number, the position, the date joined and whether this is the person\'s main organization.'),

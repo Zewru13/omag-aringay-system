@@ -2056,7 +2056,7 @@ export default {
   "purpose": "Starts a new production cycle for a fisherfolk.",
   "image": "/manual/admin/start-cycle.png",
   "width": 1280,
-  "height": 1900,
+  "height": 2300,
   "legend": [
    {
     "n": 1,
@@ -2100,6 +2100,16 @@ export default {
    },
    {
     "n": 9,
+    "label": "Average Fingerling Weight (g)",
+    "desc": "Optional. When it is given and the Feeding Guide has a percent-of-body-weight rule for that weight, the Feeding Log can work from the fish weight."
+   },
+   {
+    "n": 10,
+    "label": "Stocking check",
+    "desc": "Compares the fingerlings of each pond or cage with the Stocking References and shows the most it may hold. More than that is refused. A cage needs its depth."
+   },
+   {
+    "n": 11,
     "label": "Start Cycle",
     "desc": "Saves the production cycle with its ponds."
    }
@@ -2130,11 +2140,16 @@ export default {
    },
    {
     "n": 4,
-    "label": "Feed Quantity (kg)",
-    "desc": "Required for at least one pond or cage: the feed given to each one, in kg. The total adds up below."
+    "label": "Recommended feed",
+    "desc": "For each pond or cage: the stocked fish, the growth stage, the rate and the daily feed, from Fisheries Settings > Feeding Guide. It names what is missing when nothing applies. The rates in this picture are samples."
    },
    {
     "n": 5,
+    "label": "Feed Quantity (kg)",
+    "desc": "Required for at least one pond or cage: the feed given to each one, in kg. When there is a recommendation each box is filled with what is left of the day's feed; you may lower it, never raise it above that. The total adds up below."
+   },
+   {
+    "n": 6,
     "label": "Save",
     "desc": "Adds the feeding log to the cycle and its ponds or cages. A Health Log is entered the same way from Log Activity, with a row to tick for each pond or cage."
    }
@@ -3876,7 +3891,7 @@ export default {
    {
     "n": 1,
     "label": "Menu",
-    "desc": "Home, Members, Assistance and Equipment. More holds the other pages of your account. The page you are on is highlighted."
+    "desc": "Home, Members, the records, parcels, monitoring, forecasting and disaster reports of your members, and Assistance. More holds the other pages of your account. The page you are on is highlighted."
    },
    {
     "n": 2,
@@ -3921,7 +3936,7 @@ export default {
    {
     "n": 2,
     "label": "Log activity",
-    "desc": "For members who have no activated account: choose the work and the date once, tick their crops (cycles for a fisherfolk organization), and it is saved on each. Report disaster, beside it, records damage for such a member: choose the member, then their crops or ponds."
+    "desc": "For your current members: choose the work and the date once, tick their crops (cycles for a fisherfolk organization), and it is saved on each. Report disaster, beside it, records damage for a member: choose the member, then their crops or ponds."
    },
    {
     "n": 3,
@@ -4308,7 +4323,7 @@ export default {
    {
     "n": 1,
     "label": "Log activity",
-    "desc": "Records farm work for members who have no activated account: choose it once, then tick their crops or cycles."
+    "desc": "Records farm work for your current members: choose it once, then tick their crops or cycles."
    },
    {
     "n": 2,
@@ -4974,6 +4989,11 @@ export default {
     "n": 1,
     "label": "Columns",
     "desc": "The equipment, who borrowed it, the units, the dates and the status. The rows come in sections: Requests, On loan (overdue ones first) and Returned."
+   },
+   {
+    "n": 2,
+    "label": "Mark returned",
+    "desc": "When units come back: returned, damaged or never returned."
    }
   ]
  },
@@ -5598,6 +5618,266 @@ export default {
     "n": 7,
     "label": "Print-ready preview",
     "desc": "The report as it will print: the letterhead, the title, the period, the table and the signature lines. It changes as you change the filters. Its columns: Ownership, Cycle, Species, Fisherfolk, Barangay, Pond/Cage Location, Culture Type, Organization, Date Stocked and PCIC Insured."
+   }
+  ]
+ },
+ "admin-feeding-guide": {
+  "audience": "admin",
+  "title": "Admin > Fisheries Settings > Feeding Guide",
+  "purpose": "How much to feed, for each species, culture system and growth stage. The rows in this picture are samples, not recommendations.",
+  "image": "/manual/admin/feeding-guide.png",
+  "width": 1280,
+  "height": 1900,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Feeding Guide tab",
+    "desc": "Opens the feeding rules. The Feeding Log works out the daily feed from them: stocked fish ÷ 1,000 × the kg per 1,000 fish per day of the growth stage the cycle is in."
+   },
+   {
+    "n": 2,
+    "label": "Setup status",
+    "desc": "Which species and culture systems still need a rule. A cycle with no rule gets no recommendation and no limit: nothing is assumed."
+   },
+   {
+    "n": 3,
+    "label": "Columns",
+    "desc": "Species, culture system, the method (growth stage, or percent of body weight), the stage, the rate, the feed, how often and at what time, and where the figure comes from."
+   },
+   {
+    "n": 4,
+    "label": "Row menu",
+    "desc": "Edit and Delete for the row. Changing a rule never changes feeding logs already saved. Add Feeding Guide, below the last row, adds a rule (next picture): enter only figures from BFAR, SEAFDEC or a verified feed maker's guide."
+   }
+  ]
+ },
+ "admin-stocking-references": {
+  "audience": "admin",
+  "title": "Admin > Fisheries Settings > Stocking References",
+  "purpose": "How many fish a pond or cage may hold.",
+  "image": "/manual/admin/stocking-references.png",
+  "width": 1280,
+  "height": 1000,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Stocking References tab",
+    "desc": "Start Production Cycle checks the fingerlings of each pond or cage against these ranges and refuses more than the highest one."
+   },
+   {
+    "n": 2,
+    "label": "Columns",
+    "desc": "Species, culture system, the unit (fish per m² or per hectare for ponds, fish per m³ for cages), the lowest and highest density, and the source."
+   },
+   {
+    "n": 3,
+    "label": "Row menu",
+    "desc": "Edit and Delete for the row."
+   },
+   {
+    "n": 4,
+    "label": "Add Stocking Reference",
+    "desc": "Adds a range for a species and culture system, with the unit and the source."
+   }
+  ]
+ },
+ "org-records": {
+  "audience": "org",
+  "title": "Crop Records (Organization)",
+  "purpose": "Every crop of your current members (every production cycle, for a fisherfolk organization).",
+  "image": "/manual/org/records.png",
+  "width": 1280,
+  "height": 800,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Menu",
+    "desc": "The pages of the organization account. The page you are on is highlighted."
+   },
+   {
+    "n": 2,
+    "label": "Page heading",
+    "desc": "What the list shows."
+   },
+   {
+    "n": 3,
+    "label": "Search box",
+    "desc": "Type to narrow the list to a member, a crop or a place. The words can be in any order."
+   },
+   {
+    "n": 4,
+    "label": "Columns",
+    "desc": "The member, the crop and variety, the place, the size, the dates and the status."
+   },
+   {
+    "n": 5,
+    "label": "Open",
+    "desc": "Opens that member's record, where you can log activity, record the harvest or report damage for them. It is saved under the member, with the organization as the one who did it."
+   }
+  ]
+ },
+ "org-parcels": {
+  "audience": "org",
+  "title": "Farm Parcels (Organization)",
+  "purpose": "The farm parcels of your current members, with the crops grown on them.",
+  "image": "/manual/org/parcels.png",
+  "width": 1280,
+  "height": 800,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Page heading",
+    "desc": "A farmers organization only."
+   },
+   {
+    "n": 2,
+    "label": "Search box",
+    "desc": "Type to narrow the list to a farmer, a parcel number, a barangay or a crop. The words can be in any order."
+   },
+   {
+    "n": 3,
+    "label": "Filters",
+    "desc": "Narrows the list by farmer, barangay or land ownership."
+   },
+   {
+    "n": 4,
+    "label": "Columns",
+    "desc": "The farmer, the parcel, where it is, its area, the land ownership and the crops on it."
+   }
+  ]
+ },
+ "org-monitoring": {
+  "audience": "org",
+  "title": "Crop Monitoring (Organization)",
+  "purpose": "What is still growing, the nearest harvest first.",
+  "image": "/manual/org/monitoring.png",
+  "width": 1280,
+  "height": 800,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Page heading",
+    "desc": "Only what is still running. Finished records stay in Crop Records."
+   },
+   {
+    "n": 2,
+    "label": "Search box",
+    "desc": "Type to narrow the list to a member, a crop or a place. The words can be in any order."
+   },
+   {
+    "n": 3,
+    "label": "Columns",
+    "desc": "The member, the crop, the dates and the status."
+   },
+   {
+    "n": 4,
+    "label": "Open",
+    "desc": "Opens the record to log an activity, record the harvest or report damage for that member."
+   }
+  ]
+ },
+ "org-disasters": {
+  "audience": "org",
+  "title": "Disaster Reports (Organization)",
+  "purpose": "Damage on your members.",
+  "image": "/manual/org/disasters.png",
+  "width": 1280,
+  "height": 800,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Page heading",
+    "desc": "The disaster reports of your current members."
+   },
+   {
+    "n": 2,
+    "label": "Report a disaster",
+    "desc": "Asks whose damage it is first, one member per report, then which crops or ponds were hit."
+   },
+   {
+    "n": 3,
+    "label": "Columns",
+    "desc": "The member, the disaster, the date and the damage."
+   }
+  ]
+ },
+ "org-forecast": {
+  "audience": "org",
+  "title": "Forecasting (Organization)",
+  "purpose": "What your members are expected to harvest, and how past harvests compared.",
+  "image": "/manual/org/forecast.png",
+  "width": 1280,
+  "height": 800,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Page heading",
+    "desc": "For your current members only."
+   },
+   {
+    "n": 2,
+    "label": "Views",
+    "desc": "Coming harvests lists what is still to be harvested. Estimate and actual compares past harvests with their estimates."
+   },
+   {
+    "n": 3,
+    "label": "Columns",
+    "desc": "The month or group, how many members and records, and the estimated harvest."
+   },
+   {
+    "n": 4,
+    "label": "View",
+    "desc": "Lists whose harvests they are; Open goes to that record."
+   }
+  ]
+ },
+ "org-reports": {
+  "audience": "org",
+  "title": "Reports (Organization)",
+  "purpose": "Your members, their harvests and losses, assistance and equipment, on paper.",
+  "image": "/manual/org/reports.png",
+  "width": 1280,
+  "height": 1200,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Page heading",
+    "desc": "Open More, then Reports."
+   },
+   {
+    "n": 2,
+    "label": "Report tabs",
+    "desc": "Choose the report."
+   },
+   {
+    "n": 3,
+    "label": "From / To",
+    "desc": "Set them if you want only those days."
+   },
+   {
+    "n": 4,
+    "label": "Print and Download",
+    "desc": "Prints the report, or saves it as a PDF."
+   }
+  ]
+ },
+ "admin-add-feeding-guide": {
+  "audience": "admin",
+  "title": "Adding a feeding rule",
+  "purpose": "One rule for one species, culture system and growth stage.",
+  "image": "/manual/admin/add-feeding-guide.png",
+  "width": 1280,
+  "height": 1200,
+  "legend": [
+   {
+    "n": 1,
+    "label": "Feeding rule",
+    "desc": "Choose the species and culture system, the growth stage counted in days or months from stocking, the feed quantity in kg per 1,000 fish per day, the feed type, the feedings a day, the schedule and the source. Leave the end of the stage blank for \"from then onward\"."
+   },
+   {
+    "n": 2,
+    "label": "Save",
+    "desc": "Saves the rule. Cycles of that species and system use it from then on."
    }
   ]
  }
