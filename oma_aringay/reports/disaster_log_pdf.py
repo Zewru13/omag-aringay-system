@@ -96,12 +96,13 @@ def _photo_rows(paths, page_width=PAGE_WIDTH):
 
 
 def build_disaster_log_pdf(*, title, header_rows, sections, photo_paths, reference, pdf_title,
-                           pagesize=letter, photo_title='PHOTO DOCUMENTATION', generated_note=None, signatures=()):
+                           pagesize=letter, photo_title='PHOTO DOCUMENTATION', generated_note=None, signatures=(), compact=False):
     """PDF bytes. header_rows = [(label, value)]; sections = [{'title', 'rows'|'table'|'bullets'|'paragraphs',
     'empty'}] (empty values are left out); photo_paths = files to embed (no section when there are none).
     pagesize / photo_title: optional (the Farmer log keeps the defaults: letter, "PHOTO DOCUMENTATION").
     generated_note: the closing line when it is not about a saved disaster log (the list reports' Download Report).
     signatures: labels of signature lines (Prepared by, Noted by) drawn after the last section.
+    compact: the short letterhead, a narrow top margin and no "N/A" filler after an odd last pair (the harvest report, kept to one page).
     Raises on failure - callers turn that into a clear error, so a blank/half PDF is never returned."""
     page_width = pagesize[0] - 144   # 1-inch side margins
     S = get_styles()
@@ -113,12 +114,15 @@ def build_disaster_log_pdf(*, title, header_rows, sections, photo_paths, referen
 
     def grid(pairs):
         # Values are user-entered text: escaped into Paragraphs so '&' / '<' can never break the PDF markup.
-        return build_keyvalue_grid(
-            [(label, para(value, S['KVValue'])) for label, value in pairs if value not in (None, '')],
-            page_width=page_width,
-        )
+        cells = [(label, para(value, S['KVValue'])) for label, value in pairs if value not in (None, '')]
+        if compact and len(cells) % 2:
+            cells.append(('', Spacer(1, 1)))     # an empty last place, not "N/A"
+        table = build_keyvalue_grid(cells, page_width=page_width)
+        if compact:
+            table.setStyle(TableStyle([('TOPPADDING', (0, 0), (-1, -1), 3), ('BOTTOMPADDING', (0, 0), (-1, -1), 3)]))
+        return table
 
-    story = build_official_header(LOGO_PATH, title, logo_width=LOGO_WIDTH)
+    story = build_official_header(LOGO_PATH, title, logo_width=None if compact else LOGO_WIDTH, compact=compact)
     story.append(grid(header_rows))
 
     def section(numeral, heading, *content):
@@ -172,16 +176,16 @@ def build_disaster_log_pdf(*, title, header_rows, sections, photo_paths, referen
         story.extend(photo_rows[1:])
 
     # The closing lines (signatures, then the "generated" note) stay together: they move to the next page as one block, never one alone.
-    closing = [Spacer(1, 18)]
+    closing = [Spacer(1, 6 if compact else 18)]
     if signatures:
         line = Table([[''] * len(signatures), [para(label, note) for label in signatures]], colWidths=[page_width / len(signatures)] * len(signatures), rowHeights=[22, None])
         line.setStyle(TableStyle([('LINEABOVE', (0, 1), (-1, 1), 0.7, colors.black), ('LEFTPADDING', (0, 0), (-1, -1), 18), ('RIGHTPADDING', (0, 0), (-1, -1), 18)]))
-        closing += [Spacer(1, 24), line, Spacer(1, 12)]
+        closing += [Spacer(1, 6 if compact else 24), line, Spacer(1, 6 if compact else 12)]
     closing.append(para(generated_note or f'Generated {fmt_datetime(timezone.now())} from the saved disaster log {reference}.', note))
     story.append(KeepTogether(closing))
 
     buf = io.BytesIO()
-    pdf = SimpleDocTemplate(buf, pagesize=pagesize, leftMargin=72, rightMargin=72, topMargin=72, bottomMargin=72,
+    pdf = SimpleDocTemplate(buf, pagesize=pagesize, leftMargin=72, rightMargin=72, topMargin=36 if compact else 72, bottomMargin=40 if compact else 72,
                             title=pdf_title, author='Office of the Municipal Agriculturist, Aringay')
     pdf.build(story, canvasmaker=DisasterLogCanvas)
     data = buf.getvalue()

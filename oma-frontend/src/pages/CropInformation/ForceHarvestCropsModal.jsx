@@ -6,6 +6,7 @@ import DecimalInput from '../../components/UI/DecimalInput.jsx'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { FormCell, FormRow, FormRows, FormSection } from '../../components/UI/FormTable.jsx'
 import ModalShell from '../../components/UI/ModalShell.jsx'
+import HarvestSavedWindow from '../../components/Harvest/HarvestSavedWindow.jsx'
 import { ACTION_WINDOW } from '../../components/UI/modalSizes.js'
 import useIsPhone from '../../hooks/useIsPhone.js'
 import { useToast } from '../../context/ToastContext.jsx'
@@ -46,6 +47,7 @@ export default function ForceHarvestCropsModal({ parcel = null, farmer = null, p
   const [step, setStep] = useState('form')            // 'form' | 'review'
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [saved, setSaved] = useState(null)             // the harvest records, once saved
   const title = parcel ? parcelLabel(parcel) : farmer.name
   const where = parcel ? 'this parcel' : 'this farmer'
   const ownerName = parcel ? parcel.farmer_name : farmer.name
@@ -95,10 +97,11 @@ export default function ForceHarvestCropsModal({ parcel = null, farmer = null, p
   const confirmed = async () => {
     setIsSubmitting(true)
     try {
-      await api.post('/production/forced-harvest/', buildRequest({ date, code, detail, remarks }, rows, weights))
+      const res = await api.post('/production/forced-harvest/', buildRequest({ date, code, detail, remarks }, rows, weights))
       showToast(`Forced harvest recorded on ${rows.length} crop${rows.length === 1 ? '' : 's'}.`, 'success')
       draft.clear()
-      onDone()
+      setSaved(res.data)
+      onDone()   // refreshes the list behind this window; it stays open for the report
     } catch (err) {
       setError(serverMessage(err.response?.data))
       setStep('form')   // back to the form with everything typed, to fix what the server refused
@@ -147,6 +150,14 @@ export default function ForceHarvestCropsModal({ parcel = null, farmer = null, p
       {row.units.map((u) => <option key={u} value={u}>{u}</option>)}
     </select>
   )
+
+  if (saved) {
+    return (
+      <HarvestSavedWindow title="Forced Harvest Recorded" subtitle={title} kind="crop" ids={saved.map((h) => h.id)} onClose={onClose}>
+        <p>The forced harvest of {saved.length} crop{saved.length === 1 ? '' : 's'} was recorded. You can download or print its report now.</p>
+      </HarvestSavedWindow>
+    )
+  }
 
   return (
     <>

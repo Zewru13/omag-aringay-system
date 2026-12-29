@@ -18,6 +18,7 @@ ROUTES.update(dict.fromkeys((
     'accounts/my-barangays/',
     'accounts/users/<int:id>/regenerate-citizen-password/',
     'accounts/users/<int:id>/set-citizen-password/',
+    'reports/harvest-record/',
     'farmers/',
     'farmers/<int:farmer_id>/machinery/',
     'farmers/<int:farmer_id>/parcels/',
@@ -413,7 +414,7 @@ ROUTES.update(dict.fromkeys((
 # refused the other sector's addresses. ANY: the address serves both (accounts, shared reports, the Dashboard, imports of both kinds, change
 # requests): its records are narrowed by sector where they are read.
 _ANY_SECTOR = ('accounts/', 'imports/', 'staff/', 'interventions/assistance-removals/', 'interventions/confirmed-for-members/',
-               'production/dashboard/', 'farmers/rsbsa-import/', 'reports/registered/', 'reports/organization-assistance/', 'reports/accounts/')
+               'production/dashboard/', 'farmers/rsbsa-import/', 'reports/registered/', 'reports/organization-assistance/', 'reports/accounts/', 'reports/harvest-record/')
 _FISHERFOLK = ('fisheries/', 'monitoring/aquaculture-', 'monitoring/fisherfolk-disasters/', 'organizations/fisherfolk/',
                'interventions/fisherfolk-beneficiaries/', 'reports/aquaculture-records/', 'reports/disasters/fisheries/',
                'reports/fisheries-yield-analysis/', 'reports/fisheries/', 'reports/monitoring/catch-summary/', 'reports/monitoring/seasonal-catch/')

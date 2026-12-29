@@ -1,8 +1,5 @@
-// Crop harvests that come in early or late: how early, the reason that is saved with the harvest, and the printable
-// Harvest Report. Pure functions (no screen, no network) so they can be tested on their own; the print window itself is
-// printSpec() in disasterReportDocument.js.
-
-import { harvestAmountText } from './harvestUnits.js'
+// Crop harvests that come in early or late: how early, and the reason that is saved with the harvest. Pure functions (no screen,
+// no network) so they can be tested on their own. The Harvest Report itself is made by the server (utils/harvestReportUrl.js).
 
 // A harvest more than this many days away from the expected date needs a reason. Mirrors HarvestRecordSerializer on the
 // server, which is what actually enforces it.
@@ -96,72 +93,4 @@ export function reasonProblem(choice, detail) {
   if (!choice) return 'Choose a reason.'
   if (choice === OTHER_REASON && !String(detail ?? '').trim()) return 'Describe the reason.'
   return ''
-}
-
-// ── the printable report
-const fmtDate = (iso) => (iso
-  ? new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`))
-  : null)
-const fmtNumber = (v, suffix = '') => {
-  if (v === null || v === undefined || v === '') return null
-  const num = Number(v)
-  return Number.isNaN(num) ? `${v}${suffix}` : `${num.toLocaleString('en-US', { maximumFractionDigits: 4 })}${suffix}`
-}
-const keep = (rows) => rows.filter(([, v]) => v !== null && v !== undefined && v !== '')
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
-
-function timingLine(timing) {
-  if (timing.varianceDays === null) return null
-  if (timing.varianceDays === 0) return 'On the expected harvest date'
-  if (timing.varianceDays < 0) {
-    const grown = timing.percentGrown === null ? '' : ` (the crop had grown ${timing.percentGrown}% of its expected time)`
-    return `${plural(Math.abs(timing.varianceDays), 'day')} earlier than expected${grown}`
-  }
-  return `${plural(timing.varianceDays, 'day')} later than expected`
-}
-
-// record = the crop monitoring record the harvest was recorded on; harvest = the saved harvest (as the server returned it).
-export function buildHarvestReportSpec({ record, harvest, reason, notes, recordedOn }) {
-  const reference = `HR-${String(harvest.id).padStart(6, '0')}`
-  const timing = harvestTiming(record.date_planted, record.expected_harvest_date, harvest.harvest_start_date)
-  const reasonTitle = harvest.force_harvest_reason ? 'Reason for Forced Harvest'
-    : timing.varianceDays !== null && timing.varianceDays < 0 ? 'Reason for Early Harvest'
-    : timing.varianceDays !== null && timing.varianceDays > 0 ? 'Reason for Late Harvest' : 'Reason'
-  const sections = [
-    { title: 'Farmer', rows: keep([
-      ['Name', record.farmer_name || record.farmer_full_name],
-      ['Barangay', record.farmer_barangay],
-      ['Organization', record.organization_name || record.farmer_organization_name],
-    ]) },
-    { title: 'Crop', rows: keep([
-      ['Crop', record.crop_type_name],
-      ['Variety', record.variety_used],
-      ['Season', record.season],
-      ['Date Planted', record.date_planted ? `${fmtDate(record.date_planted)}${record.date_planted_is_estimated ? ' (estimated)' : ''}` : null],
-      ['Expected Harvest Date', fmtDate(record.expected_harvest_date)],
-      ['Area Planted', fmtNumber(record.area_planted_ha, ' ha')],
-      ['Parcel No.', record.parcel_number],
-      ['Location', record.farm_location_barangay],
-    ]) },
-    { title: 'Harvest Details', rows: keep([
-      ['Harvest Type', harvest.force_harvest_reason ? 'FORCED HARVEST (harvested before it was ready)' : null],
-      ['Harvested Date', fmtDate(harvest.harvest_start_date)],
-      ['Harvest End Date', fmtDate(harvest.harvest_end_date)],
-      ['Timing', timingLine(timing)],
-      ['Area Harvested', fmtNumber(harvest.area_harvested_hectares, ' ha')],
-      ['Quantity Harvested', harvestAmountText(harvest) || null],
-      ['Estimated Yield', fmtNumber(record.estimated_yield_kg, ' kg')],
-    ]) },
-  ]
-  if (reason) sections.push({ title: reasonTitle, paragraphs: [reason], empty: '' })
-  if (notes && String(notes).trim()) sections.push({ title: 'Notes', paragraphs: [String(notes).trim()], empty: '' })
-  return {
-    title: 'HARVEST REPORT',
-    reference,
-    header: keep([['Reference No.', reference], ['Date Recorded', fmtDate(recordedOn)]]),
-    sections,
-    photos: [],
-    footerLabel: 'harvest record',
-    signatures: ['Prepared by', 'Noted by'],
-  }
 }

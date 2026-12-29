@@ -151,7 +151,7 @@ export default function MyCropsPage() {
           farmer={{ id: open.crop.farmer, name: open.crop.farmer_name || open.crop.farmer_full_name || 'Farmer' }}
           preselectId={open.crop.id}
           onClose={close}
-          onDone={() => { close(); reload() }}
+          onDone={reload}
         />
       )}
     </AccountPage>
