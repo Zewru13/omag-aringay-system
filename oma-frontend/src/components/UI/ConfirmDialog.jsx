@@ -4,6 +4,8 @@ import { AlertTriangle } from 'lucide-react'
 function ConfirmDialog({
   title, message, subtitle, onConfirm, onCancel, confirmLabel = 'Confirm', cancelLabel = 'Cancel',
   danger = false, variant = 'danger', details = null,
+  // Lines of what is about to be saved, in a plain box (`details` is the red warning box of a destructive action).
+  summary = null,
   requireTypedConfirmation = false, typedConfirmationText = 'DELETE',
   showReasonInput = false, reasonValue = '', onReasonChange, reasonLabel = 'Reason (optional)',
   reasonPlaceholder = '', reasonMaxLength,
@@ -46,6 +48,12 @@ function ConfirmDialog({
           <div className="mx-6 mt-1 rounded-lg bg-[#FDF2F2] border border-[#F5D5D0] px-3 py-2">
             <p className="text-[12px] text-[#8A3B32]">{details}</p>
           </div>
+        )}
+
+        {summary?.length > 0 && (
+          <ul className="mx-6 mt-2 max-h-40 space-y-1 overflow-y-auto rounded-lg border border-[#E2E8E2] bg-[#F6FAF7] px-3 py-2 text-[12px] text-[#1A2B1A]">
+            {summary.map((line, i) => <li key={i}>{line}</li>)}
+          </ul>
         )}
 
         {showReasonInput && (

@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .bulk_logs import CropActivityBulkLogView, MemberCropListView
+from .catch_up_logs import CropActivityCatchUpView
 from .forced_harvest import ForcedHarvestDetailView, ForcedHarvestMultiCreateView
 from .views import (
     ActivityStageNameSuggestionsView,
@@ -113,6 +114,7 @@ urlpatterns = [
     path('monitoring/bulk-logs/', CropActivityBulkLogView.as_view(), name='monitoring-bulk-logs'),
     path('monitoring/member-crops/', MemberCropListView.as_view(), name='monitoring-member-crops'),
     path('monitoring/<int:monitoring_id>/logs/', CropActivityLogListCreateView.as_view(), name='monitoring-logs'),
+    path('monitoring/<int:monitoring_id>/logs/catch-up/', CropActivityCatchUpView.as_view(), name='monitoring-logs-catch-up'),
     path('monitoring/<int:monitoring_id>/disasters/', CropDisasterReportListCreateView.as_view(), name='monitoring-disasters'),
     path('disasters/multi/', CropDisasterReportMultiCreateView.as_view(), name='crop-disaster-multi'),
     path('disasters/targets/', CropDisasterTargetsView.as_view(), name='crop-disaster-targets'),

@@ -76,7 +76,7 @@ GATES = {
     'production/monitoring/<int:pk>/': {'pk': 'production.CropMonitoringRecord'},
     'production/monitoring/<int:pk>/pcic-form/': {'pk': 'production.CropMonitoringRecord'},
     **{f'production/monitoring/<int:monitoring_id>/{tail}/': {'monitoring_id': 'production.CropMonitoringRecord'}
-       for tail in ('disasters', 'inputs', 'labor', 'logs', 'pest-disease', 'remarks', 'suggestions')},
+       for tail in ('disasters', 'inputs', 'labor', 'logs', 'logs/catch-up', 'pest-disease', 'remarks', 'suggestions')},
     'production/monitoring/inputs/<int:pk>/': {'pk': 'production.FarmInputLog'},
     'production/monitoring/labor/<int:pk>/': {'pk': 'production.LaborOperationLog'},
     'production/monitoring/logs/<int:id>/detail/': {'id': 'production.CropActivityLog'},

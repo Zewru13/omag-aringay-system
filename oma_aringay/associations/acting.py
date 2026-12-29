@@ -38,6 +38,7 @@ _FARM = {
     'production/monitoring/<int:pk>/pcic-form/': 'GET',
     'production/monitoring/<int:monitoring_id>/suggestions/': 'GET',
     'production/monitoring/<int:monitoring_id>/logs/': 'GET,POST',
+    'production/monitoring/<int:monitoring_id>/logs/catch-up/': 'POST',
     'production/monitoring/logs/<int:id>/detail/': 'GET,PATCH',
     'production/monitoring/<int:monitoring_id>/disasters/': 'GET,POST',
     'production/monitoring/bulk-logs/': 'POST',
