@@ -43,6 +43,8 @@ import { todayISO as localToday } from '../../utils/localDate.js'
 import CycleDayBanner from '../../components/UI/CycleDayBanner.jsx'
 import CropDetailsModal from './CropDetailsModal.jsx'
 import { LogCell, LogHead, LogRow, LogTable, LogTh } from './LogFormTable.jsx'
+import CatchUpPanel, { CatchUpWindow, ViewTabs } from './CatchUpPanel.jsx'
+import { catchUpSteps } from './catchUpLog.js'
 import { fertilizerDefault, joinFertilizer, lateLogStep, splitFertilizer, stepForActivity, suggestedStep, suggestionNote } from './cropLogDefaults.js'
 import GroupedMonitoringTable from './GroupedMonitoringTable.jsx'
 import ParcelViewModal from './ParcelViewModal.jsx'
@@ -127,6 +129,7 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
   // What is typed in the form is a draft: still here when the window is opened again (see hooks/useDraftForm.js).
   const draft = useDraftForm(`crop-activity-log:${record.id}`)
   const [showHistory,       setShowHistory]       = useState(false)   // the past activity stays closed until asked for
+  const [view,              setView]              = useState('one')   // 'one' activity | 'list' | 'calendar' (several at once)
 
   const isHarvested = record.status === 'Harvested'
   const isTotalLoss = record.status === 'Total Loss'
@@ -277,6 +280,7 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
 
   // A farmer can correct their own entries: load the log back into the form, and save it with a PATCH.
   const startEdit = (log) => {
+    setView('one')
     setEditingLogId(log.id)
     setActivityType(log.activity_type || '')
     setActivityTypeOtherSpecify(log.activity_type === 'Other' ? (log.activity_type_other_specify || '') : '')
@@ -361,6 +365,7 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
     [...suggestedActivityOptions, ...otherActivityOptions].filter(o => o !== 'Other'),
     { halfway: cycle ? cycle.halfway : true, keep: editingLogType || (activityTouched ? '' : (suggested?.activity_name || '')) },
   )
+  const unlogged = catchUpSteps(scheduleSteps).length
   const recommendedFertilizer = fertilizerNames.includes(record.recommended_input_type_name) ? record.recommended_input_type_name : ''
   // Late only when the DATE picked is past the activity's deadline (the server's rule), so it follows the date picker.
   const lateStep = lateLogStep(activityShown, activityDate, record.date_planted, scheduleSteps)
@@ -435,6 +440,15 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
               </div>
             )}
             {!recordLock.lockedByOther && <>
+            <ViewTabs views={[['one', 'One Activity'], ['list', 'List'], ['calendar', 'Calendar']]} view={view} setView={setView} />
+            {view !== 'one' && <CatchUpPanel record={record} view={view} onSaved={() => { onLogAdded(); onClose() }} onLogsChanged={() => { fetchLogs(); onLogAdded() }} />}
+            {view === 'one' && <>
+            {unlogged > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800" data-testid="crop-log-unlogged">
+                <span>{unlogged} scheduled activit{unlogged === 1 ? 'y is' : 'ies are'} not logged yet.</span>
+                <button type="button" className="font-semibold underline" onClick={() => setView('list')}>Log them together</button>
+              </div>
+            )}
             {/* Growth stage context label */}
             <CycleDayBanner progress={cycle} stage={growthInfo?.stage} />
 
@@ -615,6 +629,7 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
               <Button type="button" size="sm" variant="ghost" onClick={() => { draft.discard(); onClose() }}>Cancel</Button>
               <Button type="button" size="sm" isLoading={isSubmitting} onClick={handleSubmit}>{editingLogId ? 'Save Changes' : 'Save'}</Button>
             </div>
+            </>}
             </>}
           </div>
         )}
@@ -1132,6 +1147,15 @@ export function RecordHarvestFromMonitoringModal({ record, onClose, onSuccess })
   const weights = useHarvestUnitWeights()
   const [totalKg,           setTotalKg]           = useDraftField(draft, 'totalKg', '')
   const [totalKgError,      setTotalKgError]      = useState('')
+  // A harvested crop takes no more logs, so what the schedule shows as not logged is said before the harvest is saved.
+  const [unlogged,          setUnlogged]          = useState(0)
+  const [showCatchUp,       setShowCatchUp]       = useState(false)
+  const loadUnlogged = useCallback(() => {
+    api.get(`/production/monitoring/${record.id}/suggestions/`)
+      .then((r) => setUnlogged(catchUpSteps(r.data?.suggestions).length))
+      .catch(() => setUnlogged(0))
+  }, [record.id])
+  useEffect(() => { loadUnlogged() }, [loadUnlogged])
 
   const cropName     = record.crop_type_name || 'this crop'
   const unitOptions  = harvestUnitOptions(record.crop_allowed_units)
@@ -1245,6 +1269,12 @@ export function RecordHarvestFromMonitoringModal({ record, onClose, onSuccess })
       >
         <div className="space-y-3">
           <DraftBanner draft={draft} />
+          {unlogged > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800" data-testid="harvest-unlogged">
+              <span>{unlogged} scheduled activit{unlogged === 1 ? 'y is' : 'ies are'} not logged. After the harvest is saved, this crop takes no more logs.</span>
+              <button type="button" className="font-semibold underline" onClick={() => setShowCatchUp(true)}>Log them first</button>
+            </div>
+          )}
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs" data-testid="harvest-crop-card">
             <dt className="text-slate-500">Crop</dt><dd className="font-semibold text-slate-800">{cropName}</dd>
             {record.variety_used && (<><dt className="text-slate-500">Variety</dt><dd className="font-medium text-slate-700">{record.variety_used}</dd></>)}
@@ -1394,6 +1424,8 @@ export function RecordHarvestFromMonitoringModal({ record, onClose, onSuccess })
           />
         </div>
       </ModalShell>
+
+      {showCatchUp && <CatchUpWindow record={record} onClose={() => { setShowCatchUp(false); loadUnlogged() }} onSaved={() => { setShowCatchUp(false); loadUnlogged() }} />}
 
       {showConfirm && (
         <ConfirmDialog variant="primary"

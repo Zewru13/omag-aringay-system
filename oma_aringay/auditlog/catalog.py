@@ -213,6 +213,7 @@ ROUTES = {
     'production/monitoring/<int:pk>/pcic-form/': photo('a PCIC insurance form photo'),
     'production/monitoring/bulk-logs/': does(CREATE, 'Logged an activity on several crops'),
     'production/monitoring/<int:monitoring_id>/logs/': does(CREATE, 'Logged a crop activity'),
+    'production/monitoring/<int:monitoring_id>/logs/catch-up/': does(CREATE, 'Logged several activities on a crop'),
     'production/monitoring/<int:monitoring_id>/disasters/': does(CREATE, 'Logged a crop disaster'),
     'production/disasters/multi/': does(CREATE, 'Logged a disaster on several crops'),
     'production/forced-harvest/': does(CREATE, 'Recorded a forced crop harvest'),

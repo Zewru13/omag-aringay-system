@@ -218,6 +218,7 @@ ROUTES.update(dict.fromkeys((
     'production/monitoring/<int:monitoring_id>/inputs/',
     'production/monitoring/<int:monitoring_id>/labor/',
     'production/monitoring/<int:monitoring_id>/logs/',
+    'production/monitoring/<int:monitoring_id>/logs/catch-up/',
     'production/monitoring/<int:monitoring_id>/pest-disease/',
     'production/monitoring/<int:monitoring_id>/remarks/',
     'production/monitoring/<int:monitoring_id>/suggestions/',
