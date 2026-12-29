@@ -52,6 +52,17 @@ export function clampCount(text, max) {
   return max != null && Number.isFinite(n) && n > max ? String(max) : text
 }
 
+// What the limit of a row depends on: the species, the system and the size typed, not the count.
+export const rowSize = (species, system, row) => JSON.stringify([species, system, row.length_m, row.width_m, row.depth_m || ''])
+
+// A count typed before the server had answered with the limit is brought down once it has, while the size is still the one it was typed for
+// (`typedFor`). The new text, or null when nothing changes: a size edited later never rewrites a count, fingerlingProblem refuses the save.
+export function lateClamp(typedFor, size, count, max) {
+  if (typedFor !== size) return null
+  const held = clampCount(count, max)
+  return held === count ? null : held
+}
+
 // Why a row cannot be saved, or null: the count in the field against the limit worked out for the size now typed (a size changed after the count was typed).
 export function fingerlingProblem(label, count, max) {
   const n = parseInt(count, 10)
