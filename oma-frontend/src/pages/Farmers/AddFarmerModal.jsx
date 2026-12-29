@@ -8,6 +8,8 @@ import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import { FormSection } from '../../components/UI/FormTable.jsx'
 import ModalShell from '../../components/UI/ModalShell.jsx'
 import useDraftState from '../../hooks/useDraftState.js'
+import CreateOrganizationModal from '../Organizations/CreateOrganizationModal.jsx'
+import { addOrganization } from '../Organizations/organizationChoice.js'
 import FarmerFormSections from './FarmerFormSections.jsx'
 import { EMPTY_FARMER, changeFarmer, farmerPayload, farmerProblems, firstFarmerProblem } from './farmerForm.js'
 import MachineryEditor from './MachineryEditor.jsx'
@@ -23,6 +25,7 @@ function AddFarmerModal({ onClose, onSuccess }) {
   const setForm = (next) => setWork((w) => ({ ...w, form: typeof next === 'function' ? next(w.form) : next }))
   const setMachinery = (next) => setWork((w) => ({ ...w, machinery: typeof next === 'function' ? next(w.machinery) : next }))
   const [organizations, setOrganizations] = useState([])
+  const [addingOrganization, setAddingOrganization] = useState(false)
   const [prefixNote, setPrefixNote] = useState('')
   const [tried, setTried] = useState(false)
   const [fieldErrors, setFieldErrors] = useState({})
@@ -66,6 +69,14 @@ function AddFarmerModal({ onClose, onSuccess }) {
   }
 
   // `thenParcels`: after the farmer is saved, go on to the Add Farm Parcels window for this farmer.
+  // The organization just added is in the list and chosen; the rest of the form is as it was.
+  const organizationAdded = ({ organization }) => {
+    setAddingOrganization(false)
+    setOrganizations((list) => [organization, ...list])
+    setForm((current) => changeFarmer(current, 'organization_choice',
+      addOrganization({ main: current.farmers_organization, others: current.other_organizations }, organization.id)).form)
+  }
+
   const handleSubmit = async (event, thenParcels = false) => {
     event.preventDefault()
     setFormError('')
@@ -107,6 +118,7 @@ function AddFarmerModal({ onClose, onSuccess }) {
   }
 
   return (
+    <>
     <ModalShell
       title="Register Farmer"
       subtitle="Fill in the farmer's details below"
@@ -123,7 +135,7 @@ function AddFarmerModal({ onClose, onSuccess }) {
       <form id="add-farmer-form" onSubmit={handleSubmit} className="space-y-3">
         <DraftBanner draft={draft} />
         <FarmerFormSections form={form} onChange={change} problems={farmerProblems(form)} serverErrors={fieldErrors} prefixNote={prefixNote} tried={tried}
-          organizations={organizations} />
+          organizations={organizations} onAddOrganization={() => setAddingOrganization(true)} />
 
         <FormSection title="Agricultural Machinery">
           <div className="space-y-2 p-3">
@@ -174,6 +186,10 @@ function AddFarmerModal({ onClose, onSuccess }) {
         )}
       </form>
     </ModalShell>
+    {addingOrganization && (
+      <CreateOrganizationModal type="farmers" noImports onClose={() => setAddingOrganization(false)} onSuccess={organizationAdded} />
+    )}
+    </>
   )
 }
 

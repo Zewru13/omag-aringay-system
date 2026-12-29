@@ -3,7 +3,7 @@ import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { FormCell, FormRow, FormRows, FormSection, FormValue } from '../../components/UI/FormTable.jsx'
 import IdNumberInput from '../../components/UI/IdNumberInput.jsx'
 import PhoneInput from '../../components/UI/PhoneInput.jsx'
-import SearchSelect from '../../components/UI/SearchSelect.jsx'
+import RegistrationOrganizations from '../Organizations/RegistrationOrganizations.jsx'
 import { RSBSA_GROUPS } from '../../utils/idNumbers.js'
 import { getPrefixOptions } from '../../utils/prefixOptions.js'
 import { ageOn } from '../Fisherfolk/fisherfolkForm.js'
@@ -33,7 +33,7 @@ function Tick({ checked, onChange, disabled = false, title, children }) {
 }
 
 export default function FarmerFormSections({
-  form, onChange, problems = {}, serverErrors = {}, prefixNote = '', tried = false, organizations = [], farmerOrganizations = [], rsbsaNumber = '', isEdit = false, idPrefix = '',
+  form, onChange, problems = {}, serverErrors = {}, prefixNote = '', tried = false, organizations = [], farmerOrganizations = [], rsbsaNumber = '', isEdit = false, idPrefix = '', onAddOrganization,
 }) {
   const myBarangays = useBarangayChoices(form.barangay)
   const id = (name) => `${idPrefix}${name}`
@@ -149,7 +149,7 @@ export default function FarmerFormSections({
           <FormRow>
             <FormCell label="Farmer Organization" wide
               hint={<p className={hintCls}>{isEdit ? 'Membership is changed from each organization\'s own Members tab, not here.'
-                : 'Type to search the organizations, or leave blank if the farmer is not part of any organization. It can be changed later from the organization.'}</p>}>
+                : 'Choose one or more, and which is the main one, or leave blank if the farmer is not part of any organization. It can be changed later from the organization.'}</p>}>
               {isEdit ? (
                 (farmerOrganizations || []).length === 0 ? <FormValue>Not a member of any organization</FormValue> : (
                   <div className="flex flex-wrap gap-1.5 py-1">
@@ -163,14 +163,13 @@ export default function FarmerFormSections({
                   </div>
                 )
               ) : (
-                <SearchSelect
+                <RegistrationOrganizations
                   id={id('farmers_organization')}
                   ariaLabel="Farmer Organization"
-                  options={organizations.map((o) => ({ value: o.id, label: o.name }))}
-                  value={form.farmers_organization}
-                  onChange={(value) => onChange('farmers_organization', value)}
-                  emptyLabel="— Not a member of any organization"
-                  placeholder="Type the organization name"
+                  organizations={organizations}
+                  choice={{ main: form.farmers_organization, others: form.other_organizations }}
+                  onChange={(choice) => onChange('organization_choice', choice)}
+                  onAdd={onAddOrganization}
                 />
               )}
             </FormCell>

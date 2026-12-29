@@ -11,6 +11,7 @@ import { filterOptions, labelOf, nextActive } from '../../utils/searchSelect.js'
 //   value         the chosen value, or null / '' for none
 //   onChange      (value | null) => void
 //   emptyLabel    when given, a first row with this text chooses "none" (e.g. "— Not a member of any organization")
+//   actionLabel   when given, a last row with this text runs onAction instead of choosing (e.g. "+ Add organization"); it is always shown
 // The list is drawn in <body> next to the box (like ComboboxWithOther) so a modal's or table's overflow never clips it.
 const MAX_LIST_HEIGHT = 240
 const MAX_ROWS = 50
@@ -26,6 +27,8 @@ export default function SearchSelect({
   ariaLabel,
   disabled = false,
   className = '',
+  actionLabel = '',
+  onAction,
 }) {
   const baseId = useId()
   const inputId = id || `${baseId}-input`
@@ -42,10 +45,11 @@ export default function SearchSelect({
 
   const chosenLabel = labelOf(options, value)
   // The rows: the "none" row (only while nothing is typed), then the matches.
-  const rows = [
+  const matches = [
     ...(emptyLabel && !query.trim() ? [{ value: null, label: emptyLabel, isNone: true }] : []),
     ...filterOptions(options, query, { limit: MAX_ROWS }),
   ]
+  const rows = actionLabel ? [...matches, { value: null, label: actionLabel, isAction: true }] : matches
   const shownText = isOpen ? query : chosenLabel
 
   useEffect(() => {
@@ -80,7 +84,11 @@ export default function SearchSelect({
 
   const open = () => { if (!disabled) setIsOpen(true) }
   const close = () => { setIsOpen(false); setQuery('') }
-  const choose = (row) => { onChange(row.value === null ? null : row.value); close() }
+  const choose = (row) => {
+    if (row.isAction) { close(); inputRef.current?.blur(); onAction?.(); return }
+    onChange(row.value === null ? null : row.value)
+    close()
+  }
 
   const onType = (e) => { setQuery(e.target.value); setActive(0); setIsOpen(true) }
 
@@ -150,18 +158,18 @@ export default function SearchSelect({
           style={{ position: 'fixed', left: pos.left, width: pos.width, ...(pos.openUpward ? { bottom: window.innerHeight - pos.top } : { top: pos.top }), maxHeight: MAX_LIST_HEIGHT }}
           className="z-[1000] overflow-y-auto rounded-lg border border-[#E2E8E2] bg-white py-1 shadow-lg"
         >
-          {rows.length === 0 && <li className="px-3 py-2 text-[13px] text-[#7A8E7A]">{noMatchText}</li>}
+          {matches.length === 0 && <li className="px-3 py-2 text-[13px] text-[#7A8E7A]">{noMatchText}</li>}
           {rows.map((row, i) => {
-            const selected = row.isNone ? !hasValue : String(row.value) === String(value)
+            const selected = row.isAction ? false : row.isNone ? !hasValue : String(row.value) === String(value)
             return (
               <li
-                key={row.isNone ? 'none' : row.value}
+                key={row.isAction ? 'action' : row.isNone ? 'none' : row.value}
                 id={rowId(i)}
                 role="option"
                 aria-selected={selected}
                 onMouseDown={(e) => { e.preventDefault(); choose(row) }}
                 onMouseEnter={() => setActive(i)}
-                className={`cursor-pointer px-3 py-2 text-[13px] max-md:min-h-[44px] max-md:py-3 ${i === active ? 'bg-[#EBF5EE]' : ''} ${selected ? 'font-semibold text-[#1B4D2E]' : 'text-[#1A2B1A]'} ${row.isNone ? 'text-[#4A5E4A]' : ''}`}
+                className={`cursor-pointer px-3 py-2 text-[13px] max-md:min-h-[44px] max-md:py-3 ${i === active ? 'bg-[#EBF5EE]' : ''} ${selected ? 'font-semibold text-[#1B4D2E]' : 'text-[#1A2B1A]'} ${row.isNone ? 'text-[#4A5E4A]' : ''} ${row.isAction ? 'border-t border-[#E2E8E2] font-semibold text-[#1B4D2E]!' : ''}`}
               >
                 {row.label}
               </li>

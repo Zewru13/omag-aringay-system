@@ -27,7 +27,8 @@ export const EMPTY_FISHERFOLK = {
   is_capture_fishery: false,
   is_mariculture: false,
   is_inland_fishery: false,
-  fisherfolk_organization: null,
+  fisherfolk_organization: null,   // the main one
+  other_organizations: [],        // the others joined at registration
   has_vessel: true,
   boat_registration_number: '',
   // Capture details: kept on the record, not asked on this form.
@@ -40,7 +41,7 @@ export const EMPTY_FISHERFOLK = {
   average_catch_per_trip_kg: '',
 }
 
-const EDIT_LEAVES_ALONE = ['fisherfolk_organization', 'fisherfolk_type', 'vessel_type', 'vessel_material', 'vessel_material_other_specify',
+const EDIT_LEAVES_ALONE = ['fisherfolk_organization', 'other_organizations', 'fisherfolk_type', 'vessel_type', 'vessel_material', 'vessel_material_other_specify',
   'vessel_registration_number', 'fishing_gear_type', 'fishing_ground', 'average_catch_per_trip_kg']
 const BOOLEANS = Object.keys(EMPTY_FISHERFOLK).filter((key) => typeof EMPTY_FISHERFOLK[key] === 'boolean')
 
@@ -72,7 +73,10 @@ const digits = (value, max) => String(value ?? '').replace(/\D/g, '').slice(0, m
 // What typing in a field does to the form. Returns { form, prefixNote }: the note says a prefix was cleared because it no longer fits the sex.
 export function changeFisherfolk(form, field, value) {
   let prefixNote = ''
-  const next = { ...form, [field]: value }
+  // `organization_choice` is { main, others }: the two organization fields change together.
+  const next = field === 'organization_choice'
+    ? { ...form, fisherfolk_organization: value.main, other_organizations: value.others }
+    : { ...form, [field]: value }
   if (field === 'contact_number') next.contact_number = digits(value, 11)
   if (field === 'boat_registration_number') next.boat_registration_number = digits(value, 7)
   if (field === 'philsys_number') next.philsys_number = guardPhilsys(value)

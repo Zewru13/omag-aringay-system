@@ -25,7 +25,7 @@ import { CREATE_STEPS, firstStepProblem, serverRefusal, stepProblem } from './or
 // A second click that lands on Add Cooperative this soon after the review appears is the tail of a double click on Next.
 const DOUBLE_CLICK_MS = 600
 
-export default function CreateOrganizationModal({ type: assocType = 'farmers', onClose, onSuccess }) {
+export default function CreateOrganizationModal({ type: assocType = 'farmers', noImports = false, onClose, onSuccess }) {
   const { showToast } = useToast()
   // What is typed is a draft: it is still here when the window is opened again (see hooks/useDraftState.js). One per kind of organization.
   const [work, setWork, draft] = useDraftState(`create-organization:${assocType}`, () => ({ form: EMPTY_ORGANIZATION, equipment: [], members: [] }))
@@ -209,12 +209,14 @@ export default function CreateOrganizationModal({ type: assocType = 'farmers', o
               <div className="space-y-3 p-3">
                 <p className="text-[12px] text-[#7A8E7A]">Optional. The equipment the organization has now; it can also be added later from the organization's page.</p>
                 <EquipmentLinesEditor type={assocType} lines={equipment} onChange={setEquipment} />
-                <div className="mt-3 rounded-xl border border-[#E2E8E2] bg-[#F9FAF9] p-3">
-                  <p className="mb-1 text-[12px] font-semibold text-[#1A2B1A]">Import equipment from a file</p>
-                  <p className="mb-2 text-[12px] text-[#7A8E7A]">Attach the equipment file. Once the organization is saved, the Import Equipment window opens with the file so you can check it before it is imported.</p>
-                  <ImportFileAttach chooseLabel="Import equipment" templateUrl={`/organizations/${assocType}/equipment/import/template/`}
-                    templateFilename={`${assocType}_organization_equipment_import_template.xlsx`} file={equipmentFile} onFile={setEquipmentFile} />
-                </div>
+                {!noImports && (
+                  <div className="mt-3 rounded-xl border border-[#E2E8E2] bg-[#F9FAF9] p-3">
+                    <p className="mb-1 text-[12px] font-semibold text-[#1A2B1A]">Import equipment from a file</p>
+                    <p className="mb-2 text-[12px] text-[#7A8E7A]">Attach the equipment file. Once the organization is saved, the Import Equipment window opens with the file so you can check it before it is imported.</p>
+                    <ImportFileAttach chooseLabel="Import equipment" templateUrl={`/organizations/${assocType}/equipment/import/template/`}
+                      templateFilename={`${assocType}_organization_equipment_import_template.xlsx`} file={equipmentFile} onFile={setEquipmentFile} />
+                  </div>
+                )}
               </div>
             </FormSection>
           )}
@@ -223,9 +225,9 @@ export default function CreateOrganizationModal({ type: assocType = 'farmers', o
           {step === 'members' && (
             <FormSection title="Members">
               <div className="space-y-3 p-3">
-                <p className="text-[12px] text-[#7A8E7A]">Optional. Pick registered {assocType === 'farmers' ? 'farmers' : 'fisherfolk'} or import a members file. They are added when the organization is saved; more can be added later from its page.</p>
+                <p className="text-[12px] text-[#7A8E7A]">Optional. Pick registered {assocType === 'farmers' ? 'farmers' : 'fisherfolk'}{noImports ? '' : ' or import a members file'}. They are added when the organization is saved; more can be added later from its page.</p>
                 <MembersEditor type={assocType} lines={members} onChange={setMembers} registered={form.date_registered}
-                  importFile={importFile} onImportFile={setImportFile} />
+                  importFile={importFile} onImportFile={noImports ? null : setImportFile} />
               </div>
             </FormSection>
           )}
