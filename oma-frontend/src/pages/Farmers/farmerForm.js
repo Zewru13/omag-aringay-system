@@ -22,7 +22,8 @@ export const EMPTY_FARMER = {
   is_4ps_beneficiary: false,
   is_icc_ip_member: false,
   icc_ip_name: '',
-  farmers_organization: null,
+  farmers_organization: null,   // the main one
+  other_organizations: [],     // the others joined at registration
 }
 
 const BOOLEANS = Object.keys(EMPTY_FARMER).filter((key) => typeof EMPTY_FARMER[key] === 'boolean')
@@ -46,7 +47,10 @@ const digits = (value, max) => String(value ?? '').replace(/\D/g, '').slice(0, m
 // What typing in a field does to the form. Returns { form, prefixNote }.
 export function changeFarmer(form, field, value) {
   let prefixNote = ''
-  const next = { ...form, [field]: value }
+  // `organization_choice` is { main, others }: the two organization fields change together.
+  const next = field === 'organization_choice'
+    ? { ...form, farmers_organization: value.main, other_organizations: value.others }
+    : { ...form, [field]: value }
   if (field === 'contact_number') next.contact_number = digits(value, 11)
   if (field === 'philsys_number') next.philsys_number = guardPhilsys(value)
   if (field === 'gender' && form.prefix && !isPrefixValidForGender(form.prefix, value)) {
@@ -91,6 +95,7 @@ export function farmerPayload(form, { today = new Date(), isEdit = false } = {})
   }
   if (isEdit) {
     delete payload.farmers_organization
+    delete payload.other_organizations
     delete payload.rsbsa_number
   }
   return payload

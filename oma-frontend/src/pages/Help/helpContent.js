@@ -11,6 +11,10 @@ export const SECTIONS = [
         a: 'Yes. Fill in the Register Farmer form as usual and press Save Farmer & Add Farm Parcels (in the Farm Parcels and Crops section) instead of Save Farmer. The farmer is saved, and their profile opens with the Add Farm Parcels window already open for that farmer.',
       },
       {
+        q: 'Can a farmer or fisherfolk join more than one organization while being registered?',
+        a: 'Yes. In Register Farmer or Register Fisherfolk, choose an organization, then choose another in the box below it. Mark the one that is Main. If the organization is not listed, choose + Add organization at the end of the list: fill in the organization, save it, and you are back on the registration with it chosen. The organization is saved right away, even if you then cancel the registration. To import its members or equipment from a file, use the organization page.',
+      },
+      {
         q: 'What is required when I add a farm parcel?',
         a: 'Parcel Number (all 17 digits), Barangay, Area (ha), Land Ownership, Farm Type and Cropping Schedule. The tax declaration number is optional. Land Ownership is something you choose, it is never filled in for you. For a Tenant or Lessee parcel, type the land owner\'s name as well.',
       },

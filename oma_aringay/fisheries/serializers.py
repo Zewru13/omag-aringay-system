@@ -11,7 +11,8 @@ from core.remembered_choices import RemembersTypedNames, split_names
 
 from accounts.models import User
 from accounts.utils import citizen_account_info
-from associations.models import FisherfolkOrganizationMember
+from associations.models import FisherfolkOrganization, FisherfolkOrganizationMember
+from associations.registration import check_organization_choice, join_organizations, other_organizations_field
 from core.constants import validate_prefix_gender
 from core.idnumbers import by_id_key, id_key
 from core.uniqueness import UniqueNameMixin
@@ -255,6 +256,9 @@ class FisherfolkCreateSerializer(serializers.ModelSerializer):
     boat_registration_number = serializers.CharField(required=False, allow_blank=True)
     has_vessel        = serializers.BooleanField(required=False, default=True)
 
+    # Organizations joined besides the main one (fisherfolk_organization).
+    other_organizations = other_organizations_field(FisherfolkOrganization)
+
     # OMAg identifiers and activity profile flags
     is_aquaculture     = serializers.BooleanField(required=False, default=True)
     is_capture_fishery = serializers.BooleanField(required=False, default=False)
@@ -270,7 +274,7 @@ class FisherfolkCreateSerializer(serializers.ModelSerializer):
             'civil_status', 'highest_education', 'philsys_number',
             'fisherfolk_type',
             'is_pwd', 'is_4ps_beneficiary', 'is_icc_ip_member', 'icc_ip_name', 'is_senior_citizen',
-            'fisherfolk_organization', 'organization_position',
+            'fisherfolk_organization', 'organization_position', 'other_organizations',
             'date_registered', 'registered_by',
             'culture_type', 'culture_type_other_specify',
             'species_cultured', 'species_cultured_other_specify',
@@ -318,6 +322,7 @@ class FisherfolkCreateSerializer(serializers.ModelSerializer):
         return validate_record_email(value, 'FISHERFOLK', self.instance)
 
     def validate(self, data):
+        data = check_organization_choice(data, 'fisherfolk_organization')
         prefix = data.get('prefix', '')
         gender = data.get('gender', '')
         error = validate_prefix_gender(prefix, gender)
@@ -391,20 +396,14 @@ class FisherfolkCreateSerializer(serializers.ModelSerializer):
             'fishing_ground':             validated_data.pop('fishing_ground', ''),
             'average_catch_per_trip_kg':  validated_data.pop('average_catch_per_trip_kg', 0),
         }
+        other_organizations = validated_data.pop('other_organizations', [])
         fisherfolk = Fisherfolk.objects.create(**validated_data)
         # Registering into an organization must create the REAL membership
         # row, as Farmer registration does: organization member lists,
         # assistance attribution and the detail page all read
         # FisherfolkOrganizationMember, not the legacy direct FK above.
-        organization = validated_data.get('fisherfolk_organization')
-        if organization is not None:
-            FisherfolkOrganizationMember.objects.create(
-                organization=organization,
-                fisherfolk=fisherfolk,
-                position=validated_data.get('organization_position') or FisherfolkOrganizationMember.Position.MEMBER,
-                date_joined=fisherfolk.date_registered.date(),
-                is_main=True,
-            )
+        join_organizations(FisherfolkOrganizationMember, 'fisherfolk', fisherfolk, validated_data.get('fisherfolk_organization'),
+                           other_organizations, position=validated_data.get('organization_position'))
         if fisherfolk.fisherfolk_type in ('Aquaculture', 'Mariculture'):
             AquacultureRecord.objects.create(fisherfolk=fisherfolk, **aquaculture_data)
         elif fisherfolk.fisherfolk_type in ('Capture', 'Inland'):

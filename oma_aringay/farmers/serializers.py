@@ -13,6 +13,7 @@ from accounts.utils import citizen_account_info
 from core.constants import validate_prefix_gender
 
 from associations.models import FarmersOrganization as AssocFarmersOrganization, FarmersOrganizationMember
+from associations.registration import check_organization_choice, join_organizations, other_organizations_field
 
 from .area_rules import parcel_change_problem
 from .models import Farmer, FarmCrop, FarmerMachinery, FarmMachinery, FarmParcel, ParcelClassification
@@ -460,6 +461,7 @@ class FarmerCreateSerializer(serializers.ModelSerializer):
         queryset=AssocFarmersOrganization.objects.all(),
         write_only=True, required=False, allow_null=True,
     )
+    other_organizations = other_organizations_field(AssocFarmersOrganization)
     farmers_organization_name = serializers.SerializerMethodField()
     # The machinery the farmer has, entered on the registration form; saved with the farmer or not at all.
     machinery = FarmerMachinerySerializer(many=True, required=False, write_only=True)
@@ -491,6 +493,7 @@ class FarmerCreateSerializer(serializers.ModelSerializer):
             'date_registered',
             'registered_by',
             'farmers_organization',
+            'other_organizations',
             'farmers_organization_name',
             'machinery',
         ]
@@ -502,6 +505,7 @@ class FarmerCreateSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         organization = validated_data.pop('farmers_organization', None)
+        others = validated_data.pop('other_organizations', [])
         machinery = validated_data.pop('machinery', [])
         farmer = super().create(validated_data)
         user = getattr(self.context.get('request'), 'user', None)
@@ -509,13 +513,7 @@ class FarmerCreateSerializer(serializers.ModelSerializer):
             FarmerMachinery.objects.create(farmer=farmer, **line)
             if line.get('machinery_type') == 'Other':
                 remember('crop_equipment', line.get('machinery_type_other'), user)
-        if organization is not None:
-            FarmersOrganizationMember.objects.create(
-                organization=organization,
-                farmer=farmer,
-                date_joined=farmer.date_registered.date(),
-                is_main=True,
-            )
+        join_organizations(FarmersOrganizationMember, 'farmer', farmer, organization, others)
         return farmer
 
     def validate_birthdate(self, value):
@@ -541,6 +539,7 @@ class FarmerCreateSerializer(serializers.ModelSerializer):
         return validate_record_email(value, 'FARMER', self.instance)
 
     def validate(self, data):
+        data = check_organization_choice(data, 'farmers_organization')
         prefix = data.get('prefix', '')
         gender = data.get('gender', '')
         error = validate_prefix_gender(prefix, gender)

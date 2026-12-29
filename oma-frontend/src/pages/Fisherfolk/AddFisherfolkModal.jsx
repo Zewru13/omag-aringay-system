@@ -6,6 +6,8 @@ import Button from '../../components/UI/Button.jsx'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import ModalShell from '../../components/UI/ModalShell.jsx'
 import useDraftState from '../../hooks/useDraftState.js'
+import CreateOrganizationModal from '../Organizations/CreateOrganizationModal.jsx'
+import { addOrganization } from '../Organizations/organizationChoice.js'
 import FisherfolkFormSections from './FisherfolkFormSections.jsx'
 import { EMPTY_FISHERFOLK, changeFisherfolk, firstFisherfolkProblem, fisherfolkPayload, fisherfolkProblems } from './fisherfolkForm.js'
 
@@ -15,6 +17,7 @@ function AddFisherfolkModal({ onClose, onSuccess }) {
   // What is typed is a draft: it is still here when the window is opened again (see hooks/useDraftState.js).
   const [form, setForm, draft] = useDraftState('register-fisherfolk', () => EMPTY_FISHERFOLK)
   const [organizations, setOrganizations] = useState([])
+  const [addingOrganization, setAddingOrganization] = useState(false)
   const [prefixNote, setPrefixNote] = useState('')
   const [tried, setTried] = useState(false)
   const [fieldErrors, setFieldErrors] = useState({})
@@ -58,6 +61,14 @@ function AddFisherfolkModal({ onClose, onSuccess }) {
     if (field === 'gender' || field === 'prefix') setPrefixNote(next.prefixNote)
   }
 
+  // The organization just added is in the list and chosen; the rest of the form is as it was.
+  const organizationAdded = ({ organization }) => {
+    setAddingOrganization(false)
+    setOrganizations((list) => [organization, ...list])
+    setForm((current) => changeFisherfolk(current, 'organization_choice',
+      addOrganization({ main: current.fisherfolk_organization, others: current.other_organizations }, organization.id)).form)
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     setFormError('')
@@ -89,6 +100,7 @@ function AddFisherfolkModal({ onClose, onSuccess }) {
   }
 
   return (
+    <>
     <ModalShell
       title="Register Fisherfolk"
       subtitle="Fill in the fisherfolk's details below"
@@ -105,7 +117,7 @@ function AddFisherfolkModal({ onClose, onSuccess }) {
       <form id="add-fisherfolk-form" onSubmit={handleSubmit} className="space-y-3">
         <DraftBanner draft={draft} />
         <FisherfolkFormSections form={form} onChange={change} problems={fisherfolkProblems(form)} serverErrors={fieldErrors} prefixNote={prefixNote}
-          tried={tried} organizations={organizations} />
+          tried={tried} organizations={organizations} onAddOrganization={() => setAddingOrganization(true)} />
 
         {dupChecking && <p className="text-[12px] italic text-[#7A8E7A]">Checking for duplicate entries…</p>}
         {!dupChecking && shownDuplicates.length > 0 && (
@@ -144,6 +156,10 @@ function AddFisherfolkModal({ onClose, onSuccess }) {
         )}
       </form>
     </ModalShell>
+    {addingOrganization && (
+      <CreateOrganizationModal type="fisherfolk" noImports onClose={() => setAddingOrganization(false)} onSuccess={organizationAdded} />
+    )}
+    </>
   )
 }
 

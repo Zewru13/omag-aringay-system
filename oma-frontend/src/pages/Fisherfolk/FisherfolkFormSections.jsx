@@ -3,7 +3,7 @@ import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { FormCell, FormRow, FormRows, FormSection, FormValue } from '../../components/UI/FormTable.jsx'
 import IdNumberInput from '../../components/UI/IdNumberInput.jsx'
 import PhoneInput from '../../components/UI/PhoneInput.jsx'
-import SearchSelect from '../../components/UI/SearchSelect.jsx'
+import RegistrationOrganizations from '../Organizations/RegistrationOrganizations.jsx'
 import { FISHR_GROUPS, RSBSA_GROUPS } from '../../utils/idNumbers.js'
 import { getPrefixOptions } from '../../utils/prefixOptions.js'
 import { ageOn } from './fisherfolkForm.js'
@@ -35,7 +35,7 @@ function Tick({ checked, onChange, disabled = false, title, children }) {
 }
 
 export default function FisherfolkFormSections({
-  form, onChange, problems = {}, serverErrors = {}, prefixNote = '', tried = false, organizations = [], organizationNames = [], isEdit = false, idPrefix = '',
+  form, onChange, problems = {}, serverErrors = {}, prefixNote = '', tried = false, organizations = [], organizationNames = [], isEdit = false, idPrefix = '', onAddOrganization,
 }) {
   const myBarangays = useBarangayChoices(form.barangay)
   const id = (name) => `${idPrefix}${name}`
@@ -177,20 +177,19 @@ export default function FisherfolkFormSections({
                 <p className={hintCls}>
                   {isEdit
                     ? 'Membership is changed from the organization\'s own page (Members), not here.'
-                    : 'Type to search the organizations, or leave blank if the fisherfolk is not part of any organization.'}
+                    : 'Choose one or more, and which is the main one, or leave blank if the fisherfolk is not part of any organization.'}
                 </p>
               )}>
               {isEdit ? (
                 <FormValue>{organizationNames.length ? organizationNames.join(', ') : 'Not a member of any organization'}</FormValue>
               ) : (
-                <SearchSelect
+                <RegistrationOrganizations
                   id={id('fisherfolk_organization')}
                   ariaLabel="Fisherfolk Organization"
-                  options={organizations.map((o) => ({ value: o.id, label: o.name }))}
-                  value={form.fisherfolk_organization}
-                  onChange={(value) => onChange('fisherfolk_organization', value)}
-                  emptyLabel="— Not a member of any organization"
-                  placeholder="Type the organization name"
+                  organizations={organizations}
+                  choice={{ main: form.fisherfolk_organization, others: form.other_organizations }}
+                  onChange={(choice) => onChange('organization_choice', choice)}
+                  onAdd={onAddOrganization}
                 />
               )}
             </FormCell>
