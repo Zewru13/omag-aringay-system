@@ -18,6 +18,9 @@ import { todayISO } from '../../utils/localDate.js'
 import {
   FISHING_GROUNDS, GEARS, SPECIES_NAMES, catchTotal, emptySpeciesRow, speciesChanges, speciesRowsFrom, tripFormFrom, tripPayload, tripProblem,
 } from './catchForm.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
+import { formatDate } from '../../utils/dateFormat.js'
 
 const isCapture = (ff) => ff.fisherfolk_type === 'Capture' || ff.fisherfolk_type === 'Inland'
 const nameOf = (ff) => ff.full_name || `${ff.first_name || ''} ${ff.last_name || ''}`.trim()
@@ -26,6 +29,7 @@ const nameOf = (ff) => ff.full_name || `${ff.first_name || ''} ${ff.last_name ||
 // details are a table form; the species caught are a table with one row per species (the total catch is their sum). The rules are in
 // catchForm.js. An Admin can delete the log from the edit window.
 function LogCatchModal({ record = null, onClose, onSuccess }) {
+  const [confirm, confirmDialog] = useConfirm()
   const isEdit = Boolean(record)
   const { isAdmin } = useAuth()
   const { showToast } = useToast()
@@ -83,6 +87,10 @@ function LogCatchModal({ record = null, onClose, onSuccess }) {
     // A log saved long ago with a total and no species may stay without species; every other log needs at least one.
     const problem = tripProblem({ fisherfolk, form, rows: speciesRows, speciesOptional: isEdit && !(record.species_entries || []).length })
     if (problem) { showToast(problem, 'error'); return }
+    if (!(await confirm({
+      title: isEdit ? 'Save the changes to this catch?' : 'Save this catch log?',
+      lines: summaryLines([['Trip date', formatDate(form.trip_date)], ['Total catch (kg)', total]]),
+    }))) return
     setIsSubmitting(true)
     try {
       const body = tripPayload(form)
@@ -259,6 +267,7 @@ function LogCatchModal({ record = null, onClose, onSuccess }) {
           onCancel={() => setShowDeleteConfirm(false)}
         />
       )}
+      {confirmDialog}
     </>
   )
 }

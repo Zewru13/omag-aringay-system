@@ -24,6 +24,8 @@ import { accountKind } from './accountNav.js'
 import { approvalText, pendingByField, profileHeader, profileSections } from './profileFields.js'
 import ProfileRow from './ProfileRow.jsx'
 import StatusBadge from './StatusBadge.jsx'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 // The one profile page of farmer, fisherfolk and organization accounts (/my-profile). The photo or logo and the contact number change
 // at once; the name, barangay and an organization's other details are sent to the office as a change request (an organization's needs
@@ -46,6 +48,7 @@ const CARD = 'overflow-hidden rounded-[var(--radius-md)] border border-border bg
 const SECTION_TITLE = 'border-b border-border bg-surface-2 px-4 py-2.5 text-[14px] font-semibold text-text-primary'
 
 export default function AccountProfilePage() {
+  const [confirm, confirmDialog] = useConfirm()
   const auth = useAuth()
   const { user, updateUser, logout } = auth
   const { showToast } = useToast()
@@ -83,6 +86,10 @@ export default function AccountProfilePage() {
     const value = draft.contact || ''
     if (isOrg && !value.trim()) { setError('Enter your organization’s contact number.'); return }
     if (value.trim() && validatePhone(value)) { setError(validatePhone(value)); return }
+    if (!(await confirm({
+      title: 'Save this contact number?',
+      lines: summaryLines([['Contact number', value]]),
+    }))) return
     setBusy(true)
     setError('')
     try {
@@ -105,6 +112,11 @@ export default function AccountProfilePage() {
     const { row } = open
     const changed = row.fields.filter((f) => (draft[f] || '').trim() !== ((f === 'name' ? (record?.name || record?.label) : record?.[f]) || '').trim())
     if (changed.length === 0) { setError('Change something first, or press Cancel.'); return }
+    if (!(await confirm({
+      title: 'Send this change request to the office?',
+      lines: summaryLines([['Change', row.label]]),
+      confirmLabel: 'Send',
+    }))) return
     setBusy(true)
     setError('')
     try {
@@ -260,6 +272,7 @@ export default function AccountProfilePage() {
         <ConfirmDialog title="Log out" message="Are you sure you want to log out?" confirmLabel="Log out" onCancel={close}
           onConfirm={async () => { close(); await logout(); navigate('/login', { replace: true }) }} />
       )}
+      {confirmDialog}
     </AccountPage>
   )
 }

@@ -13,6 +13,8 @@ import PcicInsuranceField from '../../components/UI/PcicInsuranceField.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
 import useDraftState from '../../hooks/useDraftState.js'
 import { EMPTY_PCIC, pcicError, pcicPayload, uploadPcicForm } from '../../utils/pcic.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 // Must match fisheries.models.WATER_SOURCE_CHOICES on the backend exactly
 // (same list as PondModal.jsx).
@@ -30,6 +32,7 @@ const emptyRow = (name) => ({ name, barangay: '', area_hectares: '', water_sourc
 // flows never diverge — the suggestion is just a pre-filled, still-editable
 // default.
 function BulkPondModal({ fisherfolkId, existingPondCount, onClose, onSuccess }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast()
   // The ponds being filled in are a draft: still here when the window is opened again (see hooks/useDraftState.js). One per fisherfolk.
   const [rows, setRows, draft] = useDraftState(`bulk-add-ponds:${fisherfolkId}`, () => [emptyRow(`Pond ${existingPondCount + 1}`)])
@@ -58,6 +61,10 @@ function BulkPondModal({ fisherfolkId, existingPondCount, onClose, onSuccess }) 
       const problem = pcicError(rows[i].pcic)
       if (problem) { setFormError(`Pond ${i + 1}: ${problem}`); return }
     }
+    if (!(await confirm({
+      title: `Add ${rows.length} pond${rows.length === 1 ? '' : 's'}?`,
+      lines: summaryLines([['Names', rows.map((r) => r.name).filter(Boolean).join(', ')]]),
+    }))) return
     setIsSubmitting(true)
     const payload = rows.map((r) => ({
       name: r.name,
@@ -178,6 +185,7 @@ function BulkPondModal({ fisherfolkId, existingPondCount, onClose, onSuccess }) 
         )}
 
       </form>
+      {confirmDialog}
     </ModalShell>
   )
 }

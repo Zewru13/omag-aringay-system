@@ -20,6 +20,8 @@ import {
   HEALTH_OBSERVATION_OPTIONS, HEALTH_RECOMMENDED_TREATMENT, HEALTH_TREATMENT_OPTIONS, LOG_ACTIVITY_OPTIONS, isForceObservation, otherFeedChoices,
 } from './cycleLogForms.js'
 import { MEMBER_CYCLES_URL, WHO_APPEARS, asMemberCycles, nothingToLogText } from './memberLogging.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 // "Log on many cycles" (the fisherfolk's Cycles page; the office does not have it): the same feeding, or the same observation, made
 // on the ponds and cages of several production cycles is logged once. Choose Feeding Log or Health Log, fill in the details once, tick the cycles
@@ -38,6 +40,7 @@ function CycleBox({ state, label, onToggle }) {
 }
 
 export default function LogOnManyCyclesModal({ onClose, onDone, forMembers = false }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast()
   const today = todayISO()
   // What is typed is a draft: still here when the window is opened again (see hooks/useDraftForm.js).
@@ -109,6 +112,12 @@ export default function LogOnManyCyclesModal({ onClose, onDone, forMembers = fal
     setError(''); setRefused({ cycles: new Set(), units: new Set() })
     const problem = feeding ? feedingProblem(feedForm, available, ticked, qty) : healthProblem(healthForm, available, picked, deaths)
     if (problem) { setError(problem); return }
+    if (!(await confirm({
+      title: feeding ? 'Save this feeding log?' : 'Save this health log?',
+      lines: summaryLines([
+        [feeding ? 'Production cycles' : 'Ponds / cages', count], ['Total feed (kg)', feeding ? total.toFixed(2) : ''],
+      ]),
+    }))) return
     setIsSubmitting(true)
     try {
       const url = feeding ? '/monitoring/aquaculture-cycles/bulk-feeding/' : '/monitoring/aquaculture-cycles/bulk-health/'
@@ -327,6 +336,7 @@ export default function LogOnManyCyclesModal({ onClose, onDone, forMembers = fal
 
         {error && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-[13px] font-medium text-rose-700">{error}</p>}
       </form>
+      {confirmDialog}
     </ModalShell>
   )
 }

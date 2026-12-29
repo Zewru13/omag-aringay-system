@@ -19,6 +19,8 @@ import {
   serverProblem, showsFertilizer, showsPest,
 } from './bulkCropLog.js'
 import { MEMBER_CROPS_URL, WHO_APPEARS, nothingToLogText } from './memberLogging.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 // "Log activity on many crops" (the farmer's My Crops page): one activity done on many crops on the same day is logged once. Fill in the activity
 // (the same boxes as a single crop's Log Activity), tick the crops it was done on, and it is saved on every one of them. The server checks each
@@ -31,6 +33,7 @@ const listOf = (data) => (Array.isArray(data) ? data : data?.results || [])
 
 // `parcel` (Parcel Records): only that parcel's growing crops, all ticked to start with.
 export default function LogActivityManyCropsModal({ onClose, onDone, forMembers = false, parcel = null }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast()
   const today = todayISO()
   // What is typed is a draft: still here when the window is opened again (see hooks/useDraftForm.js).
@@ -103,6 +106,13 @@ export default function LogActivityManyCropsModal({ onClose, onDone, forMembers 
     setError(''); setRefused(new Set())
     const problem = formProblem(form, ids, today, halfway)
     if (problem) { setError(problem); return }
+    if (!(await confirm({
+      title: `Log this activity on ${ids.length} crop${ids.length === 1 ? '' : 's'}?`,
+      lines: summaryLines([
+        ['Activity', activity === 'Other' ? activityOther.trim() : activity], ['Date', formatDate(date)],
+        ['Fertilizer', buildPayload(form, ids).fertilizer_type], ['Pest or disease', buildPayload(form, ids).pest_disease_name],
+      ]),
+    }))) return
     setIsSubmitting(true)
     try {
       const r = await api.post('/production/monitoring/bulk-logs/', buildPayload(form, ids))
@@ -251,6 +261,7 @@ export default function LogActivityManyCropsModal({ onClose, onDone, forMembers 
 
         {error && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-[13px] font-medium text-rose-700">{error}</p>}
       </form>
+      {confirmDialog}
     </ModalShell>
   )
 }

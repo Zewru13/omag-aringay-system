@@ -24,6 +24,8 @@ import { AddSpeciesModal } from '../Monitoring/AddCycleOptionModals.jsx'
 import { ADD_SPECIES, canAddOptions, withSpecies } from '../Monitoring/cycleAddOptions.js'
 import { CULTURE_PHASES, CYCLE_STATUSES, cycleEditFormFrom, cycleEditPayload, cycleEditProblem, cycleLocks, cycleOutcomePayload, unitPcicChanged, unitPcicStates } from './cycleEditForm.js'
 import { computeHarvestPreview, detectSeason, fmtLong } from './stockingHelpers.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 const hint = (message) => <p className="mt-1 text-[11.5px] text-[#7A8E7A]">{message}</p>
 const LAND_STATUSES = ['Owner', 'Lessee', 'Tenant']
@@ -109,6 +111,7 @@ function EditForm({
   row, record, cycle, speciesList, barangays, waterSources, sourceNames, orgs, user, showToast, isSubmitting, setIsSubmitting,
   showDeleteConfirm, setShowDeleteConfirm, isDeleting, setIsDeleting, onClose, onSaved,
 }) {
+  const [confirm, confirmDialog] = useConfirm()
   // What is typed is a draft: still here when the form is opened again (see hooks/useDraftForm.js).
   const draft = useDraftForm(`edit-stocking:${record.id}`)
   const ctx = useMemo(() => ({ record, cycle, barangays, today: todayISO() }), [record, cycle, barangays])
@@ -150,6 +153,10 @@ function EditForm({
         if (issue) { setError(`${unitWord} ${u.unit_number}: ${issue[0].toLowerCase()}${issue.slice(1)}`); return }
       }
     }
+    if (!(await confirm({
+      title: 'Save the changes to this production cycle?',
+      lines: summaryLines([['Species', species?.species_name || record.species_name]]),
+    }))) return
     setIsSubmitting(true)
     try {
       if (Object.keys(payload).length > 0) await api.patch(`/fisheries/stocking/${record.id}/`, payload)
@@ -496,6 +503,7 @@ function EditForm({
           onCancel={() => setShowDeleteConfirm(false)}
         />
       )}
+      {confirmDialog}
     </>
   )
 }

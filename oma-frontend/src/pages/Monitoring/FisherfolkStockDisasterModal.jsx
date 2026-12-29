@@ -20,6 +20,9 @@ import { DamagePhotosField, EquipmentChecklist } from './fisheriesDisasterShared
 import useDamagePhotos from './useDamagePhotos.js'
 import { HARVESTED, autoFilled, effectiveLost, rowError, rowKey, stockOptionLabel, todayLocal } from './fisheriesStockLosses.js'
 import { matchesSearch } from '../../utils/searchMatch.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
+import { formatDate } from '../../utils/dateFormat.js'
 
 // Log Disaster - the ONE Fisheries disaster form, for a fisherfolk's own stocks and for Admin/Evaluator logging
 // on behalf of a chosen fisherfolk (Admin > Disaster > Fisheries Disaster). Either:
@@ -172,6 +175,7 @@ export function FingerlingsLostTable({ groups, values, onChange, showErrors }) {
 
 // linkedOnly (a cooperative reporting for a member): stocks only, "Not linked to a stock" is not offered.
 export default function FisherfolkStockDisasterModal({ stocks, fisherfolk = null, initialStockIds = [], onClose, onSaved, inline = false, linkedOnly = false }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast()
   const { isFisherfolk } = useAuth()
   const damagePhotos = useDamagePhotos()
@@ -282,6 +286,11 @@ export default function FisherfolkStockDisasterModal({ stocks, fisherfolk = null
     setSubmitted(true)
     const problem = validate()
     if (problem) { showToast(problem, 'error'); return }
+    if (!(await confirm({
+      title: 'Log this disaster?',
+      lines: summaryLines([['Fisherfolk', fisherfolk?.full_name], ['Disaster', form.disaster_type === 'Other' ? form.disaster_type_other_specify.trim() : form.disaster_type], ['Date', formatDate(form.date_of_occurrence)]]),
+      confirmLabel: 'Log Disaster',
+    }))) return
     setIsSubmitting(true)
     try {
       const fields = {
@@ -432,6 +441,7 @@ export default function FisherfolkStockDisasterModal({ stocks, fisherfolk = null
           <div className="px-3 py-2.5"><DamagePhotosField photosState={damagePhotos} title="" /></div>
         </FormSection>
       </form>
+      {confirmDialog}
     </ModalShell>
   )
 }

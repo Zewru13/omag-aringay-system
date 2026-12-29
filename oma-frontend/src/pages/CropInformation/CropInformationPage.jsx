@@ -70,6 +70,8 @@ import { seasonOf } from "../Monitoring/cropRecordForm.js";
 import useDraftForm, { useDraftField } from "../../hooks/useDraftForm.js";
 import { formatDate as formatSharedDate } from "../../utils/dateFormat.js";
 import useBarangayChoices from '../../hooks/useBarangayChoices.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -357,6 +359,7 @@ function RemarksModal({ record, onClose }) {
 
 
 function EditCropModal({ record, onClose, onSaved }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast();
 
   // The farmer of a crop record cannot be changed: the form shows it, disabled.
@@ -485,6 +488,10 @@ function EditCropModal({ record, onClose, onSaved }) {
     }
     setFieldErrors({});
     setError("");
+    if (!(await confirm({
+      title: 'Save the changes to this crop?',
+      lines: summaryLines([['Crop', record.crop_type_name]]),
+    }))) return
     setIsSubmitting(true);
     try {
       await api.patch(`/production/monitoring/${record.id}/`, {
@@ -741,6 +748,7 @@ function EditCropModal({ record, onClose, onSaved }) {
           </p>
         )}
       </form>
+      {confirmDialog}
     </ModalShell>
   );
 }

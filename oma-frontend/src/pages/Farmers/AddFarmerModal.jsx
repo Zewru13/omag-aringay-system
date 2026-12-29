@@ -15,10 +15,13 @@ import { EMPTY_FARMER, changeFarmer, farmerPayload, farmerProblems, firstFarmerP
 import MachineryEditor from './MachineryEditor.jsx'
 import { machineryPayload, machineryProblem } from './parcelRows.js'
 import { addParcelsAddress } from '../../utils/parcelWindowAddress.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 // Register Farmer. The farmer form itself (FarmerFormSections.jsx) is the one Edit Farmer draws too; this window adds the machinery the farmer has,
 // the step on to the farm parcels, the draft, the warning about a possible duplicate and the saving.
 function AddFarmerModal({ onClose, onSuccess }) {
+  const [confirm, confirmDialog] = useConfirm()
   // What is typed is a draft: it is still here when the window is opened again (see hooks/useDraftState.js).
   const [work, setWork, draft] = useDraftState('register-farmer', () => ({ form: EMPTY_FARMER, machinery: [] }))
   const { form, machinery } = work   // machinery: what the farmer has, saved with the farmer
@@ -89,6 +92,10 @@ function AddFarmerModal({ onClose, onSuccess }) {
       if (machineProblem) { setFormError(`Machinery ${i + 1}: ${machineProblem}.`); return }
     }
 
+    if (!(await confirm({
+      title: 'Register this farmer?',
+      lines: summaryLines([['Name', `${form.first_name} ${form.last_name}`], ['Barangay', form.barangay]]),
+    }))) return
     setIsSubmitting(true)
     try {
       const { data: created } = await api.post('/farmers/', { ...farmerPayload(form), machinery: machinery.map(machineryPayload) })
@@ -189,6 +196,7 @@ function AddFarmerModal({ onClose, onSuccess }) {
     {addingOrganization && (
       <CreateOrganizationModal type="farmers" noImports onClose={() => setAddingOrganization(false)} onSuccess={organizationAdded} />
     )}
+      {confirmDialog}
     </>
   )
 }

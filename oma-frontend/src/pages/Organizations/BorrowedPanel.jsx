@@ -5,6 +5,8 @@ import { splitLoans } from '../../utils/borrowerGroups.js'
 import { apiMessage } from '../../utils/equipmentLoans.js'
 import BorrowerList from './BorrowerList.jsx'
 import { RejectDialog, ReturnDialog } from './EquipmentActionDialogs.jsx'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 // What is still out (and the requests), one row per borrower that opens onto their items, where each request is approved or rejected and
 // each item marked returned. What came back is not here: it is the organization's History tab (BorrowedHistory). `loans` come from the
@@ -12,12 +14,18 @@ import { RejectDialog, ReturnDialog } from './EquipmentActionDialogs.jsx'
 // after any action.
 
 export default function BorrowedPanel({ type, loans, onChanged }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast()
   const [dialog, setDialog] = useState(null) // { kind: 'return' | 'reject', loan }
   const [busyId, setBusyId] = useState(null)
   const { out } = useMemo(() => splitLoans(loans), [loans])
 
   const approve = async (loan) => {
+    if (!(await confirm({
+      title: 'Approve this request?',
+      lines: summaryLines([['Member', loan.member_name], ['Equipment', `${loan.quantity} × ${loan.equipment_name}`]]),
+      confirmLabel: 'Approve',
+    }))) return
     setBusyId(loan.id)
     try {
       await api.post(`/organizations/${type}/equipment-loans/${loan.id}/approve/`)
@@ -41,6 +49,7 @@ export default function BorrowedPanel({ type, loans, onChanged }) {
       />
       {dialog?.kind === 'return' && <ReturnDialog loan={dialog.loan} type={type} onClose={() => setDialog(null)} onDone={done} />}
       {dialog?.kind === 'reject' && <RejectDialog loan={dialog.loan} type={type} onClose={() => setDialog(null)} onDone={done} />}
+      {confirmDialog}
     </div>
   )
 }

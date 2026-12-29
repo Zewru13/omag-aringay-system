@@ -31,6 +31,7 @@ import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 import Button from '../../components/UI/Button.jsx'
 import useBarangayChoices from '../../hooks/useBarangayChoices.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
 
 const filterLabelCls = 'block text-[12px] font-medium text-[#4A5E4A] mb-1'
 
@@ -90,6 +91,7 @@ const labelCls = 'text-[11px] font-medium text-[#7A8E7A]'
 // ── Detail Modal ──────────────────────────────────────────────────────────────
 
 export function ForecastDetailModal({ record, onClose, onUpdated }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast()
   const { isFarmer } = useAuth()   // a farmer sees their crop's forecast but cannot edit staff remarks
   const originalNotes = record.notes || ''
@@ -100,6 +102,9 @@ export function ForecastDetailModal({ record, onClose, onUpdated }) {
   const hasChanges = notes !== originalNotes
 
   const handleSaveRemarks = async () => {
+    if (!(await confirm({
+      title: 'Save these remarks?',
+    }))) return
     setIsSaving(true)
     try {
       await api.patch(`/production/monitoring/${record.id}/`, { notes })
@@ -216,6 +221,7 @@ export function ForecastDetailModal({ record, onClose, onUpdated }) {
           </div>
         </div>}
       </div>
+      {confirmDialog}
     </ModalShell>
   )
 }

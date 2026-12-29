@@ -21,6 +21,9 @@ import {
   prepareStocks, pruneSelection, rowsOf, rowsProblem, selectRows, selectedPeople, selectionStats, stockLossesOf, summaryLine,
 } from './disasterPonds.js'
 import { MAX_FISHERFOLK, buildGroups, eventProblem, multiPayload, removePerson, togglePerson } from './multiFisherfolkDisaster.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
+import { formatDate } from '../../utils/dateFormat.js'
 
 // Log Disaster (Admin > Disaster > Fisheries Disaster) for the ponds and cages of one or SEVERAL fisherfolk in a single submission, like the crop
 // Log Disaster over many parcels. Fill in the event once (date, type, description), then tick the ponds and cages that were hit in the table of every
@@ -33,6 +36,7 @@ import { MAX_FISHERFOLK, buildGroups, eventProblem, multiPayload, removePerson, 
 const NOTHING_CHOSEN = 'Tick at least one pond or cage, or add a fisherfolk with damage that is not linked to a stock.'
 
 export default function MultiFisherfolkDisasterModal({ onClose, onSaved, stockId = null }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
@@ -107,6 +111,11 @@ export default function MultiFisherfolkDisasterModal({ onClose, onSaved, stockId
       const own = panels.current[person.id]?.validate()
       if (own) { showToast(own, 'error'); return }
     }
+    if (!(await confirm({
+      title: people.length === 1 ? 'Log this disaster?' : `Log this disaster for ${people.length} fisherfolk?`,
+      lines: summaryLines([['Disaster', form.disaster_type === 'Other' ? form.disaster_type_other_specify.trim() : form.disaster_type], ['Date', formatDate(form.date_of_occurrence)], ['Fisherfolk', people.map((p) => p.full_name).join(', ')]]),
+      confirmLabel: 'Log Disaster',
+    }))) return
     setIsSubmitting(true)
     try {
       const entries = people.map((person) => {
@@ -233,6 +242,7 @@ export default function MultiFisherfolkDisasterModal({ onClose, onSaved, stockId
           </div>
         )}
       </form>
+      {confirmDialog}
     </ModalShell>
   )
 }

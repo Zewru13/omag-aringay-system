@@ -9,12 +9,16 @@ import { useToast } from '../../context/ToastContext.jsx'
 import { localToday } from '../../utils/inputGuards.js'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
+import { formatDate } from '../../utils/dateFormat.js'
 
 // Record (or edit) a farm visit on a farmer's profile (one window for both, as a table form). Staff only; the visit date cannot be in the future, the next
 // visit is a plan and cannot come before the visit (the backend enforces the same).
 const DATE_BOX = `${baseInputClasses} min-w-0 max-w-full`
 
 export default function RecordFarmVisitModal({ farmerId, visit = null, onClose, onSaved }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast()
   const isEdit = Boolean(visit)
   // What is typed is a draft: still here when the form is opened again (see hooks/useDraftForm.js).
@@ -46,6 +50,13 @@ export default function RecordFarmVisitModal({ farmerId, visit = null, onClose, 
     e.preventDefault()
     setFormError('')
     if (!validate()) return
+    if (!(await confirm({
+      title: isEdit ? 'Save the changes to this visit?' : 'Record this farm visit?',
+      lines: summaryLines([
+        ['Visit date', formatDate(form.visit_date)], ['Purpose', form.purpose.trim()],
+        ['Next visit', form.next_visit_date ? formatDate(form.next_visit_date) : ''],
+      ]),
+    }))) return
     setIsSubmitting(true)
     const payload = {
       visit_date: form.visit_date,
@@ -124,6 +135,7 @@ export default function RecordFarmVisitModal({ farmerId, visit = null, onClose, 
           <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[13px] font-medium text-red-700" role="alert">{formError}</p>
         )}
       </form>
+      {confirmDialog}
     </ModalShell>
   )
 }

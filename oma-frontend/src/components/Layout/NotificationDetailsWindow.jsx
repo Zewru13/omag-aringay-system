@@ -5,6 +5,8 @@ import { approvalLines, hasApproved, waitingText } from '../../utils/approvalSta
 import { formatDateTime } from '../../utils/dateFormat.js'
 import ModalShell from '../UI/ModalShell.jsx'
 import { RECORD_TYPE_TITLES, isChangeRequestNotice, notificationTitle, requestForNotification } from './notificationDetails.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 // The window every notification opens: what happened and when, a button to the page it is about, and, for a request to change
 // registry details, the current and requested value with Approve / Reject for the staff. It also opens straight from the bell's
@@ -69,6 +71,7 @@ function ChangeRequestDetails({ request }) {
 }
 
 function NotificationDetailsWindow({ notification, request: opened, role, action, onAction, onClose, onDecided }) {
+  const [confirm, confirmDialog] = useConfirm()
   const staff = role === 'ADMIN' || role === 'EVALUATOR'
   const aboutRequest = Boolean(opened) || isChangeRequestNotice(notification)
   const [request, setRequest] = useState(opened || null)
@@ -103,6 +106,12 @@ function NotificationDetailsWindow({ notification, request: opened, role, action
   }, [aboutRequest, fetchRequests, show, showFailure])
 
   const decide = async (choice) => {
+    if (!(await confirm({
+      title: choice === 'reject' ? 'Reject this request?' : 'Approve this change?',
+      lines: summaryLines([['Record', request.record_label], ['Change', request.field_label]]),
+      confirmLabel: choice === 'reject' ? 'Reject' : 'Approve',
+      danger: choice === 'reject',
+    }))) return
     setBusy(choice)
     setError('')
     try {
@@ -186,6 +195,7 @@ function NotificationDetailsWindow({ notification, request: opened, role, action
         {done && <p className="text-[13px] font-semibold text-[color:var(--color-semantic-safe)]" role="status">{done}</p>}
         {error && <p className="text-[13px] text-[color:var(--color-semantic-critical)]" role="alert">{error}</p>}
       </div>
+      {confirmDialog}
     </ModalShell>
   )
 }

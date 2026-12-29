@@ -8,10 +8,13 @@ import { useToast } from '../../context/ToastContext.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 import FisherfolkFormSections from '../Fisherfolk/FisherfolkFormSections.jsx'
 import { changeFisherfolk, firstFisherfolkProblem, fisherfolkFormFrom, fisherfolkPayload, fisherfolkProblems } from '../Fisherfolk/fisherfolkForm.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 // Edit Fisherfolk: the Register Fisherfolk form (FisherfolkFormSections.jsx), filled in with the record. Every field of the register form
 // can be corrected here; only the organization is shown without a box, because membership is kept on the organization pages.
 function EditFisherfolkModal({ fisherfolk, onClose, onSuccess }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast()
   // What is typed is a draft: still here when the form is opened again (see hooks/useDraftForm.js).
   const draft = useDraftForm(`edit-fisherfolk:${fisherfolk.id}`)
@@ -36,6 +39,10 @@ function EditFisherfolkModal({ fisherfolk, onClose, onSuccess }) {
     const problem = firstFisherfolkProblem(form)
     if (problem) { setError(problem); return }
 
+    if (!(await confirm({
+      title: 'Save the changes to this fisherfolk?',
+      lines: summaryLines([['Name', `${form.first_name} ${form.last_name}`]]),
+    }))) return
     setIsSubmitting(true)
     try {
       await api.patch(`/fisheries/fisherfolk/${fisherfolk.id}/`, fisherfolkPayload(form, { isEdit: true }))
@@ -91,6 +98,7 @@ function EditFisherfolkModal({ fisherfolk, onClose, onSuccess }) {
           </div>
         )}
       </form>
+      {confirmDialog}
     </ModalShell>
   )
 }
