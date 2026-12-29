@@ -10,10 +10,13 @@ import CreateOrganizationModal from '../Organizations/CreateOrganizationModal.js
 import { addOrganization } from '../Organizations/organizationChoice.js'
 import FisherfolkFormSections from './FisherfolkFormSections.jsx'
 import { EMPTY_FISHERFOLK, changeFisherfolk, firstFisherfolkProblem, fisherfolkPayload, fisherfolkProblems } from './fisherfolkForm.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 // Register Fisherfolk. The form itself (FisherfolkFormSections.jsx) is the one Edit Fisherfolk draws too; this window adds the draft, the
 // warning about a possible duplicate and the saving.
 function AddFisherfolkModal({ onClose, onSuccess }) {
+  const [confirm, confirmDialog] = useConfirm()
   // What is typed is a draft: it is still here when the window is opened again (see hooks/useDraftState.js).
   const [form, setForm, draft] = useDraftState('register-fisherfolk', () => EMPTY_FISHERFOLK)
   const [organizations, setOrganizations] = useState([])
@@ -77,6 +80,10 @@ function AddFisherfolkModal({ onClose, onSuccess }) {
     const problem = firstFisherfolkProblem(form)
     if (problem) { setFormError(problem); return }
 
+    if (!(await confirm({
+      title: 'Register this fisherfolk?',
+      lines: summaryLines([['Name', `${form.first_name} ${form.last_name}`], ['Barangay', form.barangay]]),
+    }))) return
     setIsSubmitting(true)
     try {
       await api.post('/fisheries/fisherfolk/', fisherfolkPayload(form))
@@ -159,6 +166,7 @@ function AddFisherfolkModal({ onClose, onSuccess }) {
     {addingOrganization && (
       <CreateOrganizationModal type="fisherfolk" noImports onClose={() => setAddingOrganization(false)} onSuccess={organizationAdded} />
     )}
+      {confirmDialog}
     </>
   )
 }

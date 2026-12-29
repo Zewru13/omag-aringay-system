@@ -128,6 +128,10 @@ export const SECTIONS = [
         a: 'Yes. Open Log Activity on the crop and choose List. It shows every scheduled activity that is due and not yet logged, each with its scheduled day as the date. Tick the ones that were done (or Tick all), change any date (or use Set one date for all ticked), fill in the details, then press Save and confirm. Calendar shows the same crop by month: what was logged, what is ticked and what was scheduled but not logged. Choose a day to edit a saved log or to add one on that day. If something cannot be saved, nothing is saved and the message names the activity. Record Harvest reminds you when activities are still not logged, because a harvested crop takes no more logs. This logs one crop at a time; for one activity done on many crops, a farmer account uses Log activity on many crops in My Crops.',
       },
       {
+        q: 'Why am I asked to confirm before something is saved?',
+        a: 'So a wrong entry can be caught before it goes into the records. The window shows what is about to be saved: choose Save (or the button named for the action) to go on, or Cancel to return to the form with everything you typed still there.',
+      },
+      {
         q: 'How do Activity Suggestions work?',
         a: 'Activity Suggestions are set per crop in Crop Settings. When you open Log Activity on a crop, the form is already filled in from them: the activity that is due now (or the earliest overdue one), its recommendation and, for Fertilizer Application, the Type of Fertilizer from the list in Crop Settings (Input Types). Change anything you like. Land Preparation and Planting are never suggested or offered when you record an activity, because a crop is already planted when it is added to the system.',
       },

@@ -10,6 +10,8 @@ import { ActionForm } from './EquipmentActionDialogs.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 import Button from '../../components/UI/Button.jsx'
 import { matchesSearch } from '../../utils/searchMatch.js'
+import { summaryLines } from '../../utils/confirmGate.js'
+import { formatDate } from '../../utils/dateFormat.js'
 
 // "Lend equipment" on the Borrowed tab: the organization reports that members borrowed equipment, for the members who have no account to
 // request it themselves. Each section is one kind of equipment with the members who borrowed it (each with their own number of units); add
@@ -64,6 +66,7 @@ export default function LendEquipmentForm({ type, organizationId, lines, members
       title="Lend equipment" subtitle="Record who borrowed what, for members who cannot request it themselves" onClose={onClose}
       submitLabel={anyPicked ? `Record ${forCheck.reduce((n, k) => n + k.picked.length, 0)} borrowed item${forCheck.reduce((n, k) => n + k.picked.length, 0) === 1 ? '' : 's'}` : 'Record borrowed'}
       disabled={lendable.length === 0 || members.length === 0 || Boolean(problem)}
+      confirm={{ title: 'Record the borrowed equipment?', lines: summaryLines([['Items', forCheck.reduce((n, k) => n + k.picked.length, 0)], ['Borrowed on', formatDate(borrowedOn)]]), confirmLabel: 'Record' }}
       onSubmit={async () => {
         await api.post(`/organizations/${type}/${organizationId}/equipment-lend/`, lendBody(forCheck, { borrowedOn }))
         showToast(lendSummary(forCheck), 'success')

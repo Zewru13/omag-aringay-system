@@ -28,6 +28,8 @@ import EditFisherfolkModal from './EditFisherfolkModal.jsx'
 import { fisherfolkChips } from './fisherfolkProfile.js'
 import PondModal from './PondModal.jsx'
 import BulkPondModal from './BulkPondModal.jsx'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 const STOCKING_COLUMNS = [
   { key: 'species_name',         label: 'SPECIES' },
@@ -111,6 +113,7 @@ function CaptureSection({ record }) {
 
 
 function FisherfolkDetailPage() {
+  const [confirm, confirmDialog] = useConfirm()
   const { id } = useParams()
   const { isAdmin, isEvaluator } = useAuth()
   const { showToast } = useToast()
@@ -191,6 +194,11 @@ function FisherfolkDetailPage() {
   }
 
   const toggleActive = async (pond) => {
+    if (!(await confirm({
+      title: `${pond.is_active ? 'Deactivate' : 'Activate'} this pond?`,
+      lines: summaryLines([['Pond', pond.name]]),
+      confirmLabel: pond.is_active ? 'Deactivate' : 'Activate',
+    }))) return
     try {
       await api.patch(`/fisheries/ponds/${pond.id}/`, { is_active: !pond.is_active })
       showToast(`Pond ${pond.is_active ? 'deactivated' : 'activated'}.`, 'success')
@@ -501,6 +509,7 @@ function FisherfolkDetailPage() {
           onCancel={() => { setDeletingPond(null); setDeleteError('') }}
         />
       )}
+      {confirmDialog}
     </PageLayout>
   )
 }

@@ -12,6 +12,8 @@ import PcicInsuranceField from '../../components/UI/PcicInsuranceField.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 import { pcicError, pcicPayload, pcicStateFrom, uploadPcicForm } from '../../utils/pcic.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 // Must match fisheries.models.WATER_SOURCE_CHOICES on the backend exactly.
 const WATER_SOURCE_OPTIONS = ['River', 'Spring', 'Rain-fed', 'Deep Well', 'Other']
@@ -19,6 +21,7 @@ const WATER_SOURCE_OPTIONS = ['River', 'Spring', 'Rain-fed', 'Deep Well', 'Other
 // Add / Edit Pond: one window for both, so the edit form is the add form filled in (name, barangay, area, water source, PCIC), laid out
 // as a table form. is_active is toggled from the Ponds table row action, not here.
 function PondModal({ fisherfolkId, pond, onClose, onSuccess }) {
+  const [confirm, confirmDialog] = useConfirm()
   const isEdit = Boolean(pond)
   // What is typed is a draft (one per pond being edited, one for a new pond): still here when the window is opened again.
   const draft = useDraftForm(`pond:${fisherfolkId}:${pond?.id ?? 'new'}`)
@@ -40,6 +43,10 @@ function PondModal({ fisherfolkId, pond, onClose, onSuccess }) {
     setError('')
     const pcicProblem = pcicError(pcic)
     if (pcicProblem) { setError(pcicProblem); return }
+    if (!(await confirm({
+      title: isEdit ? 'Save the changes to this pond?' : 'Add this pond?',
+      lines: summaryLines([['Name', form.name], ['Barangay', form.barangay], ['Area (ha)', form.area_hectares]]),
+    }))) return
     setIsSubmitting(true)
     const payload = {
       name: form.name,
@@ -140,6 +147,7 @@ function PondModal({ fisherfolkId, pond, onClose, onSuccess }) {
         )}
 
       </form>
+      {confirmDialog}
     </ModalShell>
   )
 }

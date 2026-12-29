@@ -36,6 +36,8 @@ import {
   HEALTH_OBSERVATION_OPTIONS, HEALTH_RECOMMENDED_TREATMENT, HEALTH_TREATMENT_OPTIONS, isForceObservation, otherFeedChoices, unitEntryNeeds,
   unitLabel, validateUnitEntry,
 } from './cycleLogForms.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 const CYCLE_STATUS_TONES = { Active: 'green', Harvested: 'blue', Failed: 'rose', Abandoned: 'slate' }
 
@@ -206,6 +208,7 @@ function CycleInfoTab({ cycle }) {
 }
 // formOnly: the Log Activity window - just the form (open at once, today's date), no history list; onSaved() after a save, onCancel() on Cancel.
 export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, onSaved, onCancel }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast()
   const { user } = useAuth()
   // + Add Feed Type (the last choice of the Feed Type box) is for the Admin only.
@@ -337,6 +340,13 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
       if (over) { showToast(over, 'error'); return }
     }
 
+    if (!(await confirm({
+      title: 'Save this feeding log?',
+      lines: summaryLines([
+        ['Date', formatDate(form.feeding_date || feedingDate)], ['Feed', normalizedFeedType],
+        ['Amount', `${hasUnits ? Number(unitsTotal.toFixed(2)) : wholeQty} kg`],
+      ]),
+    }))) return
     setIsSaving(true)
     try {
       const saved = await api.post(`/monitoring/aquaculture-cycles/${cycleId}/feeding/`, {
@@ -550,12 +560,14 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
           ))}
         </ul>
       )}
+      {confirmDialog}
     </div>
   )
 }
 
 // formOnly: the Log Activity window - just the form (open at once, today's date), no history list; onSaved() after a save, onCancel() on Cancel.
 export function HealthLogTab({ cycleId, units = [], onChanged, formOnly = false, onSaved, onCancel }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast()
   const [logs, setLogs] = useState([])
   const [isLoading, setIsLoading] = useState(true)
@@ -641,6 +653,13 @@ export function HealthLogTab({ cycleId, units = [], onChanged, formOnly = false,
         showToast('Complete the health information for every selected pond/cage.', 'error')
         return
       }
+      if (!(await confirm({
+        title: 'Save this health log?',
+        lines: summaryLines([
+          ['Date', formatDate(form.log_date)], ['Ponds / cages', selectedUnits.length],
+          ['Observation', [...new Set(selectedUnits.map(u => entryFor(u.id).observation))].join(', ')],
+        ]),
+      }))) return
       setIsSaving(true)
       try {
         await api.post(`/monitoring/aquaculture-cycles/${cycleId}/health/`, {
@@ -711,6 +730,13 @@ export function HealthLogTab({ cycleId, units = [], onChanged, formOnly = false,
 
     const normalizedTreatmentApplied = forceHarvest ? '' : form.treatment_applied
 
+    if (!(await confirm({
+      title: 'Save this health log?',
+      lines: summaryLines([
+        ['Date', formatDate(form.log_date)], ['Observation', normalizedObservation],
+        ['Deaths', isMortality && !perUnitMortality ? form.mortality_count : ''],
+      ]),
+    }))) return
     setIsSaving(true)
     try {
       await api.post(`/monitoring/aquaculture-cycles/${cycleId}/health/`, {
@@ -1007,6 +1033,7 @@ export function HealthLogTab({ cycleId, units = [], onChanged, formOnly = false,
           ))}
         </ul>
       )}
+      {confirmDialog}
     </div>
   )
 }

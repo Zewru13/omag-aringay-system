@@ -8,10 +8,13 @@ import { useToast } from '../../context/ToastContext.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 import FarmerFormSections from './FarmerFormSections.jsx'
 import { changeFarmer, farmerFormFrom, farmerPayload, farmerProblems, firstFarmerProblem } from './farmerForm.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 // Edit Farmer: the Register Farmer form (FarmerFormSections.jsx), filled in with the record. Every field of the register form can be corrected here,
 // the email included; the RSBSA number and the organization memberships are shown, not edited (memberships are kept on the organization pages).
 function EditFarmerModal({ farmer, onClose, onSuccess }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast()
   // What is typed is a draft: still here when the form is opened again (see hooks/useDraftForm.js).
   const draft = useDraftForm(`edit-farmer:${farmer.id}`)
@@ -36,6 +39,10 @@ function EditFarmerModal({ farmer, onClose, onSuccess }) {
     const problem = firstFarmerProblem(form, new Date(), { isEdit: true })
     if (problem) { setFormError(problem); return }
 
+    if (!(await confirm({
+      title: 'Save the changes to this farmer?',
+      lines: summaryLines([['Name', `${form.first_name} ${form.last_name}`]]),
+    }))) return
     setIsSubmitting(true)
     try {
       await api.patch(`/farmers/${farmer.id}/`, farmerPayload(form, { isEdit: true }))
@@ -90,6 +97,7 @@ function EditFarmerModal({ farmer, onClose, onSuccess }) {
           </div>
         )}
       </form>
+      {confirmDialog}
     </ModalShell>
   )
 }

@@ -35,6 +35,7 @@ import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 import Button from '../../components/UI/Button.jsx'
 import useBarangayChoices from '../../hooks/useBarangayChoices.js'
 import { statusTone } from '../../utils/statusTones.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
 
 const filterLabelCls = 'block text-[12px] font-medium text-[#4A5E4A] mb-1'
 
@@ -63,6 +64,7 @@ function DisclaimerBanner() {
 // ── Forecast Detail Modal (mirrors ForecastDetailModal in crop's ForecastingPage.jsx) ──
 
 export function StockingForecastDetailModal({ record, onClose, onUpdated }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast()
   const originalNotes = record.notes || ''
   // What is typed is a draft: still here when the form is opened again (see hooks/useDraftForm.js).
@@ -72,6 +74,9 @@ export function StockingForecastDetailModal({ record, onClose, onUpdated }) {
   const hasChanges = notes !== originalNotes
 
   const handleSaveRemarks = async () => {
+    if (!(await confirm({
+      title: 'Save these remarks?',
+    }))) return
     setIsSaving(true)
     try {
       await api.patch(`/fisheries/stocking/${record.id}/`, { notes })
@@ -155,6 +160,7 @@ export function StockingForecastDetailModal({ record, onClose, onUpdated }) {
           </button>
         </div>
       </div>
+      {confirmDialog}
     </ModalShell>
   )
 }

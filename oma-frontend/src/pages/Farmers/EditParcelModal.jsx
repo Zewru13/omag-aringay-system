@@ -21,11 +21,13 @@ import {
   editPayload, editProblem, editServerErrors, isTenure, parcelSkipsSchedule, parcelToForm, toggleClassification,
 } from './parcelRows.js'
 import useParcelClassifications from './useParcelClassifications.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
 
 // Edit Farm Parcel (farmer profile > a parcel's Edit button): the Add Farm Parcels row as a table form, filled in with the parcel. Its crops and
 // machinery are not edited here. The server refuses an area or cropping schedule that no longer holds the crops declared on the parcel or the
 // plantings growing on it, and says why under the field.
 function EditParcelModal({ parcel, onClose, onSuccess }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast()
   // What is typed is a draft: still here when the form is opened again (see hooks/useDraftForm.js).
   const draft = useDraftForm(`edit-parcel:${parcel.id}`)
@@ -49,6 +51,9 @@ function EditParcelModal({ parcel, onClose, onSuccess }) {
       setErrors({ general: `${problem.charAt(0).toUpperCase()}${problem.slice(1)}.` })
       return
     }
+    if (!(await confirm({
+      title: 'Save the changes to this parcel?',
+    }))) return
     setIsSubmitting(true)
     try {
       await api.patch(`/farmers/parcels/${parcel.id}/`, editPayload(form, parcel))
@@ -181,6 +186,7 @@ function EditParcelModal({ parcel, onClose, onSuccess }) {
           </FormRows>
         </FormSection>
       </form>
+      {confirmDialog}
     </ModalShell>
   )
 }

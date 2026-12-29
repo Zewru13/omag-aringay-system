@@ -27,6 +27,8 @@ import {
 } from './cycleBatch.js'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 const fmtInt = (n) => n.toLocaleString()
 
@@ -43,6 +45,7 @@ function addDays(dateStr, days) {
 // so adding, removing or moving between fisherfolk never loses or mixes what was typed. Saving checks every form first, then saves all the cycles in
 // one go (nothing is saved if any is refused).
 function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf = null }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast()
   const { isFisherfolk, user } = useAuth()
   const many = canSelectMany(user?.role) && !isFisherfolk
@@ -311,6 +314,11 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
       showToast(`${where(first.index, first.name)}${first.message}${problems.length > 1 ? ` (${problems.length - 1} more fisherfolk need attention.)` : ''}`, 'error')
       return
     }
+    if (!(await confirm({
+      title: total === 1 ? 'Start this production cycle?' : `Start ${total} production cycles?`,
+      lines: summaryLines([['Fisherfolk', entries.map((e) => e.ff?.full_name).filter(Boolean).join(', ')]]),
+      confirmLabel: 'Start',
+    }))) return
     if (submitLock.current) return
     submitLock.current = true
     setIsSubmitting(true)
@@ -703,6 +711,7 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
           <AddFingerlingSourceModal existing={sourceOptions} onClose={() => setAdding(null)} onSaved={sourceAdded} />
         )}
       </div>
+      {confirmDialog}
     </ModalShell>
   )
 }

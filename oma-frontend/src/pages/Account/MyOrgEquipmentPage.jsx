@@ -21,6 +21,8 @@ import RecordList from './RecordList.jsx'
 import StatusBadge from './StatusBadge.jsx'
 import TabBar from './TabBar.jsx'
 import useMyOrganization from './useMyOrganization.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 // An organization account's Equipment page, two tabs:
 //   Items  one row per kind of equipment (units, condition, on loan, available). Details opens its conditions with their actions
@@ -47,6 +49,7 @@ const LOAN_COLUMNS = [
 
 // `tab` ('items' | 'loans') comes from the address (/my-organization?tab=equipment | borrowed); choosing a tab changes the address.
 export default function MyOrgEquipmentPage({ tab = 'items' }) {
+  const [confirm, confirmDialog] = useConfirm()
   const navigate = useNavigate()
   const { showToast } = useToast()
   const { org, state, reload, retry, domain, id } = useMyOrganization()
@@ -76,6 +79,11 @@ export default function MyOrgEquipmentPage({ tab = 'items' }) {
   }
 
   const approve = async (loan) => {
+    if (!(await confirm({
+      title: 'Approve this request?',
+      lines: summaryLines([['Member', loan.member_name], ['Equipment', `${loan.quantity} × ${loan.equipment_name}`]]),
+      confirmLabel: 'Approve',
+    }))) return
     setBusyId(loan.id)
     try {
       await api.post(`/organizations/${domain.type}/equipment-loans/${loan.id}/approve/`)
@@ -198,6 +206,7 @@ export default function MyOrgEquipmentPage({ tab = 'items' }) {
           onImported={reloadAll}
         />
       )}
+      {confirmDialog}
     </AccountPage>
   )
 }

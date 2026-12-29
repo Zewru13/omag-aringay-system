@@ -44,6 +44,8 @@ import {
 import DraftBanner from "../../components/UI/DraftBanner.jsx";
 import useDraftForm, { useDraftField } from "../../hooks/useDraftForm.js";
 import { formatDate as formatSharedDate } from "../../utils/dateFormat.js";
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 // ─── Shared helpers ───────────────────────────────────────────────────────────
 
@@ -88,6 +90,7 @@ const localToday = () => {
 // Several people can be added in one step: search a name, pick the person, search another, pick again, then Add. The people picked stay in the
 // table below the search while the search changes. Each is sent on its own (see memberBatch.js), so one refusal does not stop the others.
 export function AddMemberModal({ type, organizationId, organizationName, own = false, held = new Set(), onClose, onSuccess }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast();
   const [search, setSearch] = useState("");
   // What is typed is a draft: still here when the form is opened again (see hooks/useDraftForm.js).
@@ -148,6 +151,10 @@ export function AddMemberModal({ type, organizationId, organizationName, own = f
 
   const submitPick = async () => {
     setError("");
+    if (!(await confirm({
+      title: `Add ${chosen.length} member${chosen.length === 1 ? '' : 's'}?`,
+      lines: summaryLines([['Organization', organizationName]]),
+    }))) return
     setIsSubmitting(true);
     try {
       const { added, failed, needMain } = await addBatch({ chosen, post, body: (entry) => payloadOf(entry), own });
@@ -419,6 +426,7 @@ export function AddMemberModal({ type, organizationId, organizationName, own = f
         )}
 
       </form>
+      {confirmDialog}
     </ModalShell>
   );
 }
@@ -515,6 +523,7 @@ function MemberSearchInput({ type, organizationId, onSelect, selected, holders =
 
 // Also opened from the organization account's own pages (pages/Account).
 export function AssignOfficerModal({ type, organizationId, existingOfficers, members = [], own = false, onClose, onSuccess }) {
+  const [confirm, confirmDialog] = useConfirm()
   // A position somebody holds is greyed out in the list (an officer's, or a member's position on the membership), and anyone who already has a
   // position cannot be picked: one position per person, one person per position.
   const taken = heldPositions(existingOfficers, members);
@@ -543,6 +552,10 @@ export function AssignOfficerModal({ type, organizationId, existingOfficers, mem
       return;
     }
     setError("");
+    if (!(await confirm({
+      title: 'Assign this officer?',
+      lines: summaryLines([['Name', selected.full_name], ['Position', position]]),
+    }))) return
     setIsSubmitting(true);
     try {
       await api.post(`/organizations/${type}/${organizationId}/officers/`, {
@@ -638,6 +651,7 @@ export function AssignOfficerModal({ type, organizationId, existingOfficers, mem
         )}
 
       </form>
+      {confirmDialog}
     </ModalShell>
   );
 }
@@ -818,6 +832,7 @@ export function OfficerHistoryModal({ history, onClose }) {
 
 // Also opened from the organization account's own pages (pages/Account).
 export function AddEquipmentModal({ type, organizationId, onClose, onSuccess }) {
+  const [confirm, confirmDialog] = useConfirm()
   // Crop Settings > Equipment Types for a farmers organization, Fisheries Settings > Equipment Types for a fisherfolk one.
   const knownEquipment = type === "farmers" ? FARMERS_EQUIPMENT : FISHERFOLK_EQUIPMENT;
   const equipmentChoices = useEquipmentOptions(type === "farmers" ? "crop" : "fisheries", knownEquipment);
@@ -852,6 +867,10 @@ export function AddEquipmentModal({ type, organizationId, onClose, onSuccess }) 
       setError("Say what the equipment is.");
       return;
     }
+    if (!(await confirm({
+      title: 'Add this equipment?',
+      lines: summaryLines([['Equipment', form.equipment_name === 'Other' ? form.equipment_name_other.trim() : form.equipment_name], ['Quantity', form.quantity]]),
+    }))) return
     setIsSubmitting(true);
     try {
       const payload = { ...form };
@@ -958,6 +977,7 @@ export function AddEquipmentModal({ type, organizationId, onClose, onSuccess }) 
         )}
 
       </form>
+      {confirmDialog}
     </ModalShell>
   );
 }
@@ -975,6 +995,7 @@ const FISH_BLUE = "#155E82";
 // ─── Main page ────────────────────────────────────────────────────────────────
 
 function OrganizationDetailPage({ own = false }) {
+  const [confirm, confirmDialog] = useConfirm()
   const params = useParams();
   const { isAdmin, isEvaluator, user, orgType } = useAuth();
   // Own-organization mode (an organization account): the organization comes from the signed-in account, not the
@@ -1065,6 +1086,9 @@ function OrganizationDetailPage({ own = false }) {
   // low-risk/reversible (just re-run on a different membership), so no
   // confirmation dialog, matching how lightweight the action actually is.
   const handleSetMain = async (memberId) => {
+    if (!(await confirm({
+      title: 'Make this the main organization of this member?',
+    }))) return
     try {
       await api.post(`/organizations/${type}/${id}/members/${memberId}/set-main/`);
       showToast("Main organization updated.", "success");
@@ -1670,6 +1694,7 @@ function OrganizationDetailPage({ own = false }) {
           onClose={() => setShowOfficerHistory(false)}
         />
       )}
+      {confirmDialog}
     </PageLayout>
   );
 }

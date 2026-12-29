@@ -11,6 +11,8 @@ import { todayISO } from '../../utils/localDate.js'
 import { ActionForm } from '../Organizations/EquipmentActionDialogs.jsx'
 import OrgCompactList from '../Organizations/OrgCompactList.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 // A farmer or fisherfolk account: the Good equipment of the organizations the person belongs to (ask to borrow it)
 // and the person's own loans (cancel a request, say "I returned it"). The organization decides and confirms.
@@ -35,6 +37,7 @@ function RequestDialog({ item, onClose, onDone }) {
     <ActionForm
       draft={draft}
       title="Request to borrow" subtitle={`${item.name} — ${item.available} available`} onClose={onClose} submitLabel="Send request"
+      confirm={{ title: 'Send this request?', lines: summaryLines([['Equipment', item.name], ['Units', units]]), confirmLabel: 'Send' }}
       onSubmit={async () => {
         // The same equipment can be recorded in several batches; the request is split over them, one request per batch.
         const parts = allocateUnits(item.lines, Number(units))
@@ -68,10 +71,12 @@ function RequestDialog({ item, onClose, onDone }) {
 }
 
 function OrganizationEquipment({ group, onChanged }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast()
   const [requesting, setRequesting] = useState(null)
 
-  const act = async (path, success) => {
+  const act = async (path, success, question) => {
+    if (!(await confirm(question))) return
     try {
       await api.post(path)
       showToast(success, 'success')
@@ -113,10 +118,10 @@ function OrganizationEquipment({ group, onChanged }) {
       ],
       actions: [
         ...(loan.status === 'REQUESTED'
-          ? [{ key: 'cancel', label: 'Cancel request', icon: X, tone: 'danger', onClick: () => act(`/organizations/my-equipment/loans/${loan.id}/cancel/`, 'Request cancelled.') }]
+          ? [{ key: 'cancel', label: 'Cancel request', icon: X, tone: 'danger', onClick: () => act(`/organizations/my-equipment/loans/${loan.id}/cancel/`, 'Request cancelled.', { title: 'Cancel this request?', confirmLabel: 'Yes, cancel it', danger: true }) }]
           : []),
         ...(loan.status === 'BORROWED'
-          ? [{ key: 'return', label: 'I returned it', icon: PackageCheck, onClick: () => act(`/organizations/my-equipment/loans/${loan.id}/return/`, 'Thank you. The organization will confirm the return.') }]
+          ? [{ key: 'return', label: 'I returned it', icon: PackageCheck, onClick: () => act(`/organizations/my-equipment/loans/${loan.id}/return/`, 'Thank you. The organization will confirm the return.', { title: 'Report this as returned?', message: 'The organization will check and confirm it.', confirmLabel: 'Yes, I returned it' }) }]
           : []),
       ],
     }
@@ -140,6 +145,7 @@ function OrganizationEquipment({ group, onChanged }) {
           onClose={() => setRequesting(null)} onDone={() => { setRequesting(null); onChanged() }}
         />
       )}
+      {confirmDialog}
     </section>
   )
 }

@@ -30,6 +30,8 @@ import {
 import { todayISO } from '../../utils/localDate.js'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 // Must match interventions.models.BeneficiaryRecord.AssistanceType exactly
 // (Batch 6: absorbed from production.models.CropAssistanceRecord).
@@ -45,6 +47,7 @@ function formatDate(v) {
 // ── Edit Modal ───────────────────────────────────────────────────────────────
 
 function EditAssistanceModal({ record, onClose, onSaved }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { isAdmin } = useAuth()
   const { showToast } = useToast()
   const originalData = {
@@ -85,6 +88,10 @@ function EditAssistanceModal({ record, onClose, onSaved }) {
     const cashError = cashAmountError(form.assistance_type, form.quantity)
     if (cashError) { showToast(cashError, 'error'); return }
     if (otherAgencyProblem(form)) { showToast(otherAgencyProblem(form), 'error'); return }
+    if (!(await confirm({
+      title: 'Save the changes to this assistance?',
+      lines: summaryLines([['Assistance', form.assistance_type], ['Date received', formatDate(form.date_received)], ['Quantity', form.quantity]]),
+    }))) return
     setError(''); setIsSubmitting(true)
     try {
       // eslint-disable-next-line no-unused-vars -- the two "Others" fields are form-only: the typed agency travels inside source_agencies
@@ -162,6 +169,7 @@ function EditAssistanceModal({ record, onClose, onSaved }) {
           onCancel={() => setShowDeleteConfirm(false)}
         />
       )}
+      {confirmDialog}
     </>
   )
 }

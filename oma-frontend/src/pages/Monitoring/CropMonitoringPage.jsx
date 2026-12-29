@@ -62,6 +62,8 @@ import {
 } from './harvestReport.js'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 const todayISO = () => new Date().toISOString().slice(0, 10)
 
@@ -121,6 +123,7 @@ function getGrowthStageLabel(datePlanted) {
 // application, the Type of Fertilizer - and everything can be changed. See cropLogDefaults.js. The crop's Activity History is below it.
 
 export function ViewLogsModal({ record, onClose, onLogAdded }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast()
   const [logs,              setLogs]              = useState([])
   const [disasters,         setDisasters]         = useState([])
@@ -307,6 +310,15 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
       const err = validateAreaAffected(areaAffected)
       if (err) { setAreaAffectedError(err); showToast(err, 'error'); return }
     }
+    if (!(await confirm({
+      title: editingLogId ? 'Save the changes to this log?' : 'Save this activity log?',
+      lines: summaryLines([
+        ['Crop', record.crop_type_name], ['Activity', activityShown === 'Other' ? activityTypeOtherSpecify.trim() : activityShown],
+        ['Date', formatDate(activityDate)], ['Fertilizer', showFertilizerFields ? joinFertilizer(fertilizerShown) : ''],
+        ['Quantity', showFertilizerFields && quantityApplied ? `${quantityApplied} ${quantityUnit}` : ''],
+        ['Pest or disease', showPestFields ? pestDiseaseName : ''],
+      ]),
+    }))) return
     setIsSubmitting(true)
     try {
       const payload = {
@@ -780,6 +792,7 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
           onSuccess={() => { setShowHarvestEdit(false); fetchLogs(); onLogAdded() }}
         />
       )}
+      {confirmDialog}
     </>
   )
 }
@@ -787,6 +800,7 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
 // ── Edit Harvest Record Modal (Admin only) ────────────────────────────────────
 
 function EditHarvestRecordModal({ harvestId, onClose, onSuccess }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast()
   // What is changed is a draft: still here when the form is opened again (see hooks/useDraftForm.js). Only the changes are kept, over the saved harvest.
   const draft = useDraftForm(`edit-harvest:${harvestId}`)
@@ -846,6 +860,13 @@ function EditHarvestRecordModal({ harvestId, onClose, onSuccess }) {
     const weight = weights === null ? undefined : weightFor(weights, form.unit_of_measure, cropTypeId)
     const tErr = needsTotalKg(weight) ? totalKgProblem(form.total_kg) : ''
     if (tErr) { showToast(tErr, 'error'); return }
+    if (!(await confirm({
+      title: 'Save the changes to this harvest?',
+      lines: summaryLines([
+        ['Harvested date', formatDate(form.harvest_start_date)], ['Area harvested (ha)', form.area_harvested_hectares],
+        ['Quantity', `${form.quantity} ${form.unit_of_measure || ''}`.trim()],
+      ]),
+    }))) return
     setIsSubmitting(true)
     try {
       await api.patch(`/production/${harvestId}/`, {
@@ -917,6 +938,7 @@ function EditHarvestRecordModal({ harvestId, onClose, onSuccess }) {
           />
         </div>
       )}
+      {confirmDialog}
     </ModalShell>
   )
 }

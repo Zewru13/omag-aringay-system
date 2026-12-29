@@ -13,6 +13,8 @@ import { availableAgainText } from '../../utils/borrowerGroups.js'
 import { CONDITIONS, DAMAGED_CONDITIONS, apiMessage, loanStatusLabel, outcomeBreakdown, outcomeSummary, unitsSummary, validateOutcome } from '../../utils/equipmentLoans.js'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
+import { summaryLines } from '../../utils/confirmGate.js'
 
 // The forms behind an organization's equipment actions: change condition, repair, lend, confirm a return, and the history.
 // Each takes the equipment `line` (or `loan`) and the organization `type` ('farmers' | 'fisherfolk'), posts to the equipment
@@ -24,12 +26,14 @@ const formatDate = (value) => {
   return Number.isNaN(d.getTime()) ? '—' : new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' }).format(d)
 }
 
-export function ActionForm({ title, subtitle, onClose, onSubmit, submitLabel, children, disabled = false, draft = null }) {
+export function ActionForm({ title, subtitle, onClose, onSubmit, submitLabel, children, disabled = false, draft = null, confirm = null }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [ask, confirmDialog] = useConfirm()   // `confirm`: the question asked before saving
   const submit = async (e) => {
     e.preventDefault()
     setError('')
+    if (confirm && !(await ask(confirm))) return
     setBusy(true)
     try { await onSubmit() } catch (err) { setError(apiMessage(err, 'That could not be saved.')) } finally { setBusy(false) }
   }
@@ -48,6 +52,7 @@ export function ActionForm({ title, subtitle, onClose, onSubmit, submitLabel, ch
         {children}
         {error && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-[13px] font-medium text-rose-700">{error}</p>}
       </form>
+      {confirmDialog}
     </ModalShell>
   )
 }
@@ -74,6 +79,7 @@ export function ChangeConditionDialog({ line, type, onClose, onDone }) {
       draft={draft}
       title="Change condition" subtitle={`${line.equipment_name} — now ${line.condition}`} onClose={onClose}
       submitLabel="Change condition" disabled={movable < 1}
+      confirm={{ title: 'Change the condition?', lines: summaryLines([['Equipment', line.equipment_name], ['Units', units], ['New condition', condition]]) }}
       onSubmit={async () => {
         await api.post(`/organizations/${type}/equipment/${line.id}/condition/`, { quantity: Number(units), condition })
         showToast('Condition updated.', 'success')
@@ -113,6 +119,7 @@ export function RepairDialog({ line, type, onClose, onDone }) {
       draft={draft}
       title="Repair" subtitle={`${line.equipment_name} — ${line.condition}`} onClose={onClose} submitLabel="Save repair"
       disabled={movable < 1}
+      confirm={{ title: 'Save this repair?', lines: summaryLines([['Equipment', line.equipment_name], ['Units', units], ['Repaired on', formatDate(when)], ['Cost', cost]]) }}
       onSubmit={async () => {
         await api.post(`/organizations/${type}/equipment/${line.id}/repair/`, {
           quantity: Number(units), repaired_on: when, description: what, cost: cost === '' ? null : cost,
@@ -162,6 +169,7 @@ export function LendDialog({ line, type, members, onClose, onDone }) {
       draft={draft}
       title="Lend equipment" subtitle={`${line.equipment_name} — ${available} available`} onClose={onClose} submitLabel="Lend"
       disabled={available < 1 || members.length === 0}
+      confirm={{ title: 'Lend this equipment?', lines: summaryLines([['Equipment', line.equipment_name], ['Member', members.find((m) => String(m.id) === String(member))?.name], ['Units', units]]), confirmLabel: 'Lend' }}
       onSubmit={async () => {
         await api.post(`/organizations/${type}/equipment/${line.id}/lend/`, {
           member: Number(member), quantity: Number(units), due_date: due || null,
@@ -218,6 +226,7 @@ export function ReturnDialog({ loan, type, onClose, onDone }) {
       draft={draft}
       title="Mark returned, damaged or not returned" subtitle={`${loan.member_name} — ${loan.equipment_name}, ${loan.quantity} unit(s)`}
       onClose={onClose} submitLabel="Save" disabled={!check.ok}
+      confirm={{ title: 'Save this return?', lines: summaryLines([['Member', loan.member_name], ['Equipment', loan.equipment_name], ['Units', loan.quantity]]) }}
       onSubmit={async () => {
         const sent = outcomeBreakdown({ ...counts, damagedCondition })
         await api.post(`/organizations/${type}/equipment-loans/${loan.id}/return/`, { breakdown: sent })
@@ -357,6 +366,7 @@ export function RejectDialog({ loan, type, onClose, onDone }) {
       draft={draft}
       title="Reject request" subtitle={`${loan.member_name} — ${loan.equipment_name}, ${loan.quantity} unit(s)`}
       onClose={onClose} submitLabel="Reject request"
+      confirm={{ title: 'Reject this request?', lines: summaryLines([['Member', loan.member_name], ['Equipment', loan.equipment_name]]), confirmLabel: 'Reject', danger: true }}
       onSubmit={async () => {
         await api.post(`/organizations/${type}/equipment-loans/${loan.id}/reject/`, { reason: reason.trim() })
         showToast('Request rejected.', 'success')

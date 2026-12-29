@@ -11,10 +11,12 @@ import MachineryEditor from './MachineryEditor.jsx'
 import { machineryLabel, machineryOwnershipLabel, machineryPayload, machineryProblem, makeMachineryRow } from './parcelRows.js'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
+import useConfirm from '../../components/UI/useConfirm.jsx'
 
 // The farmer profile's machinery: what the farmer has or uses, whoever owns it. Staff add lines in a window (one or many at once) and
 // remove a line from the table. `machinery` is the profile's own list; `onChanged` reads the profile again.
 function AddMachineryModal({ farmerId, onClose, onSaved }) {
+  const [confirm, confirmDialog] = useConfirm()
   const { showToast } = useToast()
   // What is typed is a draft: still here when the form is opened again (see hooks/useDraftForm.js).
   const draft = useDraftForm(`add-machinery:${farmerId}`)
@@ -28,6 +30,9 @@ function AddMachineryModal({ farmerId, onClose, onSaved }) {
       const problem = machineryProblem(lines[i])
       if (problem) { setError(`Machinery ${i + 1}: ${problem}.`); return }
     }
+    if (!(await confirm({
+      title: `Add ${lines.length} machinery line${lines.length === 1 ? '' : 's'}?`,
+    }))) return
     setIsSaving(true)
     setError('')
     let saved = 0
@@ -69,6 +74,7 @@ function AddMachineryModal({ farmerId, onClose, onSaved }) {
         <MachineryEditor machinery={lines} onChange={setLines} />
         {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-medium text-red-700">{error}</p>}
       </div>
+      {confirmDialog}
     </ModalShell>
   )
 }
