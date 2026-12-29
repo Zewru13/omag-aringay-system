@@ -17,7 +17,7 @@ import CycleFisherfolkPicker from './CycleFisherfolkPicker.jsx'
 import { AddFingerlingSourceModal, AddSpeciesModal } from './AddCycleOptionModals.jsx'
 import StockingCheckPanel from './StockingCheckPanel.jsx'
 import { useStockingCheck } from './useStockingCheck.js'
-import { clampCount, fingerlingLimitNote, fingerlingMax, fingerlingProblem } from './aquacultureGuidance.js'
+import { clampCount, fingerlingLimitNote, fingerlingMax, fingerlingProblem, lateClamp, rowSize } from './aquacultureGuidance.js'
 import { ADD_SOURCE, ADD_SPECIES, canAddOptions, withSource, withSpecies } from './cycleAddOptions.js'
 import { organizationChoice, organizationHint, organizationPlaceholder } from './cycleOrganization.js'
 import {
@@ -259,6 +259,25 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
     })
   }
   const setUnitField = (index, field, value) => setUnitFields(index, { [field]: value })
+  // Counts typed while the limit of their row was not known yet, by fisherfolk and row: the size each was typed for.
+  const earlyCounts = useRef({})
+  const sizeOf = (row) => rowSize(form.species_option, form.culture_system, row)
+  const typeCount = (index, text) => {
+    const max = fingerlingMax(stockingCheck.limits, index)
+    if (stockingCheck.limits) delete earlyCounts.current[`${current?.key}:${index}`]
+    else earlyCounts.current[`${current?.key}:${index}`] = sizeOf(shownUnits[index])
+    setUnitField(index, 'fingerling_count', clampCount(text, max))
+  }
+  useEffect(() => {
+    if (!stockingCheck.limits) return
+    shownUnits.forEach((u, i) => {
+      const key = `${current?.key}:${i}`
+      const held = lateClamp(earlyCounts.current[key], sizeOf(u), u.actual, fingerlingMax(stockingCheck.limits, i))
+      delete earlyCounts.current[key]
+      if (held != null) setUnitField(i, 'fingerling_count', held)
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stockingCheck.limits, current?.key])
   // Changing the culture system discards pond/cage data so it can never be submitted for another system.
   const handleCultureSystemChange = (value) => patch(e => ({ ...e, form: { ...e.form, culture_system: value, unit_count: '', stocking_count: '', area_sqm: '' }, units: [] }))
 
@@ -626,7 +645,7 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
                               <input
                                 type="number" className={baseInputClasses} required min="1" step="1" aria-label={`${unitLabel} ${i + 1} number of fingerlings`}
                                 max={fingerlingMax(stockingCheck.limits, i) ?? undefined}
-                                value={u.actual} onChange={e => setUnitField(i, 'fingerling_count', clampCount(e.target.value, fingerlingMax(stockingCheck.limits, i)))}
+                                value={u.actual} onChange={e => typeCount(i, e.target.value)}
                               />
                               {fingerlingLimitNote(stockingCheck.limits, i) && (
                                 <p className="mt-1 text-[11px] font-medium text-[#1E4620]" data-testid="fingerling-limit">{fingerlingLimitNote(stockingCheck.limits, i)}</p>
