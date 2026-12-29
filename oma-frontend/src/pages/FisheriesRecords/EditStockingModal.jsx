@@ -20,6 +20,8 @@ import { formatDate } from '../../utils/dateFormat.js'
 import { todayISO } from '../../utils/localDate.js'
 import { OWNERSHIP_OPTIONS, chooseOwnership, needsOwnerDetails } from '../../utils/ownership.js'
 import { organizationHint, organizationPlaceholder } from '../Monitoring/cycleOrganization.js'
+import { AddSpeciesModal } from '../Monitoring/AddCycleOptionModals.jsx'
+import { ADD_SPECIES, canAddOptions, withSpecies } from '../Monitoring/cycleAddOptions.js'
 import { CULTURE_PHASES, CYCLE_STATUSES, cycleEditFormFrom, cycleEditPayload, cycleEditProblem, cycleLocks, cycleOutcomePayload, unitPcicChanged, unitPcicStates } from './cycleEditForm.js'
 import { computeHarvestPreview, detectSeason, fmtLong } from './stockingHelpers.js'
 
@@ -123,8 +125,13 @@ function EditForm({
   const units = cycle?.units || []
   const unitWord = cycle?.culture_system === 'Fishcage' ? 'Cage' : 'Pond'
   const hasPond = Boolean(record.pond)   // a linked pond is the source of the location, area and water source
-  const species = speciesList.find((s) => String(s.id) === String(form.species))
-  const choosableSpecies = speciesList.length ? speciesList : [{ id: record.species, species_name: record.species_name }]
+  // "+ Add Species" (Admin and Focal Person), the window of Start Production Cycle; what it saves joins the list here.
+  const canAdd = canAddOptions(user?.role)
+  const [addingSpecies, setAddingSpecies] = useState(false)
+  const [added, setAdded] = useState([])
+  const listed = useMemo(() => added.reduce(withSpecies, speciesList), [added, speciesList])
+  const species = listed.find((s) => String(s.id) === String(form.species))
+  const choosableSpecies = listed.length ? listed : [{ id: record.species, species_name: record.species_name }]
   const fingerlingOptions = [...new Set([...sourceNames, ...(record.fingerling_source && record.fingerling_source !== 'Other' ? [record.fingerling_source] : [])])]
   const orgOptions = orgs || []
   const preview = useMemo(() => computeHarvestPreview(species, form.stocking_date, record.number_of_fingerlings, form.survival_rate_pct, form.avg_body_weight_kg),
@@ -243,9 +250,14 @@ function EditForm({
                 ) : <FormCell label="Culture Phase"><FormValue>{record.culture_phase}</FormValue></FormCell>}
                 <FormCell label="Species Farmed" required hint={locks.species ? hint('Locked: activity has been recorded for this cycle.') : null}>
                   {locks.species ? <FormValue>{record.species_name}</FormValue> : (
-                    <select className={baseInputClasses} required value={form.species} aria-label="Species Farmed" onChange={(e) => set('species', e.target.value)}>
+                    <select className={baseInputClasses} required value={form.species} aria-label="Species Farmed" onChange={(e) => (e.target.value === ADD_SPECIES ? setAddingSpecies(true) : set('species', e.target.value))}>
                       {choosableSpecies.map((s) => <option key={s.id} value={s.id}>{s.species_name}</option>)}
+                      {canAdd && <option value={ADD_SPECIES}>+ Add Species</option>}
                     </select>
+                  )}
+                  {addingSpecies && (
+                    <AddSpeciesModal existing={choosableSpecies} onClose={() => setAddingSpecies(false)}
+                      onSaved={(sp) => { setAdded((list) => [...list, sp]); set('species', String(sp.id)); setAddingSpecies(false) }} />
                   )}
                 </FormCell>
               </FormRow>

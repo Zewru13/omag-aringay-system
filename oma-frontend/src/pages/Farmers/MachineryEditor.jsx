@@ -1,8 +1,11 @@
 import { useRef, useState } from 'react'
 import { Plus, Trash2, Upload } from 'lucide-react'
+import { AddEquipmentModal } from '../../components/AddOptions/AddOptionWindows.jsx'
 import { bulkCellInputClasses } from '../../components/UI/bulkEntryStyles.js'
 import ComboboxWithOther from '../../components/UI/ComboboxWithOther.jsx'
+import { useAuth } from '../../context/AuthContext.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
+import { canAddOptions } from '../../utils/addOptions.js'
 import useEquipmentOptions from '../../hooks/useEquipmentOptions.js'
 import ParcelCropsImportModal from './ParcelCropsImportModal.jsx'
 import { MACHINERY_FALLBACK, OWNERSHIP_OPTIONS, addImportedMachinery, machineryOwnershipLabel, makeMachineryRow } from './parcelRows.js'
@@ -19,6 +22,9 @@ export default function MachineryEditor({ machinery, onChange }) {
   const equipmentChoices = useEquipmentOptions('crop', MACHINERY_FALLBACK)   // Crop Settings > Equipment Types
   const nextUid = useRef(1)
   const [isImporting, setIsImporting] = useState(false)
+  const { user } = useAuth()
+  const canAdd = canAddOptions(user?.role)
+  const [addingFor, setAddingFor] = useState(null)   // the line whose "+ Add machinery type" window is open
   const update = (uid, patch) => onChange(machinery.map((m) => (m._uid === uid ? { ...m, ...patch } : m)))
 
   const importRows = (rows) => {
@@ -56,7 +62,8 @@ export default function MachineryEditor({ machinery, onChange }) {
                   <td data-label={`Machinery ${i + 1} *`} className={SUB_CELL} style={{ width: 230 }}>
                     <ComboboxWithOther options={equipmentChoices} value={m.machinery_type} otherValue={m.machinery_type_other}
                       placeholder="Select machinery…" inputClassName={bulkCellInputClasses} chevronSize={13}
-                      onChange={(v) => update(m._uid, { machinery_type: v })} onOtherChange={(v) => update(m._uid, { machinery_type_other: v })} />
+                      onChange={(v) => update(m._uid, { machinery_type: v })} onOtherChange={(v) => update(m._uid, { machinery_type_other: v })}
+                      onAdd={canAdd ? () => setAddingFor(m._uid) : null} addLabel="+ Add machinery type" />
                   </td>
                   <td data-label="Quantity *" className={SUB_CELL} style={{ width: 100 }}>
                     <input type="number" min="1" className={bulkCellInputClasses} value={m.quantity} onChange={(e) => update(m._uid, { quantity: e.target.value })} />
@@ -78,6 +85,10 @@ export default function MachineryEditor({ machinery, onChange }) {
         </div>
       )}
       {isImporting && <ParcelCropsImportModal kind="machinery" onClose={() => setIsImporting(false)} onRows={importRows} />}
+      {addingFor !== null && (
+        <AddEquipmentModal domain="crop" existing={equipmentChoices} onClose={() => setAddingFor(null)}
+          onSaved={(name) => update(addingFor, { machinery_type: name, machinery_type_other: '' })} />
+      )}
     </div>
   )
 }

@@ -1,14 +1,18 @@
+import { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
 import Button from '../../components/UI/Button.jsx'
 import ComboboxWithOther from '../../components/UI/ComboboxWithOther.jsx'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { FormCell, FormRow, FormRows, FormSection } from '../../components/UI/FormTable.jsx'
+import { useAuth } from '../../context/AuthContext.jsx'
+import { canAddOptions } from '../../utils/addOptions.js'
+import { AddAssistanceModal } from './AssistanceTypeUnitsCard.jsx'
 import { assistanceMinDate, isCashType, isTrainingType, typesWithCustom, unitsForType } from './assistanceFieldHelpers.js'
 import { MAX_ASSISTANCES, makeAssistanceForm, withAssistanceType } from './distributeFlow.js'
 import { SourceAgencyMultiSelect, TypeConditionalFields } from './sharedAssistanceFields.jsx'
-import useAssistanceChoices from './useAssistanceChoices.js'
+import useAssistanceChoices, { refreshAssistanceChoices } from './useAssistanceChoices.js'
 import useAssistancePlaces from './useAssistancePlaces.js'
-import useAssistanceTypeUnits from './useAssistanceTypeUnits.js'
+import useAssistanceTypeUnits, { refreshAssistanceTypeUnits } from './useAssistanceTypeUnits.js'
 
 // The assistance details of the distribution windows as table forms, the same fields whoever the recipients are. One block for each
 // assistance given (type, source agencies, the quantity or the cash amount or the training days), then one block for what is shared by all of
@@ -82,9 +86,14 @@ function AssistanceBlock({ domain, title, form, setForm, onRemove = null }) {
   const cash = isCashType(form.assistance_type)
   const training = isTrainingType(form.assistance_type)
   // The Unit box offers the units set for this type in Assistance Settings (Seeds: not piece or set).
-  const unitsByType = useAssistanceTypeUnits(domain.allowSeedFertilizer ? 'crop' : 'fisheries')
+  const listDomain = domain.allowSeedFertilizer ? 'crop' : 'fisheries'
+  const unitsByType = useAssistanceTypeUnits(listDomain)
   // The types offered: the built-in ones and the ones added in Assistance Settings.
-  const typeChoices = useAssistanceChoices(domain.allowSeedFertilizer ? 'crop' : 'fisheries')
+  const typeChoices = useAssistanceChoices(listDomain)
+  // "+ Add assistance type" (Admin and Focal Person): the same window as Assistance Settings, over this form.
+  const { user } = useAuth()
+  const canAdd = canAddOptions(user?.role)
+  const [adding, setAdding] = useState(false)
 
   return (
     <FormSection title={title}>
@@ -97,8 +106,18 @@ function AssistanceBlock({ domain, title, form, setForm, onRemove = null }) {
               otherValue={form.assistance_type_other}
               onChange={(v) => setForm((f) => withAssistanceType(f, v))}
               onOtherChange={(v) => set('assistance_type_other', v)}
+              onAdd={canAdd ? () => setAdding(true) : null}
+              addLabel="+ Add assistance type"
               placeholder="Select Assistance Type"
             />
+            {adding && (
+              <AddAssistanceModal initialDomain={listDomain} onClose={() => setAdding(false)}
+                onSaved={(name, domains) => {
+                  refreshAssistanceTypeUnits()
+                  refreshAssistanceChoices()
+                  if (domains.includes(listDomain)) setForm((f) => withAssistanceType(f, name))
+                }} />
+            )}
             {form.assistance_type === 'Other' && (
               <p className="mt-1 text-[11px] text-[#7A8E7A]">The new type is added to Assistance Settings when you save the distribution, so it is in the list next time.</p>
             )}
