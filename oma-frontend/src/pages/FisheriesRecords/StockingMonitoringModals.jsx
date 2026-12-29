@@ -9,6 +9,7 @@ import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
+import HarvestSavedWindow from '../../components/Harvest/HarvestSavedWindow.jsx'
 import { LogCell, LogHead, LogRow, LogTable, LogTh } from '../Monitoring/LogFormTable.jsx'
 import { fmtKg, harvestRowState, pickedUnits, unitKgTotal, validateUnitKg } from './harvestUnitKg.js'
 
@@ -273,6 +274,7 @@ export function RecordStockingHarvestModal({ record, onClose, onSuccess }) {
   const [reasonOtherError,  setReasonOtherError]  = useState('')
   const [showConfirm,       setShowConfirm]       = useState(false)
   const [isSubmitting,      setIsSubmitting]      = useState(false)
+  const [saved,             setSaved]             = useState(null)   // the harvest, once recorded
   const [quantityError,     setQuantityError]     = useState('')
   // Force Harvest: each affected pond/cage has its own Actual Harvest (kg) - {unitId: value / error}.
   const [unitKg,            setUnitKg]            = useDraftField(draft, 'unitKg', {})
@@ -462,7 +464,7 @@ export function RecordStockingHarvestModal({ record, onClose, onSuccess }) {
       // avg_body_weight_kg is never sent (the column stays for older records and the citizen form).
       // With units the backend decides whether it is final (every unit harvested) and whether it is a Force Harvest.
       const perUnit = (units) => units.map(u => ({ production_unit: u.id, quantity_kg: String(unitKg[u.id]).trim() }))
-      await api.post(`/fisheries/stocking/${record.id}/harvests/`, unitMode
+      const res = await api.post(`/fisheries/stocking/${record.id}/harvests/`, unitMode
         ? {
             harvest_date:            harvestDate,
             unit_quantities:         perUnit(forceUnits),
@@ -488,11 +490,19 @@ export function RecordStockingHarvestModal({ record, onClose, onSuccess }) {
             })
       draft.clear()
       showToast('Harvest recorded successfully!', 'success')
-      onSuccess()
-      onClose()
+      setSaved(res.data)
+      onSuccess()   // refreshes the list behind this window; the window stays open for the report
     } catch (err) {
       showToast(extractErrorMessage(err, 'Failed to record harvest.'), 'error')
     } finally { setIsSubmitting(false) }
+  }
+
+  if (saved) {
+    return (
+      <HarvestSavedWindow subtitle={`${speciesName} — saved`} kind="fish" ids={[saved.id]} onClose={onClose}>
+        <p>The harvest of <span className="font-medium">{speciesName}</span> was recorded. You can download or print its report now.</p>
+      </HarvestSavedWindow>
+    )
   }
 
   const footer = (

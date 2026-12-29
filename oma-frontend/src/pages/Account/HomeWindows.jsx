@@ -8,9 +8,8 @@ import { RecordHarvestFromMonitoringModal, ViewLogsModal } from '../Monitoring/C
 // { kind, record, domain } from the pressed button; `onDone` reloads Home after a save.
 export default function HomeWindows({ open, onClose, onDone }) {
   const { kind, record, domain } = open
-  const finish = () => { onClose(); onDone() }
   if (domain === 'fisheries') {
-    return kind === 'harvest' ? <RecordStockingHarvestModal record={record} onClose={onClose} onSuccess={finish} /> : null
+    return kind === 'harvest' ? <RecordStockingHarvestModal record={record} onClose={onClose} onSuccess={onDone} /> : null
   }
   if (kind === 'activity') return <ViewLogsModal record={record} onClose={onClose} onLogAdded={onDone} />
   if (kind === 'harvest') return <RecordHarvestFromMonitoringModal record={record} onClose={onClose} onSuccess={onDone} />

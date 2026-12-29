@@ -1436,10 +1436,7 @@ export default function CropInformationPage() {
         <ForceHarvestCropsModal
           parcel={forcingParcel}
           onClose={() => setForcingParcel(null)}
-          onDone={() => {
-            setForcingParcel(null);
-            refresh();
-          }}
+          onDone={refresh}
         />
       )}
     </PageLayout>

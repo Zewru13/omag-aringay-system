@@ -8,6 +8,7 @@ import { loadAllPages } from '../../utils/loadAllPages.js'
 import CropStatus from '../Monitoring/CropStatus.jsx'
 import { harvestRows, summaryRows } from '../Monitoring/cropDetails.js'
 import { cropGrownName, cropGrownRows, plantingsOf } from './farmerProfile.js'
+import HarvestReportButtons from '../../components/Harvest/HarvestReportButtons.jsx'
 
 // "View details" of a crop grown on a parcel: what was declared for the crop (variety, area, seeds, source, PCIC), then, for every planting of it on that
 // parcel, the full details of the planting and, once it is harvested, its harvest. The activities, pest reports, disasters and remarks of a planting are
@@ -31,7 +32,12 @@ function PlantingDetails({ record }) {
         <CropStatus record={record} />
       </div>
       <DetailTable title={`Planting — ${[record.season, record.year].filter(Boolean).join(' ') || 'details'}`} fields={asFields(summaryRows(record))} />
-      {harvested.length > 0 && <DetailTable title="Harvest" fields={asFields(harvested)} />}
+      {harvested.length > 0 && (
+        <>
+          <DetailTable title="Harvest" fields={asFields(harvested)} />
+          <div className="flex flex-wrap justify-end gap-2"><HarvestReportButtons kind="crop" ids={[record.harvest_record_id]} size="sm" /></div>
+        </>
+      )}
     </div>
   )
 }

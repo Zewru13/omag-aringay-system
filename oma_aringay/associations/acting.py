@@ -113,6 +113,7 @@ _BOTH = {
     'locks/release/': 'POST',
     'locks/status/': 'GET',
     'remembered-choices/<str:kind>/': 'GET',   # the names added to a dropdown
+    'reports/harvest-record/': 'GET',          # the report of the member's own harvest
 }
 
 

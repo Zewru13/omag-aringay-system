@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import useDebouncedValue from '../../hooks/useDebouncedValue.js'
 import {
-  AlertTriangle, Bug, CheckCircle2, ChevronDown, ClipboardList, Eye, HelpCircle, Leaf, Lock, MapPin, Pencil, Printer, Trash2, Unlock, User, Wheat, Zap,
+  AlertTriangle, Bug, ChevronDown, ClipboardList, Eye, HelpCircle, Leaf, Lock, MapPin, Pencil, Trash2, Unlock, User, Wheat, Zap,
 } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import api from '../../api/axiosInstance.js'
@@ -53,9 +53,9 @@ import { harvestButton } from './cropHarvestButton.js'
 import { harvestGateInfo } from './harvestGateInfo.js'
 import { harvestAmountText, harvestKg, harvestUnitOptions, needsTotalKg, quantityPayload, quantityProblem, totalKgProblem, unitPreview, weightFor } from './harvestUnits.js'
 import useHarvestUnitWeights from './useHarvestUnitWeights.js'
-import { printSpec } from './disasterReportDocument.js'
+import HarvestSavedWindow from '../../components/Harvest/HarvestSavedWindow.jsx'
 import {
-  LATE_REASONS, OTHER_REASON, buildHarvestReportSpec, composeReason, harvestOpensOn,
+  LATE_REASONS, OTHER_REASON, composeReason, harvestOpensOn,
   harvestTiming, reasonProblem,
 } from './harvestReport.js'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
@@ -1124,7 +1124,6 @@ export function RecordHarvestFromMonitoringModal({ record, onClose, onSuccess })
   const [reasonChoice,      setReasonChoice]      = useDraftField(draft, 'reasonChoice', '')
   const [reasonDetail,      setReasonDetail]      = useDraftField(draft, 'reasonDetail', '')
   const [saved,             setSaved]             = useState(null)   // { harvest, reason } once the harvest is recorded
-  const [isPrinting,        setIsPrinting]        = useState(false)
   const [showConfirm,       setShowConfirm]       = useState(false)
   const [isSubmitting,      setIsSubmitting]      = useState(false)
   const [areaError,         setAreaError]         = useState('')
@@ -1202,44 +1201,18 @@ export function RecordHarvestFromMonitoringModal({ record, onClose, onSuccess })
 
       showToast('Harvest recorded successfully!', 'success')
       draft.clear()
-      setSaved({ harvest: res.data, reason: reasonRequired ? reasonText : '', recordedOn: localToday() })
+      setSaved({ harvest: res.data, reason: reasonRequired ? reasonText : '' })
       onSuccess()   // refreshes the list behind this window; the window stays open for Print report
     } catch (err) {
       showToast(extractErrorMessage(err, 'Failed to record harvest.'), 'error')
     } finally { setIsSubmitting(false) }
   }
 
-  const handlePrint = async () => {
-    setIsPrinting(true)
-    try {
-      await printSpec(buildHarvestReportSpec({
-        record, harvest: saved.harvest, reason: saved.reason, notes: harvestNotes, recordedOn: saved.recordedOn,
-      }))
-    } catch {
-      showToast('The report could not be printed. Please try again.', 'error')
-    } finally { setIsPrinting(false) }
-  }
-
   if (saved) {
     const t = harvestTiming(record.date_planted, expectedHarvestDate, saved.harvest.harvest_start_date)
     return (
-      <ModalShell
-        title="Harvest Recorded"
-        subtitle={`${cropName} — saved`}
-        icon={CheckCircle2}
-        iconBg="bg-emerald-100"
-        iconColor="text-emerald-600"
-        onClose={onClose}
-        maxWidth="max-w-md"
-        footer={
-          <>
-            <Button type="button" variant="outline" onClick={onClose}>Close</Button>
-            <Button type="button" icon={Printer} onClick={handlePrint} isLoading={isPrinting} disabled={isPrinting}>{isPrinting ? 'Preparing…' : 'Print report'}</Button>
-          </>
-        }
-      >
-        <div className="space-y-3 text-sm text-slate-700">
-          <p>The harvest of <span className="font-medium">{cropName}</span> was recorded. You can print a report of it now.</p>
+      <HarvestSavedWindow subtitle={`${cropName} — saved`} kind="crop" ids={[saved.harvest.id]} onClose={onClose}>
+          <p>The harvest of <span className="font-medium">{cropName}</span> was recorded. You can download or print its report now.</p>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs">
             <dt className="text-slate-500">Harvest date</dt><dd className="font-medium">{saved.harvest.harvest_start_date}</dd>
             {t.varianceDays !== null && (<><dt className="text-slate-500">Timing</dt><dd className="font-medium">
@@ -1249,8 +1222,7 @@ export function RecordHarvestFromMonitoringModal({ record, onClose, onSuccess })
             {saved.reason && (<><dt className="text-slate-500">Reason</dt><dd className="font-medium">{saved.reason}</dd></>)}
             <dt className="text-slate-500">Quantity</dt><dd className="font-medium">{harvestAmountText(saved.harvest)}</dd>
           </dl>
-        </div>
-      </ModalShell>
+      </HarvestSavedWindow>
     )
   }
 
@@ -1891,7 +1863,7 @@ export default function CropMonitoringPage() {
           farmer={{ id: forceRecord.farmer, name: forceRecord.farmer_name || forceRecord.farmer_full_name || 'Farmer' }}
           preselectId={forceRecord.id}
           onClose={() => setForceRecord(null)}
-          onDone={() => { setForceRecord(null); refreshAll() }}
+          onDone={refreshAll}
         />
       )}
 

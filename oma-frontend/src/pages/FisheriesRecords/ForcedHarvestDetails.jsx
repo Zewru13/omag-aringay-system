@@ -8,6 +8,7 @@ import { EntryCell, EntryHead, EntryRow, EntryTable, EntryTh } from '../../compo
 import { estimateText, fmtKg } from './emergencyForceHarvest.js'
 import { fmtLong } from './stockingHelpers.js'
 import { activitiesLine, varianceText } from '../Monitoring/forcedHarvestDetails.js'
+import HarvestReportButtons from '../../components/Harvest/HarvestReportButtons.jsx'
 
 // The Forced Harvested status badge of an emergency Force Harvest (Aquaculture Monitoring ⋮ menu > Force Harvest) and the window it opens.
 // Separate from the red HP / HC badges of the Health Log Force Harvest, which are unchanged. The window shows the SAVED record
@@ -99,6 +100,7 @@ export function ForcedHarvestDetailsModal({ harvestId, harvestIds, onClose }) {
       iconColor="text-red-600"
       maxWidth="max-w-5xl"
       onClose={onClose}
+      footer={list ? <HarvestReportButtons kind="fish" ids={list.map((d) => d.id)} /> : undefined}
     >
       {loading && <p className="py-6 text-center text-[13px] italic text-[#7A8E7A]" role="status">Loading…</p>}
       {!loading && state.failed && (

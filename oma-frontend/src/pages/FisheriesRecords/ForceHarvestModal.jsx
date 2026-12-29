@@ -3,6 +3,7 @@ import { Zap } from 'lucide-react'
 import api from '../../api/axiosInstance.js'
 import Button from '../../components/UI/Button.jsx'
 import ModalShell from '../../components/UI/ModalShell.jsx'
+import HarvestSavedWindow from '../../components/Harvest/HarvestSavedWindow.jsx'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { DetailTable, FormCell, FormRow, FormRows, FormSection } from '../../components/UI/FormTable.jsx'
 import { EntryCell, EntryHead, EntryRow, EntryTable, EntryTh } from '../../components/UI/EntryTable.jsx'
@@ -40,6 +41,7 @@ export default function ForceHarvestModal({ stockingRecord, onClose, onRecorded 
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
   const submittingRef = useRef(false)
+  const [saved, setSaved] = useState(null)   // the harvest records, once saved
 
   useEffect(() => {
     let alive = true
@@ -89,13 +91,22 @@ export default function ForceHarvestModal({ stockingRecord, onClose, onRecorded 
     try {
       const response = await api.post('/fisheries/force-harvest/', buildPayload(form))
       draft.clear()
-      onRecorded?.(response.data.harvests || [])
+      setSaved(response.data.harvests || [])
+      onRecorded?.(response.data.harvests || [])   // refreshes the list behind this window; it stays open for the report
     } catch (err) {
       setSubmitError(errorMessage(err))          // nothing was saved; everything the user typed stays
     } finally {
       submittingRef.current = false
       setSubmitting(false)
     }
+  }
+
+  if (saved?.length) {
+    return (
+      <HarvestSavedWindow title="Force Harvest Recorded" subtitle="Saved" kind="fish" ids={saved.map((h) => h.id)} onClose={onClose}>
+        <p>The force harvest of {saved.length} production cycle{saved.length === 1 ? '' : 's'} was recorded. You can download or print its report now.</p>
+      </HarvestSavedWindow>
+    )
   }
 
   const footer = step === 'form' ? (

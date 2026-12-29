@@ -13,6 +13,7 @@ import CropStatus from './CropStatus.jsx'
 import { todayISO } from '../../utils/localDate.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { activityLine, detailActions, disasterLine, harvestManageActions, harvestRows, pestLine, summaryRows } from './cropDetails.js'
+import HarvestReportButtons from '../../components/Harvest/HarvestReportButtons.jsx'
 
 // "View Crop Details": a read-only page about one crop record — what it is, its history (activities, pest and disease reports,
 // disasters, harvest) and remarks. It records nothing; the buttons in the footer open the forms that do (Log Activity,
@@ -129,6 +130,7 @@ export default function CropDetailsModal({ record, onClose, onAction, readOnly =
                   </div>
                 )}
                 <DetailTable title="Harvest" fields={asFields(harvest)} />
+                <div className="flex flex-wrap justify-end gap-2"><HarvestReportButtons kind="crop" ids={[record.harvest_record_id]} size="sm" /></div>
               </div>
             )}
             {!hideHistory && (

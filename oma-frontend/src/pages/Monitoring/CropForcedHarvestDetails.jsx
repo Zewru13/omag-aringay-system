@@ -5,6 +5,7 @@ import ModalShell from '../../components/UI/ModalShell.jsx'
 import { DetailTable, FormSection } from '../../components/UI/FormTable.jsx'
 import { EntryCell, EntryHead, EntryRow, EntryTable, EntryTh } from '../../components/UI/EntryTable.jsx'
 import { forcedCropRows, forcedDetailRows, forcedFactorRows, kgText } from './forcedHarvestDetails.js'
+import HarvestReportButtons from '../../components/Harvest/HarvestReportButtons.jsx'
 
 // The saved details of a crop forced harvest (the window the red FORCED HARVEST label opens): GET /production/forced-harvest/<id>/, the
 // saved record and never state kept in the page, laid out as two tables like the Aquaculture Force Harvest details.
@@ -34,6 +35,7 @@ export default function CropForcedHarvestDetails({ harvestId, onClose }) {
       iconColor="text-red-600"
       maxWidth="max-w-6xl"
       onClose={onClose}
+      footer={d ? <HarvestReportButtons kind="crop" ids={d.crops.map((c) => c.id)} /> : undefined}
     >
       {loading && <p className="py-6 text-center text-[13px] italic text-[#7A8E7A]" role="status">Loading…</p>}
       {!loading && state.failed && <p className="py-6 text-center text-[13px] text-rose-600" role="alert">The forced harvest details could not be loaded.</p>}

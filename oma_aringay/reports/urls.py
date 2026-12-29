@@ -28,6 +28,7 @@ from .org_assistance import OrganizationAssistanceReport
 from .registered import RegisteredRecordsReport
 from .signatories import SignatoryDetail, SignatoryList
 from .spec_pdf import SpecPdfView
+from .harvest_record_pdf import HarvestRecordPdfView
 
 
 urlpatterns = [
@@ -39,6 +40,7 @@ urlpatterns = [
     path('accounts/', RegisteredAccountsReport.as_view(), name='report-registered-accounts'),
     path('registered/', RegisteredRecordsReport.as_view(), name='report-registered'),
     path('spec-pdf/', SpecPdfView.as_view(), name='report-spec-pdf'),
+    path('harvest-record/', HarvestRecordPdfView.as_view(), name='report-harvest-record'),
     path('disasters/fisheries/', FisheriesDisasterReportsReport.as_view(), name='report-disasters-fisheries'),
     path('disasters/crops/', CropDisasterReportsReport.as_view(), name='report-disasters-crops'),
     path('farmers/masterlist/', FarmerMasterlistReport.as_view(), name='report-farmer-masterlist'),

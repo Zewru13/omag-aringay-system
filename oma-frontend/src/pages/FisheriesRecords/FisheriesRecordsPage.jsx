@@ -44,6 +44,7 @@ import { printSpec } from '../Monitoring/disasterReportDocument.js'
 import ForceHarvestModal from './ForceHarvestModal.jsx'
 import { ForcedHarvestDetailsModal, ForcedHarvestedStatus } from './ForcedHarvestDetails.jsx'
 import { FORCED_UNIT_STATUS, canForceHarvest, cycleStatusText } from './emergencyForceHarvest.js'
+import HarvestReportButtons from '../../components/Harvest/HarvestReportButtons.jsx'
 
 const filterSelectCls =
   'rounded-lg border border-[#E2E8E2] bg-[#F9FAF9] px-3 py-[7px] text-[13px] text-[#4A5E4A] focus:border-[#1B4D2E] focus:outline-none'
@@ -91,8 +92,8 @@ function HarvestDetailsSection({ record }) {
   const unitWord = (units[0]?.label || 'Pond').split(' ')[0]
   // Only harvests actually linked to a production unit (backend production_units relation) are primary.
   const linkedHarvests = (harvests || []).filter(h => (h.production_unit_details || []).length > 0)
-  // Harvest records with no linked production unit are not shown here (they stay in the database).
-  if (harvests !== null && linkedHarvests.length === 0 && units.length === 0) return null
+  // Harvest records with no linked production unit are not listed here, but they can still be reported below.
+  if (harvests !== null && harvests.length === 0 && units.length === 0) return null
   return (
     <div className="space-y-3" data-testid="harvest-details">
       <p className="text-[13px] font-semibold text-[#1B4D2E]">Harvest Details</p>
@@ -126,6 +127,9 @@ function HarvestDetailsSection({ record }) {
           </div>
         )
       })}
+      {harvests?.length > 0 && (
+        <div className="flex flex-wrap justify-end gap-2"><HarvestReportButtons kind="fish" ids={harvests.map((h) => h.id)} size="sm" /></div>
+      )}
       {units.length > 0 && (
         <div className="rounded-xl border border-[#E2E8E2] bg-[#F9FAF9] px-3 py-2.5 text-[13px]" data-testid="unit-harvest-status">
           <p className="font-medium text-[#4A5E4A]">{`Remaining ${unitWord}s`}</p>
@@ -878,7 +882,6 @@ export default function FisheriesRecordsPage({ asTab = false }) {
           stockingRecord={forceRec}
           onClose={() => setForceRec(null)}
           onRecorded={(harvests) => {
-            setForceRec(null)
             showToast(`Force Harvest recorded for ${harvests.length} production cycle${harvests.length === 1 ? '' : 's'}.`, 'success')
             fetchRecords(page)
           }}
@@ -893,7 +896,7 @@ export default function FisheriesRecordsPage({ asTab = false }) {
         <RecordStockingHarvestModal
           record={harvestRec}
           onClose={() => setHarvestRec(null)}
-          onSuccess={() => { setHarvestRec(null); fetchRecords(page) }}
+          onSuccess={() => fetchRecords(page)}
         />
       )}
 

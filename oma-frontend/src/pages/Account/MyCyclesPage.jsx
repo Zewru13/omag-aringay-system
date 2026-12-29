@@ -190,7 +190,7 @@ export default function MyCyclesPage() {
         <LogActivityModal kind={shown.logKind} cycle={shown.cycle} subtitle={[cycleTitle(rec), shown.cycle.cycle_name].filter(Boolean).join(' · ')} onClose={close} onSaved={done} />
       )}
       {shown?.kind === 'many' && <LogOnManyCyclesModal onClose={close} onDone={done} />}
-      {shown?.kind === 'harvest' && <RecordStockingHarvestModal record={rec} onClose={close} onSuccess={done} />}
+      {shown?.kind === 'harvest' && <RecordStockingHarvestModal record={rec} onClose={close} onSuccess={reload} />}
       {shown?.kind === 'edit' && <EditStockingModal record={rec} speciesList={species} onClose={close} onSaved={done} />}
       {shown?.kind === 'logs' && <CycleActivityLogsModal record={rec} onClose={close} />}
       {shown?.kind === 'harvests' && <StockingDetailModal record={rec} onClose={close} />}
@@ -200,7 +200,7 @@ export default function MyCyclesPage() {
           onClose={close}
           onRecorded={(harvests) => {
             showToast(`Force harvest recorded for ${harvests.length} production cycle${harvests.length === 1 ? '' : 's'}.`, 'success')
-            done()
+            reload()
           }}
         />
       )}
