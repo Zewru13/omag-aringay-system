@@ -45,7 +45,11 @@ const ACTIVE_CROP = ['Planted', 'Near Harvest']
 const DUE = { overdue: { tone: 'red', detail: 'Past its suggested date' }, due_now: { tone: 'amber', detail: 'Due today' } }
 
 // `suggestions` is { cropId: [{ activity_name, status, day_after_planting }] }, as the crop's suggestions endpoint answers.
-export function farmerTodos({ assistance, crops, suggestions, loans } = {}) {
+// `harvest` items: near the harvest date, or past it. The date is said when it has passed.
+const harvestDue = (record, today) => isDue({ status: record.status, expected: record.expected_harvest_date }, today)
+const harvestDetail = (record, today) => (record.expected_harvest_date < today ? `Its harvest date was ${formatDate(record.expected_harvest_date)}.` : 'You can record the harvest now.')
+
+export function farmerTodos({ assistance, crops, suggestions, loans } = {}, { today = todayISO() } = {}) {
   const active = list(crops).filter((crop) => ACTIVE_CROP.includes(crop.status))
   const activities = active.flatMap((crop) => list(suggestions?.[crop.id])
     .filter((s) => DUE[s.status])
@@ -57,24 +61,24 @@ export function farmerTodos({ assistance, crops, suggestions, loans } = {}) {
       detail: DUE[s.status].detail,
       actions: [{ ...window('Log activity', 'activity', crop), primary: true }],
     })))
-  const harvest = active.filter((crop) => crop.status === 'Near Harvest').map((crop) => ({
+  const harvest = active.filter((crop) => harvestDue(crop, today)).map((crop) => ({
     key: `harvest-${crop.id}`,
     tone: 'amber',
     title: `${crop.crop_type_name || 'Crop'} is ready to harvest`,
-    detail: 'You can record the harvest now.',
+    detail: harvestDetail(crop, today),
     actions: [{ ...window('Record harvest', 'harvest', crop), primary: true }],
   }))
   return [...assistanceTodos(assistance, '/crop-assistance'), ...redFirst([...activities, ...harvest, ...loanTodos(loans)])]
 }
 
-export function fisherfolkTodos({ assistance, cycles, loans } = {}) {
+export function fisherfolkTodos({ assistance, cycles, loans } = {}, { today = todayISO() } = {}) {
   const harvest = list(cycles)
-    .filter((cycle) => cycle.status === 'Near Harvest' || cycle.is_near_harvest || cycle.force_harvest)
+    .filter((cycle) => harvestDue(cycle, today) || cycle.is_near_harvest || cycle.force_harvest)
     .map((cycle) => ({
       key: `harvest-${cycle.id}`,
       tone: 'amber',
       title: `${cycle.species_name || 'Cycle'} is ready to harvest`,
-      detail: cycle.force_harvest ? 'A pond or cage is waiting for a force harvest.' : 'You can record the harvest now.',
+      detail: cycle.force_harvest ? 'A pond or cage is waiting for a force harvest.' : harvestDetail(cycle, today),
       actions: [{ ...window('Record harvest', 'harvest', cycle, 'fisheries'), primary: true }],
     }))
   return [...assistanceTodos(assistance, '/fisheries-assistance'), ...redFirst([...harvest, ...loanTodos(loans)])]

@@ -1,5 +1,5 @@
 // What Home of a farmer, fisherfolk or organization account loads and shows besides the to-do list (todoRules.js): the parts it asks
-// for, the summary strip, the active records and the greeting. A part that failed to load is null: its figures are unknown (shown as
+// for, the active records and the greeting. A part that failed to load is null: its figures are unknown (shown as
 // a dash), never zero. No screen and no network here, so the rules can be tested on their own.
 
 // The parts Home loads for an account. A farmer or fisherfolk outside any organization has no loans to ask for.
@@ -18,33 +18,6 @@ const isActiveCycle = (cycle) => !ENDED_CYCLE.includes(cycle.status)
 export function homeActive(kind, data) {
   if (kind === 'farmer') return (data.crops || []).filter((crop) => ACTIVE_CROP.includes(crop.status))
   if (kind === 'fisherfolk') return (data.cycles || []).filter(isActiveCycle)
-  return []
-}
-
-const sum = (rows, key) => rows.reduce((total, row) => total + (Number(row[key]) || 0), 0)
-const hectares = (value) => `${value % 1 === 0 ? value : value.toFixed(1)} ha`
-// `source` is the loaded list or null; the figure is only worked out when the list is known.
-const figure = (label, source, work) => ({ label, value: source ? work(source) : null })
-
-// The figures under the lists. An organization's
-// Home has its own figures (orgHome.js).
-export function homeSummary(kind, data) {
-  if (kind === 'farmer') {
-    const active = data.crops ? homeActive(kind, data) : null
-    return [
-      figure('Active crops', active, (rows) => rows.length),
-      figure('Total area', active, (rows) => hectares(Math.round(sum(rows, 'area_planted_ha') * 100) / 100)),
-      figure('Farm parcels', data.parcels, (rows) => rows.length),
-    ]
-  }
-  if (kind === 'fisherfolk') {
-    const active = data.cycles ? homeActive(kind, data) : null
-    return [
-      figure('Active cycles', active, (rows) => rows.length),
-      figure('Ponds and cages', active, (rows) => sum(rows, 'number_of_units')),
-      figure('Harvested cycles', data.cycles, (rows) => rows.filter((cycle) => cycle.status === 'Harvested').length),
-    ]
-  }
   return []
 }
 

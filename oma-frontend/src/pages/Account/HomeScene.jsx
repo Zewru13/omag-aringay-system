@@ -1,5 +1,5 @@
-// The picture in the banner of an organization's Home, in the style and colours of the login picture and the avatars: rice terraces and a
-// field hut for a farmers organization; the bay with a bangka and fish cages for a fisherfolk organization. Decoration only.
+// The picture in the banner of Home, in the style and colours of the login picture and the avatars: rice terraces and a field hut for
+// farmers and their organizations; the bay with a bangka and fish cages for fisherfolk and theirs. Decoration only.
 
 const SUN = '#F4E7B8'
 
@@ -80,7 +80,7 @@ function Bay() {
   )
 }
 
-export default function OrgScene({ fish, className = '' }) {
+export default function HomeScene({ fish, className = '' }) {
   return (
     <svg viewBox="0 30 640 210" preserveAspectRatio="xMaxYMax meet" className={className} aria-hidden="true" focusable="false">
       {fish ? <Bay /> : <Terraces />}

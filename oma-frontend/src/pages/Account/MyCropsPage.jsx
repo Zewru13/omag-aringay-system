@@ -51,7 +51,7 @@ const COLUMNS = [
 export default function MyCropsPage() {
   const { actingFor } = useAuth()   // a cooperative here works for this member
   const { showToast } = useToast()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [crops, setCrops] = useState([])
   const [state, setState] = useState('loading')
   const [version, setVersion] = useState(0)
@@ -81,7 +81,17 @@ export default function MyCropsPage() {
     return () => { cancelled = true }
   }, [linkedId])
 
-  const close = () => setOpen(null)
+  // ?open=log (Home's Log activity): the log of the only crop still growing, or the one for many crops. Closing uses the link up.
+  const [linkUsed, setLinkUsed] = useState(false)
+  const growing = growingCrops(crops)
+  const linked = searchParams.get('open') === 'log' && !linkUsed && state === 'ready' && growing.length > 0
+    ? (growing.length > 1 ? { kind: 'many' } : { kind: 'activity', crop: growing[0] })
+    : null
+  const shown = open || linked
+  const close = () => {
+    setOpen(null)
+    if (searchParams.get('open')) { setLinkUsed(true); setSearchParams({}, { replace: true }) }
+  }
   // Record Harvest opens only when the crop may be harvested; otherwise the reason is shown.
   const openHarvest = (crop) => {
     const gate = harvestGateInfo(crop)
@@ -108,7 +118,7 @@ export default function MyCropsPage() {
       title={actingFor ? 'Crops' : 'My crops'}
       helper={actingFor ? `Every crop the office has on record for ${actingFor.name}.` : 'Every crop the office has on record for you.'}
       // The same work done on many crops in a day is logged once, not crop by crop.
-      action={state === 'ready' && growingCrops(crops).length > 1 ? <Button icon={ClipboardList} onClick={() => setOpen({ kind: 'many' })}>Log activity on many crops</Button> : null}
+      action={state === 'ready' && growing.length > 1 ? <Button icon={ClipboardList} onClick={() => setOpen({ kind: 'many' })}>Log activity on many crops</Button> : null}
     >
       {state === 'ready' && crops.length > 0 && (
         <ListTools search={search} onSearch={setSearch} placeholder="Search crop or place" years={yearsOf(crops, cropDate)} year={year} onYear={setYear} />
@@ -141,8 +151,8 @@ export default function MyCropsPage() {
           }}
         />
       )}
-      {open?.kind === 'activity' && <ViewLogsModal record={open.crop} onClose={close} onLogAdded={reload} />}
-      {open?.kind === 'many' && <LogActivityManyCropsModal onClose={close} onDone={() => { close(); reload() }} />}
+      {shown?.kind === 'activity' && <ViewLogsModal record={shown.crop} onClose={close} onLogAdded={reload} />}
+      {shown?.kind === 'many' && <LogActivityManyCropsModal onClose={close} onDone={() => { close(); reload() }} />}
       {open?.kind === 'harvest' && <RecordHarvestFromMonitoringModal record={open.crop} onClose={close} onSuccess={reload} />}
       {open?.kind === 'disaster' && <DisasterReportModal record={open.crop} onClose={close} onSuccess={reload} />}
       {open?.kind === 'force' && (

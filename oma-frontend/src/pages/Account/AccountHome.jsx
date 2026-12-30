@@ -1,27 +1,27 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { CircleCheck } from 'lucide-react'
-import { Link } from 'react-router-dom'
 import api from '../../api/axiosInstance.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
-import { formatDate, formatDateWithWeekday } from '../../utils/dateFormat.js'
+import { formatDateWithWeekday } from '../../utils/dateFormat.js'
 import fetchAllPages from '../Citizen/fetchAllPages.js'
 import { FARMERS_ORG_DOMAIN, FISHERFOLK_ORG_DOMAIN } from '../Citizen/orgDomainConfig.js'
 import { stockingHarvestGate } from '../FisheriesRecords/stockingHarvestGate.js'
 import { harvestGateInfo } from '../Monitoring/harvestGateInfo.js'
 import AccountPage from './AccountPage.jsx'
 import { accountKind } from './accountNav.js'
-import { failedText, greeting, homeActive, homeSources, homeSummary } from './homeData.js'
-import { EmptyNote, LoadFailed, LoadingRows } from './ListStates.jsx'
+import { failedText, greeting, homeActive, homeSources } from './homeData.js'
+import { HomeBanner } from './HomeParts.jsx'
+import { LoadFailed, LoadingRows } from './ListStates.jsx'
 import { listOf, settleAll } from './loadState.js'
 import OrgHome, { OrgBanner } from './OrgHome.jsx'
-import RecordList from './RecordList.jsx'
-import StatusBadge from './StatusBadge.jsx'
+import { personActions, personLine } from './personHome.js'
+import PersonHome from './PersonHome.jsx'
 import TodoCard from './TodoCard.jsx'
 import { capTodos, farmerTodos, fisherfolkTodos, orgTodos } from './todoRules.js'
 
 // Home of a farmer, fisherfolk or organization account. In this order: what needs the person today (each with the button that
-// opens the page where it is done), then what is active, then three summary figures; an organization has its own parts there (OrgHome.jsx). It only reads: the endpoints are the ones the
+// opens the page where it is done), then what is growing and the figures (PersonHome.jsx; an organization's are in OrgHome.jsx). It only reads: the endpoints are the ones the
 // account's own pages use, and the backend limits each to this account's records. Every part is loaded on its own (settleAll), so one
 // failure is shown as a failure and never as "none" or as zero.
 
@@ -81,58 +81,7 @@ async function loadHome(kind, { isMember, orgId }) {
   return { data, failed }
 }
 
-const CROP_STATUS = { Planted: 'Growing', 'Near Harvest': 'Ready to harvest' }
-const CROP_COLUMNS = [
-  { key: 'crop_type_name', label: 'Crop', phone: 'title' },
-  { key: 'area', label: 'Area (ha)', align: 'right', phone: 'hide', render: (r) => (r.area_planted_ha != null ? Number(r.area_planted_ha).toFixed(2) : null) },
-  { key: 'farm_location_barangay', label: 'Location' },
-  { key: 'harvest', label: 'Harvest date', render: (r) => formatDate(r.expected_harvest_date) },
-  { key: 'status', label: 'Status', phone: 'badge', render: (r) => <StatusBadge status={r.status}>{CROP_STATUS[r.status] || r.status}</StatusBadge> },
-]
-
-const cycleReady = (r) => r.force_harvest || r.is_near_harvest || r.status === 'Near Harvest'
-const CYCLE_COLUMNS = [
-  { key: 'species', label: 'Species', phone: 'title', render: (r) => [r.species_name, r.production_cycle_no ? `Cycle #${r.production_cycle_no}` : null].filter(Boolean).join(', ') },
-  { key: 'number_of_units', label: 'Ponds and cages', align: 'right', phone: 'hide' },
-  { key: 'place', label: 'Location', render: (r) => [r.culture_type, r.pond_location_barangay].filter(Boolean).join(', ') },
-  { key: 'harvest', label: 'Harvest date', render: (r) => formatDate(r.expected_harvest_date) },
-  {
-    key: 'status', label: 'Status', phone: 'badge',
-    render: (r) => (cycleReady(r)
-      ? <StatusBadge tone="amber">Ready to harvest</StatusBadge>
-      : <StatusBadge status={r.status}>{r.status === 'Stocked' ? 'Growing' : r.status}</StatusBadge>),
-  },
-]
-
-const LIST = {
-  farmer: {
-    source: 'crops', heading: 'My crops', columns: CROP_COLUMNS,
-    actions: (r) => [{ label: 'Details', to: `/crop-monitoring?record=${r.id}` }],
-    empty: { title: 'No crops yet', hint: 'Your crops appear here once the office registers them.' },
-  },
-  fisherfolk: {
-    source: 'cycles', heading: 'My cycles', columns: CYCLE_COLUMNS,
-    actions: (r) => [{ label: 'Details', to: `/fisheries-monitoring?cycle=${r.production_cycle}` }],
-    empty: { title: 'No cycles yet', hint: 'Start a production cycle to see it here.', link: { label: 'Start a cycle', to: '/fisheries-monitoring' } },
-  },
-}
-
 const SECTION = 'mb-2 text-[14px] font-semibold text-text-primary'
-// A figure that could not be loaded is a dash, never zero.
-function Figures({ items, className }) {
-  return (
-    <ul className={`grid gap-2 sm:gap-3 ${className}`}>
-      {items.map((item) => (
-        <li key={item.label} className="rounded-[var(--radius-md)] border border-border bg-surface-2 px-3 py-3 sm:px-4">
-          <p className="text-[20px] font-bold leading-tight text-text-primary">{item.value === null ? '—' : item.value}</p>
-          <p className="mt-1 text-[13px] leading-snug text-text-secondary">{item.label}</p>
-        </li>
-      ))}
-    </ul>
-  )
-}
-const LINK_BUTTON = 'press-scale inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] bg-primary px-4 text-[14px] font-semibold text-white transition-colors hover:bg-primary-hover'
-
 export default function AccountHome() {
   const auth = useAuth()
   const { user } = auth
@@ -140,6 +89,7 @@ export default function AccountHome() {
   const orgId = user?.linked_record?.id
   const isMember = (user?.linked_record?.organization_names?.length || 0) > 0
   const isOrg = kind === 'orgFarm' || kind === 'orgFish'
+  const isPerson = kind === 'farmer' || kind === 'fisherfolk'
   const [home, setHome] = useState({ state: 'loading', data: {}, failed: [] })
   const [attempt, setAttempt] = useState(0)
   const retry = useCallback(() => { setHome({ state: 'loading', data: {}, failed: [] }); setAttempt((n) => n + 1) }, [])
@@ -168,16 +118,14 @@ export default function AccountHome() {
     : kind === 'fisherfolk' ? fisherfolkTodos(data)
       : orgTodos(data, { kind })
   const { shown, more } = capTodos(todos)
-  const list = LIST[kind]
-  const active = homeActive(kind, data)
   const orgDomain = kind === 'orgFish' ? FISHERFOLK_ORG_DOMAIN : FARMERS_ORG_DOMAIN
-  const summary = homeSummary(kind, data)
 
   return (
     <AccountPage
       title={hello.title}
       helper={`${hello.line} · ${formatDateWithWeekday(new Date())}`}
-      banner={isOrg ? <OrgBanner kind={kind} title={hello.title} records={data.records} /> : null}
+      banner={isOrg ? <OrgBanner kind={kind} title={hello.title} records={data.records} />
+        : isPerson ? <HomeBanner fish={kind === 'fisherfolk'} title={hello.title} line={personLine(kind, data)} actions={personActions(kind, data)} /> : null}
     >
       {home.state === 'loading' ? <LoadingRows count={4} /> : (
         <div className="space-y-6">
@@ -200,23 +148,8 @@ export default function AccountHome() {
             )}
           </section>
 
-          {list && data[list.source] && (
-            <section aria-labelledby="home-active">
-              <h2 id="home-active" className={SECTION}>{list.heading} ({active.length})</h2>
-              {active.length === 0 ? (
-                <EmptyNote title={list.empty.title} hint={list.empty.hint}>
-                  {list.empty.link && <Link to={list.empty.link.to} className={LINK_BUTTON}>{list.empty.link.label}</Link>}
-                </EmptyNote>
-              ) : <RecordList columns={list.columns} rows={active} actions={list.actions} />}
-            </section>
-          )}
-
-          {isOrg ? <OrgHome kind={kind} data={data} isActive={orgDomain.rowIsActive} /> : (
-            <section aria-labelledby="home-summary">
-              <h2 id="home-summary" className={SECTION}>Summary</h2>
-              <Figures items={summary} className="grid-cols-3" />
-            </section>
-          )}
+          {isOrg && <OrgHome kind={kind} data={data} isActive={orgDomain.rowIsActive} />}
+          {isPerson && <PersonHome kind={kind} data={data} />}
         </div>
       )}
       {open && (

@@ -66,12 +66,15 @@ export default function MyFisheriesDisastersPage() {
 
   // ?stock=<id> (a link from Home or a cycle): the report form opens with that stock ticked. Once it is closed or saved the link is
   // used up and leaves the address.
+  // ?report=1 (Home's Report disaster) opens the form with nothing ticked.
+  const linkedReport = searchParams.get('report')
   const linkedStockId = Number(searchParams.get('stock')) || null
   const [linkUsed, setLinkUsed] = useState(false)
   const linkedStock = linkedStockId && !linkUsed && canReport ? stocks.find((s) => s.id === linkedStockId) : null
-  const endLink = () => { setLinkUsed(true); if (linkedStockId) setSearchParams({}, { replace: true }) }
+  const endLink = () => { setLinkUsed(true); if (linkedStockId || linkedReport) setSearchParams({}, { replace: true }) }
   const close = () => { endLink(); setOpen(null) }
-  const reporting = open?.kind === 'report' ? open : (!open && linkedStock ? { initialStockIds: [linkedStock.id] } : null)
+  const reporting = open?.kind === 'report' ? open : (!open && linkedStock ? { initialStockIds: [linkedStock.id] }
+    : !open && linkedReport && !linkUsed && canReport ? { initialStockIds: [] } : null)
 
   const rows = useMemo(() => sortDisasters(searchRows(reports, search, disasterText)), [reports, search])
   const actions = (row) => [

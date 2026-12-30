@@ -1,46 +1,26 @@
-import { ArrowRight, ClipboardList, TriangleAlert, UserPlus } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { formatDate, formatDateWithWeekday } from '../../utils/dateFormat.js'
-import AccountIcon from './AccountIcon.jsx'
+import { DateTile, FactsStrip, HomeBanner } from './HomeParts.jsx'
+import { HEADING, MORE_LINK, PANEL, QUICK, STATE_COLOR } from './homeStyles.js'
 import { EmptyNote } from './ListStates.jsx'
 import { workspacePath } from './memberRecords.js'
 import { cropGroups, nextHarvests, orgFacts, recordStates, seasonLine } from './orgHome.js'
-import OrgScene from './OrgScene.jsx'
 
 // The parts of Home only an organization account has: the banner, its members' crops (or pond and cage stocks) by state, the next harvests
 // and the organization in figures. What they say is worked out in orgHome.js; AccountHome.jsx loads the data and draws the to-do list.
 
-const PANEL = 'rounded-[var(--radius-lg)] border border-border bg-surface'
-const HEADING = 'text-[15px] font-semibold text-text-primary'
-const MORE_LINK = 'inline-flex min-h-[44px] items-center gap-1 text-[13px] font-semibold text-primary hover:underline underline-offset-4'
-const QUICK = 'press-scale inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--radius-sm)] px-4 text-[14px] font-semibold transition-colors sm:max-lg:px-3'
-
-// One colour for one state, on every bar of the page. Checked for colour-blind readers; each is also named with its number.
-const STATE_COLOR = { growing: '#1F8A4C', due: '#E39A1E', harvested: '#1F7DB8', lost: '#B4271B' }
-
 export function OrgBanner({ kind, title, records }) {
-  const fish = kind === 'orgFish'
-  const line = seasonLine(kind, records)
   return (
-    <header className={`relative mb-6 overflow-hidden rounded-[var(--radius-lg)] ${fish ? 'bg-[#D6ECF3]' : 'bg-[#DCEFE0]'}`}>
-      <OrgScene fish={fish} className="absolute bottom-0 right-0 h-[132px] w-full lg:h-full lg:w-[56%]" />
-      <div className="relative px-5 pb-[128px] pt-5 md:px-7 md:pt-7 lg:px-8 lg:py-9">
-        <p className="text-[13px] text-text-secondary md:hidden">{formatDateWithWeekday(new Date())}</p>
-        <h1 className="break-words text-[24px] font-bold leading-tight text-text-primary max-md:mt-1 md:text-[30px] lg:max-w-[58%]">{title}</h1>
-        <p className="mt-2 min-h-[22px] text-[15px] leading-snug text-text-primary">{line}</p>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <Link to="/my-organization?open=log" className={`${QUICK} bg-primary text-white hover:bg-primary-hover max-sm:w-full`}>
-            <ClipboardList size={17} aria-hidden="true" />Log activity
-          </Link>
-          <Link to="/disaster?report=1" className={`${QUICK} bg-white text-text-primary hover:bg-surface-2 max-sm:flex-1 max-sm:px-2`}>
-            <TriangleAlert size={17} aria-hidden="true" />Report disaster
-          </Link>
-          <Link to="/my-organization?open=add" className={`${QUICK} bg-white text-text-primary hover:bg-surface-2 max-sm:flex-1 max-sm:px-2`}>
-            <UserPlus size={17} aria-hidden="true" />Add member
-          </Link>
-        </div>
-      </div>
-    </header>
+    <HomeBanner
+      fish={kind === 'orgFish'}
+      title={title}
+      line={seasonLine(kind, records)}
+      actions={[
+        { icon: 'log', label: 'Log activity', to: '/my-organization?open=log' },
+        { icon: 'disaster', label: 'Report disaster', to: '/disaster?report=1' },
+        { icon: 'addMember', label: 'Add member', to: '/my-organization?open=add' },
+      ]}
+    />
   )
 }
 
@@ -105,15 +85,10 @@ function HarvestsPanel({ kind, records }) {
       </div>
       {shown.length === 0 ? <p className="py-4 text-[14px] text-text-secondary">Nothing waiting for harvest.</p> : (
         <ul className="divide-y divide-border">
-          {shown.map((r) => {
-            const [month, day] = formatDate(r.expected).replace(',', '').split(' ')
-            return (
+          {shown.map((r) => (
               <li key={r.id}>
                 <Link to={workspacePath(r.member_id, { kind: recordKind, record: r })} className="-mx-2 flex items-center gap-3 rounded-[var(--radius-sm)] px-2 py-2.5 transition-colors hover:bg-surface-2">
-                  <span className={`flex w-12 shrink-0 flex-col items-center rounded-[var(--radius-sm)] py-1.5 ${r.late ? 'bg-semantic-warning-bg' : 'bg-primary-light'}`}>
-                    <span className="text-[13px] leading-none text-text-secondary">{month}</span>
-                    <span className="mt-1 text-[18px] font-bold leading-none text-text-primary">{day}</span>
-                  </span>
+                  <DateTile date={r.expected} late={r.late} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[14px] font-semibold text-text-primary">{r.name}</span>
                     <span className="block truncate text-[13px] text-text-secondary">{r.member_name}</span>
@@ -121,36 +96,10 @@ function HarvestsPanel({ kind, records }) {
                   <span className={`shrink-0 text-[13px] ${r.late ? 'font-semibold text-[#854F0B]' : 'text-text-secondary'}`}>{r.when}</span>
                 </Link>
               </li>
-            )
-          })}
+          ))}
         </ul>
       )}
       {more > 0 && <p className="border-t border-border py-3 text-[13px] text-text-secondary">and {more} more</p>}
-    </section>
-  )
-}
-
-function FactsStrip({ facts }) {
-  return (
-    <section aria-labelledby="org-facts">
-      <h2 id="org-facts" className={`mb-2 ${HEADING}`}>Your organization</h2>
-      {/* One panel with thin lines between the figures: the 1px gap shows the panel's border colour. */}
-      <ul className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-lg)] border border-border bg-border lg:grid-cols-4">
-        {facts.map((item) => (
-          <li key={item.label} className="bg-surface">
-            <Link to={item.to} className="flex h-full flex-col gap-3 px-4 py-4 transition-colors hover:bg-surface-2 sm:flex-row sm:items-center sm:px-5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary-light text-primary"><AccountIcon name={item.icon} size={20} /></span>
-              <span className="min-w-0">
-                <span className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="text-[24px] font-bold leading-none text-text-primary">{item.value === null ? '—' : item.value}</span>
-                  {item.note && <span className="text-[13px] text-text-secondary">{item.note}</span>}
-                </span>
-                <span className="mt-1.5 block text-[13px] leading-snug text-text-secondary">{item.label}</span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
     </section>
   )
 }
@@ -172,7 +121,7 @@ export default function OrgHome({ kind, data, isActive }) {
           <HarvestsPanel kind={kind} records={records} />
         </div>
       ))}
-      <FactsStrip facts={orgFacts(kind, data, { isActive })} />
+      <FactsStrip id="org-facts" heading="Your organization" facts={orgFacts(kind, data, { isActive })} />
     </>
   )
 }
