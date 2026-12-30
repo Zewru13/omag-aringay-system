@@ -170,7 +170,7 @@ class UserSerializer(serializers.ModelSerializer):
                 data['fishr_number'] = record.fishr_number
                 data['fisherfolk_type'] = record.fisherfolk_type
             # Batch (profile self-service): the raw name parts are needed
-            # because a change request is filed per part, not against the
+            # because the profile is edited per part, not against the
             # composed full_name. `label` above stays the composed display
             # value every existing consumer already reads.
             data['first_name'] = record.first_name

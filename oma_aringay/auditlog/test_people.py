@@ -16,7 +16,7 @@ from auditlog import capture, people
 from auditlog.models import AuditLogEntry
 from auditlog.test_audit_log import make_staff
 from core.models import ProfileChangeRequest
-from core.test_profile_consent import make_farmer
+from core.test_profile_self_edit import make_farmer
 from farmers.models import FarmParcel
 from fisheries.models import (
     Fisherfolk, FisheriesActivityLog, FisheriesDisasterReport, FisheriesHarvestRecord, FisheriesHarvestUnit, FishingTripLog, Pond,

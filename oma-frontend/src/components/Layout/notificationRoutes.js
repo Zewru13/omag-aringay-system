@@ -1,7 +1,7 @@
 // Where the button in a notification's window goes, by its record_type. No screen and no network.
 //
 // Staff: crop / stocking / fisherfolk_disaster activity, harvest and disaster; beneficiary / ff_beneficiary assistance; and the
-// four registry types of a citizen's profile-change request (answered in the window itself; the button opens the record).
+// four registry types of a citizen's own profile edit (the button opens the record).
 // Older notices of confirmations that no longer exist lead to the assistance they were about.
 export const STAFF_ROUTES = {
   crop: '/crop-monitoring',

@@ -1,5 +1,5 @@
 """Part 2 of the Focal Person barangay limit (switched on here with FOCAL_SCOPE_ENABLED): farmers, fisherfolk, cooperatives, parcels, ponds,
-equipment, imports, citizen accounts and change requests. A Focal Person of one barangay signs in and tries to reach another's.
+equipment, imports and citizen accounts. A Focal Person of one barangay signs in and tries to reach another's.
 
 Run ONLY against an isolated test database (never the shared Supabase database)."""
 from datetime import date
@@ -136,7 +136,7 @@ class ReachTests(APITestCase):
 
 @override_settings(FOCAL_SCOPE_ENABLED=True)
 class ImportAndOfficeTests(APITestCase):
-    """The duplicate check, import history and files, change requests and assistance through a cooperative."""
+    """The duplicate check, import history and files, and assistance through a cooperative."""
 
     @classmethod
     def setUpTestData(cls):
@@ -164,20 +164,6 @@ class ImportAndOfficeTests(APITestCase):
         self.assertEqual([r['id'] for r in rows], [str(own.id)])
         self.assertEqual(self.client.get(f'/api/imports/batches/{theirs.id}/undo-plan/').status_code, 404)
         self.assertEqual(self.client.post(f'/api/imports/batches/{theirs.id}/undo/', {'item_ids': [1]}, format='json').status_code, 404)
-
-    def test_change_requests_are_those_of_the_assigned_barangays(self):
-        from core.models import ProfileChangeRequest
-
-        def ask(record):
-            return ProfileChangeRequest.objects.create(linked_record_type='FARMER', linked_record_id=record.id, requested_by=self.admin,
-                                                       field_name='contact_number', requested_value='09171234567')
-
-        mine, other = ask(self.inside['farmer']), ask(self.outside['farmer'])
-        r = self.client.get('/api/staff/change-requests/')
-        self.assertEqual([x['id'] for x in r.json()], [mine.id])
-        self.assertEqual(self.client.post(f'/api/staff/change-requests/{other.id}/approve/', {}, format='json').status_code, 404)
-        other.refresh_from_db()
-        self.assertEqual(other.status, ProfileChangeRequest.Status.PENDING)
 
     def test_assistance_through_an_inside_cooperative_reaches_only_inside_members(self):
         from associations.models import FarmersOrganizationMember

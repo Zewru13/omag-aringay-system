@@ -24,10 +24,9 @@ const TODO = { find: { text: 'To do today', tag: 'h2', closest: 'section' }, lab
 const SUMMARY = { find: { text: 'Summary', tag: 'h2', closest: 'section' }, label: 'Summary', desc: 'Three figures. A dash means that figure could not be read; Try again at the top reloads it.' }
 
 const PROFILE = (who) => [
-  { find: { css: 'main section', nth: 0 }, label: 'Your name and picture', desc: `${who}, with the picture of your kind of account (a man or a woman for a farmer or fisherfolk, a group for an organization). It is set by the system and cannot be changed.` },
-  { find: { css: 'main section', nth: 1 }, label: 'Details you can change', desc: 'Edit saves at once. Request change sends the new value to the office, and the row shows Waiting for approval until it is decided.' },
-  { find: { css: 'main section', nth: 2 }, label: 'Fixed details', desc: 'The padlock means only the office can correct it.' },
-  { find: { text: 'Your change requests', tag: 'h2', closest: 'section' }, label: 'Your change requests', desc: 'Everything you asked to change: what it was, what you asked for, and whether it was approved or rejected (with the reason).' },
+  { find: { css: 'main section > div', nth: 0 }, label: 'Your name and picture', desc: `${who}, with the picture of your kind of account (a man or a woman for a farmer or fisherfolk, a group for an organization). It is set by the system and cannot be changed.` },
+  { find: btn('Edit profile'), label: 'Edit profile', desc: 'Opens one window with everything you can change. It is saved at once. You can edit once every 30 days; until then this place shows the day you can edit again.' },
+  { find: { css: 'main section dl', nth: 0 }, label: 'Your details', desc: 'What the office has on record. A detail that the edit window does not have is corrected by the office.' },
   { find: [btn('Change password'), btn('Log out')], label: 'Password and Log out', desc: 'Change password asks for the current one and the new one twice. Log out asks first.' },
 ]
 

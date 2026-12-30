@@ -147,12 +147,7 @@ class Notification(models.Model):
         return f'{self.actor} {self.verb} {self.record_label}'
 
 
-# ─── Profile change requests ──────────────────────────────────────────────
-#
-# A citizen may edit some of their own registry data instantly (contact
-# number, profile picture) but NOT the fields that identify them in the
-# government registry — name, barangay, organization name/address. Those go
-# through this queue for staff review instead.
+# ─── Profile changes ──────────────────────────────────────────────
 #
 # The (linked_record_type, linked_record_id) pair intentionally mirrors
 # User.linked_record_type/linked_record_id rather than using ContentType +
@@ -160,11 +155,12 @@ class Notification(models.Model):
 # request row can be matched to its submitter's account with a plain
 # equality check instead of a content-type lookup.
 #
-# ONE ROW PER FIELD. A person changing their full name files three rows
-# (first_name, middle_name, last_name), so an evaluator approves "last name
-# Cruz -> Cruz-Santos" rather than parsing a combined string, and so a
-# single wrong part can be rejected without discarding the rest.
+# ONE ROW PER FIELD: a full name that changed is up to three rows.
+
 class ProfileChangeRequest(models.Model):
+    """One changed detail of a farmer's, fisherfolk's or organization's profile, with its old and new value. Their own edits are
+    APPROVED with no review date (core.profile_self_service); the rest are the requests the office used to approve or reject, kept
+    for the record's history. The approval columns belong to those."""
     class RecordType(models.TextChoices):
         FARMER = 'FARMER', 'Farmer'
         FISHERFOLK = 'FISHERFOLK', 'Fisherfolk'
@@ -175,20 +171,6 @@ class ProfileChangeRequest(models.Model):
         PENDING = 'PENDING', 'Pending'
         APPROVED = 'APPROVED', 'Approved'
         REJECTED = 'REJECTED', 'Rejected'
-
-    # Which fields each record type is allowed to request changes to. The
-    # citizen-facing serializer validates against this, so widening the set
-    # is a deliberate edit here rather than something a client can assert.
-    REQUESTABLE_FIELDS = {
-        RecordType.FARMER: ['first_name', 'middle_name', 'last_name', 'barangay'],
-        RecordType.FISHERFOLK: ['first_name', 'middle_name', 'last_name', 'barangay'],
-        RecordType.FARMERS_ORG: ['name', 'barangay', 'street_address', 'email_address', 'contact_person'],
-        RecordType.FISHERFOLK_ORG: ['name', 'barangay', 'street_address', 'email_address', 'contact_person'],
-    }
-
-    # Organization changes are reviewed twice: one Admin and one Focal Person
-    # (User.Roles.EVALUATOR) must both approve before the value is written.
-    ORGANIZATION_TYPES = (RecordType.FARMERS_ORG, RecordType.FISHERFOLK_ORG)
 
     linked_record_type = models.CharField(max_length=20, choices=RecordType.choices)
     linked_record_id = models.PositiveIntegerField()
@@ -226,17 +208,6 @@ class ProfileChangeRequest(models.Model):
     )
     focal_approved_at = models.DateTimeField(null=True, blank=True)
 
-    def awaiting(self):
-        """Roles whose approval is still missing: [] unless this is a pending two-approval request."""
-        if not self.requires_both or self.status != self.Status.PENDING:
-            return []
-        roles = []
-        if self.admin_approved_at is None:
-            roles.append('ADMIN')
-        if self.focal_approved_at is None:
-            roles.append('EVALUATOR')
-        return roles
-
     class Meta:
         ordering = ['-requested_at']
         indexes = [
@@ -244,19 +215,6 @@ class ProfileChangeRequest(models.Model):
             models.Index(fields=['linked_record_type', 'linked_record_id']),
         ]
         constraints = [
-            # At most ONE pending request per record+field.
-            #
-            # NOTE: this is a no-op on the database this project actually
-            # runs (MariaDB/MySQL) — Django reports models.W036 "MySQL does
-            # not support unique constraints with conditions" and simply
-            # does not create it. It is kept because it IS enforced on
-            # PostgreSQL/SQLite and documents the intent, but it must not be
-            # relied on here.
-            #
-            # The real enforcement for this deployment is in
-            # ProfileChangeRequestCreateSerializer, which does the duplicate
-            # check inside a transaction with select_for_update() on the
-            # existing pending rows — see its docstring.
             models.UniqueConstraint(
                 fields=['linked_record_type', 'linked_record_id', 'field_name'],
                 condition=models.Q(status='PENDING'),

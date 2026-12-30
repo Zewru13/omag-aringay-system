@@ -35,7 +35,7 @@ _BEFORE_DISASTER = (
     ('reports/signatories/', SIGNATORIES),
     ('reports/', REPORTS),
     ('accounts/users/', USERS),
-    (('accounts/', 'token/', 'profile/', 'staff/change-requests/', 'notifications/', 'locks/'), ACCOUNT),
+    (('accounts/', 'token/', 'profile/', 'notifications/', 'locks/'), ACCOUNT),
     ('organizations/', COOPERATIVES),
 )
 _AFTER_DISASTER = (

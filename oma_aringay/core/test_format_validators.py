@@ -73,16 +73,16 @@ class ContactNumberApiTests(APITestCase):
 
     def test_citizen_contact_number_update_refuses_a_formatted_number(self):
         self.client.force_authenticate(self.org_user)
-        bad = self.client.patch('/api/profile/contact-number/', {'contact_number': '0917-123-4567'}, format='json')
+        bad = self.client.patch('/api/profile/edit/', {'contact_number': '0917-123-4567'}, format='json')
         self.assertEqual(bad.status_code, 400, bad.content)
-        good = self.client.patch('/api/profile/contact-number/', {'contact_number': '09181234567'}, format='json')
+        good = self.client.patch('/api/profile/edit/', {'contact_number': '09181234567'}, format='json')
         self.assertEqual(good.status_code, 200, good.content)
 
     def test_an_organization_cannot_blank_its_contact_number(self):
         """The contact number is required for an organization; the farmer and fisherfolk profiles keep it optional."""
         self.client.force_authenticate(self.org_user)
         for blank in ('', '   '):
-            res = self.client.patch('/api/profile/contact-number/', {'contact_number': blank}, format='json')
+            res = self.client.patch('/api/profile/edit/', {'contact_number': blank}, format='json')
             self.assertEqual(res.status_code, 400, (blank, res.content))
             self.assertIn('contact_number', res.json())
         self.assertEqual(FarmersOrganization.objects.get(name='Fmt Own Org').contact_number, '09171234567')

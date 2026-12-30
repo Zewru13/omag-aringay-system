@@ -12,7 +12,7 @@ export const HELP = {
       { key: 'disaster', q: 'How do I report a disaster?', a: 'Open Disasters and press Report a disaster. Tick the crops that were damaged, then fill in what happened once for all of them. A report is only a record; there is nothing more to do on it. A crop that is already harvested cannot be reported.' },
       { key: 'assistance', q: 'When and where do I claim my assistance?', a: 'Open Assistance, or look at To do today on Home. It shows the date, the time and the place to claim it. There is nothing for you to answer: after that time it shows as Received. If you could not claim it, tell the office or your organization.' },
       { key: 'forecast', q: 'Where is the forecast?', a: 'Open More, then Forecast. It shows when each crop should be ready, and how past harvests compared with their estimate.' },
-      { key: 'profile', q: 'How do I change my name or barangay?', a: 'Open More, then My profile. Press Request change on the detail. The office checks it first, and the row says Waiting for approval until then.' },
+      { key: 'profile', q: 'How do I change my name or barangay?', a: 'Open More, then My profile, and press the pencil. Change your name, barangay or contact number, then save. It is saved at once, but you can edit only once every 30 days, so check everything first. The page shows the day you can edit again. For anything else, or a mistake, ask the office.' },
     ],
   },
   fisherfolk: {
@@ -26,7 +26,7 @@ export const HELP = {
       { key: 'details', q: 'Where are my ponds and cages?', a: 'Press Details on a cycle. It lists the ponds and cages, and holds Activity logs, Edit, Print and Force harvest.' },
       { key: 'disaster', q: 'How do I report a disaster?', a: 'Open Disasters and press Report a disaster. Tick the ponds or cages that were affected and say what happened. Saving also sends it to the office.' },
       { key: 'assistance', q: 'When and where do I claim my assistance?', a: 'Open Assistance, or look at To do today on Home. It shows the date, the time and the place to claim it. There is nothing for you to answer: after that time it shows as Received. If you could not claim it, tell the office or your organization.' },
-      { key: 'profile', q: 'Where are the forecast and my profile?', a: 'Open More. Forecast shows when each cycle should be ready; My profile holds your details, your password and Log out.' },
+      { key: 'profile', q: 'Where are the forecast and my profile?', a: 'Open More. Forecast shows when each cycle should be ready; My profile holds your details, your password and Log out. The pencil on My profile changes your name, barangay or contact number, once every 30 days.' },
     ],
   },
   org: {
@@ -41,7 +41,7 @@ export const HELP = {
       { key: 'distribute', q: 'Can our organization give assistance?', a: 'Only the Office of the Municipal Agriculturist records assistance. Open Assistance to see what your members were given: it stays under Scheduled until the date and time to claim it, then moves to History.' },
       { key: 'unclaimed', q: 'What if a member did not claim their assistance?', a: 'Tell the Office of the Municipal Agriculturist. Only the office can take a person off the list; whoever stays on it shows as Received after the date and time.' },
       { key: 'officers', q: 'How do I assign officers?', a: 'Open More, then Officers. Press Assign officer and pick an active member. End term early frees a position before you give it to someone else.' },
-      { key: 'profile', q: 'How do I change our organization details?', a: 'Open More, then Organization profile. The contact number changes at once. Press Request change for the rest; the Admin and the Focal Person both approve it.' },
+      { key: 'profile', q: 'How do I change our organization details?', a: 'Open More, then Organization profile, and press the pencil. Change what you need, then save. It is saved at once, but you can edit only once every 30 days, so check everything first. Changing the email asks for the current password, because it is how your organization signs in. The registration details are changed by the office.' },
     ],
   },
 }

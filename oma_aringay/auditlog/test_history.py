@@ -12,7 +12,7 @@ from associations.models import (
 from auditlog.test_audit_log import make_citizen, make_staff
 from auditlog.test_people import make_fisherfolk
 from core.models import ProfileChangeRequest
-from core.test_profile_consent import make_farmer
+from core.test_profile_self_edit import make_farmer
 from farmers.models import Farmer, FarmerMachinery, FarmParcel
 from fisheries.models import (
     Fisherfolk, FisheriesActivityLog, FisheriesDisasterReport, FisheriesHarvestRecord, FishingTripLog, Pond, SpeciesCategory,
@@ -98,11 +98,15 @@ class FarmerHistoryTests(HistoryTestBase):
         change = ProfileChangeRequest.objects.create(linked_record_type='FARMER', linked_record_id=cls.farmer.id, field_name='middle_name',
                                                      requested_value='Cruz', requested_by=cls.admin, status='REJECTED')
         stamp(change, requested_at=d(8, 1), reviewed_at=d(8, 3))
+        own = ProfileChangeRequest.objects.create(linked_record_type='FARMER', linked_record_id=cls.farmer.id, field_name='barangay',
+                                                  old_value='Basca', requested_value='Alaska', requested_by=cls.admin, status='APPROVED')
+        stamp(own, requested_at=d(8, 5))
 
     def test_every_kind_of_record_newest_first(self):
         subject, rows = self.everything('farmer', self.farmer.id)
         name = self.coop.name
         self.assertEqual(rows, [
+            ('2026-08-05', 'Changed their barangay from "Basca" to "Alaska"', 'Sign-in & Account'),
             ('2026-08-03', 'Change of middle name: Rejected', 'Sign-in & Account'),
             ('2026-08-01', 'Asked to change middle name to "Cruz"', 'Sign-in & Account'),
             ('2026-07-15', 'Asked to borrow 2 Hand Tractor', 'Cooperatives'),
@@ -167,7 +171,7 @@ class FarmerHistoryTests(HistoryTestBase):
     def test_ten_to_a_page(self):
         first = self.client.get(url('farmer', self.farmer.id)).data
         second = self.client.get(url('farmer', self.farmer.id), {'page': 2}).data
-        self.assertEqual((first['count'], len(first['results']), len(second['results'])), (15, 10, 5))
+        self.assertEqual((first['count'], len(first['results']), len(second['results'])), (16, 10, 6))
 
     def test_only_an_admin_reads_it(self):
         for user in (make_staff('hi-focal', 'EVALUATOR'), make_citizen('hi-farmer', 'FARMER', self.farmer.id)):

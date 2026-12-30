@@ -65,9 +65,7 @@ const saves = [
   ['pages/Organizations/BorrowedPanel.jsx', 'api.post(`/organizations/${type}/equipment-loans/${loan.id}/approve/`'],
   ['pages/Account/MyOrgEquipmentPage.jsx', 'api.post(`/organizations/${domain.type}/equipment-loans/${loan.id}/approve/`'],
   ['pages/Equipment/MyEquipmentPage.jsx', 'api.post(path)'],
-  ['components/Layout/NotificationDetailsWindow.jsx', 'api.post(`/staff/change-requests/${request.id}/${choice}/`'],
-  ['pages/Account/AccountProfilePage.jsx', "api.patch('/profile/contact-number/'"],
-  ['pages/Account/AccountProfilePage.jsx', "api.post('/profile/change-requests/'"],
+  ['pages/Account/AccountProfilePage.jsx', "api.patch('/profile/edit/'"],
 ]
 const missing = []
 for (const [file, call] of saves) {

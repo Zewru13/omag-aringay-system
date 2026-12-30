@@ -63,9 +63,7 @@ def cooperative(kind, words):
 
 ROUTES = {
     # ── profiles, requests, locks, notices ──
-    'profile/contact-number/': does(UPDATE, 'Updated a contact number'),
-    'profile/change-requests/': does(CREATE, 'Asked for a profile change'),
-    'staff/change-requests/<int:pk>/<str:action>/': does(UPDATE, 'Decided a profile change request'),
+    'profile/edit/': does(UPDATE, 'Edited their own profile'),
     'locks/acquire/': None,
     'locks/heartbeat/': None,
     'locks/release/': None,
@@ -295,8 +293,6 @@ SAVED_WHEN = {
     'farmers/rsbsa-import/batches/<uuid:batch_id>/undo/': lambda data: 'results' in (data or {}),   # without it: only the plan
 }
 
-DECISIONS = {'approve': (APPROVE, 'Approved a profile change request'), 'reject': (REJECT, 'Rejected a profile change request')}
-
 
 def describe(route, method, kwargs, data):
     """(action, words) for a changing request that succeeded, or None when it is not recorded.
@@ -308,8 +304,6 @@ def describe(route, method, kwargs, data):
     saved = SAVED_WHEN.get(route)
     if saved is not None and not saved(data if isinstance(data, dict) else None):
         return None
-    if route == 'staff/change-requests/<int:pk>/<str:action>/':
-        return DECISIONS.get((kwargs or {}).get('action'), (UPDATE, 'Decided a profile change request'))
     found = ROUTES.get(route, {}).get(method)
     if found is None:                                    # never leave a change unrecorded, even for an address missed above
         found = ({'post': CREATE, 'delete': DELETE}.get(method, UPDATE), f'{method.upper()} {route}')

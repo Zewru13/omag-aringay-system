@@ -1,4 +1,4 @@
-"""A citizen signs in with the e-mail on their record, so changing that e-mail (staff form, approved change request,
+"""A citizen signs in with the e-mail on their record, so changing that e-mail (staff form, own profile edit,
 import) changes the sign-in e-mail too. Saving anything else on the record leaves the sign-in e-mail alone."""
 from django.db.models.signals import post_save, pre_save
 from django.dispatch import receiver
