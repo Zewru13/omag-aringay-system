@@ -19,12 +19,12 @@ eq(statusTone('something else'), 'slate', 'an unknown word')
 
 const SRC = '../src/pages/'
 for (const file of ['Monitoring/CropMonitoringPage.jsx', 'Monitoring/CropDetailsModal.jsx', 'CropInformation/CropInformationPage.jsx', 'Farmers/FarmerDetailPage.jsx',
-  'Farmers/FarmCropDetailsModal.jsx', 'Forecasting/ForecastingPage.jsx']) {
+  'Farmers/FarmCropDetailsModal.jsx', 'Forecasting/ForecastCells.jsx']) {
   const source = read(SRC + file)
   ok(source.includes('CropStatus'), `${file}: crop statuses come from the shared CropStatus`)
   ok(!/const (STATUS_TONES|TONES|MONITORING_STATUS_TONES) = \{/.test(source), `${file}: no colour list of its own`)
 }
-for (const file of ['FisheriesRecords/FisheriesRecordsPage.jsx', 'Monitoring/FisheriesForecastingTab.jsx', 'Fisheries/FisherfolkDetailPage.jsx']) {
+for (const file of ['FisheriesRecords/FisheriesRecordsPage.jsx', 'Forecasting/ForecastCells.jsx', 'Fisheries/FisherfolkDetailPage.jsx']) {
   ok(/utils\/statusTones\.js/.test(read(SRC + file)), `${file}: the shared colours`)
 }
 

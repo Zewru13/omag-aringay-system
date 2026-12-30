@@ -100,14 +100,17 @@ export const addCropsLockedState = (parcel) => {
 // A parcel's ⋮ menu on Parcel Records, in order. Edit Parcel, Print Report and Download Report are inside View Parcel. A parcel with no
 // crop records has nothing to log, report or harvest: those items stay in the menu, off, saying why.
 const NO_CROPS = 'This parcel has no crop records yet.'
+const NONE_TO_FORCE = 'The crops on this parcel are ready to harvest or already harvested. Use Record Harvest.'
 export function parcelMenu(parcel) {
   const empty = !(parcel.crop_count > 0)
+  // `forceable_count`: its crops that are still more than a week from their expected harvest date (counted by the server).
+  const noForce = empty ? NO_CROPS : parcel.forceable_count === 0 ? NONE_TO_FORCE : ''
   return [
     { key: 'view', label: 'View Parcel' },
     { key: 'add-crops', label: 'Add Crops' },
     { key: 'log-activity', label: 'Log Activity', disabled: empty, reason: empty ? NO_CROPS : '' },
     { key: 'report-disaster', label: 'Report Disaster', disabled: empty, reason: empty ? NO_CROPS : '', tone: 'rose' },
-    { key: 'force-harvest', label: 'Force Harvest', disabled: empty, reason: empty ? NO_CROPS : '', tone: 'rose' },
+    { key: 'force-harvest', label: 'Force Harvest', disabled: Boolean(noForce), reason: noForce, tone: 'rose' },
   ]
 }
 

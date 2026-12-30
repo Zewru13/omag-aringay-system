@@ -9,9 +9,12 @@ A group is one farmer, one barangay or one land ownership; it carries how many p
 records sit on them. Opening a group is the ordinary list scoped to it (?farmer=, ?barangay=, ?land_ownership=) with the same filters, so
 counts and rows always agree. Groups follow the same ordering (alphabetical, or by crops / area), ten groups a page. Staff only.
 """
+from datetime import timedelta
+
 from core.barangay_scope import scoped
 from django.db.models import Count, F, IntegerField, OuterRef, Q, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
+from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
@@ -51,6 +54,18 @@ def _crop_count(pcic='', params=None):
     return Coalesce(Subquery(records, output_field=IntegerField()), Value(0))
 
 
+def _forceable_count():
+    """How many crops of the parcel can be force harvested today: growing, with a confirmed planting date, and more than a week before the
+    expected harvest date (production/forced_reasons.py). None: Force Harvest is off in the parcel's menu."""
+    from production.display_status import GROWING, NEAR_HARVEST_WINDOW_DAYS
+    from production.models import CropMonitoringRecord
+    crops = CropMonitoringRecord.objects.filter(
+        farm_parcel=OuterRef('pk'), status__in=GROWING, date_planted_is_estimated=False,
+        expected_harvest_date__gt=timezone.localdate() + timedelta(days=NEAR_HARVEST_WINDOW_DAYS))
+    records = crops.order_by().values('farm_parcel').annotate(total=Count('pk')).values('total')
+    return Coalesce(Subquery(records, output_field=IntegerField()), Value(0))
+
+
 def directory_filters(params):
     """The parcels that match the page's filters, with their crop_count (not ordered)."""
     pcic = params.get('pcic') or ''
@@ -79,7 +94,7 @@ def directory_queryset(params):
     ordering = params.get('ordering') or 'name'
     if ordering not in ORDERINGS:
         raise ValidationError({'ordering': f'Use one of: {", ".join(ORDERINGS)}.'})
-    return directory_filters(params).order_by(*ORDERINGS[ordering])
+    return directory_filters(params).annotate(forceable_count=_forceable_count()).order_by(*ORDERINGS[ordering])
 
 
 class FarmParcelDirectoryGroupsView(APIView):

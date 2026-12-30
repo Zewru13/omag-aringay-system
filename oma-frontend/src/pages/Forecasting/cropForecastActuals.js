@@ -74,3 +74,10 @@ export function timingFacts(rec) {
     days: rec.actual_harvest_timing_days ?? null,
   }
 }
+
+// "4 days earlier than expected"; nothing on time (the badge says it) or when it is not known.
+export function timingText({ timing, days }) {
+  if (!timing || timing === 'on_time' || days == null) return ''
+  const n = Math.abs(days)
+  return `${n} day${n === 1 ? '' : 's'} ${timing === 'early' ? 'earlier' : 'later'} than expected`
+}

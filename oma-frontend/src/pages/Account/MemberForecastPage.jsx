@@ -7,7 +7,9 @@ import PillTabs from '../../components/UI/PillTabs.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { formatDate } from '../../utils/dateFormat.js'
 import AccountPage from './AccountPage.jsx'
-import { comingGroups, comingSections, harvestedGroups } from './memberForecast.js'
+import ForecastOutlook, { MonthChoice } from '../Forecasting/ForecastOutlook.jsx'
+import { inMonth, outlook } from '../Forecasting/forecastOutlook.js'
+import { comingGroups, comingRows, comingSections, harvestedGroups } from './memberForecast.js'
 import { workspacePath } from './memberRecords.js'
 import { countdown, kg, yieldDifference } from './myForecast.js'
 import RecordList from './RecordList.jsx'
@@ -34,6 +36,7 @@ export default function MemberForecastPage() {
   const [version, setVersion] = useState(0)
   const [data, setData] = useState({ state: 'loading', records: [] })
   const [viewing, setViewing] = useState(null)     // the line whose members are listed
+  const [month, setMonth] = useState('')           // the month chosen on the outlook
 
   useEffect(() => {
     let cancelled = false
@@ -43,7 +46,10 @@ export default function MemberForecastPage() {
     return () => { cancelled = true }
   }, [version])
 
-  const coming = useMemo(() => comingGroups(data.records), [data.records])
+  const outlookKind = isFisherfolkOrg ? 'fish' : 'crop'
+  const loaded = data.state === 'ready' || data.records.length > 0
+  const ahead = useMemo(() => (loaded ? outlook(comingRows(data.records)) : null), [loaded, data.records])
+  const coming = useMemo(() => comingGroups(data.records.filter((r) => inMonth(r.expected, month))), [data.records, month])
   const harvested = useMemo(() => harvestedGroups(data.records), [data.records])
   const retry = () => { setData((d) => ({ ...d, state: 'loading' })); setVersion((v) => v + 1) }
   const view = (row) => [{ label: 'View', onClick: () => setViewing({ tab, row }) }]
@@ -61,6 +67,12 @@ export default function MemberForecastPage() {
         />
       </div>
 
+      {tab === 'coming' && data.state !== 'failed' && !(loaded && ahead.growing === 0) && (
+        <div className="mb-6 space-y-4">
+          <ForecastOutlook kind={outlookKind} data={ahead} month={month} onMonth={setMonth} />
+          <MonthChoice month={month} onClear={() => setMonth('')} />
+        </div>
+      )}
       {tab === 'coming' ? (
         <RecordList
           columns={[

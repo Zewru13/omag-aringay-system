@@ -33,6 +33,7 @@ const labelledToneClasses = {
 
 // Below `md` (where tables turn into cards) each action is a labelled button instead of an icon or a menu.
 function PhoneActions({ visible, alwaysVisible = false }) {
+  const reasons = [...new Set(visible.filter((a) => a.disabled && a.disabledReason).map((a) => a.disabledReason))]
   return (
     <div className={alwaysVisible ? 'flex flex-wrap gap-2 md:flex-col md:flex-nowrap md:gap-1.5' : 'flex flex-wrap gap-2 md:hidden'}>
       {visible.map((a) => (
@@ -49,6 +50,8 @@ function PhoneActions({ visible, alwaysVisible = false }) {
           <a.icon size={14} aria-hidden="true" /> {a.label}
         </button>
       ))}
+      {/* A touch screen has no hover: why an action is off is written out. */}
+      {reasons.map((reason) => <p key={reason} className="basis-full text-[12px] leading-snug text-[#4A5E4A] md:hidden">{reason}</p>)}
     </div>
   )
 }

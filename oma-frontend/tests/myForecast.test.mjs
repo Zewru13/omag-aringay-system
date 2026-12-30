@@ -38,8 +38,8 @@ eq(kg(null), null, 'missing'); eq(kg(''), null, 'blank')
 const text = forecastText({ crop_type_name: 'Ginger', variety_used: 'Native', farm_location_barangay: 'Santa Cecilia' })
 for (const word of ['Ginger', 'Native', 'Santa Cecilia']) ok(text.includes(word), `the search reads ${word}`)
 
-const page = read('../src/pages/Account/MyForecastPage.jsx')
-for (const piece of ['RecordList', 'ListTools', 'ForecastDetailModal', 'YieldAnalysisTab', "ordering: 'forecast'", 'onRetry={retry}', 'what="your forecast"', 'Yield analysis']) {
+const page = read('../src/pages/Account/MyForecastPage.jsx') + read('../src/pages/Account/MemberOwnForecast.jsx')
+for (const piece of ['RecordList', 'ListTools', 'ForecastOutlook', 'ForecastDetails', 'MemberYield', "ordering: 'forecast'", 'onRetry={reload}', 'what="your forecast"', 'FORECAST_TABS']) {
   ok(page.includes(piece), `Forecast uses ${piece}`)
 }
 const routes = read('../src/pages/Account/accountRoutes.jsx')

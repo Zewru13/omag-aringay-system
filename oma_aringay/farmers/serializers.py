@@ -120,11 +120,12 @@ class FarmParcelDirectorySerializer(serializers.ModelSerializer):
     farmer_name = serializers.SerializerMethodField()
     rsbsa_number = serializers.CharField(source='farmer.rsbsa_number', read_only=True)
     crop_count = serializers.IntegerField(read_only=True)
+    forceable_count = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = FarmParcel
         fields = ['id', 'farmer', 'farmer_name', 'rsbsa_number', 'parcel_number', 'barangay', 'area_hectares',
-                  'land_ownership', 'land_owner_name', 'commodity_name', 'crop_count']
+                  'land_ownership', 'land_owner_name', 'commodity_name', 'crop_count', 'forceable_count']
         read_only_fields = fields
 
     def get_farmer_name(self, obj):

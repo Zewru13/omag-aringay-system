@@ -26,6 +26,7 @@ from .views import (
     FisheriesHistoricalTimelineView,
     FisheriesYieldAnalysisView,
     FisheriesYieldAnalysisSummaryView,
+    FisheriesForecastOutlookView,
     StockingFormOptionsView,
     FishingTripLogDetailView,
     FishingTripLogListCreateView,
@@ -152,6 +153,7 @@ urlpatterns = [
     # /interventions/fisherfolk-beneficiaries/adhoc/ (FisheriesAssistanceRecord -> FisherfolkBeneficiaryRecord).
 
     # ── Yield Analysis (descriptive, mirrors production/yield-analysis) ──────
+    path('forecast-outlook/', FisheriesForecastOutlookView.as_view(), name='fisheries-forecast-outlook'),
     path('yield-analysis/', FisheriesYieldAnalysisView.as_view(), name='fisheries-yield-analysis'),
     path('yield-analysis/summary/', FisheriesYieldAnalysisSummaryView.as_view(), name='fisheries-yield-analysis-summary'),
 ]

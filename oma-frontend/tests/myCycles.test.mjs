@@ -71,8 +71,8 @@ eq(forecastSection({ status: 'Near Harvest' }), ['Growing'], 'near harvest')
 eq(forecastSection({ status: 'Stocked', display_status: 'Late' }), ['Growing'], 'late is still growing')
 eq(forecastSection({ status: 'Harvested' }), ['Harvested'], 'harvested')
 eq(forecastSection(forcedAll), ['Harvested'], 'force harvested')
-const forecastPage = read('../src/pages/Account/MyFisheriesForecastPage.jsx')
-for (const piece of ['RecordList', 'ListTools', 'StockingForecastDetailModal', 'view="yield"', "'Stocked,Near Harvest,Harvested'", 'cycleForecastCard', 'onRetry={retry}', 'what="your forecast"', 'Yield analysis']) {
+const forecastPage = read('../src/pages/Account/MyFisheriesForecastPage.jsx') + read('../src/pages/Account/MemberOwnForecast.jsx')
+for (const piece of ['RecordList', 'ListTools', 'ForecastOutlook', 'ForecastDetails', 'MemberYield', "'Stocked,Near Harvest,Harvested'", 'cycleForecastCard', 'onRetry={reload}', 'what="your forecast"', 'FORECAST_TABS']) {
   ok(forecastPage.includes(piece), `Forecast uses ${piece}`)
 }
 const forecastRoutes = read('../src/pages/Account/accountRoutes.jsx')

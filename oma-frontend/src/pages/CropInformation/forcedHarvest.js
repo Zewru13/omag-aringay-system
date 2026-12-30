@@ -2,6 +2,7 @@
 // for one reason (an upcoming typhoon, a drought...). Pure functions - no screen, no network - for which crops are offered, what each row
 // needs, and what is sent (POST /production/forced-harvest/). The server checks everything again.
 import { FORCED_OTHER, FORCED_REASONS, TOLERANCE_DAYS, forcedProblem, harvestTiming } from '../Monitoring/harvestReport.js'
+import { readyToHarvest } from '../../utils/readyToHarvest.js'
 import { KG, computeKg, harvestUnitOptions, needsTotalKg, quantityProblem, totalKgProblem, weightFor } from '../Monitoring/harvestUnits.js'
 
 export const STANDARD_UNITS = ['kg', 'bags', 'cavan', 'sacks', 'pieces', 'bundles', 'boxes']
@@ -21,11 +22,13 @@ export function daysEarly(record, harvestISO) {
 }
 
 // Why a crop cannot be force harvested on that date ('' when it can): it is not growing any more, its planting date is only an estimate,
-// or it is not early enough (within TOLERANCE_DAYS of its expected date it is an ordinary harvest: Record Harvest).
+// or it is not early enough (within TOLERANCE_DAYS of its expected date it is an ordinary harvest: Record Harvest). A crop that is ready today
+// is never offered, whatever date is typed.
 export function notOffered(record, harvestISO) {
   if (!GROWING.includes(record.status)) return `${record.status}`
   if (record.date_planted_is_estimated) return 'planting date is only an estimate'
   if (!record.expected_harvest_date) return 'no expected harvest date'
+  if (record.display_status && readyToHarvest(record)) return 'ready to harvest'
   const early = daysEarly(record, harvestISO)
   if (early === null || early <= TOLERANCE_DAYS) return `within ${TOLERANCE_DAYS} days of its expected harvest date`
   return ''

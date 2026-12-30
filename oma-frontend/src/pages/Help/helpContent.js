@@ -93,15 +93,19 @@ export const SECTIONS = [
       },
       {
         q: 'How do I record a harvest?',
-        a: 'In Crop Monitoring, press the wheat Record Harvest button beside the crop\'s ⋮ menu. It stays unavailable until half of the growing time of the crop has passed (planting date to expected harvest date); before that, use Force Harvest. Enter the harvest dates, the area harvested and the quantity in the unit it was counted in. Harvest Unit Settings turns that unit into kilograms. If the harvest is more than 7 days late, you are asked why.',
+        a: 'In Crop Monitoring, press the wheat Record Harvest button beside the crop\'s ⋮ menu. It stays unavailable until half of the growing time of the crop has passed (planting date to expected harvest date); before that, use Force Harvest, which turns off once the crop is Near Harvest or Late. Enter the harvest dates, the area harvested and the quantity in the unit it was counted in. Harvest Unit Settings turns that unit into kilograms. If the harvest is more than 7 days late, you are asked why.',
       },
       {
         q: 'How do I print or download a harvest report?',
         a: 'As soon as a harvest or force harvest is saved, the window stays open with Download report and Print report. Press Close when you are done. To get the report again later, open the harvest details (View Details, or the Forced Harvested status) and use the same two buttons. This works for crops and for ponds and cages.',
       },
       {
+        q: 'How do I see how much will be harvested, and when?',
+        a: 'Open Forecasting, then Crop Forecasting or Fisheries Forecasting. The top shows how many are growing, how many are ready, and the kilos expected in the next 30 days and in all. The bars show the expected harvest of each month: choose a bar to list only that month, and choose it again to show all. The filters change the bars and the list together (the Status filter changes only the list). View opens the details of one record, where you can write remarks. The Yield analysis tab compares past harvests with their estimates.',
+      },
+      {
         q: 'What is a forced harvest?',
-        a: 'Harvesting a crop (or all the crops of a parcel) before it is ready, for a reason such as an upcoming typhoon or drought. Use Force Harvest on the parcel\'s ⋮ menu in Parcel Records. A crop harvested early cannot give more than its estimate for the area harvested, because the estimate is for the right harvest date; the same goes for a pond or cage. A crop that cannot give anything yet (before the first day set for it in Crop Settings, or before half of its growing time) records 0 and its quantity box is locked. The forced harvest details show Estimated against Actual and the activities that were or were not done.',
+        a: 'Harvesting a crop (or all the crops of a parcel) before it is ready, for a reason such as an upcoming typhoon or drought. Once a crop or a production cycle is ready (Near Harvest or Late), Force Harvest is turned off: use Record Harvest. Use Force Harvest on the parcel\'s ⋮ menu in Parcel Records. A crop harvested early cannot give more than its estimate for the area harvested, because the estimate is for the right harvest date; the same goes for a pond or cage. A crop that cannot give anything yet (before the first day set for it in Crop Settings, or before half of its growing time) records 0 and its quantity box is locked. The forced harvest details show Estimated against Actual and the activities that were or were not done.',
       },
       {
         q: 'How do I log one disaster for many fisherfolk?',

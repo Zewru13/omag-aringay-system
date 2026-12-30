@@ -35,6 +35,11 @@ function groupBy(records, keyOf) {
   return groups
 }
 
+// The records still growing as rows of the harvest outlook (Forecasting/forecastOutlook.js).
+export const comingRows = (records) => (records || []).filter(isGrowing).map((r) => ({
+  expected: r.expected || null, group: r.group, count: 1, estimated_kg: known(r.estimated_kg) ? Number(r.estimated_kg) : null, missing: known(r.estimated_kg) ? 0 : 1,
+}))
+
 // One row for each month and crop (or species) still to be harvested.
 export function comingGroups(records, today = todayISO()) {
   const whenOf = (r) => (!r.expected ? '' : r.expected < today ? LATE : r.expected.slice(0, 7))

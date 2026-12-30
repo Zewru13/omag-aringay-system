@@ -85,6 +85,21 @@ class ForcedHarvestTests(APITestCase):
         self.assertEqual(r.status_code, 400)
         self.assertIn('more than 7 days', json_text(r))
 
+    def test_a_crop_that_is_ready_today_is_refused_even_with_an_earlier_date(self):
+        for days in (93, 100, 120):                 # exactly 7 days before the expected date, on it, and 20 days late
+            crop = self.crop(planted_days_ago=days)
+            early = str(crop.date_planted + timedelta(days=60))       # 40 days before the expected date
+            r = self.multi([crop], harvest_date=early)
+            self.assertEqual(r.status_code, 400, (days, r.content))
+            self.assertIn('ready to harvest', json_text(r))
+            one = self.client.post(CREATE_URL, self.body(crop, force_harvest_reason='drought', harvest_start_date=early), format='json')
+            self.assertEqual(one.status_code, 400, (days, one.content))
+            self.assertIn('ready to harvest', json_text(one))
+        self.assertEqual(HarvestRecord.objects.count(), 0)
+
+    def test_eight_days_before_the_expected_date_is_still_a_forced_harvest(self):
+        self.assertEqual(self.multi([self.crop(planted_days_ago=92)]).status_code, 201)
+
     def test_an_unknown_reason_is_refused(self):
         r = self.client.post(CREATE_URL, self.body(self.crop(), force_harvest_reason='boredom'), format='json')
         self.assertEqual(r.status_code, 400)

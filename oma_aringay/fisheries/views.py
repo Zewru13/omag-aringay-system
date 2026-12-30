@@ -6,7 +6,7 @@ from decimal import Decimal
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.files.storage import default_storage
 from django.db import transaction
-from django.db.models import Case, CharField, Count, F, Q, Sum, Value, When
+from django.db.models import Case, CharField, Count, F, IntegerField, Q, Sum, Value, When
 from django.db.models.functions import Cast, Concat
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
@@ -25,6 +25,7 @@ from accounts.permissions import (
 from accounts.utils import create_inactive_citizen_shell
 from associations.member_logging import IsStaffOwnRecordOrCooperative, is_cooperative_for, loggable_member_ids
 from core.barangay_scope import ELSEWHERE, is_outside, require_in_scope, scoped
+from core.forecast_outlook import outlook_params, outlook_rows
 from core.locking import assert_not_locked_by_other
 from core.notifications import notify_staff, notify_user, resolve_owner_user
 from core.utils import accumulate_yield_group, build_name_search_q, day_range_bounds, filter_date_range, filter_people_search, harvest_gate_status, is_plain_int, new_yield_group, search_tokens
@@ -692,6 +693,8 @@ def stocking_list_queryset(user, params):
         qs = qs.filter(expected_harvest_date__gte=params['date_from'])
     if params.get('date_to'):
         qs = qs.filter(expected_harvest_date__lte=params['date_to'])
+    # The month chosen on Fisheries Forecasting, by the same names as on Crop Forecasting.
+    qs = filter_date_range(qs, 'expected_harvest_date', params, 'expected_from', 'expected_to')
     # Forecast lists ask for the soonest expected harvest first; any other
     # value is ignored (the default newest-first order stays).
     ordering = params.get('ordering')
@@ -701,7 +704,24 @@ def stocking_list_queryset(user, params):
             harvest.desc(nulls_last=True) if ordering.startswith('-') else harvest.asc(nulls_last=True),
             '-id',
         )
+    elif ordering == 'forecast':
+        # Growing stocks first (soonest expected harvest first), then the harvested, as on Crop Forecasting.
+        qs = qs.order_by(
+            Case(When(status__in=('Stocked', 'Near Harvest'), then=0), default=1, output_field=IntegerField()),
+            F('expected_harvest_date').asc(nulls_last=True),
+            '-id',
+        )
     return qs
+
+
+class FisheriesForecastOutlookView(APIView):
+    """GET: the growing stocks of the Fisheries Forecasting list by expected harvest date and species, the same answer as Crop Forecasting's
+    (production.views.CropForecastOutlookView). Office accounts only."""
+    permission_classes = [IsAuthenticated, IsAdminOrEvaluator]
+
+    def get(self, request):
+        qs = stocking_list_queryset(request.user, outlook_params(request.query_params, 'Stocked,Near Harvest'))
+        return Response({'rows': outlook_rows(qs, 'species__species_name', 'estimated_harvest_kg')})
 
 
 class StockingHistoryView(generics.ListAPIView):
@@ -736,6 +756,7 @@ class StockingHistoryView(generics.ListAPIView):
         if statuses:
             qs = qs.filter(stocking_display_status_q(statuses))
         qs = filter_date_range(qs, 'date_stocked', params, 'stocked_from', 'stocked_to')
+        qs = filter_date_range(qs, 'expected_harvest_date', params, 'expected_from', 'expected_to')
         if params.get('search'):
             qs = filter_people_search(
                 qs, params.get('search'),

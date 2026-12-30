@@ -7,6 +7,7 @@ import { canForceHarvest } from '../FisheriesRecords/emergencyForceHarvest.js'
 import { CycleInfoSummary } from '../Monitoring/AquacultureCycleDetailModal.jsx'
 import { LoadFailed } from './ListStates.jsx'
 import { cycleTitle } from './myCycles.js'
+import { forceHarvestOff } from '../../utils/readyToHarvest.js'
 
 // Details of one of a fisherfolk's cycles: the cycle's facts with its ponds and cages (the office's own CycleInfoSummary), then the
 // rest of what the fisherfolk can do with it. Each button hands the work back to the page, which opens the existing window for it.
@@ -32,7 +33,7 @@ export default function CycleDetailsWindow({ rec, onClose, actions }) {
     !ended && { key: 'edit', label: 'Edit', onClick: actions.onEdit },
     { key: 'print', label: 'Print', onClick: actions.onPrint },
     rec.harvest_count > 0 && { key: 'harvests', label: 'Harvest details', onClick: actions.onHarvestDetails },
-    canForceHarvest(rec) && { key: 'force', label: 'Force harvest', danger: true, onClick: actions.onForceHarvest },
+    canForceHarvest(rec) && { key: 'force', label: 'Force harvest', danger: true, off: forceHarvestOff(rec), onClick: actions.onForceHarvest },
   ].filter(Boolean)
 
   return (
@@ -46,11 +47,14 @@ export default function CycleDetailsWindow({ rec, onClose, actions }) {
         <div className="grid w-full grid-cols-2 gap-2 max-sm:[&>*]:min-h-[44px] sm:flex sm:flex-wrap sm:justify-end">
           <Button type="button" variant="outline" onClick={onClose}>Close</Button>
           {buttons.map((b) => (
-            <Button key={b.key} type="button" variant={b.danger ? 'danger' : 'outline'} onClick={b.onClick}>{b.label}</Button>
+            <Button key={b.key} type="button" variant={b.danger ? 'danger' : 'outline'} disabled={Boolean(b.off)} onClick={b.onClick}>{b.label}</Button>
           ))}
         </div>
       )}
     >
+      {canForceHarvest(rec) && forceHarvestOff(rec) && (
+        <p className="mb-4 text-[13px] text-text-secondary">Force harvest is off for this cycle: it is ready to harvest. Use Record harvest.</p>
+      )}
       {state === 'loading' && <div className="flex justify-center py-10"><LoadingSpinner /></div>}
       {state === 'failed' && <LoadFailed what="this cycle" onRetry={() => { setState('loading'); setAttempt((n) => n + 1) }} />}
       {state === 'ready' && cycle && <CycleInfoSummary cycle={cycle} />}

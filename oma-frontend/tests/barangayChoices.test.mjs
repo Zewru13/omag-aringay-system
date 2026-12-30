@@ -25,11 +25,10 @@ eq([hasNoBarangay({ barangay_limit: [] }), hasNoBarangay({ barangay_limit: ['Sam
 const LIMITED = [
   'src/components/UI/BarangaySelect.jsx', 'src/pages/Farmers/FarmerFormSections.jsx', 'src/pages/Fisherfolk/FisherfolkFormSections.jsx',
   'src/pages/Organizations/OrganizationFormSections.jsx', 'src/pages/Users/CitizenAccountsPage.jsx', 'src/pages/CropInformation/CropInformationPage.jsx',
-  'src/pages/Forecasting/ForecastingPage.jsx', 'src/pages/Monitoring/FisheriesForecastingTab.jsx',
+  'src/pages/Forecasting/ForecastFilters.jsx',
 ]
 for (const file of LIMITED) ok(read(file).includes('useBarangayChoices('), `${file} asks for the account's barangays`)
-ok(!read('src/pages/Forecasting/ForecastingPage.jsx').includes('{BARANGAYS.map('), 'no forecasting filter still lists every barangay')
-ok(!read('src/pages/Monitoring/FisheriesForecastingTab.jsx').includes('{BARANGAYS.map('), 'no fisheries forecasting filter still lists every barangay')
+ok(!read('src/pages/Forecasting/ForecastFilters.jsx').includes('{BARANGAYS.map('), 'no forecasting filter, crop or fisheries, still lists every barangay')
 ok(read('src/components/Layout/PageLayout.jsx').includes('hasNoBarangay('), 'every page says so when nothing is assigned')
 for (const file of ['src/pages/Farmers/AddFarmerModal.jsx', 'src/pages/Fisherfolk/AddFisherfolkModal.jsx']) {
   ok(read(file).includes('d.id ?? '), `${file} can list a match from another barangay, which has no id`)
