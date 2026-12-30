@@ -26,9 +26,9 @@ const hectares = (value) => `${value % 1 === 0 ? value : value.toFixed(1)} ha`
 // `source` is the loaded list or null; the figure is only worked out when the list is known.
 const figure = (label, source, work) => ({ label, value: source ? work(source) : null })
 
-// The figures under the lists. `isActive(member)` is the organization domain's own rule for an active member. A cooperative's figures of its
-// members' crops or ponds are memberForecast.js.
-export function homeSummary(kind, data, { isActive = (member) => member.is_active !== false } = {}) {
+// The figures under the lists. An organization's
+// Home has its own figures (orgHome.js).
+export function homeSummary(kind, data) {
   if (kind === 'farmer') {
     const active = data.crops ? homeActive(kind, data) : null
     return [
@@ -45,13 +45,7 @@ export function homeSummary(kind, data, { isActive = (member) => member.is_activ
       figure('Harvested cycles', data.cycles, (rows) => rows.filter((cycle) => cycle.status === 'Harvested').length),
     ]
   }
-  return [
-    figure('Active members', data.members, (rows) => rows.filter(isActive).length),
-    figure('Assistance received', data.totals, (totals) => totals.assistance),
-    figure('Equipment units', data.totals, (totals) => totals.equipment_units),
-    figure('Equipment on loan', data.loans, (rows) => rows.filter((loan) => loan.status === 'BORROWED' || loan.status === 'RETURN_PENDING').length),
-    figure('Borrow requests', data.loans, (rows) => rows.filter((loan) => loan.status === 'REQUESTED').length),
-  ]
+  return []
 }
 
 const ACCOUNT_LINE = {

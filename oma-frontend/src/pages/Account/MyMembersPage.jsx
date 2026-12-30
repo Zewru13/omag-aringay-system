@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { AlertTriangle, ClipboardList, Upload, UserPlus } from 'lucide-react'
 import ImportFileModal from '../../components/ImportFileModal.jsx'
 import Button from '../../components/UI/Button.jsx'
@@ -23,7 +23,11 @@ export default function MyMembersPage() {
   const { org, state, reload, retry, domain, id } = useMyOrganization()
   const [search, setSearch] = useState('')
   const navigate = useNavigate()
-  const [open, setOpen] = useState(null)     // 'add' | 'import' | 'log'
+  const [picked, setOpen] = useState(null)     // 'add' | 'import' | 'log'
+  // ?open=log or ?open=add (Home's buttons): that window opens at once; closing it uses the link up.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const linked = ['log', 'add'].find((name) => name === searchParams.get('open'))
+  const open = picked || linked
 
   const members = useMemo(() => org?.members || [], [org])
   const rows = useMemo(
@@ -37,7 +41,7 @@ export default function MyMembersPage() {
     { key: 'joined', label: 'Date joined', render: (m) => formatDate(m.date_joined) },
     { key: 'main', label: 'Main organization', phone: 'hide', render: (m) => (m.is_main ? 'Yes' : 'No') },
   ]
-  const close = () => setOpen(null)
+  const close = () => { if (linked) setSearchParams({}, { replace: true }); setOpen(null) }
 
   return (
     <AccountPage

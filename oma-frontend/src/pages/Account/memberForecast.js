@@ -1,12 +1,11 @@
-// A cooperative's Forecast page and the figures of its members on Home: the coming harvests by month and crop or species, what was harvested
-// against the estimate, and the counts. The records are GET /organizations/member-records/. No screen and no network here.
+// A cooperative's Forecast page: the coming harvests by month and crop or species, and what was harvested against the estimate. The records are GET /organizations/member-records/. No screen and no network here.
 import { todayISO } from '../../utils/localDate.js'
 import { yieldDifference } from './myForecast.js'
 
 // Crop statuses (Planted, Near Harvest) and pond/cage statuses as shown to the member (Stocked, Near Harvest, Late).
 const GROWING = ['Planted', 'Near Harvest', 'Stocked', 'Late']
-const isGrowing = (r) => GROWING.includes(r.status)
-const isDue = (r, today) => isGrowing(r) && (r.status === 'Near Harvest' || r.status === 'Late' || (!!r.expected && r.expected <= today))
+export const isGrowing = (r) => GROWING.includes(r.status)
+export const isDue = (r, today) => isGrowing(r) && (r.status === 'Near Harvest' || r.status === 'Late' || (!!r.expected && r.expected <= today))
 
 const LATE = 'late'
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -72,17 +71,4 @@ export function harvestedGroups(records) {
       difference: yieldDifference(total(both, 'estimated_kg'), total(both, 'actual_kg')),
     }
   }).sort((a, b) => a.group.localeCompare(b.group))
-}
-
-// Home's figures of the members' crops or ponds. `records` and `totals` are null when they could not be loaded: unknown, never zero.
-export function memberFigures(kind, { records, totals }, today = todayISO()) {
-  const figure = (label, work) => ({ label, value: records ? records.filter(work).length : null })
-  return [
-    figure(kind === 'orgFish' ? 'Stocked' : 'Crops planted', () => true),
-    figure('Growing', isGrowing),
-    figure('Due for harvest', (r) => isDue(r, today)),
-    figure('Harvested', (r) => r.status === 'Harvested'),
-    figure('Total losses', (r) => r.status === 'Total Loss'),
-    { label: 'Disasters recorded', value: totals ? totals.disasters : null },
-  ]
 }

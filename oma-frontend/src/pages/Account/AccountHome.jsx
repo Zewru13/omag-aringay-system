@@ -13,15 +13,15 @@ import AccountPage from './AccountPage.jsx'
 import { accountKind } from './accountNav.js'
 import { failedText, greeting, homeActive, homeSources, homeSummary } from './homeData.js'
 import { EmptyNote, LoadFailed, LoadingRows } from './ListStates.jsx'
-import { memberFigures } from './memberForecast.js'
 import { listOf, settleAll } from './loadState.js'
+import OrgHome, { OrgBanner } from './OrgHome.jsx'
 import RecordList from './RecordList.jsx'
 import StatusBadge from './StatusBadge.jsx'
 import TodoCard from './TodoCard.jsx'
 import { capTodos, farmerTodos, fisherfolkTodos, orgTodos } from './todoRules.js'
 
 // Home of a farmer, fisherfolk or organization account. In this order: what needs the person today (each with the button that
-// opens the page where it is done), then what is active, then three summary figures. It only reads: the endpoints are the ones the
+// opens the page where it is done), then what is active, then three summary figures; an organization has its own parts there (OrgHome.jsx). It only reads: the endpoints are the ones the
 // account's own pages use, and the backend limits each to this account's records. Every part is loaded on its own (settleAll), so one
 // failure is shown as a failure and never as "none" or as zero.
 
@@ -166,15 +166,19 @@ export default function AccountHome() {
   const hello = greeting(kind, user?.linked_record?.label || user?.full_name)
   const todos = kind === 'farmer' ? farmerTodos(data)
     : kind === 'fisherfolk' ? fisherfolkTodos(data)
-      : orgTodos(data, { assistancePath: kind === 'orgFish' ? '/fisheries-assistance' : '/crop-assistance' })
+      : orgTodos(data, { kind })
   const { shown, more } = capTodos(todos)
   const list = LIST[kind]
   const active = homeActive(kind, data)
   const orgDomain = kind === 'orgFish' ? FISHERFOLK_ORG_DOMAIN : FARMERS_ORG_DOMAIN
-  const summary = homeSummary(kind, data, { isActive: orgDomain.rowIsActive })
+  const summary = homeSummary(kind, data)
 
   return (
-    <AccountPage title={hello.title} helper={`${hello.line} · ${formatDateWithWeekday(new Date())}`}>
+    <AccountPage
+      title={hello.title}
+      helper={`${hello.line} · ${formatDateWithWeekday(new Date())}`}
+      banner={isOrg ? <OrgBanner kind={kind} title={hello.title} records={data.records} /> : null}
+    >
       {home.state === 'loading' ? <LoadingRows count={4} /> : (
         <div className="space-y-6">
           {failed.length > 0 && <LoadFailed what={failedText(failed)} onRetry={retry} />}
@@ -207,26 +211,12 @@ export default function AccountHome() {
             </section>
           )}
 
-          {isOrg && data.members && data.members.length === 0 && (
-            <EmptyNote title="No members yet" hint="Add your first member to start recording assistance and lending equipment.">
-              <Link to="/my-organization" className={LINK_BUTTON}>Add a member</Link>
-            </EmptyNote>
-          )}
-
-          {isOrg && (
-            <section aria-labelledby="home-members-records">
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3">
-                <h2 id="home-members-records" className="text-[14px] font-semibold text-text-primary">{kind === 'orgFish' ? "Your members' ponds and cages" : "Your members' crops"}</h2>
-                <Link to="/member-forecast" className="flex min-h-[44px] items-center text-[13px] font-semibold text-primary">Forecast</Link>
-              </div>
-              <Figures items={memberFigures(kind, data)} className="grid-cols-2 sm:grid-cols-3" />
+          {isOrg ? <OrgHome kind={kind} data={data} isActive={orgDomain.rowIsActive} /> : (
+            <section aria-labelledby="home-summary">
+              <h2 id="home-summary" className={SECTION}>Summary</h2>
+              <Figures items={summary} className="grid-cols-3" />
             </section>
           )}
-
-          <section aria-labelledby="home-summary">
-            <h2 id="home-summary" className={SECTION}>Summary</h2>
-            <Figures items={summary} className={isOrg ? 'grid-cols-2 sm:grid-cols-5' : 'grid-cols-3'} />
-          </section>
         </div>
       )}
       {open && (
