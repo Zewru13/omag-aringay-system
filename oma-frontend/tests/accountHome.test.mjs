@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 
 // Home of the farmer, fisherfolk and organization accounts: a to-do list first, then what is active, then a short summary.
-const { homeSources, homeSummary, homeActive, greeting, failedText } = await import(new URL('../src/pages/Account/homeData.js', import.meta.url).href)
+const { homeSources, homeActive, greeting, failedText } = await import(new URL('../src/pages/Account/homeData.js', import.meta.url).href)
 let n = 0
 const eq = (a, e, label) => { assert.deepEqual(a, e, `${label}: got ${JSON.stringify(a)}, wanted ${JSON.stringify(e)}`); n++ }
 const ok = (v, label) => { assert.ok(v, label); n++ }
@@ -16,16 +16,10 @@ eq(homeSources('orgFish', { orgId: 3 }), ['members', 'loans', 'records', 'totals
 eq(homeSources(null), [], 'no account, nothing to load')
 
 const crops = [{ id: 1, status: 'Planted', area_planted_ha: '1.56' }, { id: 2, status: 'Near Harvest', area_planted_ha: '0.04' }, { id: 3, status: 'Harvested', area_planted_ha: '2' }]
-eq(homeSummary('farmer', { crops, parcels: [{}, {}] }), [{ label: 'Active crops', value: 2 }, { label: 'Total area', value: '1.6 ha' }, { label: 'Farm parcels', value: 2 }], 'a farmer')
-eq(homeSummary('farmer', { crops, parcels: null })[2], { label: 'Farm parcels', value: null }, 'a failed source is unknown, not zero')
-eq(homeSummary('farmer', { crops: null, parcels: [] }).map((f) => f.value), [null, null, 0], 'unknown crops, a real zero for parcels')
-eq(homeSummary('farmer', { crops: [], parcels: [] }).map((f) => f.value), [0, '0 ha', 0], 'a farmer with nothing yet')
 eq(homeActive('farmer', { crops }).map((r) => r.id), [1, 2], 'the active crops')
 eq(homeActive('farmer', { crops: null }), [], 'nothing when the crops failed')
 
 const cycles = [{ id: 1, status: 'Stocked', number_of_units: 2 }, { id: 2, status: 'Harvested', number_of_units: 1 }, { id: 3, status: 'Late', number_of_units: 1 }, { id: 4, status: 'Total Loss', number_of_units: 4 }]
-eq(homeSummary('fisherfolk', { cycles }), [{ label: 'Active cycles', value: 2 }, { label: 'Ponds and cages', value: 3 }, { label: 'Harvested cycles', value: 1 }], 'a fisherfolk')
-eq(homeSummary('fisherfolk', { cycles: null }).map((f) => f.value), [null, null, null], 'failed cycles are unknown')
 eq(homeActive('fisherfolk', { cycles }).map((r) => r.id), [1, 3], 'the active cycles')
 
 eq(homeActive('orgFarm', { members: [{}] }), [], 'an organization has no active list on Home')
@@ -45,7 +39,7 @@ ok(home.includes('settleAll') && home.includes('LoadFailed'), 'each part can fai
 ok(home.includes('capTodos') && home.includes('TodoCard'), 'the to-do list, capped')
 ok(home.includes('Nothing needs you today'), 'the all-clear line')
 ok(!/DonutCard|HarvestBarsCard|MonthlyBarsCard/.test(home), 'no charts on Home')
-ok(home.indexOf('>To do today') > 0 && home.indexOf('>To do today') < home.indexOf('>Summary<'), 'to-do comes before the summary')
+ok(home.indexOf('>To do today') > 0 && home.indexOf('>To do today') < home.indexOf('<PersonHome '), 'to-do comes before what is growing and the figures')
 ok(!/month:\s*['"]long['"]/.test(home), 'the month is not written in full')
 const page = read('../src/pages/Citizen/CitizenHomePage.jsx')
 ok(page.includes('AccountHome') && !/FarmerPhoneHome|FisherfolkPhoneHome|OrgPhoneHome/.test(page), 'one Home for every kind')

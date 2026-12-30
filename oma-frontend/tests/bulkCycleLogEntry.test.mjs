@@ -11,7 +11,7 @@ const ok = (cond, label) => { assert.ok(cond, label); n++ }
 
 // the fisherfolk's own Cycles page offers it when more than one cycle still takes a log
 ok(mine.includes('Log on many cycles') && mine.includes('<LogOnManyCyclesModal onClose={close} onDone={done} />'), 'My cycles has the button and the window')
-ok(/cycles\.filter\(\(c\) => c\.production_cycle && GROWING\.includes\(c\.status\)\)\.length > 1/.test(mine), 'only with more than one growing cycle')
+ok(mine.includes('cycles.filter((c) => c.production_cycle && GROWING.includes(c.status))') && mine.includes('loggable.length > 1 && ('), 'only with more than one growing cycle')
 // the office does not have it: no button above the Aquaculture Monitoring table, nothing in its Log Activity menu
 ok(!staff.includes('Log on Many Cycles') && !staff.includes('LogOnManyCyclesModal'), 'Aquaculture Monitoring (the office page) does not have it')
 ok(!button.includes('Log on Many Cycles') && !button.includes('onMany'), 'the Log Activity menu is unchanged')

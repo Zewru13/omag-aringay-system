@@ -67,11 +67,11 @@ eq(orgTodos({ loans: null, records: null }, { today: TODAY }), [], 'what failed 
 
 const home = read('src/pages/Account/AccountHome.jsx')
 ok(home.includes('OrgBanner') && home.includes('<OrgHome '), 'Home draws the organization parts')
-const screen = read('src/pages/Account/OrgHome.jsx')
+const screen = read('src/pages/Account/OrgHome.jsx') + read('src/pages/Account/HomeParts.jsx')
 for (const link of ['/member-forecast', '/member-records', '/my-organization?open=log', '/my-organization?open=add', '/disaster?report=1']) ok(screen.includes(link), `links to ${link}`)
 ok(!/text-\[(9|10|11|12)(\.\d+)?px\]/.test(screen), 'no text is under 13px')
 ok(screen.includes("item.value === null ? '—'"), 'an unknown figure is a dash')
-ok(existsSync(here('src/pages/Account/OrgScene.jsx')) && read('src/pages/Account/OrgScene.jsx').includes('aria-hidden="true"'), 'the picture is decoration')
+ok(existsSync(here('src/pages/Account/HomeScene.jsx')) && read('src/pages/Account/HomeScene.jsx').includes('aria-hidden="true"'), 'the picture is decoration')
 const membersPage = read('src/pages/Account/MyMembersPage.jsx')
 ok(membersPage.includes("searchParams.get('open')") && membersPage.includes('setSearchParams({}, { replace: true })'), "Home's buttons open the window on the Members page; closing uses the link up")
 

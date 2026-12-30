@@ -58,10 +58,12 @@ export default function MyDisastersPage() {
 
   // ?crop=<id> (a link from Home or a crop): the report form opens on that crop straight away. Once it is closed or saved the link
   // is used up and leaves the address.
+  // ?report=1 (Home's Report disaster) starts at the first step, choosing the crops.
   const linkedCropId = searchParams.get('crop')
+  const linkedReport = searchParams.get('report')
   const [linkUsed, setLinkUsed] = useState(false)
   const linkedCrop = linkedCropId && !linkUsed && crops ? crops.find((c) => String(c.id) === linkedCropId) : null
-  const endLink = () => { setLinkUsed(true); if (linkedCropId) setSearchParams({}, { replace: true }) }
+  const endLink = () => { setLinkUsed(true); if (linkedCropId || linkedReport) setSearchParams({}, { replace: true }) }
 
   const blocked = reportBlock(crops)
   const rows = useMemo(() => sortDisasters(searchRows(reports, search, disasterText)), [reports, search])
@@ -69,6 +71,7 @@ export default function MyDisastersPage() {
     { label: 'Details', onClick: () => setOpen({ kind: 'details', id: row.id }) },
   ].filter(Boolean)
   const close = () => { endLink(); setOpen(null) }
+  const choosing = open?.kind === 'choose' || (!open && linkedReport && !linkUsed && crops && !blocked)
   const reporting = open?.kind === 'report' ? open.crops : (!open && linkedCrop ? [linkedCrop] : null)
 
   return (
@@ -97,7 +100,7 @@ export default function MyDisastersPage() {
           : { title: 'No disasters reported', hint: 'When a crop is damaged, report it here so the office knows.' }}
       />
 
-      {open?.kind === 'choose' && (
+      {choosing && (
         <ChooseCropsModal
           title="Report a disaster"
           subtitle="Step 1 of 2: choose the affected crops"

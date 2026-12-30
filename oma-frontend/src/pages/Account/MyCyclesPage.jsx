@@ -91,15 +91,24 @@ export default function MyCyclesPage() {
   const linkedRow = !linkUsed && state === 'ready'
     ? cycles.find((c) => (linkedCycle && String(c.production_cycle) === linkedCycle) || (linkedRecord && String(c.id) === linkedRecord))
     : null
+  // ?open=log | start (Home's buttons): the log of the only cycle still growing or the one for many cycles; or a new cycle.
+  const linkedOpen = searchParams.get('open')
+  const loggable = cycles.filter((c) => c.production_cycle && GROWING.includes(c.status))
+  const linkedWindow = () => {
+    if (linkUsed || state !== 'ready') return null
+    if (linkedOpen === 'start') return { kind: 'start' }
+    if (linkedOpen !== 'log' || !loggable.length) return null
+    return loggable.length > 1 ? { kind: 'many' } : { kind: 'choose-log', rec: loggable[0] }
+  }
   const dropLinks = () => {
     setLinkUsed(true)
-    if (linkedCycle || linkedRecord || linkedForced) {
+    if (linkedCycle || linkedRecord || linkedForced || linkedOpen) {
       const next = new URLSearchParams(searchParams)
-      ;['cycle', 'record', 'forced'].forEach((key) => next.delete(key))
+      ;['cycle', 'record', 'forced', 'open'].forEach((key) => next.delete(key))
       setSearchParams(next, { replace: true })
     }
   }
-  const shown = open || (linkedRow ? { kind: 'details', rec: linkedRow } : null)
+  const shown = open || (linkedRow ? { kind: 'details', rec: linkedRow } : linkedWindow())
   const close = () => { dropLinks(); setOpen(null) }
   const done = () => { close(); reload() }
 
@@ -147,7 +156,7 @@ export default function MyCyclesPage() {
       action={(
         <div className="grid grid-cols-1 gap-2 sm:flex">
           {/* The same feeding or observation in several cycles is logged once, not cycle by cycle. */}
-          {state === 'ready' && cycles.filter((c) => c.production_cycle && GROWING.includes(c.status)).length > 1 && (
+          {state === 'ready' && loggable.length > 1 && (
             <Button variant="outline" icon={ClipboardList} onClick={() => setOpen({ kind: 'many' })}>Log on many cycles</Button>
           )}
           <Button icon={Fish} onClick={() => setOpen({ kind: 'start' })}>Start a cycle</Button>
