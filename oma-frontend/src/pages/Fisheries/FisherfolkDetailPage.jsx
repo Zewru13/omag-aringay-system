@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
-  Building2, Cake, CalendarDays, ClipboardList, Edit, FileText, Fish, GraduationCap, Heart, IdCard, Layers, MapPin, Pencil, Phone, Plus, Power, Sprout, Trash2, User, UserRound, Users, Waves,
+  Building2, Cake, CalendarDays, ClipboardList, Edit, FileText, Fish, GraduationCap, Heart, IdCard, Layers, Mail, MapPin, Pencil, Phone, Plus, Power, Sprout, Trash2, User, UserRound, Users, Waves,
 } from 'lucide-react'
 import { useNavigate, useParams } from 'react-router-dom'
 import api from '../../api/axiosInstance.js'
@@ -62,7 +62,7 @@ function fmtShort(v) {
   )
 }
 
-const otherLabel = (value, specify) => (value === 'Other' && specify ? `Other — ${specify}` : value)
+const otherLabel = (value, specify) => (value === 'Other' && specify ? specify : value)
 
 function AquacultureSection({ record }) {
   return (
@@ -346,6 +346,7 @@ function FisherfolkDetailPage() {
                     <FieldItem icon={Cake} label="Birthdate" value={formatDate(fisherfolk.birthdate)} hint={ageText(fisherfolk.birthdate)} />
                     <FieldItem icon={Heart} label="Civil Status" value={fisherfolk.civil_status} />
                     <FieldItem icon={GraduationCap} label="Highest Education" value={fisherfolk.highest_education} />
+                    <FieldItem icon={Mail} label="Email" value={fisherfolk.citizen_account?.email || fisherfolk.email} />
                   </div>
                 </InfoCard>
 

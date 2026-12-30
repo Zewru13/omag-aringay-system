@@ -102,9 +102,9 @@ class MemberReportTests(ReportSetup):
         doc = self.report(self.farm_coop, 'equipment')
         held, loans = doc['sections']
         self.assertEqual((held['title'], held['headers']), ('Equipment', ['Equipment', 'Quantity', 'Condition', 'Date Acquired']))
-        self.assertEqual(held['rows'], [['Other — Mine Tractor', 2, 'Good', '—']])
+        self.assertEqual(held['rows'], [['Mine Tractor', 2, 'Good', '—']])
         self.assertEqual((loans['title'], loans['headers']), ('Borrowed by Members', ['Member', 'Equipment', 'Quantity', 'Borrowed', 'Due', 'Returned', 'Status']))
-        self.assertEqual(loans['rows'], [[self.mine['farmer'].full_name, 'Other — Mine Tractor', 1, 'Feb 03, 2026', 'Feb 10, 2026', '—', 'Borrowed']])
+        self.assertEqual(loans['rows'], [[self.mine['farmer'].full_name, 'Mine Tractor', 1, 'Feb 03, 2026', 'Feb 10, 2026', '—', 'Borrowed']])
         self.assertEqual(doc['stats'], [['Units', 2], ['Units on loan', 1]])
         later = self.report(self.farm_coop, 'equipment', date_from='2026-03-01')   # the dates narrow the borrowing, not what it owns
         self.assertEqual((len(later['sections'][0]['rows']), later['sections'][1]['rows']), (1, []))

@@ -2,36 +2,20 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown } from 'lucide-react'
 import { baseInputClasses } from './FormField.jsx'
+import AddNameModal from '../AddOptions/AddNameModal.jsx'
 import useRememberedChoices from '../../hooks/useRememberedChoices.js'
-import { addedChoices } from '../../utils/rememberedChoices.js'
-import { ADD_NEW, lastChoice } from '../../utils/addOptions.js'
+import { OTHER, addedChoices, namedState } from '../../utils/rememberedChoices.js'
+import { ADD_NEW, addLabelOf } from '../../utils/addOptions.js'
 
-// Batch B: replaces every "select with an Other option that reveals a
-// second textbox elsewhere on the page" pattern with a single inline
-// control — same box, box just becomes editable the moment "Other" is
-// picked. The underlying value contract is unchanged from that old
-// pattern: `value` is either one of `options`, or the literal string
-// "Other"; `otherValue` is the free-text companion, only meaningful when
-// value === "Other". Callers wire these straight into the same two form-
-// state fields (e.g. disaster_type / disaster_type_other_specify) they
-// always did — this component only changes how the two are edited, not
-// what gets submitted.
-//
-// otherValue is cleared automatically (onOtherChange('')) the moment the
-// user switches AWAY from "Other" back to a real option — matching what
-// every hand-rolled instance of this pattern already did (e.g.
-// LogGovernmentAssistanceModal's `if (value !== 'Other') set(..., '')`).
-// Re-selecting "Other" after having already typed something does NOT
-// clear it — same as a native select never touching an independent text
-// field it doesn't own.
+// A dropdown ending in "+ Add <thing>". `value` is one of `options`, or the literal "Other" with the name in `otherValue`; that name is then shown
+// as the chosen one. Callers wire the two into the same pair of form fields they always did (e.g. disaster_type / disaster_type_other_specify).
+// "+ Add" opens a small window over the form (AddNameModal); the name is added to the list and chosen, and nothing typed in the form is lost.
 //
 // ARIA: implements the "select-only combobox with a popup listbox"
 // pattern (WAI-ARIA APG) — focus stays on the trigger/input, the active
 // option is tracked via aria-activedescendant, not by moving focus into
 // the listbox. Arrow keys / Enter / Escape / Tab are all handled so
 // nothing a native <select> offered is lost.
-
-const OTHER_SENTINEL = 'Other'
 
 // `options` accepts either plain strings (value === display label, the
 // original contract every existing caller relies on) or {value, label}
@@ -46,7 +30,7 @@ function ComboboxWithOther({
   otherValue = '',
   onChange,
   onOtherChange,
-  otherLabel = 'Other',
+  thing = 'option',   // what the list holds, in lower case: "+ Add fertilizer"
   placeholder = 'Select...',
   required = false,
   ariaLabel,   // names the box for a screen reader when the form has no visible label tied to it
@@ -60,13 +44,12 @@ function ComboboxWithOther({
   // usages, which simply don't pass them and keep baseInputClasses.
   inputClassName = baseInputClasses,
   chevronSize = 14,
-  // The list of names typed under "Other" on earlier records (core.RememberedChoice kind). They are offered before "Other"; picking one
-  // sets value to "Other" and otherValue to that name, so the form saves it exactly as if it had been typed.
+  // The list of names staff added (core.RememberedChoice kind). They are offered with the options; picking one gives "Other" and that name.
   kind = null,
-  // With `onAdd`, the list ends with `addLabel` instead of Other: it opens the caller's add window and leaves the value as it is.
-  // A value that already is Other (an older record) still shows its typed name in the box.
-  onAdd = null,
-  addLabel = '+ Add',
+  listKey = kind,   // the list a new name joins when it is not a `kind`: one kept in Settings, e.g. crop_fertilizer
+  onAdd = null,     // opens the caller's own add window instead (one that asks for more than a name)
+  addLabel = addLabelOf(thing),
+  onName = null,    // takes an added name in one call, for a caller that cannot take onChange and onOtherChange one after the other
 }) {
   const remembered = useRememberedChoices(kind)
   const baseId = useId()
@@ -82,11 +65,11 @@ function ComboboxWithOther({
 
   const rootRef = useRef(null)
   const triggerRef = useRef(null)
-  const otherInputRef = useRef(null)
   const listRef = useRef(null)
 
-  const allOptions = [...addedChoices(options.map(normalizeOption), remembered), lastChoice({ onAdd, addLabel, otherLabel })]
-  const isOtherMode = value === OTHER_SENTINEL
+  const [adding, setAdding] = useState(false)
+  const { selected, choices } = namedState(addedChoices(options.map(normalizeOption), remembered), value, otherValue)
+  const allOptions = [...choices, { value: ADD_NEW, label: addLabel }]
 
   useEffect(() => {
     function handleOutside(e) {
@@ -135,15 +118,6 @@ function ComboboxWithOther({
     }
   }, [isOpen])
 
-  // Focus the text box the instant Other mode is entered — "the SAME box
-  // becomes an editable text field immediately, focused and ready to type".
-  useEffect(() => {
-    if (isOtherMode && !isOpen) {
-      otherInputRef.current?.focus()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOtherMode])
-
   useEffect(() => {
     if (isOpen && activeIndex >= 0) {
       document.getElementById(optionId(activeIndex))?.scrollIntoView({ block: 'nearest' })
@@ -153,29 +127,34 @@ function ComboboxWithOther({
 
   const openDropdown = () => {
     if (disabled) return
-    const currentIdx = allOptions.findIndex((o) => o.value === value)
+    const currentIdx = allOptions.findIndex((o) => o.value === selected)
     setActiveIndex(currentIdx >= 0 ? currentIdx : 0)
     setIsOpen(true)
   }
 
   const closeDropdown = () => setIsOpen(false)
 
+  const takeName = (name) => {
+    const listed = choices.find((c) => !c.added && c.value.toLowerCase() === name.toLowerCase())
+    if (listed) { onChange(listed.value); return }
+    if (onName) { onName(name); return }
+    onChange(OTHER)
+    onOtherChange?.(name)
+  }
+
   const selectOption = (opt) => {
+    setIsOpen(false)
     if (opt.value === ADD_NEW) {
-      setIsOpen(false)
-      onAdd()
+      if (onAdd) onAdd()
+      else setAdding(true)
       return
     }
-    if (opt.value === OTHER_SENTINEL) {
-      onChange(OTHER_SENTINEL)
-    } else if (opt.added) {
-      onChange(OTHER_SENTINEL)
-      onOtherChange?.(opt.value)
+    if (opt.added) {
+      takeName(opt.value)
     } else {
-      if (isOtherMode) onOtherChange?.('')
+      if (value === OTHER && !onName) onOtherChange?.('')
       onChange(opt.value)
     }
-    setIsOpen(false)
     triggerRef.current?.focus()
   }
 
@@ -214,98 +193,35 @@ function ComboboxWithOther({
     }
   }
 
-  // Other-mode text input still needs to reopen the dropdown via keyboard
-  // (Alt+Down is the conventional combobox shortcut; plain ArrowDown when
-  // the caret is already at either end also opens it, same courtesy a
-  // native select's "type to search, arrow to browse" affords).
-  const handleOtherInputKeyDown = (e) => {
-    if (e.key === 'ArrowDown' && (e.altKey || !isOpen)) {
-      e.preventDefault()
-      openDropdown()
-      return
-    }
-    if (isOpen) {
-      if (e.key === 'ArrowUp') {
-        e.preventDefault()
-        setActiveIndex((i) => Math.max(i - 1, 0))
-      } else if (e.key === 'Enter' && activeIndex >= 0) {
-        e.preventDefault()
-        selectOption(allOptions[activeIndex])
-      } else if (e.key === 'Escape') {
-        e.preventDefault()
-        closeDropdown()
-      }
-    }
-  }
-
-  const displayLabel = value && !isOtherMode
-    ? (allOptions.find((o) => o.value === value)?.label ?? value)
-    : ''
+  const displayLabel = selected ? (choices.find((o) => o.value === selected)?.label ?? selected) : ''
 
   return (
     <div ref={rootRef} className={`relative ${className}`}>
-      {!isOtherMode ? (
-        <button
-          ref={triggerRef}
-          type="button"
-          role="combobox"
-          aria-expanded={isOpen}
-          aria-haspopup="listbox"
-          aria-controls={listboxId}
-          aria-required={required || undefined}
-          aria-label={ariaLabel}
-          aria-invalid={error ? true : undefined}
-          aria-activedescendant={isOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined}
-          disabled={disabled}
-          onClick={() => (isOpen ? closeDropdown() : openDropdown())}
-          onKeyDown={handleTriggerKeyDown}
-          className={`${inputClassName} flex items-center justify-between gap-2 text-left disabled:opacity-50 disabled:cursor-not-allowed`}
-        >
-          <span className={`min-w-0 flex-1 truncate ${displayLabel ? '' : 'text-[#A8BCA8]'}`}>
-            {displayLabel || placeholder}
-          </span>
-          <ChevronDown
-            size={chevronSize}
-            className={`shrink-0 text-[#7A8E7A] transition-transform motion-reduce:transition-none ${isOpen ? 'rotate-180' : ''}`}
-            aria-hidden="true"
-          />
-        </button>
-      ) : (
-        <div className="relative">
-          <input
-            ref={otherInputRef}
-            type="text"
-            role="combobox"
-            aria-expanded={isOpen}
-            aria-haspopup="listbox"
-            aria-controls={listboxId}
-            aria-required={required || undefined}
-            aria-label={ariaLabel}
-            aria-invalid={error ? true : undefined}
-            aria-activedescendant={isOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined}
-            disabled={disabled}
-            value={otherValue}
-            placeholder={`${otherLabel} — please specify`}
-            onChange={(e) => onOtherChange?.(e.target.value)}
-            onKeyDown={handleOtherInputKeyDown}
-            className={`${inputClassName} pr-8 disabled:opacity-50 disabled:cursor-not-allowed`}
-          />
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-label="Choose a different option"
-            disabled={disabled}
-            onClick={() => (isOpen ? closeDropdown() : openDropdown())}
-            className="absolute right-0 top-0 flex h-full w-9 items-center justify-center text-[#7A8E7A] hover:text-[#1B4D2E] disabled:opacity-50"
-          >
-            <ChevronDown
-              size={chevronSize}
-              className={`transition-transform motion-reduce:transition-none ${isOpen ? 'rotate-180' : ''}`}
-              aria-hidden="true"
-            />
-          </button>
-        </div>
-      )}
+      <button
+        ref={triggerRef}
+        type="button"
+        role="combobox"
+        aria-expanded={isOpen}
+        aria-haspopup="listbox"
+        aria-controls={listboxId}
+        aria-required={required || undefined}
+        aria-label={ariaLabel}
+        aria-invalid={error ? true : undefined}
+        aria-activedescendant={isOpen && activeIndex >= 0 ? optionId(activeIndex) : undefined}
+        disabled={disabled}
+        onClick={() => (isOpen ? closeDropdown() : openDropdown())}
+        onKeyDown={handleTriggerKeyDown}
+        className={`${inputClassName} flex items-center justify-between gap-2 text-left disabled:opacity-50 disabled:cursor-not-allowed`}
+      >
+        <span className={`min-w-0 flex-1 truncate ${displayLabel ? '' : 'text-[#A8BCA8]'}`}>
+          {displayLabel || placeholder}
+        </span>
+        <ChevronDown
+          size={chevronSize}
+          className={`shrink-0 text-[#7A8E7A] transition-transform motion-reduce:transition-none ${isOpen ? 'rotate-180' : ''}`}
+          aria-hidden="true"
+        />
+      </button>
 
       {/* Portaled to <body> — see the useLayoutEffect above for why — and
           kept mounted (not conditionally rendered) so the opacity/scale
@@ -333,7 +249,7 @@ function ComboboxWithOther({
             }`}
         >
           {allOptions.map((opt, i) => {
-            const isSelected = value === opt.value
+            const isSelected = selected === opt.value
             const isActive = i === activeIndex
             return (
               <li
@@ -358,6 +274,8 @@ function ComboboxWithOther({
         </ul>,
         document.body,
       )}
+
+      {adding && <AddNameModal thing={thing} listKey={listKey} existing={choices.map((c) => c.label)} onClose={() => setAdding(false)} onSaved={takeName} />}
 
       {error && (
         <p className="text-[12px] text-[#C0392B] mt-1">{error}</p>

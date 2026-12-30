@@ -61,7 +61,7 @@ def _user_name(user):
 
 def disaster_type_label(report):
     if report.disaster_type == 'Other' and report.disaster_type_other_specify:
-        return f'Other — {report.disaster_type_other_specify}'
+        return report.disaster_type_other_specify
     return report.get_disaster_type_display()
 
 
@@ -340,7 +340,7 @@ def _affected_stock(stock):
     units = [f'{u.get_unit_type_display()} {u.unit_number}' for u in cycle.units.all()] if cycle else []
     phase = stock.culture_phase
     if phase == 'Other' and stock.culture_phase_other_specify:
-        phase = f'Other — {stock.culture_phase_other_specify}'
+        phase = stock.culture_phase_other_specify
     return {
         'id': stock.id,
         'label': stock_label(stock),

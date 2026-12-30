@@ -47,7 +47,7 @@ eq([changed.equipment_type, changed.item_type, changed.item_other], ['', '', '']
 
 // ── the screens
 const fields = read('src/pages/AssistanceManagement/sharedAssistanceFields.jsx')
-ok(fields.includes('Other (type it)') && fields.includes('OTHER_ITEM'), 'the item dropdowns offer Other')
+ok(fields.includes('addLabelOf(thing)') && fields.includes('OTHER_ITEM'), 'the item dropdowns end with + Add')
 ok(read('src/pages/AssistanceManagement/AssistanceDetailsFields.jsx').includes('allowOther'), 'the distribution form asks for it')
 ok(!read('src/pages/AssistanceManagement/AssistanceEditSections.jsx').includes('allowOther'), 'the edit windows keep their plain lists')
 ok(read('src/pages/AssistanceManagement/DistributeAssistanceModal.jsx').includes('refreshAssistanceChoices()'), 'the lists are loaded again after a save')

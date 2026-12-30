@@ -585,6 +585,7 @@ function EditCropModal({ record, onClose, onSaved }) {
                     : { ...f, variety_used_is_other: false, variety_used: v }))}
                   onOtherChange={(v) => set("variety_used", v)}
                   onAdd={canAdd && record.crop_type ? () => setAddingVariety(true) : null}
+                  thing="variety"
                   addLabel="+ Add variety"
                   placeholder="Select…"
                 />
@@ -599,6 +600,7 @@ function EditCropModal({ record, onClose, onSaved }) {
               <FormCell label="Crop Status" required error={fieldErrors.land_status} wide={!needsLandOwner(form.land_status)}>
                 <ComboboxWithOther
                   options={CROP_OWNERSHIP_OPTIONS}
+                  thing="crop status"
                   kind="land_status"
                   value={form.land_status}
                   otherValue={form.land_status_other_specify}
@@ -668,6 +670,8 @@ function EditCropModal({ record, onClose, onSaved }) {
               </FormCell>
               <FormCell label="Seed Source">
                 <ComboboxWithOther
+                  thing="seed source"
+                  listKey="seed_source"
                   options={seedSourceChoices(seedSources, originalData.seed_source)}
                   value={form.seed_source}
                   otherValue={form.seed_source_other_specify}
@@ -766,11 +770,11 @@ function CropDetailModal({ record, onClose }) {
         });
   const seedSourceDisplay =
     record.seed_source === "Other"
-      ? `Other — ${record.seed_source_other_specify || ""}`
+      ? record.seed_source_other_specify || "Other"
       : seedSourceLabel(record.seed_source) || "—";
   const landStatusDisplay =
     record.land_status === "Other"
-      ? `Other — ${record.land_status_other_specify || ""}`
+      ? record.land_status_other_specify || "Other"
       : record.land_status || "—";
 
   const rows = [

@@ -6,7 +6,6 @@ import api from '../../api/axiosInstance.js'
 import Button from '../../components/UI/Button.jsx'
 import DisasterIndicator from '../../components/UI/DisasterIndicator.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
-import { formatDate } from '../../utils/dateFormat.js'
 import fetchAllPages from '../Citizen/fetchAllPages.js'
 import ForceHarvestCropsModal from '../CropInformation/ForceHarvestCropsModal.jsx'
 import { growingCrops } from '../Monitoring/bulkCropLog.js'
@@ -17,9 +16,9 @@ import { harvestGateInfo } from '../Monitoring/harvestGateInfo.js'
 import AccountPage from './AccountPage.jsx'
 import { inYear, searchRows, yearsOf } from './accountSearch.js'
 import ListTools from './ListTools.jsx'
-import { CROP_SECTIONS, cropDate, cropHarvestDate, cropMainAction, cropStatusLabel, cropText, sortCrops } from './myCrops.js'
+import { CROP_SECTIONS, cropDate, cropMainAction, cropText, sortCrops } from './myCrops.js'
+import { cropCard } from './recordCards.js'
 import RecordList from './RecordList.jsx'
-import StatusBadge from './StatusBadge.jsx'
 
 // The farmer's Crops page: every crop the office has on record for them, in sections (Growing, Ready to harvest, Harvested, Lost).
 // Each row leads with what the farmer does next (Log activity, or Record harvest once the crop is ready) and Details. The forms are
@@ -28,25 +27,8 @@ import StatusBadge from './StatusBadge.jsx'
 
 const ALL_CROPS = 'Planted,Near Harvest,Harvested,Total Loss'
 
-const COLUMNS = [
-  {
-    key: 'crop', label: 'Crop', phone: 'title',
-    render: (r) => (r.variety_used ? `${r.crop_type_name || 'Crop'} (${r.variety_used})` : r.crop_type_name || 'Crop'),
-  },
-  { key: 'area', label: 'Area (ha)', align: 'right', phone: 'hide', render: (r) => (r.area_planted_ha != null ? Number(r.area_planted_ha).toFixed(2) : null) },
-  { key: 'farm_location_barangay', label: 'Location' },
-  { key: 'planted', label: 'Date planted', phone: 'hide', render: (r) => formatDate(r.date_planted) },
-  { key: 'harvest', label: 'Harvest date', render: (r) => formatDate(cropHarvestDate(r)) },
-  {
-    key: 'status', label: 'Status', phone: 'badge',
-    render: (r) => (
-      <span className="inline-flex items-center gap-1.5">
-        <StatusBadge status={r.status}>{cropStatusLabel(r)}</StatusBadge>
-        <DisasterIndicator disastersCount={r.disasters_count} />
-      </span>
-    ),
-  },
-]
+// The section already says the status; the badge is for the disasters logged on the crop.
+const badge = (r) => (r.disasters_count > 0 ? <DisasterIndicator disastersCount={r.disasters_count} /> : null)
 
 export default function MyCropsPage() {
   const { actingFor } = useAuth()   // a cooperative here works for this member
@@ -124,7 +106,8 @@ export default function MyCropsPage() {
         <ListTools search={search} onSearch={setSearch} placeholder="Search crop or place" years={yearsOf(crops, cropDate)} year={year} onYear={setYear} />
       )}
       <RecordList
-        columns={COLUMNS}
+        card={cropCard}
+        badge={badge}
         rows={rows}
         sections={CROP_SECTIONS}
         state={state}

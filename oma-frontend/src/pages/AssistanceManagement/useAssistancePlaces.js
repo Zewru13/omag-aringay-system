@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import api from '../../api/axiosInstance.js'
+import { onAddedName } from '../../hooks/useRememberedChoices.js'
 
 // The managed list of distribution places ([{ id, name }]), loaded once per visit and shared by every distribution form. `null` while it loads
 // (or if it cannot be loaded: the form then offers only Other). refreshAssistancePlaces() loads it again for every form on screen: used after a
@@ -10,6 +11,8 @@ const listeners = new Set()
 
 export const resetAssistancePlaces = () => { cached = null; pending = null }
 export const refreshAssistancePlaces = () => { resetAssistancePlaces(); listeners.forEach((listener) => listener()) }
+
+onAddedName((list) => { if (list === 'distribution_place') refreshAssistancePlaces() })
 
 export default function useAssistancePlaces() {
   const [places, setPlaces] = useState(cached)

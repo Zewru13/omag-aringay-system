@@ -25,8 +25,6 @@ import {
 import { MAX_CROPS, areaProblem, DISASTER_TYPES, buildRequest, cropDisasterPayload, dateProblem, isWholeArea, withArea, withTotal } from './multiCropDisaster.js'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
-import useRememberedChoices from '../../hooks/useRememberedChoices.js'
-import { withAdded } from '../../utils/rememberedChoices.js'
 
 // Log Disaster (Crop Disaster page, staff): a floating table-form window (like the Fisheries Log Disaster) for ONE disaster event over many
 // parcels; it opens over the disaster list. Fill the event once (type, date,
@@ -134,7 +132,6 @@ export default function LogCropDisasterScreen({ onClose, onSuccess }) {
   const draft = useDraftForm('log-crop-disaster')
   const [disasterType, setDisasterType] = useDraftField(draft, 'disasterType', '')
   const [other, setOther] = useDraftField(draft, 'other', '')
-  const addedTypes = useRememberedChoices('crop_disaster')
   const [date, setDate] = useDraftField(draft, 'date', today)
   const [damage, setDamage] = useDraftField(draft, 'damage', '')
   const [loss, setLoss] = useDraftField(draft, 'loss', '')
@@ -240,7 +237,7 @@ export default function LogCropDisasterScreen({ onClose, onSuccess }) {
                 <FormRows label="Disaster details">
                   <FormRow>
                     <FormCell label="Type of Disaster" required error={showErrors ? typeError : ''}>
-                      <ComboboxWithOther options={withAdded(DISASTER_TYPES, addedTypes)} value={disasterType} otherValue={other}
+                      <ComboboxWithOther thing="disaster type" kind="crop_disaster" options={DISASTER_TYPES} value={disasterType} otherValue={other}
                         onChange={setDisasterType} onOtherChange={setOther} placeholder="Select type" />
                     </FormCell>
                     <FormCell label="Date of Occurrence" required error={showErrors ? dateError : ''}>

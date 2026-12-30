@@ -29,10 +29,20 @@ export function disasterFields(type, other, builtIn) {
   return { disaster_type: OTHER, disaster_type_other_specify: type }
 }
 
-// What a select with "Other" shows for a stored value: "Other" while a name is being typed; otherwise the value, added to the choices
-// if it is not one of them (a saved name that was since renamed or deleted stays selectable). options: [{ value, label }].
-export function pickerState(value, options, typing) {
-  if (typing) return { selected: OTHER, options }
+// A box whose stored value is one of the choices, or "Other" with the name in `otherValue`: the choices to list (the name always among them)
+// and which one is selected. choices: [{ value, label, added? }], as addedChoices makes them.
+export function namedState(choices, value, otherValue) {
+  const list = choices.filter((c) => c.value !== OTHER)
+  const name = String(otherValue || '').trim()
+  if (value !== OTHER) return { selected: value || '', choices: list }
+  if (!name) return { selected: '', choices: list }
+  const known = list.find((c) => c.added && same(c.value, name))
+  return known ? { selected: known.value, choices: list } : { selected: name, choices: [...list, { value: name, label: name, added: true }] }
+}
+
+// What a select shows for a stored name: the value, added to the choices if it is not one of them (a saved name that was since renamed or
+// deleted stays selectable). options: [{ value, label }].
+export function pickerState(value, options) {
   if (!value || options.some((o) => o.value === value)) return { selected: value || '', options }
   return { selected: value, options: [...options, { value, label: value }] }
 }

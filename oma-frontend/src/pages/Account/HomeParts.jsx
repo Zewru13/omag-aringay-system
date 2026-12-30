@@ -37,12 +37,14 @@ export function HomeBanner({ fish, title, line, actions }) {
   )
 }
 
-export function DateTile({ date, late }) {
+// `year` adds the year, for lists that go back further than this one.
+export function DateTile({ date, late, year = false }) {
   const [month, day] = date ? formatDate(date).replace(',', '').split(' ') : ['Date', '—']
   return (
     <span className={`flex w-12 shrink-0 flex-col items-center rounded-[var(--radius-sm)] py-1.5 ${late ? 'bg-semantic-warning-bg' : 'bg-primary-light'}`}>
       <span className="text-[13px] leading-none text-text-secondary">{month}</span>
       <span className="mt-1 text-[18px] font-bold leading-none text-text-primary">{day}</span>
+      {year && date && <span className="mt-1 text-[13px] leading-none text-text-secondary">{String(date).slice(0, 4)}</span>}
     </span>
   )
 }

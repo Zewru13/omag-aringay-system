@@ -30,7 +30,7 @@ import ReturnedTable from "./ReturnedTable.jsx";
 import ConfirmedForMembersPanel from "./ConfirmedForMembersPanel.jsx";
 import EquipmentGroupBody from "./EquipmentGroupBody.jsx";
 import LendEquipmentForm from "./LendEquipmentForm.jsx";
-import { END_TERM_OTHER_LABEL, END_TERM_REASONS, endTermRequest } from "./endTermReasons.js";
+import { END_TERM_REASONS, endTermRequest } from "./endTermReasons.js";
 import OrgCompactList from "./OrgCompactList.jsx";
 import { OFFICER_POSITIONS, firstFreeOfficerPosition, heldPositions, holdersByPerson, positionLabel, takenForLine } from "./positionRules.js";
 import { addBatch, addButtonLabel, batchMessage, isChosen, positionLines, setChosenPosition, toggleChosen } from "./memberBatch.js";
@@ -738,7 +738,7 @@ export function EndTermModal({ type, officer, onClose, onSuccess }) {
                   kind="end_term_reason"
                   value={reason}
                   otherValue={reasonOther}
-                  otherLabel={END_TERM_OTHER_LABEL}
+                  thing="reason"
                   onChange={(v) => { setReason(v); setError(""); }}
                   onOtherChange={setReasonOther}
                   placeholder="Select a reason"
@@ -925,6 +925,7 @@ export function AddEquipmentModal({ type, organizationId, onClose, onSuccess }) 
                   onChange={(v) => updateField("equipment_name", v)}
                   onOtherChange={(v) => updateField("equipment_name_other", v)}
                   onAdd={canAdd ? () => setAddingType(true) : null}
+                  thing="equipment type"
                   addLabel="+ Add equipment type"
                 />
                 {addingType && (
@@ -1279,7 +1280,7 @@ function OrganizationDetailPage({ own = false }) {
                               <td data-label="Equipment" className="px-4 py-[13px] text-[13px] font-medium text-[#1A2B1A] max-md:block max-md:w-full max-md:px-0 max-md:py-1 max-md:text-left max-md:before:mb-0.5 max-md:before:block max-md:before:text-[11px] max-md:before:font-semibold max-md:before:uppercase max-md:before:tracking-wide max-md:before:text-[#7A8E7A] max-md:before:content-[attr(data-label)]">
                                 {eq.equipment_name === "Other" &&
                                 eq.equipment_name_other
-                                  ? `Other — ${eq.equipment_name_other}`
+                                  ? eq.equipment_name_other
                                   : eq.equipment_name}
                               </td>
                               <td data-label="Qty" className="px-4 py-[13px] text-[13px] text-[#4A5E4A] max-md:block max-md:w-full max-md:px-0 max-md:py-1 max-md:text-left max-md:before:mb-0.5 max-md:before:block max-md:before:text-[11px] max-md:before:font-semibold max-md:before:uppercase max-md:before:tracking-wide max-md:before:text-[#7A8E7A] max-md:before:content-[attr(data-label)]">
@@ -1534,7 +1535,7 @@ function OrganizationDetailPage({ own = false }) {
                     <div className="grid grid-cols-2 gap-x-6 gap-y-5">
                       <FieldItem icon={UserRound} label="Contact Person" value={organization.contact_person} />
                       <FieldItem icon={Phone} label="Contact Number" value={organization.contact_number} />
-                      <FieldItem icon={Mail} label="Email" value={organization.email_address} />
+                      <FieldItem icon={Mail} label="Email" value={organization.citizen_account?.email || organization.email_address} />
                     </div>
                   </InfoCard>
                 </div>

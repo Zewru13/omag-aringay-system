@@ -49,7 +49,7 @@ def owner_name(record):
 
 def type_label(report):
     if report.disaster_type == 'Other' and report.disaster_type_other_specify:
-        return f'Other — {report.disaster_type_other_specify}'
+        return report.disaster_type_other_specify
     return report.get_disaster_type_display()
 
 

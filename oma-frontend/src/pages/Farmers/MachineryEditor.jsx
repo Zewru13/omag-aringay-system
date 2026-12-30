@@ -63,7 +63,8 @@ export default function MachineryEditor({ machinery, onChange }) {
                     <ComboboxWithOther options={equipmentChoices} value={m.machinery_type} otherValue={m.machinery_type_other}
                       placeholder="Select machinery…" inputClassName={bulkCellInputClasses} chevronSize={13}
                       onChange={(v) => update(m._uid, { machinery_type: v })} onOtherChange={(v) => update(m._uid, { machinery_type_other: v })}
-                      onAdd={canAdd ? () => setAddingFor(m._uid) : null} addLabel="+ Add machinery type" />
+                      onAdd={canAdd ? () => setAddingFor(m._uid) : null} thing="machinery type" addLabel="+ Add machinery type"
+                      onName={(name) => update(m._uid, { machinery_type: 'Other', machinery_type_other: name })} />
                   </td>
                   <td data-label="Quantity *" className={SUB_CELL} style={{ width: 100 }}>
                     <input type="number" min="1" className={bulkCellInputClasses} value={m.quantity} onChange={(e) => update(m._uid, { quantity: e.target.value })} />

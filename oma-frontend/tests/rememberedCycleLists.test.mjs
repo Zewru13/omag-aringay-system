@@ -19,8 +19,8 @@ eq(withAddedEquipment([groups[0]], ['Hand Net']), [groups[0], { label: 'Added by
 // ── OtherSelect: the same value/otherValue contract as ComboboxWithOther, remembered names first, picking one sends Other with the name
 const select = read('src/components/UI/OtherSelect.jsx')
 ok(select.includes('useRememberedChoices(kind)') && select.includes('addedChoices(base, remembered)'), 'it lists the remembered names')
-ok(/else if \(added\) \{\s*setTyping\(false\)\s*onChange\(OTHER\)\s*onOtherChange\?\.\(added\.value\)/.test(select), 'picking one sends Other and the name')
-ok(select.includes('const showBox = value === OTHER && !picked'), 'a saved remembered name shows selected, not as a box')
+ok(/choice\?\.added\) \{\s*onChange\(OTHER\)\s*onOtherChange\?\.\(choice\.value\)/.test(select), 'picking one sends Other and the name')
+ok(select.includes('namedState(') && !select.includes('<input'), 'a saved name shows selected, with no box to type in')
 
 // ── each cycle form names its lists, and the checklist asks for the equipment
 for (const file of ['src/pages/Monitoring/StartProductionCycleModal.jsx', 'src/pages/FisheriesRecords/EditStockingModal.jsx']) {

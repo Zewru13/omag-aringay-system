@@ -250,8 +250,8 @@ function EditForm({
               <FormRow>
                 {cycle ? (
                   <FormCell label="Culture Phase" required>
-                    <OtherSelect kind="culture_phase" options={CULTURE_PHASES} value={form.cycle_name} otherValue={form.cycle_name_other} required
-                      ariaLabel="Culture Phase" placeholder="Select Culture Phase" otherPlaceholder="Specify Culture Phase"
+                    <OtherSelect thing="culture phase" kind="culture_phase" options={CULTURE_PHASES} value={form.cycle_name} otherValue={form.cycle_name_other} required
+                      ariaLabel="Culture Phase" placeholder="Select Culture Phase"
                       onChange={(v) => { set('cycle_name', v); if (v !== 'Other') set('cycle_name_other', '') }} onOtherChange={(v) => set('cycle_name_other', v)} />
                   </FormCell>
                 ) : <FormCell label="Culture Phase"><FormValue>{record.culture_phase}</FormValue></FormCell>}
@@ -275,9 +275,9 @@ function EditForm({
                 <FormCell label="Water Source" required hint={hasPond ? hint('Taken from the linked pond.') : null}>
                   {hasPond ? <FormValue>{record.water_source}</FormValue> : (
                     <>
-                      <OtherSelect kind="water_source" options={waterSources.length ? waterSources : ['River', 'Spring', 'Rain-fed', 'Deep Well']}
+                      <OtherSelect thing="water source" kind="water_source" options={waterSources.length ? waterSources : ['River', 'Spring', 'Rain-fed', 'Deep Well']}
                         value={form.water_source} otherValue={form.water_source_other} required ariaLabel="Water Source" placeholder="Select Water Source"
-                        otherPlaceholder="Specify Water Source" disabledPlaceholder
+                        disabledPlaceholder
                         onChange={(v) => { set('water_source', v); if (v !== 'Other') set('water_source_other', '') }} onOtherChange={(v) => set('water_source_other', v)} />
                     </>
                   )}
@@ -285,14 +285,14 @@ function EditForm({
               </FormRow>
               <FormRow>
                 <FormCell label="Fingerling Source">
-                  <ComboboxWithOther options={fingerlingOptions} value={form.fingerling_source} otherValue={form.fingerling_source_other} placeholder="Select Fingerling Source"
+                  <ComboboxWithOther thing="fingerling source" options={fingerlingOptions} value={form.fingerling_source} otherValue={form.fingerling_source_other} placeholder="Select Fingerling Source"
                     onChange={(v) => set('fingerling_source', v)} onOtherChange={(v) => set('fingerling_source_other', v)} />
                 </FormCell>
                 <FormCell label="Pond Location" required hint={hasPond ? hint('Taken from the linked pond.') : null}>
                   {hasPond ? <FormValue>{record.pond_location_barangay}</FormValue> : (
                     <>
-                      <OtherSelect kind="pond_location" options={barangays} value={form.pond_location} otherValue={form.pond_location_other} required maxLength={100}
-                        ariaLabel="Pond Location" otherAriaLabel="Specify Pond Location" placeholder="Select Barangay" otherPlaceholder="Enter pond location" disabledPlaceholder
+                      <OtherSelect thing="pond location" kind="pond_location" options={barangays} value={form.pond_location} otherValue={form.pond_location_other} required
+                        ariaLabel="Pond Location" placeholder="Select Barangay" disabledPlaceholder
                         onChange={(v) => { set('pond_location', v); if (v !== 'Other') set('pond_location_other', '') }} onOtherChange={(v) => set('pond_location_other', v)} />
                     </>
                   )}
@@ -437,7 +437,7 @@ function EditForm({
               <FormRow>
                 <FormCell label="Land Status" wide>
                   <div className="md:max-w-[24rem]">
-                    <ComboboxWithOther options={LAND_STATUSES} kind="land_status" value={form.land_status} otherValue={form.land_status_other} placeholder="Select…"
+                    <ComboboxWithOther thing="land status" options={LAND_STATUSES} kind="land_status" value={form.land_status} otherValue={form.land_status_other} placeholder="Select…"
                       onChange={(v) => set('land_status', v)} onOtherChange={(v) => set('land_status_other', v)} />
                   </div>
                 </FormCell>

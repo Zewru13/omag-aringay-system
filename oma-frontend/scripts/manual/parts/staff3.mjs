@@ -57,7 +57,7 @@ export const STAFF3 = [
       { find: { text: 'DATE PLANTED', tag: 'th' }, label: 'Date Planted', desc: 'Required. The expected harvest date is worked out from it: the date planted plus the crop\'s growth duration.' },
       { find: { css: 'input[aria-label="Area (ha)"]' }, label: 'Area (ha)', desc: 'Required. The area planted. The estimated yield is this area times the crop\'s yield per hectare.' },
       { find: { text: 'SEASON', tag: 'th' }, label: 'Season', desc: 'Filled in for you from the date planted: Wet (June to November) or Dry (December to May). It cannot be typed.' },
-      { find: { text: 'VARIETY', tag: 'th' }, label: 'Variety', desc: 'Required. Pick one from the list or choose Other and type it; a variety can have its own growth duration.' },
+      { find: { text: 'VARIETY', tag: 'th' }, label: 'Variety', desc: 'Required. Pick one from the list or choose + Add variety; a variety can have its own growth duration.' },
       { find: { text: 'SEED SOURCE', tag: 'th' }, label: 'Seed Source', desc: 'Optional. Where the seeds came from (the list is in Crop Settings > Seed Sources).' },
       { find: { text: 'Add Row', tag: 'button', exact: true }, label: 'Add Row', desc: 'Adds another crop line.' },
       { find: { text: 'Cancel', tag: 'button', exact: true, last: true }, label: 'Cancel', desc: 'Closes the table; nothing is saved.' },

@@ -25,7 +25,7 @@ for (const [label, help] of [['Admin', admin], ['Focal Person', focal]]) {
   for (const [what, needle] of [
     ['distributing to several organizations', 'Distribute to Organizations gives one assistance to the members of the organizations you tick'],
     ['ending a term with a reason', 'Transferred Registration'],
-    ['the Others reason', 'choose Others'],
+    ['the Others reason', '+ Add reason'],
     ['lending to several members', 'Lend equipment'],
     ['the returned loans', 'Returned holds every loan that is closed'],
     ['equipment without a condition', 'new equipment starts as Good'],

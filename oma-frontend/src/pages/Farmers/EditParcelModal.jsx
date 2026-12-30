@@ -115,7 +115,7 @@ function EditParcelModal({ parcel, onClose, onSuccess }) {
             </FormRow>
             <FormRow>
               <FormCell label="Farm Type" error={errors.farm_type}>
-                <SelectWithOther value={form.farm_type} ariaLabel="Farm Type" placeholder="Select type…" options={farmTypes}
+                <SelectWithOther thing="farm type" kind="farm_type" value={form.farm_type} ariaLabel="Farm Type" placeholder="Select type…" options={farmTypes}
                   onChange={(v) => set('farm_type', v)} />
               </FormCell>
               <FormCell label="Cropping Schedule" error={errors.cropping_schedule}>

@@ -5,6 +5,7 @@ import PageLayout from '../../components/Layout/PageLayout.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import HelpTopicList from './HelpTopicList.jsx'
 import HelpTopicView from './HelpTopicView.jsx'
+import AccountPage from '../Account/AccountPage.jsx'
 import { audienceFor, countLine, findTopic, groupsFor, pictureIndex } from './helpTopics.js'
 
 // Help (/help), the one help page of every kind of account: one topic at a time on the left, the topic list with Search help on
@@ -28,6 +29,30 @@ export default function HelpPage() {
   }
   const showPicture = (index) => setParams(address(topic.key, index), { replace: true })
 
+  const body = (
+    <>
+      <button type="button" onClick={() => setListOpen((open) => !open)} aria-expanded={listOpen}
+        className="mb-3 flex min-h-10 items-center gap-2 rounded-lg border border-[#D8E2D8] bg-white px-3 text-[13px] font-medium text-[#1B4D2E] lg:hidden">
+        {listOpen ? <X size={16} aria-hidden="true" /> : <List size={16} aria-hidden="true" />} Topics
+      </button>
+
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_270px]">
+        <div className={`min-w-0 ${listOpen ? 'hidden lg:block' : ''}`}>
+          <HelpTopicView topic={topic} picture={picture} onPicture={showPicture} query={query} />
+        </div>
+        <aside className={`min-w-0 ${listOpen ? '' : 'hidden lg:block'}`}>
+          <div className="lg:sticky lg:top-20">
+            <HelpTopicList groups={groups} current={topic.key} onPick={openTopic} query={query} onQuery={setQuery} />
+          </div>
+        </aside>
+      </div>
+    </>
+  )
+
+  // A farmer, fisherfolk or organization account sees it under the heading its other pages have.
+  if (isFarmer || isFisherfolk || isOrg) {
+    return <AccountPage title="Help" helper="How to use each page, and answers to common questions.">{body}</AccountPage>
+  }
   return (
     <PageLayout title="Help" subtitle="How to use each page, common questions and About This System">
       <section className="rounded-xl border border-[#E2E8E2] bg-white p-4 sm:p-5">
@@ -36,21 +61,7 @@ export default function HelpPage() {
           <p className="text-[12px] text-[#7A8E7A]">{countLine(groups)}</p>
         </div>
 
-        <button type="button" onClick={() => setListOpen((open) => !open)} aria-expanded={listOpen}
-          className="mb-3 flex min-h-10 items-center gap-2 rounded-lg border border-[#D8E2D8] bg-white px-3 text-[13px] font-medium text-[#1B4D2E] lg:hidden">
-          {listOpen ? <X size={16} aria-hidden="true" /> : <List size={16} aria-hidden="true" />} Topics
-        </button>
-
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_270px]">
-          <div className={`min-w-0 ${listOpen ? 'hidden lg:block' : ''}`}>
-            <HelpTopicView topic={topic} picture={picture} onPicture={showPicture} query={query} />
-          </div>
-          <aside className={`min-w-0 ${listOpen ? '' : 'hidden lg:block'}`}>
-            <div className="lg:sticky lg:top-20">
-              <HelpTopicList groups={groups} current={topic.key} onPick={openTopic} query={query} onQuery={setQuery} />
-            </div>
-          </aside>
-        </div>
+        {body}
       </section>
     </PageLayout>
   )

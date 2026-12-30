@@ -104,23 +104,7 @@ export function editPayload(log, v) {
 }
 
 // ── calendar ────────────────────────────────────────────────────────────────
-const pad = (n) => String(n).padStart(2, '0')
-
-export function shiftMonth(month, by) {
-  const [y, m] = month.split('-').map(Number)
-  const d = new Date(Date.UTC(y, m - 1 + by, 1))
-  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`
-}
-
-// Weeks from Sunday; '' for a day outside the month.
-export function monthGrid(month) {
-  const [y, m] = month.split('-').map(Number)
-  const lead = new Date(Date.UTC(y, m - 1, 1)).getUTCDay()
-  const length = new Date(Date.UTC(y, m, 0)).getUTCDate()
-  const cells = [...Array(lead).fill(''), ...Array.from({ length }, (_, i) => `${month}-${pad(i + 1)}`)]
-  while (cells.length % 7) cells.push('')
-  return Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7))
-}
+export { monthGrid, shiftMonth } from '../../utils/seasonCalendar.js'
 
 // { 'YYYY-MM-DD': { logged, planned, missed } }: saved logs, ticked steps on the date picked, unticked ones on their scheduled day.
 export function calendarDays({ logs, steps, picks, datePlanted, today }) {

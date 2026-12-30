@@ -93,7 +93,7 @@ export default function AddedNamesCard({ kind, title }) {
       <div className="overflow-hidden rounded-xl border border-[#E2E8E2] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
         <CardHeader title={title} count={entries.length} />
         {!isLoading && entries.length === 0
-          ? <p className="px-4 py-4 text-[13px] text-[#7A8E7A]">None yet. A name typed under Other on a record appears here.</p>
+          ? <p className="px-4 py-4 text-[13px] text-[#7A8E7A]">None yet. A name added from a form with + Add appears here.</p>
           : <DataTable bare columns={columns} data={rows} isLoading={isLoading} />}
       </div>
 

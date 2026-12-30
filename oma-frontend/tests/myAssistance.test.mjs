@@ -25,7 +25,7 @@ for (const word of ['Fertilizer', '5 bags', 'DA', 'PCA', 'Urea']) ok(text.includ
 eq(assistanceDate({ date_given: '2026-11-14' }), '2026-11-14', 'the Year filter reads the date given')
 
 const page = read('../src/pages/Account/MyAssistancePage.jsx')
-for (const piece of ['RecordList', 'ListTools', 'scheduleText', "'/interventions/my-beneficiary-history/'", "'/interventions/my-fisherfolk-beneficiary-history/'", 'formatAssistanceQuantity', 'onRetry={retry}', 'what="your assistance"']) {
+for (const piece of ['RecordList', 'ListTools', 'assistanceCard', "'/interventions/my-beneficiary-history/'", "'/interventions/my-fisherfolk-beneficiary-history/'", 'onRetry={retry}', 'what="your assistance"']) {
   ok(page.includes(piece), `Assistance uses ${piece}`)
 }
 ok(!/Confirm|Not received'|actions=/.test(page), 'there is nothing to answer')

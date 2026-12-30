@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, X } from 'lucide-react'
+import AddNameModal from '../../components/AddOptions/AddNameModal.jsx'
 import FormField, { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { FormCell } from '../../components/UI/FormTable.jsx'
+import { ADD_NEW, addLabelOf } from '../../utils/addOptions.js'
 import { OTHER_ITEM, agencyChipSummary, agencyChoices, choicesWith, isTrainingType, typeFieldFor } from './assistanceFieldHelpers.js'
 import useAssistanceAgencies from './useAssistanceAgencies.js'
 import useAssistanceChoices from './useAssistanceChoices.js'
@@ -17,10 +19,11 @@ import useAssistanceChoices from './useAssistanceChoices.js'
 
 // Source Agency: one multi-select dropdown. The choices are the active agencies of the managed list (Assistance Settings);
 // the chosen ones show as chips, and an agency already on a record (hidden since, or typed long ago) stays selectable. A form that passes
-// `other` ({ on, text, onToggle, onText }) also offers "Others": ticking it opens a box to type an agency that is not in the list.
+// `other` ({ on, text }) also offers "+ Add source agency"; an older draft with one typed under Others still shows and sends it.
 export function SourceAgencyMultiSelect({ value, onChange, other = null }) {
   const agencies = useAssistanceAgencies()
   const [open, setOpen] = useState(false)
+  const [adding, setAdding] = useState(false)
   const box = useRef(null)
   const choices = agencyChoices(agencies, value)
   const summary = agencyChipSummary(value)
@@ -66,7 +69,7 @@ export function SourceAgencyMultiSelect({ value, onChange, other = null }) {
             </span>
           ))}
           {summary.more > 0 && <span className="shrink-0 whitespace-nowrap text-[12px] font-medium text-[#4A5E4A]">and {summary.more} more</span>}
-          {other?.on && <span className="inline-flex shrink-0 items-center rounded-full bg-[#EBF5EE] px-2 py-0.5 text-[12px] font-medium text-[#1B4D2E]">Others</span>}
+          {other?.on && <span className="inline-flex shrink-0 items-center rounded-full bg-[#EBF5EE] px-2 py-0.5 text-[12px] font-medium text-[#1B4D2E]">{other.text || 'Others'}</span>}
         </span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-[#7A8E7A] transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
@@ -85,18 +88,18 @@ export function SourceAgencyMultiSelect({ value, onChange, other = null }) {
             )
           })}
           {other && (
-            <li role="option" aria-selected={other.on}>
-              <label className="flex min-h-[40px] cursor-pointer items-center gap-2 border-t border-[#F0F4F0] px-3 py-1.5 text-[13px] text-[#1A2B1A] hover:bg-[#F5F7F5]">
-                <input type="checkbox" className="h-4 w-4 accent-[#1B4D2E]" checked={other.on} onChange={() => other.onToggle(!other.on)} />
-                Others
-              </label>
+            <li>
+              <button type="button" onClick={() => { setOpen(false); setAdding(true) }}
+                className="flex min-h-[40px] w-full items-center border-t border-[#F0F4F0] px-3 py-1.5 text-left text-[13px] font-medium text-[#1B4D2E] hover:bg-[#F5F7F5]">
+                + Add source agency
+              </button>
             </li>
           )}
         </ul>
       )}
-      {other?.on && (
-        <input type="text" className={`${baseInputClasses} mt-2`} value={other.text} maxLength={150} placeholder="Type the source agency"
-          aria-label="Other source agency" onChange={(e) => other.onText(e.target.value)} />
+      {adding && (
+        <AddNameModal thing="source agency" listKey="source_agency" existing={choices} onClose={() => setAdding(false)}
+          onSaved={(name) => { if (!value.includes(name)) onChange([...value, name]) }} />
       )}
     </div>
   )
@@ -105,20 +108,28 @@ export function SourceAgencyMultiSelect({ value, onChange, other = null }) {
 // A dropdown fed by one of the managed lists. The record's own value stays selectable even when it is no longer in the list; an empty
 // list says where an Admin adds to it.
 // `cell` draws it as a cell of a table form (a FormCell: label + box) instead of a stand-alone FormField.
-// `other` ({ text, onText }) adds an "Other" choice at the end: choosing it (value OTHER_ITEM) opens a box to type the name, which the
-// distribution form adds to the list when it is saved.
+// `other` ({ text, onText }) ends it with "+ Add ...": the new name is chosen (value OTHER_ITEM, the name in `text`) and the distribution form
+// adds it to the list when it is saved.
 export function ListSelect({ label, value, onChange, options, where, pillLabel = false, required = false, cell = false, other = null }) {
+  const [adding, setAdding] = useState(false)
+  const thing = label.toLowerCase().replace(/^type of /, '')
+  const added = value === OTHER_ITEM ? String(other?.text || '').trim() : ''
   const names = choicesWith(options, value === OTHER_ITEM ? '' : value)
+  const change = (next) => {
+    if (next === ADD_NEW) setAdding(true)
+    else if (next !== OTHER_ITEM) onChange(next)
+  }
   const body = (
     <>
-      <select className={baseInputClasses} aria-label={label} value={value || ''} onChange={(e) => onChange(e.target.value)}>
-        <option value="">{`Select ${label.toLowerCase().replace(/^type of /, '')}…`}</option>
+      <select className={baseInputClasses} aria-label={label} value={value === OTHER_ITEM && !added ? '' : (value || '')} onChange={(e) => change(e.target.value)}>
+        <option value="">{`Select ${thing}…`}</option>
         {names.map((name) => <option key={name} value={name}>{name}</option>)}
-        {other && <option value={OTHER_ITEM}>Other (type it)</option>}
+        {added && <option value={OTHER_ITEM}>{added}</option>}
+        {other && <option value={ADD_NEW}>{addLabelOf(thing)}</option>}
       </select>
-      {value === OTHER_ITEM && other && (
-        <input type="text" className={`${baseInputClasses} mt-2`} value={other.text} maxLength={150} placeholder={`Type the ${label.toLowerCase()}`}
-          aria-label={`${label}: other`} onChange={(e) => other.onText(e.target.value)} />
+      {adding && (
+        <AddNameModal thing={thing} existing={names} note="It is chosen in your form, and joins the list when you save the distribution." onClose={() => setAdding(false)}
+          onSaved={(name) => { onChange(OTHER_ITEM); other.onText(name) }} />
       )}
       {names.length === 0 && options && !other && <p className="mt-1 text-[11px] text-[#7A8E7A]">The list is empty. An Admin adds to it in {where}.</p>}
     </>
@@ -130,7 +141,7 @@ export function ListSelect({ label, value, onChange, options, where, pillLabel =
 // Renders exactly the field(s) matching the current assistance_type: Duration of Training for Training, and the one dropdown the type
 // asks for (see TYPE_FIELDS: the crops for Seeds, the fertilizer inputs, the equipment types; for fisheries the feed types, fishing gear,
 // species and equipment types), filled from the lists managed in Crop Settings / Fisheries Settings.
-// `allowOther` (the distribution forms) ends the dropdown with Other, typed in form.item_other.
+// `allowOther` (the distribution forms) ends the dropdown with "+ Add ...", kept in form.item_other.
 export function TypeConditionalFields({ assistanceType, form, set, allowSeedFertilizer = true, pillLabel = false, cell = false, allowOther = false }) {
   const domain = allowSeedFertilizer ? 'crop' : 'fisheries'
   const choices = useAssistanceChoices(domain)

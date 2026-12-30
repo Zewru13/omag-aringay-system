@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import api from '../../api/axiosInstance.js'
+import { onAddedName } from '../../hooks/useRememberedChoices.js'
 
 // The dropdown lists of the assistance forms of one domain ('crop' or 'fisheries'): seed, fertilizer, equipment, unit (crop) and feed,
 // fingerling, gear, equipment, unit (fisheries), from GET /interventions/assistance-choices/. Loaded once per domain per visit and shared;
@@ -12,6 +13,8 @@ const listeners = new Set()
 
 export const resetAssistanceChoices = () => { Object.keys(cache).forEach((k) => delete cache[k]); Object.keys(pending).forEach((k) => delete pending[k]) }
 export const refreshAssistanceChoices = () => { resetAssistanceChoices(); listeners.forEach((listener) => listener()) }
+
+onAddedName((list) => { if (list === 'crop_fertilizer') refreshAssistanceChoices() })
 
 export default function useAssistanceChoices(domain) {
   const [choices, setChoices] = useState(cache[domain] || null)

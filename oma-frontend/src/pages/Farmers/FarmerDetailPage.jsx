@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import {
-  ArrowUpRight, Cake, CalendarCheck, ClipboardList, Edit, Eye, FileText, GraduationCap, Heart, IdCard, MapPin, Phone, Sprout, Upload, User, UserRound, Users,
+  ArrowUpRight, Cake, CalendarCheck, ClipboardList, Edit, Eye, FileText, GraduationCap, Heart, IdCard, Mail, MapPin, Phone, Sprout, Upload, User, UserRound, Users,
 } from 'lucide-react'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import api from '../../api/axiosInstance.js'
@@ -463,6 +463,7 @@ function FarmerDetailPage() {
                     <FieldItem icon={Cake} label="Birthdate" value={formatDate(farmer.birthdate)} hint={ageText(farmer.birthdate)} />
                     <FieldItem icon={Heart} label="Civil Status" value={farmer.civil_status} />
                     <FieldItem icon={GraduationCap} label="Highest Education" value={farmer.highest_education} />
+                    <FieldItem icon={Mail} label="Email" value={farmer.citizen_account?.email || farmer.email} />
                     {farmer.philsys_number && <FieldItem icon={IdCard} label="PhilSys / National ID No." value={farmer.philsys_number} />}
                   </div>
                 </InfoCard>

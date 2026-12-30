@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 
 const here = (p) => new URL(`../${p}`, import.meta.url)
 const read = (p) => readFileSync(here(p), 'utf8').replaceAll(String.fromCharCode(13), '')
-const { OTHER, disasterFields, pickerState, withAdded } = await import(here('src/utils/rememberedChoices.js').href)
+const { OTHER, addedChoices, disasterFields, namedState, pickerState, withAdded } = await import(here('src/utils/rememberedChoices.js').href)
 const { buildRequest } = await import(here('src/pages/Monitoring/multiCropDisaster.js').href)
 
 let n = 0
@@ -23,12 +23,18 @@ eq(disasterFields('', '', BUILT_IN), { disaster_type: '', disaster_type_other_sp
 
 // A select with "Other": what is shown for a stored value.
 const OPTIONS = [{ value: 'Irrigated', label: 'Irrigated' }]
-eq(pickerState('', OPTIONS, false), { selected: '', options: OPTIONS }, 'nothing chosen')
-eq(pickerState('Salt Bed', OPTIONS, true), { selected: OTHER, options: OPTIONS }, 'while typing, the select says Other')
-eq(pickerState('Salt Bed', OPTIONS, false), { selected: 'Salt Bed', options: [...OPTIONS, { value: 'Salt Bed', label: 'Salt Bed' }] },
+eq(pickerState('', OPTIONS), { selected: '', options: OPTIONS }, 'nothing chosen')
+eq(pickerState('Salt Bed', OPTIONS), { selected: 'Salt Bed', options: [...OPTIONS, { value: 'Salt Bed', label: 'Salt Bed' }] },
   'a saved name no longer listed stays selectable')
 
 const sent = buildRequest({ disasterType: 'Hailstorm', other: '', date: '2026-12-01', damage: '', loss: '' }, [])
+// A box that keeps Other + the name shows that name as the chosen one, listed once.
+const LISTED = addedChoices([{ value: 'River', label: 'River' }], ['Rain Tank'])
+eq(namedState(LISTED, 'River', ''), { selected: 'River', choices: LISTED }, 'a built-in choice')
+eq(namedState(LISTED, OTHER, 'rain tank'), { selected: 'Rain Tank', choices: LISTED }, 'a name in the list')
+eq(namedState(LISTED, OTHER, 'Old Canal'), { selected: 'Old Canal', choices: [...LISTED, { value: 'Old Canal', label: 'Old Canal', added: true }] }, 'a name of an old record')
+eq(namedState(LISTED, OTHER, ''), { selected: '', choices: LISTED }, 'Other with no name is nothing chosen')
+eq(namedState([...LISTED, { value: OTHER, label: OTHER }], '', '').choices, LISTED, 'Other itself is never listed')
 eq(sent.fields.disaster_type, OTHER, 'the crop disaster form sends an added type as Other')
 eq(sent.fields.disaster_type_other_specify, 'Hailstorm', 'with its name')
 
@@ -39,11 +45,11 @@ for (const file of ['src/pages/CropInformation/ParcelDetailsStep.jsx', 'src/page
 ok(read('src/pages/Organizations/OrganizationFormSections.jsx').includes("useRememberedChoices('registration_agency')"), 'agencies')
 ok(read('src/pages/Organizations/OrganizationFormSections.jsx').includes('<SelectWithOther'), 'agency has Other')
 for (const file of ['LogCropDisasterScreen', 'MultiCropDisaster']) {
-  ok(read(`src/pages/Monitoring/${file}.jsx`).includes("useRememberedChoices('crop_disaster')"), `${file} offers the added crop disasters`)
+  ok(read(`src/pages/Monitoring/${file}.jsx`).includes('kind="crop_disaster"'), `${file} offers the added crop disasters`)
 }
 for (const file of ['FisherfolkStockDisasterModal', 'MultiFisherfolkDisasterModal']) {
   const code = read(`src/pages/Monitoring/${file}.jsx`)
-  ok(code.includes("useRememberedChoices('fisheries_disaster')"), `${file} offers the added fisheries disasters`)
+  ok(code.includes('kind="fisheries_disaster"'), `${file} offers the added fisheries disasters`)
   ok(code.includes('disasterFields('), `${file} sends an added type as Other`)
 }
 const crop = read('src/pages/CropSettings/CropSettingsHub.jsx')

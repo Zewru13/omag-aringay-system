@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
-  ADD_NEW, canAddOptions, cropPayload, cropProblem, equipmentPayload, lastChoice, nameProblem, varietyPayload,
+  addLabelOf, canAddOptions, cropPayload, cropProblem, equipmentPayload, nameProblem, titleOf, varietyPayload,
 } from '../src/utils/addOptions.js'
 
 let n = 0
@@ -13,9 +13,9 @@ eq(canAddOptions('ADMIN'), true)
 eq(canAddOptions('EVALUATOR'), true)
 eq(canAddOptions('CITIZEN'), false, 'farmer, fisherfolk and cooperative accounts only pick')
 
-// The list ends with Add when the box can add, and with Other (type it yourself) when it cannot.
-eq(lastChoice({ onAdd: () => {}, addLabel: '+ Add variety', otherLabel: 'Other' }), { value: ADD_NEW, label: '+ Add variety' })
-eq(lastChoice({ onAdd: null, addLabel: '+ Add variety', otherLabel: 'Other' }), { value: 'Other', label: 'Other' })
+// Every list ends with "+ Add <what it holds>".
+eq(addLabelOf('fertilizer'), '+ Add fertilizer')
+eq(titleOf('water source'), 'Water Source')
 
 eq(nameProblem('  ', [], 'variety'), 'Enter the variety name.')
 eq(nameProblem('nsic  rc222', ['NSIC Rc222'], 'variety'), "A variety named 'NSIC Rc222' already exists. Pick it from the list.")
@@ -55,5 +55,33 @@ for (const [file, label] of [
   assert.ok(src(file).includes('canAddOptions'), `${file} offers it to Admin and Focal Person only`)
   n += 2
 }
+
+// No form's dropdown ends with a bare Other any more: each names what it adds, and a name-only one says which list it joins.
+for (const [file, thing, list] of [
+  ['pages/Monitoring/CatchUpPanel.jsx', 'fertilizer', 'crop_fertilizer'],
+  ['pages/Monitoring/CropMonitoringPage.jsx', 'fertilizer', 'crop_fertilizer'],
+  ['pages/Monitoring/CropMonitoringPage.jsx', 'activity', 'crop_activity'],
+  ['pages/Monitoring/LogActivityManyCropsModal.jsx', 'fertilizer', 'crop_fertilizer'],
+  ['pages/Monitoring/LogCropDisasterScreen.jsx', 'disaster type', 'crop_disaster'],
+  ['pages/Monitoring/MultiCropDisaster.jsx', 'disaster type', 'crop_disaster'],
+  ['pages/Monitoring/FisherfolkStockDisasterModal.jsx', 'disaster type', 'fisheries_disaster'],
+  ['pages/Monitoring/MultiFisherfolkDisasterModal.jsx', 'disaster type', 'fisheries_disaster'],
+  ['pages/Monitoring/fisheriesDisasterShared.jsx', 'equipment', 'disaster_equipment'],
+  ['pages/Monitoring/AquacultureCycleDetailModal.jsx', 'observation', 'health_observation'],
+  ['pages/Monitoring/LogOnManyCyclesModal.jsx', 'observation', 'health_observation'],
+  ['pages/Monitoring/LogOnManyCyclesModal.jsx', 'feed', 'feed_name'],
+  ['pages/Monitoring/LogCatchModal.jsx', 'fishing ground', 'fishing_ground'],
+  ['pages/Monitoring/StartProductionCycleModal.jsx', 'water source', 'water_source'],
+  ['pages/CropInformation/ParcelDetailsStep.jsx', 'farm type', 'farm_type'],
+  ['pages/CropInformation/CropInformationPage.jsx', 'seed source', 'seed_source'],
+  ['pages/Organizations/OrganizationFormSections.jsx', 'registration agency', 'registration_agency'],
+  ['pages/Organizations/OrganizationDetailPage.jsx', 'reason', 'end_term_reason'],
+  ['pages/AssistanceManagement/AssistanceDetailsFields.jsx', 'distribution place', 'distribution_place'],
+  ['pages/AssistanceManagement/sharedAssistanceFields.jsx', 'source agency', 'source_agency'],
+]) {
+  assert.ok(src(file).includes(`thing="${thing}"`) && src(file).includes(`"${list}"`), `${file} adds a ${thing} to ${list}`); n += 1
+}
+const box = src('components/AddOptions/AddNameModal.jsx')
+assert.ok(box.includes('canAddOptions(user?.role)') && box.includes('/remembered-choices/${listKey}/'), 'only an Admin or Focal Person saves to the list'); n += 1
 
 console.log(`ok - ${n} assertions`)

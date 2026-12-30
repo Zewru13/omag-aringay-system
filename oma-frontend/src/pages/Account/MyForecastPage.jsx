@@ -1,44 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { BarChart2, TrendingUp } from 'lucide-react'
 import PillTabs from '../../components/UI/PillTabs.jsx'
-import { formatDate } from '../../utils/dateFormat.js'
 import fetchAllPages from '../Citizen/fetchAllPages.js'
 import { ForecastDetailModal, YieldAnalysisTab } from '../Forecasting/ForecastingPage.jsx'
 import AccountPage from './AccountPage.jsx'
 import { searchRows } from './accountSearch.js'
 import ListTools from './ListTools.jsx'
-import { cropStatusLabel } from './myCrops.js'
-import { FORECAST_SECTIONS, countdown, forecastText, kg, yieldDifference } from './myForecast.js'
+import { FORECAST_SECTIONS, forecastText } from './myForecast.js'
+import { cropForecastCard } from './recordCards.js'
 import RecordList from './RecordList.jsx'
-import StatusBadge from './StatusBadge.jsx'
 
 // The farmer's Forecast page: when each crop still in the field is expected to be harvested (with a countdown) and its estimated
 // yield, then the harvested crops with the estimate beside what was actually harvested. Details is the existing forecast window.
 // The second tab, Yield analysis, is the existing one as it is (it explains missed activities). The backend limits both to the
 // farmer's own crops.
-
-const badgeOf = (crop) => {
-  if (crop.status !== 'Harvested') return <StatusBadge status={crop.status}>{cropStatusLabel(crop)}</StatusBadge>
-  const difference = yieldDifference(crop.estimated_yield_kg, crop.actual_yield_kg)
-  return difference ? <StatusBadge tone={difference.tone}>{difference.text}</StatusBadge> : <StatusBadge tone="grey">Harvested</StatusBadge>
-}
-
-const COLUMNS = [
-  { key: 'crop_type_name', label: 'Crop', phone: 'title', render: (r) => r.crop_type_name || 'Crop' },
-  { key: 'area', label: 'Area (ha)', align: 'right', phone: 'hide', render: (r) => (r.area_planted_ha != null ? Number(r.area_planted_ha).toFixed(2) : null) },
-  {
-    key: 'expected', label: 'Expected harvest',
-    render: (r) => {
-      if (!r.expected_harvest_date) return null
-      const when = r.status === 'Harvested' ? '' : countdown(r.expected_harvest_date)
-      return when ? `${formatDate(r.expected_harvest_date)} (${when})` : formatDate(r.expected_harvest_date)
-    },
-  },
-  { key: 'estimate', label: 'Est. yield', align: 'right', render: (r) => kg(r.estimated_yield_kg) },
-  { key: 'actual_date', label: 'Actual harvest', phone: 'hide', render: (r) => (r.actual_harvest_date ? formatDate(r.actual_harvest_date) : null) },
-  { key: 'actual', label: 'Actual yield', align: 'right', phone: 'hide', render: (r) => kg(r.actual_yield_kg) },
-  { key: 'difference', label: 'Status', phone: 'badge', render: badgeOf },
-]
 
 function ForecastList() {
   const [crops, setCrops] = useState([])
@@ -64,7 +39,7 @@ function ForecastList() {
     <>
       {state === 'ready' && crops.length > 0 && <ListTools search={search} onSearch={setSearch} placeholder="Search crop or place" />}
       <RecordList
-        columns={COLUMNS}
+        card={cropForecastCard}
         rows={rows}
         sections={FORECAST_SECTIONS}
         state={state}

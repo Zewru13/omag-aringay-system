@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { ChevronLeft, ChevronRight, ClipboardList, Pencil } from 'lucide-react'
+import { ClipboardList, Pencil } from 'lucide-react'
 import api from '../../api/axiosInstance.js'
 import Button from '../../components/UI/Button.jsx'
 import ComboboxWithOther from '../../components/UI/ComboboxWithOther.jsx'
@@ -9,14 +9,16 @@ import DecimalInput from '../../components/UI/DecimalInput.jsx'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import ModalShell from '../../components/UI/ModalShell.jsx'
+import SeasonCalendar from '../../components/UI/SeasonCalendar.jsx'
 import { ACTION_WINDOW } from '../../components/UI/modalSizes.js'
 import { useToast } from '../../context/ToastContext.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 import { formatDate } from '../../utils/dateFormat.js'
 import { todayISO } from '../../utils/localDate.js'
+import { dayNumber, seasonOf, stateOf } from '../../utils/seasonCalendar.js'
 import {
-  buildEntries, calendarDays, catchUpSteps, confirmLines, editPayload, editValues, entryProblem, isFertilizer, isPest, monthGrid,
-  rowDefaults, shiftMonth, suggestedDate,
+  buildEntries, calendarDays, catchUpSteps, confirmLines, editPayload, editValues, entryProblem, isFertilizer, isPest, rowDefaults,
+  suggestedDate,
 } from './catchUpLog.js'
 
 // Log several of one crop's scheduled activities together: a List of the ones that are due and not logged, and a Calendar showing
@@ -48,7 +50,7 @@ function Details({ activity, values, set, fertilizerNames }) {
         <>
           <div className="min-w-0">
             <span className="mb-1 block text-[11px] font-semibold text-[#4A5E4A]">Type of Fertilizer</span>
-            <ComboboxWithOther options={fertilizerNames} value={values.fertilizer} otherValue={values.fertilizerOther}
+            <ComboboxWithOther thing="fertilizer" listKey="crop_fertilizer" options={fertilizerNames} value={values.fertilizer} otherValue={values.fertilizerOther}
               onChange={(v) => set({ fertilizer: v, ...(v === 'Other' ? {} : { fertilizerOther: '' }) })}
               onOtherChange={(v) => set({ fertilizerOther: v })} placeholder="Select Fertilizer" />
           </div>
@@ -159,44 +161,34 @@ function LogEditor({ log, fertilizerNames, record, today, onSaved, onCancel }) {
   )
 }
 
-function Calendar({ month, setMonth, days, selected, setSelected }) {
-  const [y, m] = month.split('-').map(Number)
-  const title = new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
-  const chip = 'block truncate rounded px-1 text-[10.5px] leading-4 max-sm:h-1.5 max-sm:w-1.5 max-sm:rounded-full max-sm:p-0 max-sm:text-[0px]'
+const LEGEND = [{ tone: 'done', label: 'Logged' }, { tone: 'pending', label: 'Ticked, not saved yet' }, { tone: 'missed', label: 'Scheduled, not logged' }]
+const chipsOf = (day) => (day ? [
+  ...day.logged.map((log) => ({ key: `l${log.id}`, label: logName(log), tone: 'done' })),
+  ...day.planned.map((s) => ({ key: `p${s.key}`, label: s.activity, tone: 'pending' })),
+  ...day.missed.map((s) => ({ key: `m${s.key}`, label: s.activity, tone: 'missed' })),
+] : [])
+
+const seasonOfCrop = (record, today) => seasonOf({
+  start: record.date_planted, expected: record.expected_harvest_date, actual: record.actual_harvest_date, state: stateOf(record.status), today,
+  startWord: record.date_planted_is_estimated ? 'Planted (estimated)' : 'Planted',
+})
+
+// The calendar of a crop that can no longer be logged (harvested or lost): its dates, day numbers and saved logs, to look at only.
+export function CropHistoryCalendar({ record, logs }) {
+  const season = seasonOfCrop(record, todayISO())
+  const [month, setMonth] = useState((season?.last || todayISO()).slice(0, 7))
+  const [selected, setSelected] = useState('')
+  const on = (iso) => logs.filter((log) => log.date_of_activity === iso)
+  const number = dayNumber(season, selected)
   return (
-    <div data-testid="catch-up-calendar">
-      <div className="mb-2 flex items-center justify-between">
-        <button type="button" className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-slate-100" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))}><ChevronLeft size={18} /></button>
-        <p className="text-sm font-semibold text-[#1A2B1A]" aria-live="polite">{title}</p>
-        <button type="button" className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-slate-100" aria-label="Next month" onClick={() => setMonth(shiftMonth(month, 1))}><ChevronRight size={18} /></button>
-      </div>
-      <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[#7A8E7A]">
-        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => <span key={d}>{d}</span>)}
-      </div>
-      <div className="mt-1 grid grid-cols-7 gap-1">
-        {monthGrid(month).flat().map((iso, i) => {
-          if (!iso) return <span key={`blank-${i}`} />
-          const day = days[iso]
-          const said = day ? [day.logged.length && `${day.logged.length} logged`, day.planned.length && `${day.planned.length} to save`, day.missed.length && `${day.missed.length} not logged`].filter(Boolean).join(', ') : ''
-          return (
-            <button key={iso} type="button" data-date={iso} onClick={() => setSelected(iso)} aria-pressed={selected === iso}
-              aria-label={`${formatDate(iso)}${said ? `: ${said}` : ''}`}
-              className={`min-h-[44px] rounded-lg border p-1 text-left align-top sm:min-h-[76px] ${selected === iso ? 'border-[#1B4D2E] bg-[#F0F4F0]' : 'border-[#E2E8E2] bg-white hover:bg-slate-50'}`}>
-              <span className="block text-[12px] font-semibold text-[#1A2B1A]">{Number(iso.slice(8))}</span>
-              <span className="mt-0.5 flex flex-col gap-0.5 max-sm:flex-row max-sm:flex-wrap">
-                {day?.logged.map((log) => <span key={`l${log.id}`} className={`${chip} bg-emerald-100 text-emerald-800 max-sm:bg-emerald-600`}>{logName(log)}</span>)}
-                {day?.planned.map((s) => <span key={`p${s.key}`} className={`${chip} bg-sky-100 text-sky-800 max-sm:bg-sky-600`}>{s.activity}</span>)}
-                {day?.missed.map((s) => <span key={`m${s.key}`} className={`${chip} bg-amber-100 text-amber-800 max-sm:bg-amber-500`}>{s.activity}</span>)}
-              </span>
-            </button>
-          )
-        })}
-      </div>
-      <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#4A5E4A]">
-        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-emerald-600" />Logged</span>
-        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-sky-600" />Ticked, not saved yet</span>
-        <span><span className="mr-1 inline-block h-2 w-2 rounded-full bg-amber-500" />Scheduled, not logged</span>
-      </p>
+    <div className="space-y-2">
+      <SeasonCalendar testId="crop-history-calendar" season={season} month={month} onMonth={setMonth} selected={selected} onSelect={setSelected}
+        chips={(iso) => chipsOf({ logged: on(iso), planned: [], missed: [] })} legend={LEGEND.slice(0, 1)} />
+      {selected && (
+        <p className="text-[13px] text-[#1A2B1A]">
+          <span className="font-semibold">{formatDate(selected)}{number !== null ? ` · Day ${number}` : ''}:</span> {on(selected).map(logName).join(', ') || 'nothing logged on this day.'}
+        </p>
+      )}
     </div>
   )
 }
@@ -275,6 +267,8 @@ export default function CatchUpPanel({ record, view, onSaved, onLogsChanged }) {
   const days = calendarDays({ logs, steps, picks: rows, datePlanted: record.date_planted, today })
   const day = days[selected] || { logged: [], planned: [], missed: [] }
   const shownMonth = month || (steps[0] ? suggestedDate(record.date_planted, steps[0].day, today) : today).slice(0, 7)
+  const season = seasonOfCrop(record, today)
+  const selectedDay = dayNumber(season, selected)
   const otherSteps = steps.filter((s) => !rows[s.key].ticked && !day.missed.includes(s))
 
   return (
@@ -309,12 +303,13 @@ export default function CatchUpPanel({ record, view, onSaved, onLogsChanged }) {
         )
       ) : (
         <>
-          <Calendar month={shownMonth} setMonth={setMonth} days={days} selected={selected} setSelected={(iso) => { setMonth(shownMonth); setSelected(iso); setEditing(null) }} />
+          <SeasonCalendar testId="catch-up-calendar" season={season} month={shownMonth} onMonth={setMonth} selected={selected}
+            onSelect={(iso) => { setSelected(iso); setEditing(null) }} chips={(iso) => chipsOf(days[iso])} legend={LEGEND} />
           {!selected ? (
             <p className="px-1 text-[12.5px] text-[#4A5E4A]">Choose a day to see or edit its logs, or to add one.</p>
           ) : (
             <div className="space-y-3 rounded-xl border border-[#E2E8E2] bg-[#FAFCFA] p-3" data-testid="catch-up-day">
-              <p className="text-sm font-semibold text-[#1A2B1A]">{formatDate(selected)}</p>
+              <p className="text-sm font-semibold text-[#1A2B1A]">{formatDate(selected)}{selectedDay !== null ? ` · Day ${selectedDay}` : ''}</p>
               {day.logged.map((log) => (
                 <div key={log.id} className="rounded-lg border border-emerald-200 bg-white p-2">
                   <div className="flex items-center justify-between gap-2">

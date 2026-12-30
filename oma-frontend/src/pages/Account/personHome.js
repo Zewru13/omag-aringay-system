@@ -8,12 +8,12 @@ import { whenText } from './orgHome.js'
 const SOURCE = { farmer: 'crops', fisherfolk: 'cycles' }
 const PAGE = { farmer: '/crop-monitoring', fisherfolk: '/fisheries-monitoring' }
 const sum = (rows, valueOf) => rows.reduce((total, row) => total + (Number(valueOf(row)) || 0), 0)
-const hectares = (value) => `${Math.round(value * 100) / 100} ha`
+export const hectares = (value) => `${Math.round(value * 100) / 100} ha`
 // Newer cycles keep their ponds and cages one by one; the single count is only on the older records.
 const unitsOf = (cycle) => cycle.number_of_units ?? cycle.harvest_units?.length ?? 0
 
 // "2 ponds", "1 cage"; the culture type itself when the record does not say how many.
-function unitsText(cycle) {
+export function unitsText(cycle) {
   const units = unitsOf(cycle)
   if (!units) return cycle.culture_type || null
   const [one, many] = /cage/i.test(cycle.culture_type || '') ? ['cage', 'cages'] : /pond/i.test(cycle.culture_type || '') ? ['pond', 'ponds'] : ['pond or cage', 'ponds or cages']
@@ -46,11 +46,11 @@ export function harvestText(date, today = todayISO()) {
 const DAY = 24 * 60 * 60 * 1000
 const daysBetween = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / DAY)
 // How much of the time from planting (or stocking) to harvest has passed; unknown without both dates.
-function growthOf(start, end, today) {
+export function growthOf(start, end, today) {
   const total = start && end ? daysBetween(start, end) : 0
-  if (total <= 0) return { percent: null, growth: null }
+  if (total <= 0) return { percent: null, aside: null }
   const passed = Math.max(0, daysBetween(start, today))
-  return { percent: Math.min(100, Math.round((passed / total) * 100)), growth: passed < total ? `Day ${passed} of ${total}` : null }
+  return { percent: Math.min(100, Math.round((passed / total) * 100)), aside: passed < total ? `Day ${passed} of ${total}` : null }
 }
 
 function cardOf(kind, r, today) {
@@ -63,9 +63,9 @@ function cardOf(kind, r, today) {
       ? [r.variety_used, r.farm_location_barangay, r.area_planted_ha != null ? hectares(Number(r.area_planted_ha)) : null]
       : [r.pond_location_barangay, unitsText(r)]
     ).filter(Boolean).join(' · '),
-    expected,
-    when: harvestText(expected, today),
-    due: Boolean(r.force_harvest || r.is_near_harvest || isDue({ status: r.status, expected }, today)),
+    tile: expected,
+    line: harvestText(expected, today),
+    late: Boolean(r.force_harvest || r.is_near_harvest || isDue({ status: r.status, expected }, today)),
     ...growthOf(crop ? r.date_planted : r.date_stocked, expected, today),
     to: crop ? `${PAGE.farmer}?record=${r.id}` : `${PAGE.fisherfolk}?cycle=${r.production_cycle}`,
   }
@@ -74,7 +74,7 @@ function cardOf(kind, r, today) {
 // What is still growing, the soonest harvest first (so what is late), the ones with no date last.
 export function growthCards(kind, data, today = todayISO(), limit = 6) {
   const cards = homeActive(kind, data).map((r) => cardOf(kind, r, today))
-    .sort((a, b) => (a.expected || '9999').localeCompare(b.expected || '9999') || a.id - b.id)
+    .sort((a, b) => (a.tile || '9999').localeCompare(b.tile || '9999') || a.id - b.id)
   return { shown: cards.slice(0, limit), more: Math.max(0, cards.length - limit) }
 }
 

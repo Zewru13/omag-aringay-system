@@ -49,7 +49,7 @@ export function chooseCropOwnership(row, next, parcelOwnerName = '') {
 // What a crop table cell shows: the ownership, and under it (Tenant / Lessee) the owner's name.
 export function cropOwnershipCell(record) {
   const status = record.land_status === 'Other'
-    ? (record.land_status_other_specify ? `Other — ${record.land_status_other_specify}` : 'Other')
+    ? (record.land_status_other_specify || 'Other')
     : (record.land_status || '—')
   const owner = needsLandOwner(record.land_status) ? (record.land_owner_name ? `Owner: ${record.land_owner_name}` : 'Owner not recorded') : ''
   return { status, owner }

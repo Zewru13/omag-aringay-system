@@ -7,11 +7,11 @@ export { canAddOptions }
 // The value of the extra choice. No real name or id can equal it.
 export const ADD_NEW = '__add_new__'
 
-// What a list ends with: Add when the box can add to the list, Other (type it in the box) when it cannot.
-export const lastChoice = ({ onAdd, addLabel, otherLabel }) => (onAdd ? { value: ADD_NEW, label: addLabel } : { value: 'Other', label: otherLabel })
+export const addLabelOf = (thing) => `+ Add ${thing}`
+export const titleOf = (thing) => String(thing).replace(/(^|\s)\S/g, (c) => c.toUpperCase())
 
 // What stops a new name from being saved ('' when nothing does). `what` is the word used in the message.
-export function nameProblem(name, existing = [], what) {
+export function nameProblem(name, existing = [], what = 'item') {
   const typed = tidySpaces(name)
   if (!typed) return `Enter the ${what} name.`
   if (typed.length > 100) return 'The name can be at most 100 characters.'

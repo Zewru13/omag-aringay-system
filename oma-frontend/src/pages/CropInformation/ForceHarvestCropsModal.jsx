@@ -6,6 +6,7 @@ import DecimalInput from '../../components/UI/DecimalInput.jsx'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { FormCell, FormRow, FormRows, FormSection } from '../../components/UI/FormTable.jsx'
 import ModalShell from '../../components/UI/ModalShell.jsx'
+import OtherSelect from '../../components/UI/OtherSelect.jsx'
 import HarvestSavedWindow from '../../components/Harvest/HarvestSavedWindow.jsx'
 import { ACTION_WINDOW } from '../../components/UI/modalSizes.js'
 import useIsPhone from '../../hooks/useIsPhone.js'
@@ -251,21 +252,19 @@ export default function ForceHarvestCropsModal({ parcel = null, farmer = null, p
                   <input id="force-date" type="date" className={baseInputClasses} value={date} max={today} aria-label="Harvested Date" onChange={(e) => setDate(e.target.value)} />
                 </FormCell>
                 <FormCell label="Reason" required>
-                  <select id="force-reason" className={`${baseInputClasses} ${showErrors && !code ? 'border-rose-400' : ''}`} value={code} aria-label="Reason for forced harvest"
-                    onChange={(e) => { setCode(e.target.value); setError('') }}>
-                    <option value="">Choose a reason</option>
-                    {FORCED_REASONS.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-                  </select>
+                  <OtherSelect thing="reason" options={FORCED_REASONS.filter((r) => r.value !== FORCED_OTHER)} className={`${baseInputClasses} ${showErrors && !code ? 'border-rose-400' : ''}`}
+                    value={code === FORCED_OTHER ? 'Other' : code} otherValue={detail} ariaLabel="Reason for forced harvest" placeholder="Choose a reason"
+                    onChange={(v) => { if (v === 'Other' || code === FORCED_OTHER) setDetail(''); setCode(v === 'Other' ? FORCED_OTHER : v); setError('') }} onOtherChange={setDetail} />
                 </FormCell>
               </FormRow>
               <FormRow>
-                {code ? (
-                  <FormCell label="Reason Details" required={code === FORCED_OTHER}>
+                {code && code !== FORCED_OTHER ? (
+                  <FormCell label="Reason Details">
                     <input id="force-detail" type="text" className={baseInputClasses} value={detail} maxLength={200} aria-label="Reason details" onChange={(e) => setDetail(e.target.value)}
-                      placeholder={code === FORCED_OTHER ? 'What made you harvest early?' : 'e.g. signal no. 3 expected on Friday'} />
+                      placeholder="e.g. signal no. 3 expected on Friday" />
                   </FormCell>
                 ) : null}
-                <FormCell label="Remarks" wide={!code}>
+                <FormCell label="Remarks" wide={!code || code === FORCED_OTHER}>
                   <input id="force-remarks" type="text" className={baseInputClasses} value={remarks} aria-label="Remarks" onChange={(e) => setRemarks(e.target.value)} />
                 </FormCell>
               </FormRow>

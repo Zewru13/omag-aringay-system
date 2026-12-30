@@ -215,6 +215,7 @@ function CropRecordRow({ rec, index, total, cropTypes, seedSources, varieties, f
             }}
             onOtherChange={(v) => set('variety_used', v)}
             onAdd={onAddVariety ? () => onAddVariety(rec) : null}
+            thing="variety"
             addLabel="+ Add variety"
             required
             placeholder="e.g. NSIC Rc222"
@@ -224,6 +225,8 @@ function CropRecordRow({ rec, index, total, cropTypes, seedSources, varieties, f
         </td>
         <td data-label="Seed source" className="px-3 py-3 overflow-hidden max-md:block max-md:w-full! max-md:px-0 max-md:py-1.5 max-md:text-left max-md:before:mb-1 max-md:before:block max-md:before:text-[11px] max-md:before:font-semibold max-md:before:uppercase max-md:before:tracking-wide max-md:before:text-[#7A8E7A] max-md:before:content-[attr(data-label)]" style={{ width: COL_WIDTH.seedSource }}>
           <ComboboxWithOther
+            thing="seed source"
+            listKey="seed_source"
             options={seedSources.filter(s => s.is_active).map(s => s.name)}
             value={rec.seed_source}
             otherValue={rec.seed_source_other_specify}

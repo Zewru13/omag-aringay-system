@@ -95,6 +95,8 @@ eq(harvestManageActions(null, { isAdmin: true }), [], 'no record')
 const { readFileSync } = await import('node:fs')
 const src = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8').replaceAll(String.fromCharCode(13), '')
 const modal = src('src/pages/Monitoring/CropDetailsModal.jsx')
+// A harvested or lost crop has no Log Activity button, so its calendar (planted, harvested, the days between) is shown right here.
+assert.ok(/CLOSED\.has\(record\.status\) && <CropHistoryCalendar record=\{record\} logs=\{data\.logs\} \/>/.test(modal), 'a harvested crop shows its calendar')
 const page = src('src/pages/Monitoring/CropMonitoringPage.jsx')
 assert.ok(modal.includes('harvestManageActions') && modal.includes('useAuth') && modal.includes("onAction(a.key)"), 'Crop Details shows Edit and Delete in its Harvest section'); n++
 assert.ok(page.includes('canReportDisaster(rec)'), 'the staff row menu offers Report Disaster only for a crop that can be reported'); n++

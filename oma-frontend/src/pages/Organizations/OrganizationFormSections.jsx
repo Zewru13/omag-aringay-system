@@ -64,7 +64,7 @@ export default function OrganizationFormSections({ form, onChange, errors = {}, 
                 aria-label="Registration Number" onChange={(e) => onChange('registration_number', e.target.value)} />
             </FormCell>
             <FormCell label="Registration Agency" required error={errors.registration_agency}>
-              <SelectWithOther id={id('registration_agency')} className={`${baseInputClasses}${bad('registration_agency')}`} value={form.registration_agency}
+              <SelectWithOther thing="registration agency" kind="registration_agency" id={id('registration_agency')} className={`${baseInputClasses}${bad('registration_agency')}`} value={form.registration_agency}
                 ariaLabel="Registration Agency" placeholder="Select agency" options={[...agencyOptions, ...added.map((name) => ({ value: name, label: name }))]}
                 onChange={(v) => onChange('registration_agency', v)} />
             </FormCell>

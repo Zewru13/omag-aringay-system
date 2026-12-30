@@ -10,6 +10,7 @@ import { EntryCell, EntryHead, EntryRow, EntryTable, EntryTh } from '../../compo
 import { formatDate } from '../../utils/dateFormat.js'
 import { cycleProgress } from '../../utils/cycleActivity.js'
 import CropStatus from './CropStatus.jsx'
+import { CropHistoryCalendar } from './CatchUpPanel.jsx'
 import { todayISO } from '../../utils/localDate.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { activityLine, detailActions, disasterLine, harvestManageActions, harvestRows, pestLine, summaryRows } from './cropDetails.js'
@@ -20,6 +21,7 @@ import HarvestReportButtons from '../../components/Harvest/HarvestReportButtons.
 // Record Harvest, Report Disaster) and close this window.
 
 const FIRST = 5
+const CLOSED = new Set(['Harvested', 'Total Loss'])   // no Log Activity button any more, so the calendar is shown here
 
 const asList = (response) => (Array.isArray(response.data) ? response.data : (response.data?.results || []))
 const asFields = (rows) => rows.map(([label, value]) => ({ label, value }))
@@ -135,6 +137,7 @@ export default function CropDetailsModal({ record, onClose, onAction, readOnly =
             )}
             {!hideHistory && (
               <>
+              {CLOSED.has(record.status) && <CropHistoryCalendar record={record} logs={data.logs} />}
               <HistoryTable title="Activities" items={data.logs.map(activityLine)} empty="No activities recorded yet." heads={['Activity', 'Plant Condition', 'Notes']} testId="crop-details-activities" />
               <HistoryTable title="Pest and Disease Reports" items={data.pests.map(pestLine)} empty="No pest or disease reports." heads={['Pest / Disease', 'Severity', 'Action Taken']} testId="crop-details-pests" />
               <HistoryTable title="Disasters" items={data.disasters.map(disasterLine)} empty="No disasters reported." heads={['Disaster', 'Details']} testId="crop-details-disasters" />

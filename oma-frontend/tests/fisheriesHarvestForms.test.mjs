@@ -15,7 +15,7 @@ ok(!/<label className="mb-1 block/.test(harvest), 'Record Harvest: no hand-made 
 ok(!harvest.includes('Detail</LogTh>'), 'Record Harvest: no hand-made Detail/Value tables')
 ok(!/<button\b/.test(harvest), 'Record Harvest: buttons are the shared Button')
 ok(harvest.includes('HarvestUnitsTable'), 'Record Harvest: both harvests still share the units table')
-ok(harvest.includes('testId="unit-harvest-table-wrap"') && harvest.includes('data-testid="harvest-reason"'), 'Record Harvest: test hooks kept')
+ok(harvest.includes('testId="unit-harvest-table-wrap"') && harvest.includes('data-testid="harvest-reason-block"'), 'Record Harvest: test hooks kept')
 
 // ── Force Harvest (Aquaculture Monitoring menu)
 const force = read('src/pages/FisheriesRecords/ForceHarvestModal.jsx')

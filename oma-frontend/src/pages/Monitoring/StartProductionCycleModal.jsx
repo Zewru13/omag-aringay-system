@@ -448,8 +448,8 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
                 <CycleRow>
                   <CycleField label="Culture Phase" required>
                     <OtherSelect
-                      kind="culture_phase" options={CULTURE_PHASE_OPTIONS} value={form.cycle_name} otherValue={form.cycle_name_other} required
-                      ariaLabel="Culture Phase" placeholder="Select Culture Phase" otherPlaceholder="Specify Culture Phase"
+                      thing="culture phase" kind="culture_phase" options={CULTURE_PHASE_OPTIONS} value={form.cycle_name} otherValue={form.cycle_name_other} required
+                      ariaLabel="Culture Phase" placeholder="Select Culture Phase"
                       onChange={value => patch(c => ({ ...c, form: { ...c.form, cycle_name: value, ...(value !== 'Other' ? { cycle_name_other: '' } : {}) } }))}
                       onOtherChange={v => set('cycle_name_other', v)}
                     />
@@ -478,8 +478,8 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
                   </CycleField>
                   <CycleField label="Water Source" required>
                     <OtherSelect
-                      kind="water_source" options={waterSourceOptions} value={form.water_source} otherValue={form.water_source_other_specify} required
-                      ariaLabel="Water Source" placeholder="Select Water Source" otherPlaceholder="Specify Water Source" disabledPlaceholder
+                      thing="water source" kind="water_source" options={waterSourceOptions} value={form.water_source} otherValue={form.water_source_other_specify} required
+                      ariaLabel="Water Source" placeholder="Select Water Source" disabledPlaceholder
                       onChange={value => patch(c => ({ ...c, form: { ...c.form, water_source: value, ...(value !== 'Other' ? { water_source_other_specify: '' } : {}) } }))}
                       onOtherChange={v => set('water_source_other_specify', v)}
                     />
@@ -495,9 +495,9 @@ function StartProductionCycleModal({ onClose, onSuccess, fisherfolk: prefilledFf
                   </CycleField>
                   <CycleField label="Pond Location" required>
                     <OtherSelect
-                      kind="pond_location" options={barangayOptions} value={form.pond_location_barangay} otherValue={form.pond_location_other_specify}
-                      required maxLength={100} ariaLabel="Pond Location" otherAriaLabel="Specify Pond Location" placeholder="Select Barangay"
-                      otherPlaceholder="Enter pond location" disabledPlaceholder
+                      thing="pond location" kind="pond_location" options={barangayOptions} value={form.pond_location_barangay} otherValue={form.pond_location_other_specify}
+                      required ariaLabel="Pond Location" placeholder="Select Barangay"
+                      disabledPlaceholder
                       onChange={value => patch(c => ({ ...c, form: { ...c.form, pond_location_barangay: value, ...(value !== 'Other' ? { pond_location_other_specify: '' } : {}) } }))}
                       onOtherChange={v => set('pond_location_other_specify', v)}
                     />

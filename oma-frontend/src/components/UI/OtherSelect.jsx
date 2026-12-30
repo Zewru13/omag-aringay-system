@@ -1,55 +1,49 @@
 import { useState } from 'react'
+import AddNameModal from '../AddOptions/AddNameModal.jsx'
 import { baseInputClasses } from './FormField.jsx'
 import useRememberedChoices from '../../hooks/useRememberedChoices.js'
-import { OTHER, addedChoices } from '../../utils/rememberedChoices.js'
+import { ADD_NEW, addLabelOf } from '../../utils/addOptions.js'
+import { OTHER, addedChoices, namedState } from '../../utils/rememberedChoices.js'
 
-// A plain dropdown ending in "Other", with a box under it for the name typed there. Same contract as ComboboxWithOther: `value` is one of
-// the options or "Other", `otherValue` the typed name. With a `kind` (a list of core.RememberedChoice) the names staff typed before are offered
-// before "Other"; picking one sets value to "Other" and otherValue to that name, so the form saves it exactly as if it had been typed, and a
-// record that holds such a name shows it selected.
-//   options        names, or { value, label }; "Other" in it is ignored (the dropdown adds its own, last)
+// A plain dropdown ending in "+ Add <thing>". Same contract as ComboboxWithOther: `value` is one of the options, or "Other" with the name in
+// `otherValue`, which is then shown as the chosen name. With a `kind` (a list of core.RememberedChoice) the names staff added are offered too, and
+// a new one joins that list.
+//   options        names, or { value, label }; "Other" in it is ignored
 //   placeholder    the first row; disabledPlaceholder makes it unselectable once something is chosen
 export default function OtherSelect({
-  options, value, otherValue = '', onChange, onOtherChange, kind = null, ariaLabel, otherAriaLabel, placeholder = 'Select…',
-  otherPlaceholder = 'Specify', required = false, disabledPlaceholder = false, maxLength = 150, className = baseInputClasses,
+  options, value, otherValue = '', onChange, onOtherChange, thing, kind = null, ariaLabel, placeholder = 'Select…',
+  required = false, disabledPlaceholder = false, className = baseInputClasses,
 }) {
   const remembered = useRememberedChoices(kind)
-  const [typing, setTyping] = useState(false)
+  const [adding, setAdding] = useState(false)
   const base = options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o)).filter((o) => o.value !== OTHER)
-  const choices = addedChoices(base, remembered)
-  const picked = value === OTHER && !typing
-    ? choices.find((c) => c.added && c.value.trim().toLowerCase() === String(otherValue || '').trim().toLowerCase())
-    : undefined
-  const shown = picked ? picked.value : value
-  const showBox = value === OTHER && !picked
+  const { selected, choices } = namedState(addedChoices(base, remembered), value, otherValue)
 
   const change = (next) => {
-    const added = choices.find((c) => c.added && c.value === next)
-    if (next === OTHER) {
-      setTyping(true)
+    if (next === ADD_NEW) { setAdding(true); return }
+    const choice = choices.find((c) => c.value === next)
+    if (choice?.added) {
       onChange(OTHER)
-    } else if (added) {
-      setTyping(false)
-      onChange(OTHER)
-      onOtherChange?.(added.value)
+      onOtherChange?.(choice.value)
     } else {
-      setTyping(false)
       onChange(next)
     }
+  }
+  const takeName = (name) => {
+    const listed = base.find((c) => c.value.toLowerCase() === name.toLowerCase())
+    if (listed) { onChange(listed.value); return }
+    onChange(OTHER)
+    onOtherChange?.(name)
   }
 
   return (
     <>
-      <select className={className} required={required} value={shown || ''} aria-label={ariaLabel} onChange={(e) => change(e.target.value)}>
+      <select className={className} required={required} value={selected} aria-label={ariaLabel} onChange={(e) => change(e.target.value)}>
         <option value="" disabled={disabledPlaceholder}>{placeholder}</option>
         {choices.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-        <option value={OTHER}>{OTHER}</option>
+        <option value={ADD_NEW}>{addLabelOf(thing)}</option>
       </select>
-      {showBox && (
-        <input className={`${baseInputClasses} mt-2`} required={required} maxLength={maxLength} value={otherValue}
-          aria-label={otherAriaLabel || (ariaLabel ? `Specify ${ariaLabel}` : undefined)} placeholder={otherPlaceholder}
-          onChange={(e) => onOtherChange?.(e.target.value)} />
-      )}
+      {adding && <AddNameModal thing={thing} listKey={kind} existing={choices.map((c) => c.label)} onClose={() => setAdding(false)} onSaved={takeName} />}
     </>
   )
 }

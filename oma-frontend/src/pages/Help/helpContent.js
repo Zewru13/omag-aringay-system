@@ -35,8 +35,8 @@ export const SECTIONS = [
         a: 'For an Admin or Focal Person, the crop, variety, species, assistance type and machinery or equipment boxes end with a + Add choice. It opens a small window over your form: type the new entry, save it, and you are back on the same form with it chosen and everything else still typed. The entry is saved to its Settings list right away, even if you then cancel the form. Details such as a crop category or growth stages can be filled in later in Settings.',
       },
       {
-        q: 'What happens to a name I type under Other?',
-        a: 'When an Admin or Focal Person types a name in the box that opens under Other (a land status, a fishing ground, a fishing gear, a species caught, a pond health observation, a reason a term ended, an activity, a fertilizer, a feed name typed under Custom Feed in a Feeding Log, a disaster type and the like) and saves, the name joins that dropdown, so the next person picks it from the list instead of typing it again. A name that is already in the list is not added twice. An Admin can rename or remove an added name under Admin > Crop Settings or Fisheries Settings > Added Names; records already saved keep the name they were saved with.',
+        q: 'What does + Add at the end of a dropdown do?',
+        a: 'It adds a choice that is not in the list yet, such as + Add fertilizer, + Add water source or + Add disaster type. A small window opens over your form; type the name and press Add. The name is chosen in your form, and nothing you already typed is lost. When an Admin or Focal Person adds it, it also joins the list in Settings right away, so the next person can pick it. An Admin can rename or remove an added name in Crop Settings, Fisheries Settings or Assistance Settings; records already saved keep the name they were saved with. When a farmer, fisherfolk or organization account adds it, it is used in that record only. Fixed lists such as barangays have no + Add.',
       },
       {
         q: 'Where do I record a farmer\'s machinery?',
@@ -44,7 +44,7 @@ export const SECTIONS = [
       },
       {
         q: 'Why does a crop need a variety?',
-        a: 'Every new crop record needs its variety, because a variety can have its own growth duration. Pick one from the list. If it is not there, an Admin or Focal Person chooses + Add variety at the end of the list; other accounts choose Other and type it.',
+        a: 'Every new crop record needs its variety, because a variety can have its own growth duration. Pick one from the list. If it is not there, an Admin or Focal Person chooses + Add variety at the end of the list; for other accounts the name is used in that crop only.',
       },
       {
         q: 'Seeds or trees: how is the quantity recorded?',
@@ -142,11 +142,11 @@ export const SECTIONS = [
     items: [
       {
         q: 'How do I end an officer\'s term early?',
-        a: 'Open the officer and choose End term early. A reason is required: choose Migrated or Transferred Registration, or choose Others and write the reason. The position becomes vacant so someone new can be assigned, and the term stays in Officer History.',
+        a: 'Open the officer and choose End term early. A reason is required: choose Migrated or Transferred Registration, or add your own with + Add reason. The position becomes vacant so someone new can be assigned, and the term stays in Officer History.',
       },
       {
         q: 'Where do the equipment names in the lists come from?',
-        a: 'From the settings: Crop Settings > Equipment Types for the machinery of a farmer and the equipment of a farmers organization, and Fisheries Settings > Equipment Types for a fisherfolk organization. Both lists start filled with the usual names. Add a name there and it appears in the dropdowns. An Admin or Focal Person can also add one from the dropdown itself with + Add machinery type (a farmer) or + Add equipment type (an organization). Other accounts choose Other and type the name.',
+        a: 'From the settings: Crop Settings > Equipment Types for the machinery of a farmer and the equipment of a farmers organization, and Fisheries Settings > Equipment Types for a fisherfolk organization. Both lists start filled with the usual names. Add a name there and it appears in the dropdowns. An Admin or Focal Person can also add one from the dropdown itself with + Add machinery type (a farmer) or + Add equipment type (an organization). For other accounts the name is used in that record only.',
       },
       {
         q: 'Can I add equipment when I register an organization?',
@@ -195,7 +195,7 @@ export const SECTIONS = [
       },
       {
         q: 'How do I manage the distribution places?',
-        a: 'The Distribution Place box of the distribution forms is a dropdown of the list in Admin > Assistance Settings > Distribution Places. The list started with the places already used in saved distributions. Press Add Place under the table to add one, or the row menu to rename or delete one: distributions already saved keep the place they were saved with. A place typed under Other in a distribution form joins the list by itself when the distribution is saved.',
+        a: 'The Distribution Place box of the distribution forms is a dropdown of the list in Admin > Assistance Settings > Distribution Places. The list started with the places already used in saved distributions. Press Add Place under the table to add one, or the row menu to rename or delete one: distributions already saved keep the place they were saved with. + Add distribution place in a distribution form adds to the same list.',
       },
       {
         q: 'What does Other do in the assistance form?',
@@ -252,7 +252,7 @@ export const SECTIONS = [
       },
       {
         q: 'How do I choose who signs a report?',
-        a: 'Above the Print Report and Download Report buttons, the Signatories block shows who signs each line: Prepared by (your own name to start with), Checked by, Noted by and Approved by. Press Enter Signatories to open a table with a row for each line. In a row, pick a saved signer, or choose Other and type the name and the Position / Designation; a name typed under Other is saved for that line when you press Done, so it is in the dropdown next time (the Admin and the Focal Person can both do this). Your own Prepared by line starts as Administrator or Focal Person, depending on your account, and you can change it. A line with no name is left off. The signers are printed under their lines at the foot of the printed and downloaded report. Who signs is for that printout only, so choose again the next time. The saved signers are the list the Admin keeps and can edit or remove under Admin > Signatories.',
+        a: 'Above the Print Report and Download Report buttons, the Signatories block shows who signs each line: Prepared by (your own name to start with), Checked by, Noted by and Approved by. Press Enter Signatories to open a table with a row for each line. In a row, pick a saved signer, or choose + Add signer and type the name and the Position / Designation; a signer added there is saved for that line when you press Done, so it is in the dropdown next time (the Admin and the Focal Person can both do this). Your own Prepared by line starts as Administrator or Focal Person, depending on your account, and you can change it. A line with no name is left off. The signers are printed under their lines at the foot of the printed and downloaded report. Who signs is for that printout only, so choose again the next time. The saved signers are the list the Admin keeps and can edit or remove under Admin > Signatories.',
       },
       {
         q: 'How do I force harvest crops before a typhoon?',
