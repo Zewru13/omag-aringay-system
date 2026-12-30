@@ -16,7 +16,7 @@ export default {
    {
     "n": 2,
     "label": "Notifications bell",
-    "desc": "Notices for you, such as a disaster that a farmer or fisherfolk reported, a change request waiting for review, or a harvest coming up. A number on the bell counts the new ones; open it to read them."
+    "desc": "Notices for you, such as a disaster that a farmer or fisherfolk reported, a profile that someone updated, or a harvest coming up. A number on the bell counts the new ones; open it to read them."
    },
    {
     "n": 3,
@@ -91,7 +91,7 @@ export default {
    {
     "n": 2,
     "label": "Notifications bell",
-    "desc": "Notices for you, such as a disaster that a farmer or fisherfolk reported, a change request waiting for review, or a harvest coming up. A number on the bell counts the new ones; open it to read them."
+    "desc": "Notices for you, such as a disaster that a farmer or fisherfolk reported, a profile that someone updated, or a harvest coming up. A number on the bell counts the new ones; open it to read them."
    },
    {
     "n": 3,

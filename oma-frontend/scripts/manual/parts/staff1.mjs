@@ -8,7 +8,7 @@ const LAYOUT = (R) => R({
   title: 'The menu and the top bar', purpose: 'Where everything is: the menu on the left and the bar along the top are on every staff page.',
   callouts: [
     { find: MENU_TOGGLE, label: 'Menu button', desc: 'Hides the left menu to give the page more room, or shows it again. On a phone the menu moves to the bottom of the screen instead.' },
-    { find: BELL, label: 'Notifications bell', desc: 'Notices for you, such as a disaster that a farmer or fisherfolk reported, a change request waiting for review, or a harvest coming up. A number on the bell counts the new ones; open it to read them.' },
+    { find: BELL, label: 'Notifications bell', desc: 'Notices for you, such as a disaster that a farmer or fisherfolk reported, a profile that someone updated, or a harvest coming up. A number on the bell counts the new ones; open it to read them.' },
     { find: ACCOUNT, label: 'Account menu', desc: 'Your name and the type of account; clicking it opens your profile. The arrow beside it opens a menu with Audit Log (Admin only), Help (these pages) and Logout.' },
     { find: { text: 'Dashboard', tag: 'a, span', exact: true, in: 'aside' }, label: 'Dashboard', desc: 'The first page after sign-in: totals of the municipality and what needs attention today.' },
     ...(R === A ? [{ find: g('Registration'), label: 'Registration', desc: 'Farmers, Fisherfolk and Citizen Accounts: the registry of every person, their profile and their farm parcels or ponds, and who has an account.' },

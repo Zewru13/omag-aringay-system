@@ -48,7 +48,7 @@ class ModuleTests(SimpleTestCase):
             'reports/signatories/': 'Signatories', 'reports/spec-pdf/': 'Reports', 'organizations/my-equipment/request/': 'Cooperatives',
             'interventions/agencies/': 'Assistance Settings', 'interventions/beneficiaries/adhoc/': 'Assistance',
             'accounts/users/create/': 'User Management', 'accounts/login/': 'Sign-in & Account',
-            'staff/change-requests/<int:pk>/<str:action>/': 'Sign-in & Account', 'backups/restore/': 'Backup & Restore',
+            'profile/edit/': 'Sign-in & Account', 'backups/restore/': 'Backup & Restore',
         }.items():
             self.assertEqual(module_of(route), module, route)
 

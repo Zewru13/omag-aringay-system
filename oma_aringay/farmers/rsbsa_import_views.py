@@ -19,9 +19,9 @@ computed.
 Conflict rule (explicit, per design discussion): neither Farmer nor
 Fisherfolk carries any per-field "last modified" timestamp or change
 history — the only trace of a locally-made edit is the current field value
-itself (ProfileChangeRequest only covers first/middle/last name + barangay,
-and only for edits that went through that specific citizen-request flow;
-direct staff edits leave no record at all). So "changed locally since the
+itself (ProfileChangeRequest only covers the details a person may edit on
+their own profile, and only the edits made there; direct staff edits leave
+no record at all). So "changed locally since the
 last import" cannot be detected as a true history comparison — what IS
 reliably detectable, and what the preview reports, is simply: does the
 incoming sheet value differ from the record's CURRENT value, for any
@@ -629,7 +629,7 @@ class RsbsaUpdateImportCommitView(APIView):
     'matched_with_changes' row, every field in that row's
     own `current_values` is re-checked against the record's LIVE value
     first — if anything has drifted since the preview was generated (a
-    direct staff edit, a citizen-side ProfileChangeRequest approval, or
+    direct staff edit, an edit by the person themselves, or
     just a stale/reused preview), the whole batch is refused rather than
     silently overwriting whatever changed it. Only the fields listed in
     that row's own `changes`/`incoming_values` are ever touched — never a

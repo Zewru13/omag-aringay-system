@@ -22,7 +22,7 @@ from auditlog.catalog import ROUTES
 from auditlog.models import AuditLogEntry
 from auditlog.system_user import SYSTEM_AUTOMATION_USER_EMAIL
 from core.models import ProfileChangeRequest
-from core.test_profile_consent import STAFF_URL, ConsentFixture, make_farmer
+from core.test_profile_self_edit import ProfileFixture, make_farmer
 from farmers.models import Farmer
 from interventions.models import BeneficiaryRecord
 from interventions.test_helpers import make_org
@@ -244,29 +244,16 @@ class StaffActionTests(APITestCase):
         self.assertRegex(entry.object_repr, r'^Downloaded a file: farmers_organization_assistance.*\.pdf$')
 
 
-class ApprovalAndOtherAccountsTests(ConsentFixture, APITestCase):
-    def test_approving_and_rejecting_a_change_request_are_approvals(self):
-        first = self.file(self.farmer_user, 'barangay', 'Basca').data['id']
-        second = self.file(self.farmer_user, 'middle_name', 'Cruz').data['id']
-        AuditLogEntry.objects.all().delete()
-        self.client.force_authenticate(self.admin)
-        self.assertEqual(self.client.post(f'{STAFF_URL}{first}/approve/', {}, format='json').status_code, 200)
-        self.assertEqual(self.client.post(f'{STAFF_URL}{second}/reject/', {}, format='json').status_code, 200)
-        found = entries_of(self.admin)
-        self.assertEqual([e.action for e in found], ['APPROVE', 'REJECT'])
-        self.assertTrue(found[0].object_repr.startswith('Approved a profile change request'), found[0].object_repr)
-        barangay = [f for c in found[0].details['changes'] for f in c['fields'] if f['field'] == 'Barangay']
-        self.assertEqual([(f['old'], f['new']) for f in barangay], [('Alaska', 'Basca')])
-
+class OwnProfileEditTests(ProfileFixture, APITestCase):
     def test_a_citizen_gets_one_entry_with_what_changed(self):
         AuditLogEntry.objects.all().delete()
         self.client.force_authenticate(self.farmer_user)
-        res = self.client.patch('/api/profile/contact-number/', {'contact_number': '09170002222'}, format='json')
+        res = self.client.patch('/api/profile/edit/', {'contact_number': '09170002222'}, format='json')
         self.assertEqual(res.status_code, 200, res.content)
         self.assertEqual(AuditLogEntry.objects.count(), 1, 'one entry for the action, nothing per record')
         entry = entries_of(self.farmer_user)[0]
         self.assertEqual((entry.action, entry.module), ('UPDATE', 'Sign-in & Account'))
-        self.assertTrue(entry.object_repr.startswith('Updated a contact number'), entry.object_repr)
+        self.assertTrue(entry.object_repr.startswith('Edited their own profile'), entry.object_repr)
         values = [f['new'] for c in entry.details['changes'] for f in c['fields'] if f['field'] == 'Contact number']
         self.assertIn('09170002222', values)
 

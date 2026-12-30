@@ -14,21 +14,13 @@ from .views import (
     RememberedChoiceListView,
 )
 
-from core.profile_self_service import (
-    ContactNumberUpdateView,
-    MyProfileChangeRequestView,
-    StaffChangeRequestDecisionView,
-    StaffChangeRequestListView,
-)
+from core.profile_self_service import MyProfileEditView
 
 urlpatterns = [
     path('remembered-choices/entry/<int:pk>/', RememberedChoiceDetailView.as_view(), name='remembered-choice'),
     path('remembered-choices/<str:kind>/', RememberedChoiceListView.as_view(), name='remembered-choices'),
     # ── Batch: citizen profile self-service ──
-    path('profile/contact-number/', ContactNumberUpdateView.as_view(), name='profile-contact-number'),
-    path('profile/change-requests/', MyProfileChangeRequestView.as_view(), name='profile-change-requests'),
-    path('staff/change-requests/', StaffChangeRequestListView.as_view(), name='staff-change-requests'),
-    path('staff/change-requests/<int:pk>/<str:action>/', StaffChangeRequestDecisionView.as_view(), name='staff-change-request-decision'),
+    path('profile/edit/', MyProfileEditView.as_view(), name='profile-edit'),
     path('locks/acquire/', LockAcquireView.as_view(), name='lock-acquire'),
     path('locks/heartbeat/', LockHeartbeatView.as_view(), name='lock-heartbeat'),
     path('locks/release/', LockReleaseView.as_view(), name='lock-release'),

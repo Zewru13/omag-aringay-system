@@ -103,6 +103,10 @@ def own_loan_events(loans):
 def change_request_events(record_type, number):
     for request in ProfileChangeRequest.objects.filter(linked_record_type=record_type, linked_record_id=number):
         field = request.field_name.replace('_', ' ')
+        if request.status == ProfileChangeRequest.Status.APPROVED and request.reviewed_at is None:
+            # their own edit, which nobody had to approve (core.profile_self_service)
+            yield event(request.requested_at, f'Changed their {field} from "{request.old_value}" to "{request.requested_value}"', ACCOUNT)
+            continue
         yield event(request.requested_at, f'Asked to change {field} to "{request.requested_value}"', ACCOUNT)
         yield event(request.reviewed_at, f'Change of {field}: {request.get_status_display()}', ACCOUNT)
 

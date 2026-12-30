@@ -263,8 +263,6 @@ ROUTES.update(dict.fromkeys((
     'reports/production/planting/',
     'reports/registered/',
     'reports/yield-analysis/',
-    'staff/change-requests/',
-    'staff/change-requests/<int:pk>/<str:action>/',
 ), 'SCOPED'))
 
 ROUTES.update(dict.fromkeys((
@@ -393,8 +391,7 @@ ROUTES.update(dict.fromkeys((
     'organizations/my-equipment/request/',
     'production/monitoring/bulk-logs/',
     'production/monitoring/member-crops/',
-    'profile/change-requests/',
-    'profile/contact-number/',
+    'profile/edit/',
 ), 'OWN'))
 
 ROUTES.update(dict.fromkeys((

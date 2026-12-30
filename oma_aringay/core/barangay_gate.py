@@ -127,7 +127,6 @@ HANDLED_IN_VIEW = {
     'farmers/rsbsa-import/batches/<uuid:batch_id>/undo/',
     'imports/batches/<uuid:batch_id>/undo-plan/',
     'imports/batches/<uuid:batch_id>/undo/',
-    'staff/change-requests/<int:pk>/<str:action>/',
     'interventions/confirmed-for-members/<str:org_type>/<int:pk>/',               # farmers or fisherfolk cooperative
     'interventions/confirmed-for-members/<str:org_type>/<int:pk>/assistances/',
 }
