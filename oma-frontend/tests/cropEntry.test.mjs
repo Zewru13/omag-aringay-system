@@ -23,7 +23,7 @@ eq(chooseCropOwnership({ land_owner_name: 'Rosa' }, 'Tenant', 'Pedro Reyes'), { 
 eq(cropOwnershipCell({ land_status: 'Owner' }), { status: 'Owner', owner: '' }, 'owner shows nothing more')
 eq(cropOwnershipCell({ land_status: 'Tenant', land_owner_name: 'Rosa Landlord' }), { status: 'Tenant', owner: 'Owner: Rosa Landlord' }, 'tenant shows the owner')
 eq(cropOwnershipCell({ land_status: 'Lessee', land_owner_name: '' }), { status: 'Lessee', owner: 'Owner not recorded' }, 'an older lessee crop')
-eq(cropOwnershipCell({ land_status: 'Other', land_status_other_specify: 'Shared' }), { status: 'Other — Shared', owner: '' }, 'other')
+eq(cropOwnershipCell({ land_status: 'Other', land_status_other_specify: 'Shared' }), { status: 'Shared', owner: '' }, 'other')
 eq(cropOwnershipCell({}), { status: '—', owner: '' }, 'nothing saved')
 
 // seed or trees

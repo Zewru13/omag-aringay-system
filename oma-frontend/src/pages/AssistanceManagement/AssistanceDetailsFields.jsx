@@ -24,8 +24,8 @@ export default function AssistanceDetailsFields({ domain, form, setForm, more = 
   const setExtra = (index, next) => setMore((list) => list.map((line, i) => (i === index ? (typeof next === 'function' ? next(line) : next) : line)))
   const addAssistance = () => setMore((list) => [...list, { ...makeAssistanceForm(today), source_agencies: [...form.source_agencies] }])
   const removeAssistance = (index) => setMore((list) => list.filter((_, i) => i !== index))
-  // The place is a dropdown of the Distribution Places list ending with Other: choosing Other empties the box for a place typed by hand, which
-  // joins the list when the distribution is saved. The form keeps the place as plain text (`distribution_place`) and whether Other is chosen.
+  // The place is a dropdown of the Distribution Places list ending with "+ Add distribution place", which adds to that list at once. The form keeps
+  // the place as plain text (`distribution_place`) and whether it was just added (`place_other_on`).
   const places = useAssistancePlaces()
   const placeNames = (places || []).map((p) => p.name)
 
@@ -58,6 +58,8 @@ export default function AssistanceDetailsFields({ domain, form, setForm, more = 
             <FormCell label="Distribution Place" required wide
               hint={<p className="mt-1 text-[11px] text-[#7A8E7A]">Recipients with an account are told this right away. It shows Scheduled until that date and time, then Received.</p>}>
               <ComboboxWithOther
+                thing="distribution place"
+                listKey="distribution_place"
                 options={placeNames}
                 value={form.place_other_on ? 'Other' : (form.distribution_place || '')}
                 otherValue={form.distribution_place || ''}
@@ -66,7 +68,6 @@ export default function AssistanceDetailsFields({ domain, form, setForm, more = 
                 placeholder="Select Distribution Place"
                 ariaLabel="Distribution Place"
               />
-              {form.place_other_on && <p className="mt-1 text-[11px] text-[#7A8E7A]">The new place is added to Assistance Settings when you save the distribution, so it is in the list next time.</p>}
             </FormCell>
           </FormRow>
           <FormRow>
@@ -107,6 +108,7 @@ function AssistanceBlock({ domain, title, form, setForm, onRemove = null }) {
               onChange={(v) => setForm((f) => withAssistanceType(f, v))}
               onOtherChange={(v) => set('assistance_type_other', v)}
               onAdd={canAdd ? () => setAdding(true) : null}
+              thing="assistance type"
               addLabel="+ Add assistance type"
               placeholder="Select Assistance Type"
             />
@@ -117,9 +119,6 @@ function AssistanceBlock({ domain, title, form, setForm, onRemove = null }) {
                   refreshAssistanceChoices()
                   if (domains.includes(listDomain)) setForm((f) => withAssistanceType(f, name))
                 }} />
-            )}
-            {form.assistance_type === 'Other' && (
-              <p className="mt-1 text-[11px] text-[#7A8E7A]">The new type is added to Assistance Settings when you save the distribution, so it is in the list next time.</p>
             )}
           </FormCell>
         </FormRow>

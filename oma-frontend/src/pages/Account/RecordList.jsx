@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { TABLE_HEAD_CELL, TABLE_HEAD_ROW } from '../../components/UI/tableStyles.js'
+import { HEADING } from './homeStyles.js'
 import { EmptyNote, LoadFailed, LoadingRows } from './ListStates.jsx'
+import RecordCard from './RecordCard.jsx'
 import { cellText, groupRows, phoneParts, selectionState } from './recordList.js'
 
 // The one list of the farmer, fisherfolk and organization accounts. One column definition (see recordList.js) gives both layouts:
@@ -13,6 +15,8 @@ import { cellText, groupRows, phoneParts, selectionState } from './recordList.js
 //   state     'loading' | 'failed' | 'ready'; `onRetry` and `what` ("your crops") are for the failed state
 //   empty     { title, hint } shown when there are no rows
 //   actions   optional (row) => [{ label, primary?, to?, onClick? }]: at most two buttons a row, the main one first
+//   card      optional (row) => what recordCards.js says about it: the records are cards at every size instead of a table (no `columns`),
+//             with `badge(row)` beside the name
 //   selectable optional { selected: Set of ids, onToggle(row), onToggleAll(), label(row), canSelect?(row) }: a tick box on each row
 //             (before the name on a phone, a first column on a computer, with a header box that ticks every row). With `onToggleGroup(rows)` a
 //             section heading gets a box too, which ticks every row of that section.
@@ -58,11 +62,38 @@ function SectionLabel({ group, selectable }) {
   )
 }
 
-export default function RecordList({ columns, rows, sections, state = 'ready', onRetry, what, empty, actions, selectable }) {
+// The records as cards, two in a row on a computer.
+function RecordCards({ groups, card, badge, actions }) {
+  return (
+    <div className="space-y-6">
+      {groups.map((group) => (
+        <section key={group.key}>
+          {group.label && <h2 className={`mb-2 ${HEADING}`}>{group.label} <span className="font-normal text-text-secondary">({group.rows.length})</span></h2>}
+          <ul className="grid gap-3 md:grid-cols-2">
+            {group.rows.map((row) => {
+              const buttons = actions ? actions(row) : []
+              return (
+                <li key={row.id} className="min-w-0 rounded-[var(--radius-md)] border border-border bg-surface">
+                  <RecordCard card={card(row)} badge={badge?.(row)} year>
+                    {buttons.length > 0 && buttons.map((action) => <ActionButton key={action.label} action={action} grow />)}
+                  </RecordCard>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+export default function RecordList({ columns, card, badge: cardBadge, rows, sections, state = 'ready', onRetry, what, empty, actions, selectable }) {
   if (state === 'loading') return <LoadingRows />
   if (state === 'failed') return <LoadFailed what={what} onRetry={onRetry} />
   const groups = groupRows(rows, sections)
   if (groups.length === 0) return <EmptyNote title={empty?.title || 'Nothing here yet'} hint={empty?.hint} />
+
+  if (card) return <RecordCards groups={groups} card={card} badge={cardBadge} actions={actions} />
 
   const { title, badge, lines } = phoneParts(columns)
   const ticked = selectable ? selectionState(rows, selectable.selected, selectable.canSelect) : null

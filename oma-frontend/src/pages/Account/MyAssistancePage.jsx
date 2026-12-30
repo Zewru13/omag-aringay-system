@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import api from '../../api/axiosInstance.js'
-import { formatAssistanceQuantity } from '../AssistanceManagement/assistanceFieldHelpers.js'
-import { scheduleText } from '../AssistanceManagement/assistanceStatus.js'
 import AccountPage from './AccountPage.jsx'
 import { inYear, searchRows, yearsOf } from './accountSearch.js'
 import ListTools from './ListTools.jsx'
 import { listOf } from './loadState.js'
 import { ASSISTANCE_SECTIONS, assistanceDate, assistanceStatusLabel, assistanceText, assistanceTone, sortAssistance } from './myAssistance.js'
+import { assistanceCard } from './recordCards.js'
 import RecordList from './RecordList.jsx'
 import StatusBadge from './StatusBadge.jsx'
 
@@ -18,13 +17,7 @@ const DOMAINS = {
   fisheries: { url: '/interventions/my-fisherfolk-beneficiary-history/' },
 }
 
-const COLUMNS = [
-  { key: 'assistance_type', label: 'Assistance', phone: 'title', render: (r) => r.assistance_type || 'Assistance' },
-  { key: 'quantity', label: 'Quantity', render: (r) => formatAssistanceQuantity(r.assistance_type, r.quantity) },
-  { key: 'from', label: 'From', phone: 'hide', render: (r) => (r.source_agencies || []).join(', ') },
-  { key: 'date', label: 'Date, time and place', render: (r) => scheduleText(r) },
-  { key: 'status', label: 'Status', phone: 'badge', render: (r) => <StatusBadge tone={assistanceTone(r.status)}>{assistanceStatusLabel(r.status)}</StatusBadge> },
-]
+const badge = (r) => (r.status === 'PENDING' ? null : <StatusBadge tone={assistanceTone(r.status)}>{assistanceStatusLabel(r.status)}</StatusBadge>)
 
 export default function MyAssistancePage({ domain = 'crop' }) {
   const config = DOMAINS[domain] || DOMAINS.crop
@@ -56,7 +49,8 @@ export default function MyAssistancePage({ domain = 'crop' }) {
         <ListTools search={search} onSearch={setSearch} placeholder="Search assistance" years={yearsOf(records, assistanceDate)} year={year} onYear={setYear} />
       )}
       <RecordList
-        columns={COLUMNS}
+        card={assistanceCard}
+        badge={badge}
         rows={rows}
         sections={ASSISTANCE_SECTIONS}
         state={state}

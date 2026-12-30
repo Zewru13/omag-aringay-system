@@ -8,12 +8,13 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.permissions import IsAdmin
+from accounts.permissions import IsAdmin, IsAdminOrEvaluator
 
 from .harvest_reminders import run_daily_once
 from .locking import acquire_lock
 from .models import Notification, RecordLock, RememberedChoice
 from .notification_scope import theirs_only
+from .remembered_choices import ChoiceRefused, add_choice
 from .serializers import NotificationSerializer, RememberedChoiceSerializer
 
 User = get_user_model()
@@ -347,8 +348,20 @@ class NotificationMarkAllReadView(APIView):
 
 
 class RememberedChoiceListView(APIView):
-    """GET /api/remembered-choices/<kind>/: the names added under Other to one dropdown, for anyone signed in."""
-    permission_classes = [IsAuthenticated]
+    """GET /api/remembered-choices/<kind>/: the names added to one dropdown, for anyone signed in.
+    POST {name}: "+ Add" of a form's dropdown, Admin and Focal Person only. Also takes the lists kept in Settings (MODEL_LISTS)."""
+
+    def get_permissions(self):
+        return [IsAuthenticated()] if self.request.method != 'POST' else [IsAuthenticated(), IsAdminOrEvaluator()]
+
+    def post(self, request, kind):
+        try:
+            name, created = add_choice(kind, request.data.get('name'))
+        except KeyError:
+            raise Http404('No such list.')
+        except ChoiceRefused as refused:
+            return Response({'name': [str(refused)]}, status=400)
+        return Response({'name': name, 'created': created}, status=201 if created else 200)
 
     def get(self, request, kind):
         if kind not in dict(RememberedChoice.KINDS):

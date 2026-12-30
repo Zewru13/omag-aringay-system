@@ -9,6 +9,8 @@ import { FormCell, FormRow, FormRows, FormSection } from '../../components/UI/Fo
 import ModalShell from '../../components/UI/ModalShell.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
+import OtherSelect from '../../components/UI/OtherSelect.jsx'
+import SelectWithOther from '../../components/UI/SelectWithOther.jsx'
 import useRememberedChoices from '../../hooks/useRememberedChoices.js'
 import { todayISO } from '../../utils/localDate.js'
 import {
@@ -17,7 +19,7 @@ import {
 } from './bulkCycleLog.js'
 import { feedChoices, feedLabel } from './feedStages.js'
 import {
-  HEALTH_OBSERVATION_OPTIONS, HEALTH_RECOMMENDED_TREATMENT, HEALTH_TREATMENT_OPTIONS, LOG_ACTIVITY_OPTIONS, isForceObservation, otherFeedChoices,
+  HEALTH_OBSERVATION_OPTIONS, HEALTH_RECOMMENDED_TREATMENT, HEALTH_TREATMENT_OPTIONS, LOG_ACTIVITY_OPTIONS, isForceObservation, otherFeedChoices, otherFeedName,
 } from './cycleLogForms.js'
 import { MEMBER_CYCLES_URL, WHO_APPEARS, asMemberCycles, nothingToLogText } from './memberLogging.js'
 import useConfirm from '../../components/UI/useConfirm.jsx'
@@ -184,17 +186,11 @@ export default function LogOnManyCyclesModal({ onClose, onDone, forMembers = fal
               </FormRow>
               {feedForm.feedType === 'Others' && (
                 <FormRow>
-                  <FormCell label="Other Feed Type" required>
-                    <select className={baseInputClasses} aria-label="Other Feed Type" value={feedForm.feedOther} onChange={(e) => setFeedForm((f) => ({ ...f, feedOther: e.target.value, feedCustom: '' }))}>
-                      <option value="" disabled>Select Other Feed Type</option>
-                      {otherFeedChoices(rememberedFeeds, feedForm.feedOther).map((o) => <option key={o} value={o}>{o}</option>)}
-                    </select>
+                  <FormCell label="Other Feed" required wide>
+                    <SelectWithOther thing="feed" kind="feed_name" ariaLabel="Other Feed" placeholder="Select the feed"
+                      options={otherFeedChoices(rememberedFeeds, otherFeedName(feedForm.feedOther, feedForm.feedCustom))} value={otherFeedName(feedForm.feedOther, feedForm.feedCustom)}
+                      onChange={(v) => setFeedForm((f) => ({ ...f, feedOther: v, feedCustom: '' }))} />
                   </FormCell>
-                  {feedForm.feedOther === 'Custom Feed' && (
-                    <FormCell label="Custom Feed Name" required>
-                      <input className={baseInputClasses} maxLength={100} aria-label="Custom Feed Name" value={feedForm.feedCustom} onChange={(e) => setFeedForm((f) => ({ ...f, feedCustom: e.target.value }))} placeholder="Enter feed name" />
-                    </FormCell>
-                  )}
                 </FormRow>
               )}
               <FormRow>
@@ -220,19 +216,10 @@ export default function LogOnManyCyclesModal({ onClose, onDone, forMembers = fal
                   <input type="date" className={baseInputClasses} aria-label="Date" value={healthForm.date} max={today} onChange={(e) => setHealthForm((f) => ({ ...f, date: e.target.value }))} />
                 </FormCell>
                 <FormCell label="Observation" required>
-                  <select className={baseInputClasses} aria-label="Observation" value={healthForm.observation} onChange={(e) => chooseObservation(e.target.value)}>
-                    <option value="" disabled>Select observation</option>
-                    {HEALTH_OBSERVATION_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
-                  </select>
+                  <OtherSelect thing="observation" kind="health_observation" options={HEALTH_OBSERVATION_OPTIONS} ariaLabel="Observation" placeholder="Select observation" disabledPlaceholder
+                    value={healthForm.observation} otherValue={healthForm.observationOther} onChange={chooseObservation} onOtherChange={(v) => setHealthForm((f) => ({ ...f, observationOther: v }))} />
                 </FormCell>
               </FormRow>
-              {healthForm.observation === 'Other' && (
-                <FormRow>
-                  <FormCell label="Describe the Observation" required wide>
-                    <input className={baseInputClasses} aria-label="Describe the Observation" maxLength={190} value={healthForm.observationOther} onChange={(e) => setHealthForm((f) => ({ ...f, observationOther: e.target.value }))} />
-                  </FormCell>
-                </FormRow>
-              )}
               {healthForm.observation && !hForce && (
                 <FormRow>
                   <FormCell label="Treatment" required wide>

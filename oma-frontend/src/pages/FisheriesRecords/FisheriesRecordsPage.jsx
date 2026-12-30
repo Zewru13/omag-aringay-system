@@ -161,11 +161,11 @@ export function StockingDetailModal({ record, onClose, staffView = false }) {
   }, [wantsCycle, record.production_cycle])
   const cycleLoading = wantsCycle && !cycle && !cycleFailed
   const waterSourceDisplay =
-    record.water_source === 'Other' ? `Other — ${record.water_source_other_specify || ''}` : record.water_source || '—'
+    record.water_source === 'Other' ? (record.water_source_other_specify || 'Other') : record.water_source || '—'
   const fingerlingSourceDisplay =
-    record.fingerling_source === 'Other' ? `Other — ${record.fingerling_source_other_specify || ''}` : record.fingerling_source || '—'
+    record.fingerling_source === 'Other' ? (record.fingerling_source_other_specify || 'Other') : record.fingerling_source || '—'
   const culturePhaseDisplay =
-    record.culture_phase === 'Other' ? `Other — ${record.culture_phase_other_specify || ''}` : record.culture_phase || '—'
+    record.culture_phase === 'Other' ? (record.culture_phase_other_specify || 'Other') : record.culture_phase || '—'
   const fmtNum = (v) => (v == null ? '—' : Number(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }))
 
   const rows = [

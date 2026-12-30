@@ -1326,7 +1326,7 @@ export default {
    {
     "n": 9,
     "label": "Variety",
-    "desc": "Required. Pick one from the list or choose Other and type it; a variety can have its own growth duration."
+    "desc": "Required. Pick one from the list or choose + Add variety; a variety can have its own growth duration."
    },
    {
     "n": 10,
@@ -2561,12 +2561,12 @@ export default {
    {
     "n": 1,
     "label": "Assistance Type",
-    "desc": "Required. Fertilizer, Seeds, Equipment, Cash Assistance, Training or Other (the list is in Assistance Settings). Choose Other to type a new type; it is added to the list when the distribution is saved. The box for the kind of equipment, seed, fertilizer or training ends with Other too. The fields below change with the type: cash asks for an amount, training for the days."
+    "desc": "Required. Fertilizer, Seeds, Equipment, Cash Assistance, Training or a type of your own (the list is in Assistance Settings). + Add assistance type adds a new one. The box for the kind of equipment, seed, fertilizer or training ends with + Add too. The fields below change with the type: cash asks for an amount, training for the days."
    },
    {
     "n": 2,
     "label": "Source Agency",
-    "desc": "Required. The agencies that provided it (you can choose several). Choose Others to type an agency that is not in the list."
+    "desc": "Required. The agencies that provided it (you can choose several). + Add source agency adds one that is not in the list."
    },
    {
     "n": 3,
@@ -2581,7 +2581,7 @@ export default {
    {
     "n": 5,
     "label": "Date, time and place",
-    "desc": "All required. When and where it can be claimed. The place is a dropdown of the Distribution Places in Assistance Settings; choose Other to type a new one, which joins the list when the distribution is saved. People with an account are told right away. It shows Scheduled until that date and time, then Received."
+    "desc": "All required. When and where it can be claimed. The place is a dropdown of the Distribution Places in Assistance Settings; + Add distribution place adds a new one. People with an account are told right away. It shows Scheduled until that date and time, then Received."
    },
    {
     "n": 6,
@@ -2831,7 +2831,7 @@ export default {
    {
     "n": 3,
     "label": "Signatories",
-    "desc": "Who signs the report: Prepared by (you, to start with), Checked by, Noted by and Approved by. Enter Signatories opens a table where you pick a saved signer, or choose Other and type the name and Position / Designation (an Other signer is saved for that line when you press Done, so it is in the dropdown next time) (your own line starts as Administrator or Focal Person; you can change it). A line you leave without a name is not printed. The signers print at the foot of Print and Preview PDF (Download Excel has no signature lines). Who signs is for this printout only; the Admin keeps and edits the saved names under Admin > Signatories."
+    "desc": "Who signs the report: Prepared by (you, to start with), Checked by, Noted by and Approved by. Enter Signatories opens a table where you pick a saved signer, or choose + Add signer and type the name and Position / Designation (a new signer is saved for that line when you press Done, so it is in the dropdown next time) (your own line starts as Administrator or Focal Person; you can change it). A line you leave without a name is not printed. The signers print at the foot of Print and Preview PDF (Download Excel has no signature lines). Who signs is for this printout only; the Admin keeps and edits the saved names under Admin > Signatories."
    },
    {
     "n": 4,
@@ -2886,7 +2886,7 @@ export default {
    {
     "n": 6,
     "label": "Signatories",
-    "desc": "Who signs the report: Prepared by (you, to start with), Checked by, Noted by and Approved by. Enter Signatories opens a table where you pick a saved signer, or choose Other and type the name and Position / Designation (an Other signer is saved for that line when you press Done, so it is in the dropdown next time) (your own line starts as Administrator or Focal Person; you can change it). A line you leave without a name is not printed. The signers print at the foot of Print and Preview PDF (Download Excel has no signature lines). Who signs is for this printout only; the Admin keeps and edits the saved names under Admin > Signatories."
+    "desc": "Who signs the report: Prepared by (you, to start with), Checked by, Noted by and Approved by. Enter Signatories opens a table where you pick a saved signer, or choose + Add signer and type the name and Position / Designation (a new signer is saved for that line when you press Done, so it is in the dropdown next time) (your own line starts as Administrator or Focal Person; you can change it). A line you leave without a name is not printed. The signers print at the foot of Print and Preview PDF (Download Excel has no signature lines). Who signs is for this printout only; the Admin keeps and edits the saved names under Admin > Signatories."
    },
    {
     "n": 7,
@@ -2931,7 +2931,7 @@ export default {
    {
     "n": 4,
     "label": "Signatories",
-    "desc": "Who signs the report: Prepared by (you, to start with), Checked by, Noted by and Approved by. Enter Signatories opens a table where you pick a saved signer, or choose Other and type the name and Position / Designation (an Other signer is saved for that line when you press Done, so it is in the dropdown next time) (your own line starts as Administrator or Focal Person; you can change it). A line you leave without a name is not printed. The signers print at the foot of Print and Preview PDF (Download Excel has no signature lines). Who signs is for this printout only; the Admin keeps and edits the saved names under Admin > Signatories."
+    "desc": "Who signs the report: Prepared by (you, to start with), Checked by, Noted by and Approved by. Enter Signatories opens a table where you pick a saved signer, or choose + Add signer and type the name and Position / Designation (a new signer is saved for that line when you press Done, so it is in the dropdown next time) (your own line starts as Administrator or Focal Person; you can change it). A line you leave without a name is not printed. The signers print at the foot of Print and Preview PDF (Download Excel has no signature lines). Who signs is for this printout only; the Admin keeps and edits the saved names under Admin > Signatories."
    },
    {
     "n": 5,
@@ -2976,7 +2976,7 @@ export default {
    {
     "n": 4,
     "label": "Signatories",
-    "desc": "Who signs the report: Prepared by (you, to start with), Checked by, Noted by and Approved by. Enter Signatories opens a table where you pick a saved signer, or choose Other and type the name and Position / Designation (an Other signer is saved for that line when you press Done, so it is in the dropdown next time) (your own line starts as Administrator or Focal Person; you can change it). A line you leave without a name is not printed. The signers print at the foot of Print and Preview PDF (Download Excel has no signature lines). Who signs is for this printout only; the Admin keeps and edits the saved names under Admin > Signatories."
+    "desc": "Who signs the report: Prepared by (you, to start with), Checked by, Noted by and Approved by. Enter Signatories opens a table where you pick a saved signer, or choose + Add signer and type the name and Position / Designation (a new signer is saved for that line when you press Done, so it is in the dropdown next time) (your own line starts as Administrator or Focal Person; you can change it). A line you leave without a name is not printed. The signers print at the foot of Print and Preview PDF (Download Excel has no signature lines). Who signs is for this printout only; the Admin keeps and edits the saved names under Admin > Signatories."
    },
    {
     "n": 5,
@@ -3026,7 +3026,7 @@ export default {
    {
     "n": 5,
     "label": "Signatories",
-    "desc": "Who signs the report: Prepared by (you, to start with), Checked by, Noted by and Approved by. Enter Signatories opens a table where you pick a saved signer, or choose Other and type the name and Position / Designation (an Other signer is saved for that line when you press Done, so it is in the dropdown next time) (your own line starts as Administrator or Focal Person; you can change it). A line you leave without a name is not printed. The signers print at the foot of Print and Preview PDF (Download Excel has no signature lines). Who signs is for this printout only; the Admin keeps and edits the saved names under Admin > Signatories."
+    "desc": "Who signs the report: Prepared by (you, to start with), Checked by, Noted by and Approved by. Enter Signatories opens a table where you pick a saved signer, or choose + Add signer and type the name and Position / Designation (a new signer is saved for that line when you press Done, so it is in the dropdown next time) (your own line starts as Administrator or Focal Person; you can change it). A line you leave without a name is not printed. The signers print at the foot of Print and Preview PDF (Download Excel has no signature lines). Who signs is for this printout only; the Admin keeps and edits the saved names under Admin > Signatories."
    },
    {
     "n": 6,
@@ -3081,7 +3081,7 @@ export default {
    {
     "n": 6,
     "label": "Signatories",
-    "desc": "Who signs the report: Prepared by (you, to start with), Checked by, Noted by and Approved by. Enter Signatories opens a table where you pick a saved signer, or choose Other and type the name and Position / Designation (an Other signer is saved for that line when you press Done, so it is in the dropdown next time) (your own line starts as Administrator or Focal Person; you can change it). A line you leave without a name is not printed. The signers print at the foot of Print and Preview PDF (Download Excel has no signature lines). Who signs is for this printout only; the Admin keeps and edits the saved names under Admin > Signatories."
+    "desc": "Who signs the report: Prepared by (you, to start with), Checked by, Noted by and Approved by. Enter Signatories opens a table where you pick a saved signer, or choose + Add signer and type the name and Position / Designation (a new signer is saved for that line when you press Done, so it is in the dropdown next time) (your own line starts as Administrator or Focal Person; you can change it). A line you leave without a name is not printed. The signers print at the foot of Print and Preview PDF (Download Excel has no signature lines). Who signs is for this printout only; the Admin keeps and edits the saved names under Admin > Signatories."
    },
    {
     "n": 7,
@@ -3301,7 +3301,7 @@ export default {
    {
     "n": 1,
     "label": "Source Agencies",
-    "desc": "The agencies that give assistance. They are the choices of the Source Agency box when assistance is distributed or imported. Below it, Distribution Places is the list behind the Distribution Place box (Add Place and the row menu work the same way; a place typed under Other when a distribution is saved joins it)."
+    "desc": "The agencies that give assistance. They are the choices of the Source Agency box when assistance is distributed or imported. Below it, Distribution Places is the list behind the Distribution Place box (Add Place and the row menu work the same way; a place added from a distribution form joins it)."
    },
    {
     "n": 2,
@@ -4388,7 +4388,7 @@ export default {
    {
     "n": 3,
     "label": "Signatories",
-    "desc": "Who signs the report: Prepared by (you, to start with), Checked by, Noted by and Approved by. Enter Signatories opens a table where you pick a saved signer, or choose Other and type the name and Position / Designation (an Other signer is saved for that line when you press Done, so it is in the dropdown next time) (your own line starts as Administrator or Focal Person; you can change it). A line you leave without a name is not printed. The signers print at the foot of Print and Preview PDF (Download Excel has no signature lines). Who signs is for this printout only; the Admin keeps and edits the saved names under Admin > Signatories."
+    "desc": "Who signs the report: Prepared by (you, to start with), Checked by, Noted by and Approved by. Enter Signatories opens a table where you pick a saved signer, or choose + Add signer and type the name and Position / Designation (a new signer is saved for that line when you press Done, so it is in the dropdown next time) (your own line starts as Administrator or Focal Person; you can change it). A line you leave without a name is not printed. The signers print at the foot of Print and Preview PDF (Download Excel has no signature lines). Who signs is for this printout only; the Admin keeps and edits the saved names under Admin > Signatories."
    },
    {
     "n": 4,

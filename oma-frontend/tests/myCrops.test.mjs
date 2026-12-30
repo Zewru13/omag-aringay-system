@@ -8,11 +8,11 @@ const eq = (a, e, label) => { assert.deepEqual(a, e, `${label}: got ${JSON.strin
 const ok = (v, label) => { assert.ok(v, label); n++ }
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n')
 
-eq(CROP_SECTIONS.map((s) => s.label), ['Growing', 'Ready to harvest', 'Harvested', 'Lost'], 'the four sections, in order')
-const STATUSES = ['Planted', 'Near Harvest', 'Harvested', 'Total Loss']
+eq(CROP_SECTIONS.map((s) => s.label), ['Ready to harvest', 'Growing', 'Harvested', 'Lost'], 'the four sections, what needs doing first')
+const STATUSES = ['Near Harvest', 'Planted', 'Harvested', 'Total Loss']
 CROP_SECTIONS.forEach((section, i) => eq(STATUSES.filter((status) => section.match({ status })), [STATUSES[i]], `${section.label} takes only its own status`))
 
-eq(STATUSES.map((status) => cropStatusLabel({ status })), ['Growing', 'Ready to harvest', 'Harvested', 'Lost'], 'the status in plain words')
+eq(STATUSES.map((status) => cropStatusLabel({ status })), ['Ready to harvest', 'Growing', 'Harvested', 'Lost'], 'the status in plain words')
 eq(cropStatusLabel({ status: 'Odd' }), 'Odd', 'an unknown status is shown as it is')
 
 const open = { gated: false, message: null }

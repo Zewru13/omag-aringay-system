@@ -42,7 +42,7 @@ export const apiMessage = (err, fallback) => {
 
 // The name a line of equipment is shown under ("Other" lines carry their own text).
 export const equipmentLabel = (line) => (
-  line?.equipment_name === 'Other' && line.equipment_name_other ? `Other — ${line.equipment_name_other}` : line?.equipment_name
+  line?.equipment_name === 'Other' && line.equipment_name_other ? line.equipment_name_other : line?.equipment_name
 )
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`

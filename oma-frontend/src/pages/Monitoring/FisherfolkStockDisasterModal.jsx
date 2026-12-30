@@ -10,8 +10,8 @@ import ModalShell from '../../components/UI/ModalShell.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
-import useRememberedChoices from '../../hooks/useRememberedChoices.js'
-import { disasterFields, withAdded } from '../../utils/rememberedChoices.js'
+import OtherSelect from '../../components/UI/OtherSelect.jsx'
+import { disasterFields } from '../../utils/rememberedChoices.js'
 import { fmtLong } from '../FisheriesRecords/stockingHelpers.js'
 import {
   AQUACULTURE_EQUIPMENT_GROUPS, FISHERFOLK_DISASTER_TYPES, equipmentPayload, saveErrorMessage,
@@ -190,7 +190,6 @@ export default function FisherfolkStockDisasterModal({ stocks, fisherfolk = null
   const [losses, setLosses] = useDraftField(draft, 'losses', {})               // rowKey -> {lost, total}
   const [touched, setTouched] = useState(new Set())
   const [submitted, setSubmitted] = useState(false)
-  const addedTypes = useRememberedChoices('fisheries_disaster')
   const [form, setForm] = useDraftField(draft, 'form', {
     date_of_occurrence: todayLocal(),
     disaster_type: 'Typhoon',
@@ -356,20 +355,11 @@ export default function FisherfolkStockDisasterModal({ stocks, fisherfolk = null
                   onChange={e => set('date_of_occurrence', e.target.value)} />
               </FormCell>
               <FormCell label="Disaster Type" required>
-                <select className={baseInputClasses} value={form.disaster_type} onChange={e => set('disaster_type', e.target.value)}>
-                  {withAdded(FISHERFOLK_DISASTER_TYPES, addedTypes).map(d => <option key={d}>{d}</option>)}
-                </select>
+                <OtherSelect thing="disaster type" kind="fisheries_disaster" options={FISHERFOLK_DISASTER_TYPES} ariaLabel="Disaster Type" required
+                  value={form.disaster_type} otherValue={form.disaster_type_other_specify}
+                  onChange={(v) => { set('disaster_type', v); set('disaster_type_other_specify', '') }} onOtherChange={(v) => set('disaster_type_other_specify', v)} />
               </FormCell>
             </FormRow>
-            {form.disaster_type === 'Other' && (
-              <FormRow>
-                <FormCell label="Specify Disaster Type" required wide>
-                  <input className={baseInputClasses} value={form.disaster_type_other_specify}
-                    onChange={e => set('disaster_type_other_specify', e.target.value)}
-                    placeholder="Specify disaster type" maxLength={150} required />
-                </FormCell>
-              </FormRow>
-            )}
             <FormRow>
               <FormCell label="Volume Lost (kg)" wide>
                 <input type="number" step="0.01" min="0" className={baseInputClasses} value={form.volume_lost_kg}

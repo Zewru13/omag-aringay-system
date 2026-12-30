@@ -70,6 +70,8 @@ def _dropdown(changes):
 def _added_name(changes):
     """A name added under Other is managed on the settings page of its list (its record is named "<list>: <name>")."""
     first = changes[0] if changes else {}
+    if str(first.get('model') or '').startswith('interventions.'):   # a distribution place or a source agency
+        return ASSISTANCE_SETTINGS
     return FISHERIES_SETTINGS if str(first.get('name') or '').startswith('fisheries_') else CROP_SETTINGS
 
 

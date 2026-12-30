@@ -1,30 +1,25 @@
 import { useState } from 'react'
+import AddNameModal from '../AddOptions/AddNameModal.jsx'
 import { baseInputClasses } from './FormField.jsx'
-import { OTHER, pickerState } from '../../utils/rememberedChoices.js'
+import { ADD_NEW, addLabelOf } from '../../utils/addOptions.js'
+import { pickerState } from '../../utils/rememberedChoices.js'
 
-// A dropdown ending in "Other", which opens a box under it to type the name. The value is the name itself, so it is stored as typed.
+// A dropdown ending in "+ Add <thing>" whose value is the name itself. `kind`: the list a new name joins (see AddNameModal).
 // options: names, or { value, label } where the two differ.
-export default function SelectWithOther({ value, onChange, options, ariaLabel, id, placeholder = 'Select…', className = baseInputClasses, maxLength = 100 }) {
-  const [typing, setTyping] = useState(false)
+export default function SelectWithOther({ value, onChange, options, thing, kind = null, ariaLabel, id, placeholder = 'Select…', className = baseInputClasses, ...rest }) {
+  const [adding, setAdding] = useState(false)
   const choices = options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o))
-  const shown = pickerState(value, choices, typing)
+  const shown = pickerState(value, choices)
 
   return (
     <>
-      <select id={id} className={className} value={shown.selected} aria-label={ariaLabel}
-        onChange={(e) => {
-          const next = e.target.value
-          setTyping(next === OTHER)
-          onChange(next === OTHER ? '' : next)
-        }}>
+      <select id={id} className={className} value={shown.selected} aria-label={ariaLabel} {...rest}
+        onChange={(e) => (e.target.value === ADD_NEW ? setAdding(true) : onChange(e.target.value))}>
         <option value="">{placeholder}</option>
         {shown.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        <option value={OTHER}>{OTHER}</option>
+        <option value={ADD_NEW}>{addLabelOf(thing)}</option>
       </select>
-      {typing && (
-        <input type="text" className={`${baseInputClasses} mt-2`} value={value} maxLength={maxLength} autoFocus
-          placeholder="Type the name" aria-label={`${ariaLabel}: other name`} onChange={(e) => onChange(e.target.value)} />
-      )}
+      {adding && <AddNameModal thing={thing} listKey={kind} existing={shown.options.map((o) => o.label)} onClose={() => setAdding(false)} onSaved={onChange} />}
     </>
   )
 }

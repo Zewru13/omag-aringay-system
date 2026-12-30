@@ -23,6 +23,7 @@ import { resolveMediaUrl } from '../../utils/mediaUrl.js'
 import { ForcedHarvestedStatus } from '../FisheriesRecords/ForcedHarvestDetails.jsx'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
+import SelectWithOther from '../../components/UI/SelectWithOther.jsx'
 import useRememberedChoices from '../../hooks/useRememberedChoices.js'
 import { LogCell, LogHead, LogRow, LogTable, LogTh } from './LogFormTable.jsx'
 import { choiceStates, daysRunning, feedChoices, stageSuggestion } from './feedStages.js'
@@ -33,7 +34,7 @@ import { feedLeft, feedLimitNote, feedProblem, warningMessage } from './aquacult
 import { ADD_FEED_TYPE, canAddFeedType, withFeedType } from './feedTypeAdd.js'
 import { useAuth } from '../../context/AuthContext.jsx'
 import {
-  HEALTH_OBSERVATION_OPTIONS, HEALTH_RECOMMENDED_TREATMENT, HEALTH_TREATMENT_OPTIONS, isForceObservation, otherFeedChoices, unitEntryNeeds,
+  HEALTH_OBSERVATION_OPTIONS, HEALTH_RECOMMENDED_TREATMENT, HEALTH_TREATMENT_OPTIONS, isForceObservation, otherFeedChoices, otherFeedName, unitEntryNeeds,
   unitLabel, validateUnitEntry,
 } from './cycleLogForms.js'
 import useConfirm from '../../components/UI/useConfirm.jsx'
@@ -285,7 +286,8 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
   const showUseSuggested = Boolean(suggestion) && feedType !== suggestion.value
   // What the Feeding Guide recommends for this day and this feed, and the most each pond or cage may be given of it (read again when the date, the feed or the sampled
   // weight changes, or after a feeding is saved). Each input starts at what is left of that amount; the person may lower it, the field stops at it and the server refuses more.
-  const guideFeed = feedType === 'Others' ? (form.feed_type_other === 'Custom Feed' ? form.feed_custom.trim() : form.feed_type_other) : feedType
+  const otherFeed = otherFeedName(form.feed_type_other, form.feed_custom)
+  const guideFeed = feedType === 'Others' ? otherFeed : feedType
   const recommendation = useFeedingRecommendation(cycleId, feedingDate, guidanceVersion, showForm, form.sampled_weight_g, guideFeed)
   const unitRow = (u) => recommendation.rec?.units?.find(x => x.unit === u.id)
   // A value typed by the person belongs to the date and feed it was typed for: a new date or feed brings the new recommendation back.
@@ -315,13 +317,8 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
     let normalizedFeedType = feedType
     if (!feedType) { showToast('Feed Type is required.', 'error'); return }
     if (feedType === 'Others') {
-      if (!form.feed_type_other) { showToast('Select the Other Feed Type.', 'error'); return }
-      if (form.feed_type_other === 'Custom Feed') {
-        if (!form.feed_custom.trim()) { showToast('Custom Feed Name is required.', 'error'); return }
-        normalizedFeedType = form.feed_custom.trim()
-      } else {
-        normalizedFeedType = form.feed_type_other
-      }
+      if (!otherFeed) { showToast('Select the other feed, or add it.', 'error'); return }
+      normalizedFeedType = otherFeed
     }
 
     if (hasUnits) {
@@ -418,8 +415,7 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
             <LogHead>
               <LogTh required>Date</LogTh>
               <LogTh required>Feed Type</LogTh>
-              {feedType === 'Others' && <LogTh required>Other Feed Type</LogTh>}
-              {feedType === 'Others' && form.feed_type_other === 'Custom Feed' && <LogTh required>Custom Feed Name</LogTh>}
+              {feedType === 'Others' && <LogTh required>Other Feed</LogTh>}
               <LogTh>Notes</LogTh>
               <LogTh>Sampled Weight (g)</LogTh>
             </LogHead>
@@ -443,18 +439,9 @@ export function FeedingLogTab({ cycleId, units = [], cycle, formOnly = false, on
                   </select>
                 </LogCell>
                 {feedType === 'Others' && (
-                  <LogCell label="Other Feed Type *">
-                    <select className={baseInputClasses} required value={form.feed_type_other} aria-label="Other Feed Type"
-                      onChange={e => setForm(f => ({ ...f, feed_type_other: e.target.value, feed_custom: '' }))}>
-                      <option value="" disabled>Select Other Feed Type</option>
-                      {otherFeedChoices(rememberedFeeds, form.feed_type_other).map(o => <option key={o} value={o}>{o}</option>)}
-                    </select>
-                  </LogCell>
-                )}
-                {feedType === 'Others' && form.feed_type_other === 'Custom Feed' && (
-                  <LogCell label="Custom Feed Name *">
-                    <input className={baseInputClasses} required maxLength={100} value={form.feed_custom} aria-label="Custom Feed Name"
-                      onChange={e => setForm(f => ({ ...f, feed_custom: e.target.value }))} placeholder="Enter feed name" />
+                  <LogCell label="Other Feed *">
+                    <SelectWithOther thing="feed" kind="feed_name" ariaLabel="Other Feed" placeholder="Select the feed" options={otherFeedChoices(rememberedFeeds, otherFeed)}
+                      value={otherFeed} onChange={(v) => setForm(f => ({ ...f, feed_type_other: v, feed_custom: '' }))} />
                   </LogCell>
                 )}
                 <LogCell label="Notes">
@@ -876,7 +863,7 @@ export function HealthLogTab({ cycleId, units = [], onChanged, formOnly = false,
                               <div className="space-y-1">
                                 <ComboboxWithOther
                                   options={HEALTH_OBSERVATION_OPTIONS.filter(o => o !== 'Other')}
-                                  kind="health_observation"
+                                  thing="observation" kind="health_observation"
                                   value={e.observation}
                                   otherValue={e.observation_other}
                                   onChange={(obs) => chooseUnitObservation(u.id, obs)}
@@ -937,7 +924,7 @@ export function HealthLogTab({ cycleId, units = [], onChanged, formOnly = false,
                   <LogCell label="Observation *" className="md:w-[30%]">
                     <ComboboxWithOther
                       options={HEALTH_OBSERVATION_OPTIONS.filter(o => o !== 'Other')}
-                      kind="health_observation"
+                      thing="observation" kind="health_observation"
                       value={form.observation}
                       otherValue={form.observation_other}
                       onChange={(selectedObservation) => {

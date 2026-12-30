@@ -5,6 +5,7 @@ import Button from '../../components/UI/Button.jsx'
 import ConfirmDialog from '../../components/UI/ConfirmDialog.jsx'
 import { DetailTable, FormCell, FormRow, FormRows, FormSection } from '../../components/UI/FormTable.jsx'
 import ModalShell from '../../components/UI/ModalShell.jsx'
+import OtherSelect from '../../components/UI/OtherSelect.jsx'
 import { baseInputClasses } from '../../components/UI/FormField.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
 import DraftBanner from '../../components/UI/DraftBanner.jsx'
@@ -174,9 +175,9 @@ function HarvestTiming({ expectedHarvestDate, daysFromNowToExpected, harvestVari
   )
 }
 
-// The Harvest Date, the reason (forced: filled in from the Health Log; normal early/late harvest: a choice, and the typed reason for
-// "Other") and the notes, as one section. `reason`: { label, required, content } or null; `reasonOther`: { content, error } or null.
-function HarvestDetailRows({ harvestDate, onHarvestDate, reason, reasonOther, children }) {
+// The Harvest Date, the reason (forced: filled in from the Health Log; normal early/late harvest: a choice)
+// and the notes, as one section. `reason`: { label, required, content } or null.
+function HarvestDetailRows({ harvestDate, onHarvestDate, reason, children }) {
   return (
     <div data-testid="harvest-details-table">
       <FormSection title="Harvest Details">
@@ -187,11 +188,6 @@ function HarvestDetailRows({ harvestDate, onHarvestDate, reason, reasonOther, ch
             </FormCell>
             {reason && <FormCell label={reason.label} required={reason.required}>{reason.content}</FormCell>}
           </FormRow>
-          {reasonOther && (
-            <FormRow>
-              <FormCell label="Other Reason" required wide error={reasonOther.error}>{reasonOther.content}</FormCell>
-            </FormRow>
-          )}
           {children}
         </FormRows>
       </FormSection>
@@ -201,7 +197,7 @@ function HarvestDetailRows({ harvestDate, onHarvestDate, reason, reasonOther, ch
 
 function HarvestTables({
   forced, unitWord, units, cycleLabel, expectedHarvestDate, daysFromNowToExpected, harvestVarianceDays, timingLabel, isEarly, isLate,
-  harvestDate, onHarvestDate, reason, reasonOther, notes, onNotes, selectedIds, onSelect, values, errors, onChange, estimates, unitMortality, footerNote,
+  harvestDate, onHarvestDate, reason, notes, onNotes, selectedIds, onSelect, values, errors, onChange, estimates, unitMortality, footerNote,
 }) {
   return (
     <div className="space-y-3">
@@ -215,7 +211,7 @@ function HarvestTables({
       <HarvestTiming expectedHarvestDate={expectedHarvestDate} daysFromNowToExpected={daysFromNowToExpected}
         harvestVarianceDays={harvestVarianceDays} timingLabel={timingLabel} isEarly={isEarly} isLate={isLate} />
 
-      <HarvestDetailRows harvestDate={harvestDate} onHarvestDate={onHarvestDate} reason={reason} reasonOther={reasonOther}>
+      <HarvestDetailRows harvestDate={harvestDate} onHarvestDate={onHarvestDate} reason={reason}>
         <FormRow>
           <FormCell label="Notes" wide>
             <textarea rows={2} className={`${baseInputClasses} w-full resize-none`} value={notes} aria-label="Notes"
@@ -271,7 +267,6 @@ export function RecordStockingHarvestModal({ record, onClose, onSuccess }) {
   const [notes,             setNotes]             = useDraftField(draft, 'notes', '')
   const [earlyLateReason,   setEarlyLateReason]   = useDraftField(draft, 'earlyLateReason', '')   // the chosen option
   const [earlyLateOther,    setEarlyLateOther]    = useDraftField(draft, 'earlyLateOther', '')   // "Other" -> the user's own reason
-  const [reasonOtherError,  setReasonOtherError]  = useState('')
   const [showConfirm,       setShowConfirm]       = useState(false)
   const [isSubmitting,      setIsSubmitting]      = useState(false)
   const [saved,             setSaved]             = useState(null)   // the harvest, once recorded
@@ -376,7 +371,6 @@ export function RecordStockingHarvestModal({ record, onClose, onSuccess }) {
   const chooseReason = (value) => {
     setEarlyLateReason(value)
     setEarlyLateOther('')        // switching options (to or from Other) always starts the custom text empty
-    setReasonOtherError('')
   }
 
   const validateQuantity = (val) => {
@@ -405,25 +399,13 @@ export function RecordStockingHarvestModal({ record, onClose, onSuccess }) {
     return true
   }
 
-  // The early/late reason: the option list (a cell of the details table), and the typed reason for "Other" (a row of its own).
+  // The early/late reason: the option list, ending in "+ Add reason" (a cell of the details table).
   const reasonControl = (
     <div data-testid="harvest-reason-block">
-      <select className={baseInputClasses} value={selectedReason} onChange={e => chooseReason(e.target.value)} data-testid="harvest-reason" aria-label="Reason for harvest">
-        <option value="">Select a reason</option>
-        {reasonOptions.map(r => <option key={r} value={r}>{r}</option>)}
-      </select>
+      <OtherSelect thing="reason" options={reasonOptions} value={selectedReason} otherValue={earlyLateOther} ariaLabel="Reason for harvest" placeholder="Select a reason"
+        onChange={chooseReason} onOtherChange={setEarlyLateOther} />
     </div>
   )
-  const reasonOtherField = showReason && reasonIsOther ? {
-    error: reasonOtherError,
-    content: (
-      <input
-        type="text" maxLength={255} className={`${baseInputClasses} ${reasonOtherError ? 'border-rose-400' : ''}`}
-        value={earlyLateOther} onChange={e => { setEarlyLateOther(e.target.value); setReasonOtherError('') }}
-        placeholder="Enter reason" data-testid="harvest-reason-other" aria-label="Other reason" aria-invalid={Boolean(reasonOtherError)}
-      />
-    ),
-  } : null
 
   const handleSubmitClick = () => {
     if (!harvestDate) { showToast('Harvest date is required.', 'error'); return }
@@ -443,7 +425,6 @@ export function RecordStockingHarvestModal({ record, onClose, onSuccess }) {
       if (qErr) return
     }
     if (showReason && reasonIsOther && !earlyLateOther.trim()) {
-      setReasonOtherError('Please specify the reason.')
       showToast('Please specify the reason for the harvest.', 'error')
       return
     }
@@ -549,7 +530,6 @@ export function RecordStockingHarvestModal({ record, onClose, onSuccess }) {
                 // A force harvest's reason comes from the Health Log: filled in, never asked again.
                 ? { label: isLate ? 'Reason for Late Harvest' : isEarly ? 'Reason for Early Harvest' : 'Reason for Harvest', content: <span className="block py-1 text-[13px] font-medium text-slate-800" data-testid="force-reason">{forceReason}</span> }
                 : showReason ? { label: `Reason for ${isEarly ? 'Early' : 'Late'} Harvest`, required: true, content: reasonControl } : null}
-              reasonOther={reasonOtherField}
               notes={notes} onNotes={setNotes}
               selectedIds={selectedUnitIds} onSelect={setSelectedUnitIds}
               values={unitKg} errors={unitKgErrors} onChange={setOneUnitKg} estimates={unitEstimates} unitMortality={unitMortality}
@@ -560,7 +540,7 @@ export function RecordStockingHarvestModal({ record, onClose, onSuccess }) {
             <>
               <HarvestTiming expectedHarvestDate={expectedHarvestDate} daysFromNowToExpected={daysFromNowToExpected}
                 harvestVarianceDays={harvestVarianceDays} timingLabel={timingLabel} isEarly={isEarly} isLate={isLate} />
-              <HarvestDetailRows harvestDate={harvestDate} onHarvestDate={setHarvestDate} reasonOther={reasonOtherField}
+              <HarvestDetailRows harvestDate={harvestDate} onHarvestDate={setHarvestDate}
                 reason={showReason ? { label: `Reason for ${isEarly ? 'Early' : 'Late'} Harvest`, required: true, content: reasonControl } : null}>
                 <FormRow>
                   <FormCell label="Actual Harvest (kg)" required wide error={quantityError}

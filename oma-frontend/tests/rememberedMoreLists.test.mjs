@@ -20,7 +20,7 @@ eq(addedChoices([{ value: 'a', label: 'Shown A' }], ['shown a']), [{ value: 'a',
 const combo = read('src/components/UI/ComboboxWithOther.jsx')
 ok(combo.includes('kind = null') && combo.includes('useRememberedChoices(kind)'), 'it takes a kind')
 ok(combo.includes('addedChoices(options.map(normalizeOption), remembered)'), 'it lists the remembered names before Other')
-ok(/opt\.added\)\s*\{\s*onChange\(OTHER_SENTINEL\)\s*onOtherChange\?\.\(opt\.value\)/.test(combo), 'picking one sends Other and the name')
+ok(/opt\.added\)\s*\{\s*takeName\(opt\.value\)/.test(combo) && /onChange\(OTHER\)\s*onOtherChange\?\.\(name\)/.test(combo), 'picking one sends Other and the name')
 ok(read('src/hooks/useRememberedChoices.js').includes('if (!kind) return'), 'no kind, no request')
 
 // ── each form names its list

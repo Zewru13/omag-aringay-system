@@ -47,11 +47,11 @@ eq(newSignersToSave(two, signerRows(USER, two), LIST).map((s) => s.role), ['prep
 const hook = read('src/pages/Reports/useSignatories.js')
 ok(hook.includes("api.post('/reports/signatories/'") && hook.includes('newSignersToSave('), 'the hook saves the typed Other signers')
 const parts = read('src/pages/Reports/ReportParts.jsx')
-ok(parts.includes('OTHER_SIGNER') && parts.includes('Other (type the name)'), 'the dropdown offers Other')
+ok(parts.includes('OTHER_SIGNER') && parts.includes('+ Add signer'), 'the dropdown ends with + Add signer')
 ok(parts.includes('commitOthers') && parts.includes('saved for next time') , 'closing the window saves them and says so')
 
 const help = read('src/pages/Help/helpContent.js')
-ok(help.includes('choose Other and type the name') && help.includes('saved for that line when you press Done'), 'Help explains Other and that it is saved')
-ok(read('src/pages/Manual/manualScreens.js').includes('choose Other and type the name and Position'), 'the manual explains Other')
+ok(help.includes('choose + Add signer and type the name') && help.includes('saved for that line when you press Done'), 'Help explains Other and that it is saved')
+ok(read('src/pages/Manual/manualScreens.js').includes('choose + Add signer and type the name and Position'), 'the manual explains Other')
 
 console.log(`signatoriesOther: ${n} checks passed`)

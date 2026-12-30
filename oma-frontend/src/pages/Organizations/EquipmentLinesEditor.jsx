@@ -48,6 +48,8 @@ export default function EquipmentLinesEditor({ type, lines, onChange }) {
                 onChange={(v) => update(line._uid, { equipment_name: v })}
                 onOtherChange={(v) => update(line._uid, { equipment_name_other: v })}
                 onAdd={canAdd ? () => setAddingFor(line._uid) : null}
+                onName={(name) => update(line._uid, { equipment_name: 'Other', equipment_name_other: name })}
+                thing="equipment type"
                 addLabel="+ Add equipment type"
               />
             </div>

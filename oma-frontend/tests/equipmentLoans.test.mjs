@@ -53,7 +53,7 @@ const lines = [
   { id: 5, equipment_name: 'Other', equipment_name_other: 'Plow', quantity: 2, condition: 'Lost', on_loan: 0, available: 0 },
 ]
 const groups = groupEquipment(lines)
-eq(groups.map((g) => g.label), ['Water Pump', 'Hand Tractor', 'Other — Seed Drill', 'Other — Plow'], 'one group per kind, first-seen order')
+eq(groups.map((g) => g.label), ['Water Pump', 'Hand Tractor', 'Seed Drill', 'Plow'], 'one group per kind, first-seen order')
 eq(groups[0].lines.map((l) => l.id), [1, 3], 'the lines of a kind, in condition order')
 eq([groups[0].total, groups[0].onLoan, groups[0].available], [3, 1, 1], 'totals of the group')
 eq(groups[0].summary, '3 units · 2 Good, 1 Broken', 'the summary names each condition')

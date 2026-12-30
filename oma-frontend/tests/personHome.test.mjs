@@ -39,7 +39,7 @@ eq(['2026-12-30', '2026-12-31', '2027-01-09', '2026-12-29', '2026-12-18'].map((d
 eq(harvestText(null, TODAY), 'No harvest date yet', 'no date')
 
 const cards = growthCards('farmer', { crops }, TODAY)
-eq(cards.shown.map((c) => [c.id, c.name, c.meta, c.percent, c.growth, c.due]), [
+eq(cards.shown.map((c) => [c.id, c.name, c.meta, c.percent, c.aside, c.late]), [
   [2, 'Corn', '0.25 ha', 100, null, true],
   [1, 'Rice', 'Rc222 · Samara · 1.5 ha', 50, 'Day 10 of 20', false],
   [3, 'Ginger', '', null, null, true],

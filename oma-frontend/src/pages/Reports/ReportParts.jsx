@@ -56,7 +56,7 @@ function SignatoriesWindow({ signatories, onClose }) {
   return (
     <ModalShell
       title="Signatories"
-      subtitle="Who signs this report. Pick a saved signer, or choose Other and type a name; the position can be changed."
+      subtitle="Who signs this report. Pick a saved signer, or choose + Add signer and type a name; the position can be changed."
       icon={PenLine}
       onClose={finish}
       maxWidth="max-w-4xl"
@@ -85,7 +85,7 @@ function SignatoriesWindow({ signatories, onClose }) {
                   {signatoryOptions(list, value).map((s) => (
                     <option key={s.id} value={String(s.id)}>{s.name}{s.position ? ` — ${s.position}` : ''}</option>
                   ))}
-                  <option value={OTHER_SIGNER}>Other (type the name)</option>
+                  <option value={OTHER_SIGNER}>{isOther(value) ? 'New signer' : '+ Add signer'}</option>
                 </select>
               </EntryCell>
               <EntryCell label="Name">
@@ -112,7 +112,7 @@ function SignatoriesWindow({ signatories, onClose }) {
           ))}
         </tbody>
       </EntryTable>
-      <p className="mt-3 text-[11.5px] text-[#7A8E7A]">A line with no name is left off the printout. Changes here apply to this printout only. A signer typed under Other is saved for next time; saved signers are kept in Manage Signatories.</p>
+      <p className="mt-3 text-[11.5px] text-[#7A8E7A]">A line with no name is left off the printout. Changes here apply to this printout only. A signer you add is saved for next time; saved signers are kept in Manage Signatories.</p>
     </ModalShell>
   )
 }

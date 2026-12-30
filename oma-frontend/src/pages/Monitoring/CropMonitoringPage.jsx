@@ -6,6 +6,7 @@ import {
 import { useSearchParams } from 'react-router-dom'
 import api from '../../api/axiosInstance.js'
 import ComboboxWithOther from '../../components/UI/ComboboxWithOther.jsx'
+import OtherSelect from '../../components/UI/OtherSelect.jsx'
 import Button from '../../components/UI/Button.jsx'
 import HarvestFormRows from './HarvestFormRows.jsx'
 import { FormCell, FormRow, FormRows, FormSection } from '../../components/UI/FormTable.jsx'
@@ -43,7 +44,7 @@ import { todayISO as localToday } from '../../utils/localDate.js'
 import CycleDayBanner from '../../components/UI/CycleDayBanner.jsx'
 import CropDetailsModal from './CropDetailsModal.jsx'
 import { LogCell, LogHead, LogRow, LogTable, LogTh } from './LogFormTable.jsx'
-import CatchUpPanel, { CatchUpWindow, ViewTabs } from './CatchUpPanel.jsx'
+import CatchUpPanel, { CatchUpWindow, CropHistoryCalendar, ViewTabs } from './CatchUpPanel.jsx'
 import { catchUpSteps } from './catchUpLog.js'
 import { fertilizerDefault, joinFertilizer, lateLogStep, splitFertilizer, stepForActivity, suggestedStep, suggestionNote } from './cropLogDefaults.js'
 import GroupedMonitoringTable from './GroupedMonitoringTable.jsx'
@@ -92,7 +93,7 @@ function extractErrorMessage(err, fallback) {
 const filterSelectCls =
   'rounded-lg border border-[#E2E8E2] bg-[#F9FAF9] px-3 py-[7px] text-[13px] text-[#4A5E4A] focus:border-[#1B4D2E] focus:outline-none'
 
-const otherLabel = (value, specify) => (value === 'Other' && specify ? `Other — ${specify}` : value)
+const otherLabel = (value, specify) => (value === 'Other' && specify ? specify : value)
 
 function formatMMSS(totalSeconds) {
   const s = Math.max(0, totalSeconds || 0)
@@ -438,6 +439,8 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
           </div>
         ) : null}
 
+        {!canLog && <div className="mb-4"><CropHistoryCalendar record={record} logs={logs} /></div>}
+
         {/* The form: a table, filled in from the schedule */}
         {canLog && (
           <div className="mb-4 space-y-3" data-testid="crop-log-form">
@@ -496,6 +499,8 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
                   </LogCell>
                   <LogCell label="Activity *">
                     <ComboboxWithOther
+                      thing="activity"
+                      listKey="crop_activity"
                       options={activityChoices}
                       value={activityShown}
                       otherValue={activityTypeOtherSpecify}
@@ -556,6 +561,8 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
                     <LogRow>
                       <LogCell label="Type of Fertilizer">
                         <ComboboxWithOther
+                          thing="fertilizer"
+                          listKey="crop_fertilizer"
                           options={fertilizerNames}
                           value={fertilizerShown.value}
                           otherValue={fertilizerShown.other}
@@ -589,7 +596,7 @@ export function ViewLogsModal({ record, onClose, onLogAdded }) {
                   </p>
                 )}
                 {fertilizerNames.length === 0 && (
-                  <p className="px-1 text-xs text-[#7A8E7A]">No fertilizers are listed yet (Crop Settings → Input Types) - choose Other and type it.</p>
+                  <p className="px-1 text-xs text-[#7A8E7A]">No fertilizers are listed yet (Crop Settings → Input Types). Use + Add fertilizer.</p>
                 )}
               </div>
             )}
@@ -1054,6 +1061,8 @@ export function DisasterReportModal({ record, onClose, onSuccess }) {
               <FormRow>
                 <FormCell label="Disaster Type" required>
                   <ComboboxWithOther
+                    thing="disaster type"
+                    kind="crop_disaster"
                     options={['Drought', 'Flood', 'Typhoon', 'Strong Winds', 'Pest Outbreak']}
                     value={disasterType}
                     otherValue={disasterTypeOtherSpecify}
@@ -1346,18 +1355,16 @@ export function RecordHarvestFromMonitoringModal({ record, onClose, onSuccess })
                     This is {Math.abs(harvestVarianceDays)} days later than the expected harvest date.
                   </p>
                   <label className="mb-1 block text-xs font-medium text-slate-700">Reason for late harvest *</label>
-                  <select className={baseInputClasses} value={reasonChoice} onChange={e => setReasonChoice(e.target.value)}>
-                    <option value="">Choose a reason</option>
-                    {LATE_REASONS.map(r => <option key={r} value={r}>{r}</option>)}
-                  </select>
-                  {reasonChoice && (
+                  <OtherSelect thing="reason" options={LATE_REASONS} value={reasonChoice} otherValue={reasonDetail} ariaLabel="Reason for late harvest" placeholder="Choose a reason"
+                    onChange={(v) => { if (v === OTHER_REASON || reasonIsOther) setReasonDetail(''); setReasonChoice(v) }} onOtherChange={setReasonDetail} />
+                  {reasonChoice && !reasonIsOther && (
                     <div className="mt-2">
                       <label className="mb-1 block text-xs font-medium text-slate-700">
-                        {reasonIsOther ? 'Describe the reason *' : 'Details (optional)'}
+                        Details (optional)
                       </label>
                       <input type="text" className={baseInputClasses} value={reasonDetail} maxLength={200}
                         onChange={e => setReasonDetail(e.target.value)}
-                        placeholder={reasonIsOther ? 'What made the harvest late?' : 'e.g. rain delayed the harvest'} />
+                        placeholder="e.g. rain delayed the harvest" />
                     </div>
                   )}
                 </div>

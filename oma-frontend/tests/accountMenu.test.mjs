@@ -21,7 +21,7 @@ ok(tabBar.includes('md:hidden') && !tabBar.includes('sm:hidden'), 'the tab bar s
 const more = read('../src/pages/Account/MoreScreen.jsx')
 ok(more.includes('accountNav(') && more.includes('.more'), 'More lists the More entries')
 ok(more.includes('Log out') && more.includes('ConfirmDialog'), 'Log out is on More and asks first')
-ok(more.includes('min-h-[52px]'), 'More rows are easy to tap')
+ok(more.includes('min-h-[68px]'), 'More rows are easy to tap')
 ok(!/text-\[(9|10|11|12)(\.\d+)?px\]/.test(more), 'no text under 13px on More')
 const app = read('../src/App.jsx')
 const moreRoute = app.slice(app.indexOf('path="/more"'), app.indexOf('path="/more"') + 260)

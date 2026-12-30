@@ -94,7 +94,7 @@ REPAIRABLE = ('Needs Repair', 'Not Operational', 'Broken')
 
 def equipment_label(line):
     if line.equipment_name == 'Other' and line.equipment_name_other:
-        return f'Other \u2014 {line.equipment_name_other}'
+        return line.equipment_name_other
     return line.equipment_name
 
 

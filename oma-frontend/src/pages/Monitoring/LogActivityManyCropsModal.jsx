@@ -151,6 +151,8 @@ export default function LogActivityManyCropsModal({ onClose, onDone, forMembers 
             <FormRow>
               <FormCell label="Activity" required wide>
                 <ComboboxWithOther
+                  thing="activity"
+                  listKey="crop_activity"
                   options={offeredActivities(activityNames, halfway)}
                   value={activity}
                   otherValue={activityOther}
@@ -176,7 +178,7 @@ export default function LogActivityManyCropsModal({ onClose, onDone, forMembers 
             {showsFertilizer(activity) && (
               <FormRow>
                 <FormCell label="Type of Fertilizer">
-                  <ComboboxWithOther options={fertilizerNames} value={fertilizer} otherValue={fertilizerOther}
+                  <ComboboxWithOther thing="fertilizer" listKey="crop_fertilizer" options={fertilizerNames} value={fertilizer} otherValue={fertilizerOther}
                     onChange={setFertilizer} onOtherChange={setFertilizerOther} placeholder="Select Fertilizer" />
                 </FormCell>
                 <FormCell label="Quantity Applied (each crop)">

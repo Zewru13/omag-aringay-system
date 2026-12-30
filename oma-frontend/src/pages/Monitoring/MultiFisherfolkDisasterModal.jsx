@@ -8,8 +8,8 @@ import { FormCell, FormRow, FormRows, FormSection } from '../../components/UI/Fo
 import ModalShell from '../../components/UI/ModalShell.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
-import useRememberedChoices from '../../hooks/useRememberedChoices.js'
-import { disasterFields, withAdded } from '../../utils/rememberedChoices.js'
+import OtherSelect from '../../components/UI/OtherSelect.jsx'
+import { disasterFields } from '../../utils/rememberedChoices.js'
 import { fmtLong } from '../FisheriesRecords/stockingHelpers.js'
 import { FISHERFOLK_DISASTER_TYPES, saveErrorMessage } from './fisheriesDisasterConstants.js'
 import { photoProblem } from './userPhotos.js'
@@ -42,7 +42,6 @@ export default function MultiFisherfolkDisasterModal({ onClose, onSaved, stockId
   const [submitted, setSubmitted] = useState(false)
   // What is typed is a draft: still here when the page is opened again (see hooks/useDraftForm.js). Each part keeps its own.
   const draft = useDraftForm(stockId ? `fisheries-disaster-stock:${stockId}` : 'fisheries-multi-disaster')
-  const addedTypes = useRememberedChoices('fisheries_disaster')
   const [form, setForm] = useDraftField(draft, 'form', {
     date_of_occurrence: todayLocal(), disaster_type: 'Typhoon', disaster_type_other_specify: '', estimated_damage: '',
   })
@@ -173,19 +172,11 @@ export default function MultiFisherfolkDisasterModal({ onClose, onSaved, stockId
                   onChange={(e) => set('date_of_occurrence', e.target.value)} />
               </FormCell>
               <FormCell label="Disaster Type" required>
-                <select className={baseInputClasses} value={form.disaster_type} onChange={(e) => set('disaster_type', e.target.value)}>
-                  {withAdded(FISHERFOLK_DISASTER_TYPES, addedTypes).map((d) => <option key={d}>{d}</option>)}
-                </select>
+                <OtherSelect thing="disaster type" kind="fisheries_disaster" options={FISHERFOLK_DISASTER_TYPES} ariaLabel="Disaster Type" required
+                  value={form.disaster_type} otherValue={form.disaster_type_other_specify}
+                  onChange={(v) => { set('disaster_type', v); set('disaster_type_other_specify', '') }} onOtherChange={(v) => set('disaster_type_other_specify', v)} />
               </FormCell>
             </FormRow>
-            {form.disaster_type === 'Other' && (
-              <FormRow>
-                <FormCell label="Specify Disaster Type" required wide>
-                  <input className={baseInputClasses} value={form.disaster_type_other_specify} maxLength={150} required
-                    onChange={(e) => set('disaster_type_other_specify', e.target.value)} placeholder="Specify disaster type" />
-                </FormCell>
-              </FormRow>
-            )}
             <FormRow>
               <FormCell label="Description of Damage" wide>
                 <textarea rows={3} className={`${baseInputClasses} min-h-[5rem] resize-none`}

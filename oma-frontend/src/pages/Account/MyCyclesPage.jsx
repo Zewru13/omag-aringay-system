@@ -6,7 +6,6 @@ import api from '../../api/axiosInstance.js'
 import Button from '../../components/UI/Button.jsx'
 import DisasterIndicator from '../../components/UI/DisasterIndicator.jsx'
 import { useToast } from '../../context/ToastContext.jsx'
-import { formatDate } from '../../utils/dateFormat.js'
 import fetchAllPages from '../Citizen/fetchAllPages.js'
 import EditStockingModal from '../FisheriesRecords/EditStockingModal.jsx'
 import { StockingDetailModal } from '../FisheriesRecords/FisheriesRecordsPage.jsx'
@@ -26,7 +25,8 @@ import { inYear, searchRows, yearsOf } from './accountSearch.js'
 import ChooseLogWindow from './ChooseLogWindow.jsx'
 import CycleDetailsWindow from './CycleDetailsWindow.jsx'
 import ListTools from './ListTools.jsx'
-import { CYCLE_SECTIONS, cycleDate, cycleHarvestDate, cycleMainAction, cycleStatusLabel, cycleText, cycleTitle, sortCycles } from './myCycles.js'
+import { CYCLE_SECTIONS, cycleDate, cycleMainAction, cycleStatusLabel, cycleText, cycleTitle, sortCycles } from './myCycles.js'
+import { cycleCard } from './recordCards.js'
 import RecordList from './RecordList.jsx'
 import StatusBadge from './StatusBadge.jsx'
 
@@ -38,22 +38,17 @@ import StatusBadge from './StatusBadge.jsx'
 const ALL_CYCLES = 'Stocked,Near Harvest,Late,Harvested,Total Loss'
 const GROWING = ['Stocked', 'Near Harvest', 'Late']   // the cycles that still take a log
 
-const COLUMNS = [
-  { key: 'title', label: 'Species', phone: 'title', render: cycleTitle },
-  { key: 'number_of_units', label: 'Ponds and cages', align: 'right', phone: 'hide' },
-  { key: 'place', label: 'Location', render: (r) => [r.culture_type, r.pond_location_barangay].filter(Boolean).join(', ') },
-  { key: 'stocked', label: 'Date stocked', phone: 'hide', render: (r) => formatDate(r.date_stocked) },
-  { key: 'harvest', label: 'Harvest date', render: (r) => formatDate(cycleHarvestDate(r)) },
-  {
-    key: 'status', label: 'Status', phone: 'badge',
-    render: (r) => (
-      <span className="inline-flex items-center gap-1.5">
-        <StatusBadge status={cycleStatusText(r)}>{cycleStatusLabel(r)}</StatusBadge>
-        <DisasterIndicator disastersCount={r.disaster_count} />
-      </span>
-    ),
-  },
-]
+// The section already says most statuses; the badge is for what it does not say (Partly harvested, Force harvested) and the disasters logged. A late one says how many days.
+const badge = (r) => {
+  const label = cycleStatusLabel(r)
+  const said = label === 'Late' || CYCLE_SECTIONS.some((section) => section.label === label)
+  return (
+    <>
+      {!said && <StatusBadge status={cycleStatusText(r)}>{label}</StatusBadge>}
+      {r.disaster_count > 0 && <DisasterIndicator disastersCount={r.disaster_count} />}
+    </>
+  )
+}
 
 export default function MyCyclesPage() {
   const { actingFor } = useAuth()   // a cooperative here works for this member
@@ -167,7 +162,8 @@ export default function MyCyclesPage() {
         <ListTools search={search} onSearch={setSearch} placeholder="Search species or place" years={yearsOf(cycles, cycleDate)} year={year} onYear={setYear} />
       )}
       <RecordList
-        columns={COLUMNS}
+        card={cycleCard}
+        badge={badge}
         rows={rows}
         sections={CYCLE_SECTIONS}
         state={state}

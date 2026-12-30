@@ -17,8 +17,8 @@ function sectionOf(rec) {
 }
 
 export const CYCLE_SECTIONS = [
-  { key: 'growing', label: 'Growing', match: (rec) => sectionOf(rec) === 'growing' },
   { key: 'ready', label: 'Ready to harvest', match: (rec) => sectionOf(rec) === 'ready' },
+  { key: 'growing', label: 'Growing', match: (rec) => sectionOf(rec) === 'growing' },
   { key: 'harvested', label: 'Harvested', match: (rec) => sectionOf(rec) === 'harvested' },
   { key: 'lost', label: 'Lost', match: (rec) => sectionOf(rec) === 'lost' },
 ]

@@ -151,7 +151,7 @@ class DisasterReportsTests(APITestCase):
         stock_row, general_row = rows
         self.assertEqual(stock_row[1:5], ['Pedro Sea', 'Alaska', 'Rpt Tilapia', 'Typhoon'])
         self.assertEqual(stock_row[6:8], ['120.50', 'Yes'])
-        self.assertEqual(general_row[1:5], ['Ana Sea', 'Baracbac', 'General (no stock)', 'Other — Oil spill'])
+        self.assertEqual(general_row[1:5], ['Ana Sea', 'Baracbac', 'General (no stock)', 'Oil spill'])
         self.assertEqual(general_row[6:8], ['—', 'No'])
         self.assertEqual(dict(map(tuple, doc['stats'])), {
             'Total Reports': 2, 'Total Losses': 1, 'Volume Lost (kg)': '120.50'})
@@ -183,17 +183,17 @@ class DisasterReportsTests(APITestCase):
         self.assertEqual(a[8], 'No')
         self.assertNotIn('Status', doc['sections'][0]['headers'])
         self.assertEqual(b[2:5], ['Baracbac', self.crop_type.name, '—'])
-        self.assertEqual(b[5], 'Other — Hail')
+        self.assertEqual(b[5], 'Hail')
         self.assertEqual(dict(map(tuple, doc['stats'])), {
             'Total Reports': 2, 'Total Losses': 0, 'Area Affected (ha)': '1.75'})
 
     def test_crop_filters(self):
         farmers = lambda **p: [r[5] for r in self.rows(self.get(CROP, **p))]
-        self.assertEqual(farmers(barangay='Baracbac'), ['Other — Hail'])
+        self.assertEqual(farmers(barangay='Baracbac'), ['Hail'])
         self.assertEqual(farmers(barangay='alaska'), ['Flood'])
         self.assertEqual(farmers(disaster_type='Flood'), ['Flood'])
-        self.assertEqual(farmers(date_to=str(self.today - timedelta(days=30))), ['Other — Hail'])
-        self.assertEqual(farmers(search='santos'), ['Flood', 'Other — Hail'])
+        self.assertEqual(farmers(date_to=str(self.today - timedelta(days=30))), ['Hail'])
+        self.assertEqual(farmers(search='santos'), ['Flood', 'Hail'])
         self.assertEqual(farmers(search=f'CDR-{self.cd_a.date_reported.year}-{self.cd_a.pk:05d}'), ['Flood'])
         self.assertEqual(farmers(search='zzzz'), [])
 

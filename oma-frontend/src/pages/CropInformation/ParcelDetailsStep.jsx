@@ -70,7 +70,7 @@ function ParcelForm({ row, index, total, offered, farmTypes, error, onUpdate, on
           )}
           <FormRow>
             <FormCell label="Farm Type" required>
-              <SelectWithOther value={row.farm_type} ariaLabel={`${name} farm type`} placeholder="Select type…" options={farmTypes}
+              <SelectWithOther thing="farm type" kind="farm_type" value={row.farm_type} ariaLabel={`${name} farm type`} placeholder="Select type…" options={farmTypes}
                 onChange={(v) => set('farm_type', v)} />
             </FormCell>
             <FormCell label="Cropping Schedule" required>

@@ -9,7 +9,7 @@ const eq = (a, e, label) => { assert.deepEqual(a, e, `${label}: got ${JSON.strin
 const ok = (v, label) => { assert.ok(v, label); n++ }
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8').replace(/\r\n/g, '\n')
 
-eq(CYCLE_SECTIONS.map((s) => s.label), ['Growing', 'Ready to harvest', 'Harvested', 'Lost'], 'the four sections, in order')
+eq(CYCLE_SECTIONS.map((s) => s.label), ['Ready to harvest', 'Growing', 'Harvested', 'Lost'], 'the four sections, what needs doing first')
 const sectionOf = (rec) => CYCLE_SECTIONS.filter((s) => s.match(rec)).map((s) => s.label)
 const forcedAll = { status: 'Harvested', forced_harvests: [{ id: 1 }], harvest_units: [{ harvested: true }] }
 const partly = { status: 'Stocked', forced_harvests: [{ id: 1 }], harvest_units: [{ harvested: true }, { harvested: false }] }
@@ -72,7 +72,7 @@ eq(forecastSection({ status: 'Stocked', display_status: 'Late' }), ['Growing'], 
 eq(forecastSection({ status: 'Harvested' }), ['Harvested'], 'harvested')
 eq(forecastSection(forcedAll), ['Harvested'], 'force harvested')
 const forecastPage = read('../src/pages/Account/MyFisheriesForecastPage.jsx')
-for (const piece of ['RecordList', 'ListTools', 'StockingForecastDetailModal', 'view="yield"', "'Stocked,Near Harvest,Harvested'", 'yieldDifference', 'countdown', 'onRetry={retry}', 'what="your forecast"', 'Yield analysis']) {
+for (const piece of ['RecordList', 'ListTools', 'StockingForecastDetailModal', 'view="yield"', "'Stocked,Near Harvest,Harvested'", 'cycleForecastCard', 'onRetry={retry}', 'what="your forecast"', 'Yield analysis']) {
   ok(forecastPage.includes(piece), `Forecast uses ${piece}`)
 }
 const forecastRoutes = read('../src/pages/Account/accountRoutes.jsx')

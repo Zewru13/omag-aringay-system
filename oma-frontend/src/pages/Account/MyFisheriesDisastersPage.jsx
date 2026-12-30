@@ -4,7 +4,6 @@ import { useSearchParams } from 'react-router-dom'
 import { AlertTriangle } from 'lucide-react'
 import api from '../../api/axiosInstance.js'
 import Button from '../../components/UI/Button.jsx'
-import { formatDate } from '../../utils/dateFormat.js'
 import DisasterLogDetailsModal from '../Monitoring/DisasterLogDetailsModal.jsx'
 import { fetchAllStocks } from '../Monitoring/disasterReportDocument.js'
 import FisherfolkStockDisasterModal from '../Monitoring/FisherfolkStockDisasterModal.jsx'
@@ -12,7 +11,8 @@ import AccountPage from './AccountPage.jsx'
 import { searchRows } from './accountSearch.js'
 import ListTools from './ListTools.jsx'
 import { listOf, settleAll } from './loadState.js'
-import { disasterText, sortDisasters, stockLabel } from './myDisasters.js'
+import { disasterText, sortDisasters } from './myDisasters.js'
+import { fishDisasterCard } from './recordCards.js'
 import RecordList from './RecordList.jsx'
 import StatusBadge from './StatusBadge.jsx'
 
@@ -23,13 +23,7 @@ import StatusBadge from './StatusBadge.jsx'
 
 const REPORTABLE = 'Stocked,Near Harvest'
 
-const COLUMNS = [
-  { key: 'disaster_type_label', label: 'Disaster', phone: 'title' },
-  { key: 'stock', label: 'Stock', render: stockLabel },
-  { key: 'date', label: 'Date', render: (r) => formatDate(r.date_of_occurrence) },
-  { key: 'volume', label: 'Volume lost', align: 'right', phone: 'hide', render: (r) => (r.volume_lost_kg != null ? `${Number(r.volume_lost_kg).toLocaleString()} kg` : null) },
-  { key: 'loss', label: 'Total loss', phone: 'badge', render: (r) => (r.is_total_loss ? <StatusBadge tone="red">Total loss</StatusBadge> : null) },
-]
+const badge = (r) => (r.is_total_loss ? <StatusBadge tone="red">Total loss</StatusBadge> : null)
 
 export default function MyFisheriesDisastersPage() {
   const { actingFor } = useAuth()   // a cooperative here works for this member
@@ -96,7 +90,8 @@ export default function MyFisheriesDisastersPage() {
       )}
       {state === 'ready' && reports.length > 0 && <ListTools search={search} onSearch={setSearch} placeholder="Search disaster or stock" />}
       <RecordList
-        columns={COLUMNS}
+        card={fishDisasterCard}
+        badge={badge}
         rows={rows}
         state={state}
         onRetry={retry}

@@ -21,6 +21,9 @@ MODEL_LISTS = {
     'crop_activity': ('production', 'ActivityType', {}, 150),
     'crop_fertilizer': ('production', 'CropInputType', {'input_type': 'Fertilizer'}, 100),
     'fish_activity': ('fisheries', 'FisheriesActivityType', {}, 150),
+    'seed_source': ('production', 'SeedSource', {}, 150),
+    'distribution_place': ('interventions', 'AssistancePlace', {}, 200),
+    'source_agency': ('interventions', 'AssistanceAgency', {}, 150),
 }
 NAME_LENGTH = RememberedChoice._meta.get_field('name').max_length
 
@@ -120,6 +123,38 @@ def remember(key, name, user):
         return
     if len(name) <= NAME_LENGTH and not any(normalize_name(other) == bare for other in built_in(key)):
         _add(RememberedChoice, RememberedChoice.objects.filter(kind=key), name, kind=key)
+
+
+class ChoiceRefused(Exception):
+    """The name cannot join the list; the text says why."""
+
+
+def add_choice(key, name):
+    """"+ Add" of a dropdown: puts `name` in the list `key` (a RememberedChoice kind or one of MODEL_LISTS) at once. Returns the spelling
+    the list has and whether it is new. Raises KeyError for a list that does not exist and ChoiceRefused for a name it cannot take."""
+    if key in MODEL_LISTS:
+        from django.apps import apps
+        app, model_name, where, longest = MODEL_LISTS[key]
+        model = apps.get_model(app, model_name)
+        listed, fixed = model.objects.all(), []
+    else:
+        if key not in dict(RememberedChoice.KINDS):
+            raise KeyError(key)
+        model, where, longest = RememberedChoice, {'kind': key}, NAME_LENGTH
+        listed, fixed = RememberedChoice.objects.filter(kind=key), built_in(key)
+    name = tidy_name(name)
+    bare = normalize_name(name)
+    if not bare:
+        raise ChoiceRefused('Enter a name.')
+    if bare in NOT_A_NAME:
+        raise ChoiceRefused('Enter the name itself.')
+    if len(name) > longest:
+        raise ChoiceRefused(f'The name can be at most {longest} characters.')
+    known = next((other for other in fixed if normalize_name(other) == bare), None) or clashing_name(listed, 'name', name)
+    if known:
+        return known, False
+    _add(model, listed, name, **where)
+    return name, True
 
 
 def remember_agencies(names, user):

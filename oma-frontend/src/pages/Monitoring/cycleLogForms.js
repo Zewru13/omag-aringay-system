@@ -18,7 +18,7 @@ export const FEED_TYPE_CHOICES = [
   'Others',
 ]
 // "Others" -> second dropdown. These are alternative/supplemental feed examples documented for particular
-// aquaculture systems/species - not feeds that suit every species. "Custom Feed" asks for a typed name.
+// aquaculture systems/species - not feeds that suit every species. Any other feed is added with "+ Add feed".
 export const OTHER_FEED_OPTIONS = [
   'Rice Bran',
   'Cooked Broken Rice',
@@ -28,22 +28,22 @@ export const OTHER_FEED_OPTIONS = [
   'Corn Bran',
   'Natural Pond Food/Algae',
   'Plant/Leaf Meal',
-  'Custom Feed',
 ]
 
-// The Other Feed Type box: the fixed choices, then the feed names staff typed before (the feed_name list of core.RememberedChoice), then Custom Feed.
-// A name already chosen (a saved draft, or one since deleted from the list) stays in the box. Names are the same when they differ only in capitals
-// or spacing. Picking a remembered name saves it as the feed's name, exactly as if it had been typed under Custom Feed.
+// The Other Feed box: the fixed choices, then the feed names staff added (the feed_name list of core.RememberedChoice). A name already chosen (a saved
+// draft, or one since deleted from the list) stays in the box. Names are the same when they differ only in capitals or spacing.
 export function otherFeedChoices(added, current = '') {
   const same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase()
-  const fixed = OTHER_FEED_OPTIONS.filter((o) => o !== 'Custom Feed')
-  const names = [...fixed]
+  const names = [...OTHER_FEED_OPTIONS]
   for (const name of [...(added || []), current]) {
     const clean = String(name || '').trim()
-    if (clean && !same(clean, 'Custom Feed') && !names.some((n) => same(n, clean))) names.push(clean)
+    if (clean && !names.some((n) => same(n, clean))) names.push(clean)
   }
-  return [...names, 'Custom Feed']
+  return names
 }
+
+// The feed chosen in that box. A draft from before "+ Add feed" may still say Custom Feed, with the name typed beside it.
+export const otherFeedName = (chosen, custom = '') => (chosen === 'Custom Feed' ? String(custom || '').trim() : String(chosen || ''))
 
 export const unitLabel =(u) => `${u.unit_type === 'cage' ? 'Cage' : 'Pond'} ${u.unit_number}`
 

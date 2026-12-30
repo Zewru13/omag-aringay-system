@@ -298,7 +298,7 @@ function SuggestionsSection({ cropId }) {
           otherValue={stageForm.stage_name_other}
           onChange={handleSelectStageName}
           onOtherChange={v => setStageForm(prev => ({ ...prev, stage_name_other: v }))}
-          otherLabel="Other (type a new activity name)"
+          thing="activity name"
           placeholder="Activity Name (e.g. Apply Basal Fertilizer)"
         />
         <div>
