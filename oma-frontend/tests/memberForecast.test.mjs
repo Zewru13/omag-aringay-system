@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 
 const here = (p) => new URL(`../${p}`, import.meta.url)
 const read = (p) => readFileSync(here(p), 'utf8').replaceAll(String.fromCharCode(13), '')
-const { comingGroups, comingSections, harvestedGroups, memberFigures } = await import(here('src/pages/Account/memberForecast.js').href)
+const { comingGroups, comingSections, harvestedGroups } = await import(here('src/pages/Account/memberForecast.js').href)
 const { accountNav, activeNavKey } = await import(here('src/pages/Account/accountNav.js').href)
 
 let n = 0
@@ -41,14 +41,6 @@ eq(done[0].difference, { text: '-10%', tone: 'red' }, 'compared only where both 
 eq(done[0].records.map((r) => r.id), [7, 6], 'the latest harvest first')
 eq(harvestedGroups([record(11, { status: 'Harvested', estimated_kg: null, actual_kg: null })])[0].difference, null, 'nothing to compare')
 
-eq(memberFigures('orgFarm', { records, totals: { disasters: 3 } }, TODAY), [
-  { label: 'Crops planted', value: 8 }, { label: 'Growing', value: 5 }, { label: 'Due for harvest', value: 2 },
-  { label: 'Harvested', value: 2 }, { label: 'Total losses', value: 1 }, { label: 'Disasters recorded', value: 3 },
-], 'a farmers organization')
-eq(memberFigures('orgFish', { records: null, totals: null }, TODAY).map((f) => [f.label, f.value]),
-  [['Stocked', null], ['Growing', null], ['Due for harvest', null], ['Harvested', null], ['Total losses', null], ['Disasters recorded', null]],
-  'what could not be loaded is unknown, not zero')
-
 for (const kind of ['orgFarm', 'orgFish']) {
   const nav = accountNav(kind)
   const label = kind === 'orgFish' ? 'Fisheries Forecasting' : 'Crop Forecasting'
@@ -61,6 +53,6 @@ ok(/path="\/member-forecast"[\s\S]{0,200}allowOrg=\{\["FARMERS_ORG", "FISHERFOLK
 const page = read('src/pages/Account/MemberForecastPage.jsx')
 for (const piece of ['/organizations/member-records/', 'comingGroups', 'harvestedGroups', 'RecordList', 'workspacePath', 'ModalShell']) ok(page.includes(piece), `the page has ${piece}`)
 const home = read('src/pages/Account/AccountHome.jsx')
-for (const piece of ['/organizations/member-records/', '/organizations/member-totals/', 'memberFigures', '/member-forecast']) ok(home.includes(piece), `Home has ${piece}`)
+for (const piece of ['/organizations/member-records/', '/organizations/member-totals/']) ok(home.includes(piece), `Home has ${piece}`)
 
 console.log(`memberForecast: ${n} checks passed`)

@@ -7,8 +7,10 @@
 // A source that failed to load is null (see loadState.js) and adds nothing: Home says separately that it could not be loaded.
 // No screen and no network here, so the rules can be tested on their own.
 import { formatDate } from '../../utils/dateFormat.js'
+import { todayISO } from '../../utils/localDate.js'
 import { formatAssistanceQuantity } from '../AssistanceManagement/assistanceFieldHelpers.js'
 import { scheduleText } from '../AssistanceManagement/assistanceStatus.js'
+import { isDue } from './memberForecast.js'
 
 const list = (value) => (Array.isArray(value) ? value : [])
 const redFirst = (todos) => [...todos.filter((t) => t.tone === 'red'), ...todos.filter((t) => t.tone === 'amber')]
@@ -81,8 +83,19 @@ export function fisherfolkTodos({ assistance, cycles, loans } = {}) {
 const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
 
 // An organization gets one line per kind of work, with a count.
-export function orgTodos({ loans } = {}) {
+export function orgTodos({ loans, records } = {}, { kind = 'orgFarm', today } = {}) {
   const todos = []
+  const due = list(records).filter((record) => isDue(record, today || todayISO())).length
+  if (due) {
+    const fish = kind === 'orgFish'
+    todos.push({
+      key: 'due-harvests',
+      tone: 'amber',
+      title: `${fish ? count(due, 'fish stock is', 'fish stocks are') : count(due, 'crop is', 'crops are')} due for harvest`,
+      detail: 'Near or past the harvest date.',
+      actions: link(fish ? 'View stocks' : 'View crops', '/member-monitoring'),
+    })
+  }
   const requests = list(loans).filter((loan) => loan.status === 'REQUESTED').length
   if (requests) {
     todos.push({

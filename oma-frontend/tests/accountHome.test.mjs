@@ -28,11 +28,7 @@ eq(homeSummary('fisherfolk', { cycles }), [{ label: 'Active cycles', value: 2 },
 eq(homeSummary('fisherfolk', { cycles: null }).map((f) => f.value), [null, null, null], 'failed cycles are unknown')
 eq(homeActive('fisherfolk', { cycles }).map((r) => r.id), [1, 3], 'the active cycles')
 
-const members = [{ is_active: true }, { is_active: true }, { is_active: false }]
-const loans = [{ status: 'BORROWED' }, { status: 'REQUESTED' }, { status: 'RETURNED' }, { status: 'RETURN_PENDING' }]
-eq(homeSummary('orgFarm', { members, loans, totals: { assistance: 7, equipment_units: 4 } }, { isActive: (m) => m.is_active }), [{ label: 'Active members', value: 2 }, { label: 'Assistance received', value: 7 }, { label: 'Equipment units', value: 4 }, { label: 'Equipment on loan', value: 2 }, { label: 'Borrow requests', value: 1 }], 'an organization')
-eq(homeSummary('orgFish', { members: null, loans: null }, { isActive: (m) => m.is_active }).map((f) => f.value), [null, null, null, null, null], 'a failed organization is unknown')
-eq(homeActive('orgFarm', { members }), [], 'an organization has no active list on Home')
+eq(homeActive('orgFarm', { members: [{}] }), [], 'an organization has no active list on Home')
 
 eq(greeting('farmer', 'Lourdes Villanueva'), { title: 'Hello, Lourdes Villanueva', line: 'Farmer account' }, 'farmer greeting')
 eq(greeting('orgFarm', 'Santa Cecilia Farmers').line, 'Farmers organization account', 'farmers organization greeting')
