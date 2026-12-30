@@ -31,7 +31,6 @@ eq(harvestGateInfo({ ...base, date_planted_is_estimated: true }, '2026-03-01').g
 const monitoring = read('../src/pages/Monitoring/CropMonitoringPage.jsx')
 ok(/export function ViewLogsModal\(/.test(monitoring) && /export function RecordHarvestFromMonitoringModal\(/.test(monitoring), 'the two windows can be imported')
 ok(monitoring.includes("from './harvestGateInfo.js'") && !/^function harvestGateInfo/m.test(monitoring), 'the gate lives in its own file')
-const forecasting = read('../src/pages/Forecasting/ForecastingPage.jsx')
-ok(/export function ForecastDetailModal\(/.test(forecasting) && /export function YieldAnalysisTab\(/.test(forecasting), 'the forecast window and the yield tab can be imported')
+ok(/export default function ForecastDetails\(/.test(read('../src/pages/Forecasting/ForecastDetails.jsx')) && /export function MemberYield\(/.test(read('../src/pages/Forecasting/YieldTab.jsx')), 'the forecast window and the yield tab can be imported')
 ok(read('../src/pages/Account/ListTools.jsx').includes('type="search"'), 'the list tools hold the search box')
 console.log(`ok - ${n} assertions`)

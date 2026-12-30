@@ -1,6 +1,6 @@
 """Crop Records page: one row per farm parcel (across all farmers), with the number of crop records on it."""
 import itertools
-from datetime import date
+from datetime import date, timedelta
 
 from django.contrib.auth import get_user_model
 from rest_framework.test import APITestCase
@@ -74,6 +74,18 @@ class ParcelDirectoryTests(APITestCase):
         self.assertEqual(rows[self.p2.id]['land_owner_name'], 'Rosa Landlord')
         self.assertEqual(rows[self.p3.id]['land_owner_name'], '')
         self.assertEqual(rows[self.p1.id]['land_owner_name'], '')   # an owner's own parcel has none
+
+    def test_each_parcel_says_how_many_crops_can_still_be_force_harvested(self):
+        today = date.today()
+        crops = list(CropMonitoringRecord.objects.filter(farm_parcel=self.p1).order_by('id'))
+        other = CropMonitoringRecord.objects.get(farm_parcel=self.p3)
+        expect = lambda crop, days: CropMonitoringRecord.objects.filter(pk=crop.pk).update(
+            status='Planted', expected_harvest_date=today + timedelta(days=days))
+        expect(crops[0], 8); expect(crops[1], 7); expect(other, -3)      # still growing, ready this week, late
+        counts = lambda: {r['id']: r['forceable_count'] for r in self.get().json()['results']}
+        self.assertEqual(counts(), {self.p1.id: 1, self.p2.id: 0, self.p3.id: 0})
+        CropMonitoringRecord.objects.filter(pk=crops[0].pk).update(status='Harvested')
+        self.assertEqual(counts()[self.p1.id], 0)
 
     def test_total_loss_records_are_not_counted_in_the_list_but_the_count_matches_the_page(self):
         # The crop list under a parcel hides Total Loss records (same as Crop Monitoring), so the count must too.

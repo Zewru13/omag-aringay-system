@@ -101,7 +101,7 @@ export default function CropDetailsModal({ record, onClose, onAction, readOnly =
         <>
           <Button type="button" variant="outline" onClick={onClose}>Close</Button>
           {!readOnly && actions.map((a) => (
-            <Button key={a.key} type="button" variant={a.key === 'disaster' ? 'outline' : a.key === 'force' ? 'danger' : 'primary'} onClick={() => onAction(a.key)}>{a.label}</Button>
+            <Button key={a.key} type="button" variant={a.key === 'disaster' ? 'outline' : a.key === 'force' ? 'danger' : 'primary'} disabled={Boolean(a.off)} onClick={() => onAction(a.key)}>{a.label}</Button>
           ))}
         </>
       )}
@@ -111,6 +111,9 @@ export default function CropDetailsModal({ record, onClose, onAction, readOnly =
           <CropStatus record={record} />
           {record.has_disaster && <StatusPill tone="rose">Disaster recorded</StatusPill>}
         </div>
+        {!readOnly && actions.filter((a) => a.off).map((a) => (
+          <p key={a.key} className="text-[13px] text-text-secondary">{a.label} is off for this crop: it is ready to harvest. Use Record Harvest.</p>
+        ))}
         {record.status !== 'Harvested' && record.status !== 'Total Loss' && cycle && <CycleDayBanner progress={cycle} stage={record.growth_stage} />}
 
         <DetailTable

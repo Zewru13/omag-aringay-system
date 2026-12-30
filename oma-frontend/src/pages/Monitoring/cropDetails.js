@@ -4,6 +4,7 @@
 import { formatDate } from '../../utils/dateFormat.js'
 import { harvestAmountText } from './harvestUnits.js'
 import { seedSourceLabel } from '../CropInformation/cropEntry.js'
+import { forceHarvestOff } from '../../utils/readyToHarvest.js'
 
 export const dash = (value) => (value === undefined || value === null || value === '' ? '—' : String(value))
 
@@ -99,13 +100,14 @@ export function harvestManageActions(record, { isAdmin } = {}) {
 export const canReportDisaster = (record) => record.status !== 'Harvested'
 
 // The buttons in the window's footer. The window itself is read-only; each button opens the form that does the work.
-// `force`: the page also offers Force Harvest, for a crop still growing (the farmer's Crops page; staff have it in the row menu).
+// `force`: the page also offers Force Harvest, for a crop still growing (the farmer's Crops page; staff have it in the row menu). `off` says why
+// it cannot be pressed: the crop is ready, so it is harvested with Record Harvest.
 export function detailActions(record, { force = false } = {}) {
   const open = record.status !== 'Harvested' && record.status !== 'Total Loss'
   const growing = record.status === 'Planted' || record.status === 'Near Harvest'
   return [
     ...(open ? [{ key: 'activity', label: 'Log Activity' }, { key: 'harvest', label: 'Record Harvest' }] : []),
-    ...(force && growing ? [{ key: 'force', label: 'Force Harvest' }] : []),
+    ...(force && growing ? [{ key: 'force', label: 'Force Harvest', off: forceHarvestOff(record) }] : []),
     ...(canReportDisaster(record) ? [{ key: 'disaster', label: 'Report Disaster' }] : []),
   ]
 }

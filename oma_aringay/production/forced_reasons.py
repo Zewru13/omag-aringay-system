@@ -8,6 +8,7 @@ already shows. These are pure helpers (no views), used by the serializer and by 
 """
 from rest_framework import serializers
 
+from .display_status import LATE, crop_display_status
 from .models import FORCE_HARVEST_REASON_LABELS
 
 TOLERANCE_DAYS = 7          # the same limit HarvestRecordSerializer applies to any early or late harvest
@@ -28,13 +29,17 @@ def compose_forced_reason(code, detail=''):
 
 def forced_problem(code, detail, record, harvest_date):
     """Why this harvest cannot be a forced harvest ('' when it can): an unknown reason, Other with no description, or a crop that
-    is not early enough (within TOLERANCE_DAYS of its expected date it is an ordinary harvest)."""
+    is not early enough (within TOLERANCE_DAYS of its expected date it is an ordinary harvest). A crop that is ready TODAY (Near Harvest or
+    Late) is refused whatever harvest date is typed: it is harvested with Record Harvest."""
     if code not in FORCE_HARVEST_REASON_LABELS:
         return {'force_harvest_reason': 'Choose why the crop is being harvested early.'}
     if code == 'other' and not (detail or '').strip():
         return {'force_harvest_detail': 'Describe the reason.'}
     if not record or not harvest_date or not getattr(record, 'expected_harvest_date', None):
         return {'force_harvest_reason': 'A forced harvest needs a crop record with an expected harvest date, and a harvest date.'}
+    if crop_display_status(record) in ('Near Harvest', LATE):
+        return {'force_harvest_reason': 'The crop is ready to harvest, so use Record Harvest. '
+                                        f'Only a harvest more than {TOLERANCE_DAYS} days before the expected date is a forced harvest.'}
     if (harvest_date - record.expected_harvest_date).days >= -TOLERANCE_DAYS:
         return {'force_harvest_reason': f'Only a harvest more than {TOLERANCE_DAYS} days before the expected date is a forced harvest.'}
     return {}

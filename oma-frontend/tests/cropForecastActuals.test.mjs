@@ -46,32 +46,27 @@ eq(timingFacts({ latest_harvest_date: null, actual_harvest_timing: null }), null
 eq(timingFacts({}), null, 'nothing sent')
 eq(timingFacts({ latest_harvest_date: '2026-09-10', actual_harvest_timing: null }).text, '', 'a date with no expected date to compare: the date, no badge')
 
-// ── ONE badge design for both forecasting pages: Fisheries Forecasting imports the colours, words and badge shape from this same module
-// (so it cannot drift) and Crop Forecasting's own badge string is the very same one.
-const fish = read('../src/pages/Monitoring/FisheriesForecastingTab.jsx')
-const page = read('../src/pages/Forecasting/ForecastingPage.jsx')
+// ── ONE set of cells for both forecasting pages (ForecastCells.jsx), in the colours, words and badge shape of this module
+const cells = read('../src/pages/Forecasting/ForecastCells.jsx')
+const kinds = read('../src/pages/Forecasting/forecastKinds.js')
 const { FORECAST_BADGE } = await import(new URL('../src/pages/Forecasting/cropForecastActuals.js', import.meta.url).href)
 eq(FORECAST_BADGE, 'rounded-full border px-2 py-0.5 text-[11px] font-semibold transition-opacity hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B4D2E]/30', 'the badge shape')
-eq(page.includes(`const BADGE = '${FORECAST_BADGE}'`), true, "Crop Forecasting's badge is exactly the shared one")
-eq(/from '\.\.\/Forecasting\/cropForecastActuals\.js'/.test(fish), true, 'Fisheries Forecasting imports the shared design')
-eq(/const (VARIANCE_TONE_CLS|TIMING_BADGE_CLS|TIMING_SHORT) =/.test(fish), false, 'Fisheries Forecasting has no colour set of its own')
-eq((fish.match(/\$\{FORECAST_BADGE\}/g) || []).length, 2, 'both the Early/Late and the yield badge of Fisheries Forecasting use it')
-eq(fish.includes('rounded-full border px-2 py-0.5 text-[11px] font-semibold transition-opacity'), false, 'no second copy of the badge shape')
+eq(cells.includes('${FORECAST_BADGE} ${cls}'), true, 'both the Early/Late and the yield badge use it')
+eq(/const (VARIANCE_TONE_CLS|TIMING_BADGE_CLS|TIMING_SHORT) =/.test(cells), false, 'no colour set of its own')
+eq(cells.includes('rounded-full border px-2 py-0.5 text-[11px] font-semibold transition-opacity'), false, 'no second copy of the badge shape')
 eq([TIMING_SHORT.early, TIMING_SHORT.on_time, TIMING_SHORT.late], ['Early', 'On-Time', 'Late'], 'badge words')
-eq(page.includes('inline-flex items-center gap-1.5 whitespace-nowrap') && fish.includes('inline-flex items-center gap-1.5 whitespace-nowrap'), true, 'the value and its badge sit side by side with the same spacing')
+eq(cells.split('inline-flex items-center gap-1.5 whitespace-nowrap').length, 3, 'the value and its badge sit side by side with the same spacing')
 // the Status column: the same rounded pill as Crop Forecasting (StatusPill), one tone per existing status, the text itself unchanged
-eq(/status_cell: <StatusPill tone=\{statusTone\(/.test(fish), true, 'the Fisheries status is a StatusPill in the shared colours')
-eq(fish.includes('status_text: rec.display_status || rec.status'), true, 'the status value is still the backend display_status')
-eq(/status_cell: <CropStatus record=\{rec\} \/>/.test(page), true, 'Crop Forecasting shows the shared crop status')
+eq(cells.includes('<StatusPill tone={statusTone(label)}>'), true, 'the Fisheries status is a StatusPill in the shared colours')
+eq(cells.includes('rec.display_status || rec.status'), true, 'the status value is still the backend display_status')
+eq(cells.includes('<CropStatus record={rec} />'), true, 'Crop Forecasting shows the shared crop status')
 
 // ── the table: Act. Yield right after Est. Yield, Actual Harvest Date right after the expected date
-const keys = [...page.matchAll(/\{ key: '([a-z_]+)',\s+label: '([^']+)' \}/g)].map((m) => m[2])
+const { forecastColumns } = await import(new URL('../src/pages/Forecasting/forecastKinds.js', import.meta.url).href)
+const keys = forecastColumns('crop').map((c) => c.label)
 eq(keys, ['CROP', 'FARMER', 'AREA (HA)', 'EST. YIELD (KG)', 'ACT. YIELD (KG)', 'EXPECTED HARVEST DATE', 'ACTUAL HARVEST DATE', 'STATUS', 'DETAILS'], 'the column order')
-eq(page.includes("'Planted,Near Harvest,Harvested'"), true, 'harvested crops are listed so their actual harvest shows')
-eq(page.includes("ordering: 'forecast'"), true, 'growing crops first')
-eq(page.includes('value="Harvested"'), true, 'a Harvested status option')
-eq(page.includes('actualYieldFacts(') && page.includes('timingFacts('), true, 'the cells use the helpers')
-eq(page.includes('/production/monitoring/'), true, 'the existing crop records are the source')
+eq(cells.includes('actualYieldFacts(') && cells.includes('timingFacts('), true, 'the cells use the helpers')
+eq(kinds.includes('/production/monitoring/'), true, 'the existing crop records are the source')
 
 // ── Aquaculture Monitoring: the PCIC Insured filter
 const aqua = read('../src/pages/FisheriesRecords/FisheriesRecordsPage.jsx')

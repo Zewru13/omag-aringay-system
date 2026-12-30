@@ -65,6 +65,7 @@ import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 import useConfirm from '../../components/UI/useConfirm.jsx'
 import { summaryLines } from '../../utils/confirmGate.js'
+import { forceHarvestOff } from '../../utils/readyToHarvest.js'
 
 const todayISO = () => new Date().toISOString().slice(0, 10)
 
@@ -1690,6 +1691,7 @@ export default function CropMonitoringPage() {
           // Force Harvest: staff only. Several crops of this farmer that are not ready yet, harvested together because of something coming.
           (isAdmin || isEvaluator) && (rec.status === 'Planted' || rec.status === 'Near Harvest') && {
             key: 'force-harvest', label: 'Force Harvest', icon: Zap, tone: 'rose', onClick: () => setForceRecord(rec),
+            disabled: Boolean(forceHarvestOff(rec)), disabledReason: forceHarvestOff(rec),   // a crop that is ready is harvested with Record Harvest
           },
           isAdmin && lockStatuses[rec.id] && {
             key: 'unlock', label: `Force Unlock (${lockStatuses[rec.id].locked_by?.name || 'locked'})`, icon: Unlock,

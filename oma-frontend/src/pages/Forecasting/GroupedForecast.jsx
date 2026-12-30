@@ -1,7 +1,12 @@
 import { Fragment, useMemo, useState } from 'react'
-import { ChevronDown, ChevronRight, Info } from 'lucide-react'
+import { ChevronDown, ChevronRight } from 'lucide-react'
 import { STACK_TABLES } from '../../components/UI/ForecastCard.jsx'
+import StatusPill from '../../components/UI/StatusPill.jsx'
+import { fmtShortDate } from '../../utils/forecastDates.js'
 import { personFacts } from '../../utils/groupColumns.js'
+import { statusTone } from '../../utils/statusTones.js'
+import { differenceLabel, harvestTotals } from './forecastKinds.js'
+import { Disclaimer, VarianceBadge } from './YieldParts.jsx'
 
 // Shared grouped-by-person view for BOTH crop (by farmer) and fisheries
 // (by fisherfolk) forecasting. Callers pass a normalized `records` array so
@@ -9,44 +14,12 @@ import { personFacts } from '../../utils/groupColumns.js'
 //   { id, person, personRsbsa, personBarangay, personContact, commodity, landStatus, dateField, status, harvestDate,
 //     variancePct, isTotalLoss }
 // The person's RSBSA No. / Barangay / Contact No. are their own facts (on every record of theirs); a group row shows them as columns.
-// variancePct is null for anything not yet harvested; the row then reads
-// "In progress" (or "Total Loss") — descriptive only, no causal wording.
-
-function fmtDate(v) {
-  if (!v) return '—'
-  const d = new Date(String(v) + 'T00:00:00')
-  if (Number.isNaN(d.getTime())) return '—'
-  return `${d.getMonth() + 1}/${d.getDate()}/${d.getFullYear()}`
-}
-
-function varianceTone(pct) {
-  if (pct === null || pct === undefined) return 'slate'
-  if (pct >= 0) return 'green'
-  if (pct >= -20) return 'amber'
-  return 'rose'
-}
-
-const TONE_CLS = {
-  green: 'text-emerald-700 bg-emerald-50 border-emerald-200',
-  amber: 'text-amber-700 bg-amber-50 border-amber-200',
-  rose:  'text-rose-700 bg-rose-50 border-rose-200',
-  slate: 'text-slate-500 bg-slate-100 border-slate-200',
-}
-
-function Pill({ pct, label }) {
-  const tone = varianceTone(pct)
-  return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold whitespace-nowrap ${TONE_CLS[tone]}`}>
-      {label ?? (pct === null || pct === undefined ? 'N/A' : `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%`)}
-    </span>
-  )
-}
+// Without a difference to show, the row says why (differenceLabel in forecastKinds.js) — descriptive only, no causal wording.
 
 // Per-record variance cell: harvested → % badge; total loss / in-progress → label.
 function RecordVariance({ rec }) {
-  if (rec.isTotalLoss) return <Pill pct={null} label="Total Loss" />
-  if (rec.variancePct === null || rec.variancePct === undefined) return <Pill pct={null} label="In progress" />
-  return <Pill pct={rec.variancePct} />
+  const label = differenceLabel(rec)
+  return <VarianceBadge pct={label ? null : rec.variancePct} label={label} />
 }
 
 const DISCLAIMER = 'This grouped view is descriptive. Variance compares each record’s actual harvest against its own planting-time estimate; in-progress records have no variance yet. Differences are shown descriptively, not as proven causes.'
@@ -67,11 +40,8 @@ export default function GroupedForecast({
     }
     return Array.from(map.entries())
       .map(([person, recs]) => {
-        const harvested = recs.filter(r => r.variancePct !== null && r.variancePct !== undefined)
-        const avgVar = harvested.length
-          ? harvested.reduce((s, r) => s + r.variancePct, 0) / harvested.length
-          : null
-        return { person, recs, ...personFacts(recs), count: recs.length, harvestedCount: harvested.length, avgVar }
+        const { harvested, average } = harvestTotals(recs)
+        return { person, recs, ...personFacts(recs), count: recs.length, harvestedCount: harvested, avgVar: average }
       })
       .sort((a, b) => a.person.localeCompare(b.person))
   }, [records])
@@ -85,10 +55,7 @@ export default function GroupedForecast({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
-        <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-        <p className="text-[12px] text-amber-800 leading-relaxed">{DISCLAIMER}</p>
-      </div>
+      <Disclaimer>{DISCLAIMER}</Disclaimer>
 
       <div className={`overflow-x-auto rounded-xl border border-[#E2E8E2] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)] max-md:overflow-hidden ${STACK_TABLES}`}>
         <table className="min-w-full text-sm">
@@ -117,7 +84,7 @@ export default function GroupedForecast({
                     <td data-label="Records" className="px-3 py-[11px] text-[13px] text-[#1A2B1A]">{g.count}</td>
                     <td data-label="Harvested" className="px-3 py-[11px] text-[13px] text-[#1A2B1A]">{g.harvestedCount}</td>
                     <td data-label="Avg variance" className="px-3 py-[11px]">
-                      <Pill pct={g.avgVar} label={g.avgVar === null ? 'N/A' : undefined} />
+                      <VarianceBadge pct={g.avgVar} />
                     </td>
                   </tr>
                   {isOpen && (
@@ -142,9 +109,9 @@ export default function GroupedForecast({
                                     )}
                                   </td>
                                   <td data-label="Land status" className="px-3 py-2 text-[#4A5E4A] md:whitespace-nowrap">{r.landStatus || '—'}</td>
-                                  <td data-label={dateLabel} className="px-3 py-2 text-[#4A5E4A] md:whitespace-nowrap">{fmtDate(r.dateField)}</td>
-                                  <td data-label="Status" className="px-3 py-2 text-[#4A5E4A] md:whitespace-nowrap">{r.status}</td>
-                                  <td data-label="Harvest date" className="px-3 py-2 text-[#4A5E4A] md:whitespace-nowrap">{r.status === 'Harvested' || r.status === 'Forced Harvested' ? fmtDate(r.harvestDate) : '—'}</td>
+                                  <td data-label={dateLabel} className="px-3 py-2 text-[#4A5E4A] md:whitespace-nowrap">{fmtShortDate(r.dateField)}</td>
+                                  <td data-label="Status" className="px-3 py-2 text-[#4A5E4A] md:whitespace-nowrap"><StatusPill tone={statusTone(r.status)}>{r.status}</StatusPill></td>
+                                  <td data-label="Harvest date" className="px-3 py-2 text-[#4A5E4A] md:whitespace-nowrap">{r.status === 'Harvested' || r.status === 'Forced Harvested' ? fmtShortDate(r.harvestDate) : '—'}</td>
                                   <td data-label="Variance" className="px-3 py-2 md:whitespace-nowrap"><RecordVariance rec={r} /></td>
                                 </tr>
                               ))}

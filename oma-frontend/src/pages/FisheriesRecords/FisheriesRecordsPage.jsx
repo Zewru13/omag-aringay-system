@@ -45,6 +45,7 @@ import ForceHarvestModal from './ForceHarvestModal.jsx'
 import { ForcedHarvestDetailsModal, ForcedHarvestedStatus } from './ForcedHarvestDetails.jsx'
 import { FORCED_UNIT_STATUS, canForceHarvest, cycleStatusText } from './emergencyForceHarvest.js'
 import HarvestReportButtons from '../../components/Harvest/HarvestReportButtons.jsx'
+import { forceHarvestOff } from '../../utils/readyToHarvest.js'
 
 const filterSelectCls =
   'rounded-lg border border-[#E2E8E2] bg-[#F9FAF9] px-3 py-[7px] text-[13px] text-[#4A5E4A] focus:border-[#1B4D2E] focus:outline-none'
@@ -290,7 +291,10 @@ function StockingRowActions({
     onReportDisaster && canHarvest && { key: 'disaster', label: 'Report Disaster', icon: AlertTriangle, onClick: onReportDisaster, tone: 'rose', group: 'crud' },
     // The emergency Force Harvest (reason, several cycles / ponds / cages). A separate workflow: the fishing-net button (normal
     // harvest) and the Health Log Force Harvest are unchanged.
-    canForceHarvest(rec) && { key: 'force-harvest', label: 'Force Harvest', icon: Zap, onClick: onForceHarvest, tone: 'rose', group: 'crud' },
+    canForceHarvest(rec) && {
+      key: 'force-harvest', label: 'Force Harvest', icon: Zap, onClick: onForceHarvest, tone: 'rose', group: 'crud',
+      disabled: Boolean(forceHarvestOff(rec)), disabledReason: forceHarvestOff(rec),   // a cycle that is ready is harvested with the net button
+    },
     canEdit && { key: 'edit', label: 'Edit', icon: Pencil, onClick: onEdit, group: 'crud' },
     { key: 'print', label: 'Print Report', icon: Printer, onClick: onPrint, group: 'crud' },
     isAdmin && isLocked && {
@@ -421,11 +425,15 @@ function StockingMobileCard({ row, expanded, unitsState, onToggle, onRetryUnits,
               </button>
             )}
             {canForceHarvest(row) && (
-              <button type="button" data-testid="card-force-harvest" className={`${btn} border-red-300 text-red-600 hover:bg-red-50`} onClick={onForceHarvest}>
+              <button
+                type="button" data-testid="card-force-harvest" disabled={Boolean(forceHarvestOff(row))} title={forceHarvestOff(row) || undefined} onClick={onForceHarvest}
+                className={`${btn} ${forceHarvestOff(row) ? 'cursor-not-allowed border-[#E2E8E2] text-[#C8D5C8]' : 'border-red-300 text-red-600 hover:bg-red-50'}`}
+              >
                 <Zap size={15} /> Force Harvest
               </button>
             )}
           </div>
+          {canForceHarvest(row) && forceHarvestOff(row) && <p className="text-[12px] text-[#4A5E4A]">Force Harvest is off: this cycle is ready to harvest. Use Harvest.</p>}
         </div>
       )}
     </div>

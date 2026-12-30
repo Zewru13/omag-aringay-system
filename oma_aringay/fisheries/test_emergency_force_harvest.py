@@ -577,10 +577,24 @@ class EmergencyForceHarvestTests(APITestCase):
         self.assertEqual(res.status_code, 400, res.data)
         self.assertIn('Pond 2', str(res.data))
 
-    def test_on_time_or_with_no_estimate_there_is_no_limit(self):
-        _, stock, units = self.start_cycle(ponds=1)
-        StockingRecord.objects.filter(pk=stock.pk).update(expected_harvest_date=date.today() + timedelta(days=7))   # a week or less before: on time
-        self.assertEqual(self.force([(stock, [(units[0], '500')])]).status_code, 201)
+    def test_a_cycle_that_is_ready_to_harvest_cannot_be_force_harvested(self):
+        _, ready, units = self.start_cycle(ponds=1)
+        _, growing, growing_units = self.start_cycle(ponds=1)
+        for days in (7, 0, -10):                                        # a week before the expected date, on it, and past it
+            StockingRecord.objects.filter(pk=ready.pk).update(expected_harvest_date=date.today() + timedelta(days=days))
+            for when in (date.today(), date.today() - timedelta(days=1)):
+                r = self.force([(ready, [(units[0], '5')])], harvest_date=when)
+                self.assertEqual(r.status_code, 400, (days, r.data))
+                self.assertIn('ready to harvest', str(r.data))
+            self.assertEqual([c['stocking_record'] for c in self.eligible(growing).data['cycles']], [growing.id])
+        self.assertFalse(FisheriesHarvestRecord.objects.exists())
+        both = self.force([(growing, [(growing_units[0], '5')]), (ready, [(units[0], '5')])])
+        self.assertEqual(both.status_code, 400)                          # one ready cycle and nothing is saved
+        self.assertFalse(FisheriesHarvestRecord.objects.exists())
+        StockingRecord.objects.filter(pk=ready.pk).update(expected_harvest_date=date.today() + timedelta(days=8))
+        self.assertEqual(self.force([(ready, [(units[0], '5')])]).status_code, 201)
+
+    def test_with_no_estimate_there_is_no_limit(self):
         _, other, other_units = self.start_cycle(ff=self.ff_b, ponds=1)
         StockingRecord.objects.filter(pk=other.pk).update(survival_rate_pct=None)                                   # no estimate to compare with
         self.assertEqual(self.force([(other, [(other_units[0], '500')])]).status_code, 201)

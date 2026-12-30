@@ -9,7 +9,8 @@ This one records an emergency harvest of several production cycles and ponds/cag
 request, for one of six fixed reasons (a typhoon, El Niño, drought, flooding, a fish pest or virus). It reuses the existing
 harvest models: one FisheriesHarvestRecord per cycle (production_units = the harvested ponds/cages, quantity_kg = their sum,
 force_harvest_reason = the reason) plus one FisheriesHarvestUnit per pond/cage for its own actual kg. The 50% waiting rule is
-lifted for it (an emergency); every other harvest rule is kept: the cycle's stocking date must be confirmed, a unit is
+lifted for it (an emergency). A cycle that is ready to harvest (Near Harvest or Late) is not an emergency any more: it is
+refused here and harvested with Record Harvest. Every other harvest rule is kept: the cycle's stocking date must be confirmed, a unit is
 harvested once, the date is not in the future and not before stocking, and a cycle closes only when every unit is harvested.
 """
 from decimal import Decimal
@@ -29,9 +30,9 @@ from core.locking import assert_not_locked_by_other
 from monitoring.models import AquacultureProductionUnit
 
 from .models import (
-    ACTIVE_STATUSES, EMERGENCY_FORCE_HARVEST_REASON_LABELS, EMERGENCY_FORCE_HARVEST_REASONS, Fisherfolk,
+    ACTIVE_STATUSES, DISPLAY_LATE, EMERGENCY_FORCE_HARVEST_REASON_LABELS, EMERGENCY_FORCE_HARVEST_REASONS, Fisherfolk,
     FisheriesHarvestRecord, FisheriesHarvestUnit, StockingRecord, calculate_estimated_harvest_kg,
-    production_cycle_numbers_bulk,
+    production_cycle_numbers_bulk, stocking_display_status,
 )
 from .notifications import queue_emergency_force_harvest
 
@@ -46,11 +47,16 @@ def _estimate(unit, stock):
     return str(value) if value is not None else None
 
 
+def ready_to_harvest(stock):
+    """Within a week of the expected harvest date, or past it, today: the Near Harvest and Late badges."""
+    return stocking_display_status(stock) in ('Near Harvest', DISPLAY_LATE)
+
+
 def eligible_cycles(fisherfolk_id):
     """Every production cycle of the fisherfolk that still has a pond/cage to force harvest, with those units.
 
     A cycle is offered only while its record is in stock or ongoing (Stocked / Near Harvest, i.e. not Harvested or Total
-    Loss), is linked to a production cycle and has a confirmed (not estimated) stocking date. A unit is offered only when it
+    Loss), is not ready to harvest yet, is linked to a production cycle and has a confirmed (not estimated) stocking date. A unit is offered only when it
     has not been harvested (normally, by a Force Harvest of the Health Log or by this workflow) and is not awaiting the Health
     Log Force Harvest (those must go through that workflow). A cycle with no such unit is left out."""
     stocks = list(
@@ -62,6 +68,8 @@ def eligible_cycles(fisherfolk_id):
     numbers = production_cycle_numbers_bulk(stocks)
     cycles = []
     for stock in stocks:
+        if ready_to_harvest(stock):
+            continue
         status_by_id = {u['id']: u for u in stock.harvest_units()}
         units = AquacultureProductionUnit.objects.filter(production_cycle_id=stock.production_cycle_id).order_by('unit_number')
         rows = [
@@ -219,6 +227,9 @@ def record_force_harvests(user, data):
             _fail('cycles', f'{title} is not in stock or ongoing, so it cannot be force harvested.')
         if stock.date_stocked_is_estimated:
             _fail('cycles', f'{title}: the stocking date is an estimate. Harvest cannot be recorded until a staff member confirms the real stocking date.')
+        if ready_to_harvest(stock):
+            _fail('cycles', f'{title} is ready to harvest, so use Record Harvest. Force Harvest is only for a cycle more than '
+                            f'{FORCED_TOLERANCE_DAYS} days before its expected harvest date.')
         if stock.date_stocked and harvest_date < stock.date_stocked:
             _fail('harvest_date', f'Harvest date cannot be before the date stocked ({stock.date_stocked}).')
 

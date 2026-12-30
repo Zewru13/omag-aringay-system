@@ -1,77 +1,7 @@
-import { useState } from 'react'
 import { ChevronDown, ChevronRight } from 'lucide-react'
 
-// Phone-only pieces of the Yield analysis tabs (crop and fisheries). Everything here is built to stay inside the
+// The cards of the Yield analysis tabs (crop and fisheries). Everything here is built to stay inside the
 // screen: each block is a plain stack with `min-w-0` / `break-words`, no tables and no fixed widths.
-
-const BAR = { green: 'bg-emerald-400', amber: 'bg-amber-400', rose: 'bg-rose-400', brand: 'bg-[#1B4D2E]' }
-
-function varianceBar(pct) {
-  if (pct === null || pct === undefined) return 'bg-slate-200'
-  return pct >= 0 ? BAR.green : pct >= -20 ? BAR.amber : BAR.rose
-}
-
-function Meter({ label, text, widthPct, barCls }) {
-  return (
-    <div className="min-w-0">
-      <div className="flex items-baseline justify-between gap-1">
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-[#7A8E7A]">{label}</span>
-        <span className="text-[13px] font-semibold text-[#1A2B1A]">{text}</span>
-      </div>
-      <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-slate-100">
-        <div className={`h-full ${barCls}`} style={{ width: `${Math.max(0, Math.min(100, widthPct))}%` }} />
-      </div>
-    </div>
-  )
-}
-
-const fmtPct = (v) => (v == null ? 'N/A' : `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`)
-
-// The aggregate summary on a phone: one small card per group (barangay / crop type / species), the first few
-// open, the rest behind "Show all". `countText(g)` is e.g. "580 crops"; `lossCount(g)` flags total-loss records.
-export function PhoneGroupList({ groups, countText, lossCount, initialCount = 5 }) {
-  const [showAll, setShowAll] = useState(false)
-  const maxAbs = Math.max(10, ...groups.map((g) => Math.abs(g.avg_variance_pct ?? 0)))
-  const shown = showAll ? groups : groups.slice(0, initialCount)
-  return (
-    <div className="space-y-2">
-      {shown.map((g) => (
-        <div key={g.group} className="rounded-lg border border-[#E8EEE8] bg-white p-3">
-          <div className="flex items-baseline justify-between gap-2">
-            <p className="min-w-0 truncate text-[14px] font-semibold text-[#1A2B1A]">{g.group}</p>
-            <p className="shrink-0 text-[11px] text-[#7A8E7A]">
-              {countText(g)}
-              {lossCount(g) > 0 && <span className="text-rose-500"> · {lossCount(g)} loss</span>}
-            </p>
-          </div>
-          <div className="mt-2.5 grid grid-cols-2 gap-4">
-            <Meter
-              label="Variance"
-              text={fmtPct(g.avg_variance_pct)}
-              widthPct={g.avg_variance_pct == null ? 0 : (Math.abs(g.avg_variance_pct) / maxAbs) * 100}
-              barCls={varianceBar(g.avg_variance_pct)}
-            />
-            <Meter
-              label="Activities"
-              text={g.avg_activity_completion_pct == null ? 'N/A' : `${g.avg_activity_completion_pct.toFixed(1)}%`}
-              widthPct={g.avg_activity_completion_pct ?? 0}
-              barCls={BAR.brand}
-            />
-          </div>
-        </div>
-      ))}
-      {groups.length > initialCount && (
-        <button
-          type="button"
-          onClick={() => setShowAll((v) => !v)}
-          className="flex min-h-[40px] w-full items-center justify-center rounded-lg border border-[#C8D5C8] text-[13px] font-medium text-[#1B4D2E]"
-        >
-          {showAll ? 'Show fewer' : `Show all ${groups.length}`}
-        </button>
-      )}
-    </div>
-  )
-}
 
 export function ActivityBreakdown({ items, emptyText, disclaimer }) {
   return (
@@ -80,7 +10,7 @@ export function ActivityBreakdown({ items, emptyText, disclaimer }) {
       {items.length === 0 ? (
         <p className="text-[12px] text-[#7A8E7A]">{emptyText}</p>
       ) : (
-        <div className="grid gap-1">
+        <div className="grid gap-1 md:grid-cols-[repeat(auto-fill,minmax(230px,1fr))]">
           {items.map((b, i) => (
             <div
               key={i}

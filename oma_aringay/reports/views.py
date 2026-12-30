@@ -21,7 +21,7 @@ from rest_framework.views import APIView
 
 from accounts.permissions import IsAdminOrEvaluator, IsStaffOrFarmer, IsStaffOrFisherfolk, farmer_scope
 from core.barangay_scope import scoped
-from core.utils import accumulate_yield_group, filter_date_range, new_yield_group, possible_factors_text
+from core.utils import accumulate_yield_group, filter_date_range, filter_people_search, new_yield_group, possible_factors_text
 from production.display_status import crop_display_status
 from production.forecast_filters import filter_forecast_status
 from farmers.models import Farmer
@@ -2177,10 +2177,11 @@ class FarmerCropHistoryReport(APIView):
         qs = scoped(CropMonitoringRecord.objects.all(), request.user).select_related(
             'farmer', 'crop_type',
         ).only(
-            'id', 'status', 'farm_location_barangay', 'date_planted', 'expected_harvest_date',
+            'id', 'status', 'farm_location_barangay', 'date_planted', 'date_planted_is_estimated', 'expected_harvest_date',
             'actual_harvest_date', 'land_status', 'variety_used', 'yield_variance_pct', 'season', 'year',
             'farmer_id', 'crop_type_id',
             'farmer__id', 'farmer__first_name', 'farmer__middle_name', 'farmer__last_name', 'farmer__barangay',
+            'farmer__rsbsa_number', 'farmer__contact_number',
             'crop_type__id', 'crop_type__name',
         ).prefetch_related('activity_logs', 'harvest_records').order_by('-date_planted', 'id')
 
@@ -2197,6 +2198,13 @@ class FarmerCropHistoryReport(APIView):
         # The Forecasting filters the grouped-by-farmer view shares with the Forecast and Yield Analysis lists.
         qs = filter_date_range(qs, 'date_planted', request.query_params, 'planted_from', 'planted_to')
         qs = filter_forecast_status(qs, request.query_params.get('forecast_status'))
+        qs = filter_date_range(qs, 'expected_harvest_date', request.query_params, 'expected_from', 'expected_to')
+        qs = filter_people_search(
+            qs, request.query_params.get('search'),
+            name_fields=['farmer__first_name', 'farmer__middle_name', 'farmer__last_name'],
+            id_fields=['farmer__rsbsa_number'],
+            other_fields=['crop_type__name', 'farmers_organization__name', 'farm_location_barangay'],
+        )
 
         records = list(qs)
 
