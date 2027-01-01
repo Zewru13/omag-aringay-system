@@ -19,6 +19,7 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import FisheriesRecordsPage from '../FisheriesRecords/FisheriesRecordsPage.jsx'
 import FisheriesHistoryModal from './FisheriesHistoryModal.jsx'
 import LogCatchModal from './LogCatchModal.jsx'
+import useKeptState from '../../hooks/useKeptState.js'
 
 const CURRENT_YEAR = new Date().getFullYear()
 const YEARS = Array.from({ length: 6 }, (_, i) => CURRENT_YEAR - i)
@@ -164,10 +165,10 @@ export default function FisheriesMonitoringPage() {
   const pageSubtitle = subTab === 'capture' ? 'Catch logs and capture fishing activity'
     : 'Aquaculture production cycles, stocking, logs and harvests'
 
-  const [barangay, setBarangay] = useState('')
-  const [year, setYear]     = useState('')
-  const [tripFrom, setTripFrom] = useState('')
-  const [tripTo, setTripTo]     = useState('')
+  const [barangay, setBarangay] = useKeptState('capture.barangay', '')
+  const [year, setYear]     = useKeptState('capture.year', '')
+  const [tripFrom, setTripFrom] = useKeptState('capture.tripFrom', '')
+  const [tripTo, setTripTo]     = useKeptState('capture.tripTo', '')
 
   const [catchLogs, setCatchLogs]       = useState([])
   const [catchSummary, setCatchSummary] = useState(null)

@@ -15,13 +15,14 @@ import { workspacePath } from './memberRecords.js'
 import { MEMBER_SECTIONS, memberText } from './myOrganization.js'
 import RecordList from './RecordList.jsx'
 import useMyOrganization from './useMyOrganization.js'
+import useKeptState from '../../hooks/useKeptState.js'
 
 // An organization account's Members page: everyone in the organization, active members first. Add member and Import members are the
 // existing windows. Log activity and Report disaster are for its current members. The backend gives the organization only its
 // own record.
 export default function MyMembersPage() {
   const { org, state, reload, retry, domain, id } = useMyOrganization()
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useKeptState('members.search', '')
   const navigate = useNavigate()
   const [picked, setOpen] = useState(null)     // 'add' | 'import' | 'log'
   // ?open=log or ?open=add (Home's buttons): that window opens at once; closing it uses the link up.

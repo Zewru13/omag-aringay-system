@@ -23,6 +23,7 @@ import TabBar from './TabBar.jsx'
 import useMyOrganization from './useMyOrganization.js'
 import useConfirm from '../../components/UI/useConfirm.jsx'
 import { summaryLines } from '../../utils/confirmGate.js'
+import useKeptState from '../../hooks/useKeptState.js'
 
 // An organization account's Equipment page, two tabs:
 //   Items  one row per kind of equipment (units, condition, on loan, available). Details opens its conditions with their actions
@@ -56,7 +57,7 @@ export default function MyOrgEquipmentPage({ tab = 'items' }) {
   const [loans, setLoans] = useState([])
   const [loanState, setLoanState] = useState('loading')
   const [loanVersion, setLoanVersion] = useState(0)
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useKeptState('org-equipment.search', '')
   const [open, setOpen] = useState(null)   // { kind, group?, line?, loan? }
   const [busyId, setBusyId] = useState(null)
 

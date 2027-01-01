@@ -29,6 +29,7 @@ import { CYCLE_SECTIONS, cycleDate, cycleMainAction, cycleStatusLabel, cycleText
 import { cycleCard } from './recordCards.js'
 import RecordList from './RecordList.jsx'
 import StatusBadge from './StatusBadge.jsx'
+import useKeptState from '../../hooks/useKeptState.js'
 
 // The fisherfolk's Cycles page: every production cycle of theirs, in sections (Growing, Ready to harvest, Harvested, Lost). Each row
 // leads with what the fisherfolk does next (Log activity, or Record harvest once it is ready and allowed) and Details, which shows the
@@ -58,8 +59,8 @@ export default function MyCyclesPage() {
   const [species, setSpecies] = useState([])
   const [state, setState] = useState('loading')
   const [version, setVersion] = useState(0)
-  const [search, setSearch] = useState('')
-  const [year, setYear] = useState('')
+  const [search, setSearch] = useKeptState('cycles.search', '')
+  const [year, setYear] = useKeptState('cycles.year', '')
   // The open window: { kind: 'details' | 'choose-log' | 'log' | 'many' | 'harvest' | 'edit' | 'force' | 'logs' | 'harvests' | 'start', rec, ... }
   const [open, setOpen] = useState(null)
 

@@ -14,6 +14,7 @@ import StatusPill from '../../components/UI/StatusPill.jsx'
 import NumberedPages from '../Admin/NumberedPages.jsx'
 import { accountsQuery, profilePath, statusOf, whenText } from './citizenAccounts.js'
 import useBarangayChoices from '../../hooks/useBarangayChoices.js'
+import useKeptState from '../../hooks/useKeptState.js'
 
 // Registration > Citizen Accounts: the farmers and fisherfolk who already have an activated account, so staff can tell who has one. A row
 // opens the person's profile, where Set Up Account and Regenerate Password are. Read only.
@@ -36,10 +37,10 @@ export default function CitizenAccountsPage() {
   const navigate = useNavigate()
   const [address, setAddress] = useSearchParams()
   const type = limit === 'FISHERFOLK' || (!limit && address.get('tab') === 'fisherfolk') ? 'FISHERFOLK' : 'FARMER'
-  const [typed, setTyped] = useState('')        // what is in the search box
-  const [search, setSearch] = useState('')      // what is asked for, once typing stops
-  const [filters, setFilters] = useState(() => ({ ...NO_FILTERS, barangay: barangayFromAddress(window.location.search) }))
-  const [page, setPage] = useState(1)
+  const [typed, setTyped] = useKeptState('citizen-accounts.typed', '')        // what is in the search box
+  const [search, setSearch] = useKeptState('citizen-accounts.search', '')      // what is asked for, once typing stops
+  const [filters, setFilters] = useKeptState('citizen-accounts.filters', () => ({ ...NO_FILTERS, barangay: barangayFromAddress(window.location.search) }))
+  const [page, setPage] = useKeptState('citizen-accounts.page', 1)
   const [attempt, setAttempt] = useState(0)     // Retry
   const [answer, setAnswer] = useState({ key: null, results: [], count: 0, totals: null, error: '' })
 
@@ -47,7 +48,7 @@ export default function CitizenAccountsPage() {
     if (typed.trim() === search) return undefined
     const timer = setTimeout(() => { setSearch(typed.trim()); setPage(1) }, 300)
     return () => clearTimeout(timer)
-  }, [typed, search])
+  }, [typed, search, setSearch, setPage])
 
   const query = accountsQuery({ type, search, barangay: filters.barangay, status: filters.status, page })
   const key = `${query}#${attempt}`

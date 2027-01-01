@@ -15,6 +15,7 @@ import StartProductionCycleModal from '../Monitoring/StartProductionCycleModal.j
 import {
   EMPTY_FILTERS, PAGE_SIZE, RECORD_COLUMNS, activeFilterCount, countLabel, recordRow, recordsParams,
 } from './aquacultureRecords.js'
+import useKeptState from '../../hooks/useKeptState.js'
 
 // Aquaculture Records (Fisheries Management > Aquaculture Records), laid out like Parcel Records: a search bar with the Filters button and
 // the Start Production Cycle button, the production cycles in a table, and pagination. Production cycles are made here (the same
@@ -40,10 +41,10 @@ function FilterSelect({ label, value, onChange, children }) {
 }
 
 export default function AquacultureRecordsPage() {
-  const [page, setPage] = useState(1)
-  const [search, setSearch] = useState('')
+  const [page, setPage] = useKeptState('aquaculture-records.page', 1)
+  const [search, setSearch] = useKeptState('aquaculture-records.search', '')
   const debouncedSearch = useDebouncedValue(search.trim())
-  const [filters, setFilters] = useState(EMPTY_FILTERS)   // what the panel shows and the table uses
+  const [filters, setFilters] = useKeptState('aquaculture-records.filters', EMPTY_FILTERS)   // what the panel shows and the table uses
   const [options, setOptions] = useState(NO_OPTIONS)
   const [showStartCycle, setShowStartCycle] = useState(false)
   const [reload, setReload] = useState(0)

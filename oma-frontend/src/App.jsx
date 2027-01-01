@@ -4,6 +4,7 @@ import Toast from "./components/UI/Toast.jsx";
 import InactivityMonitor from "./components/InactivityMonitor.jsx";
 import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import { useAuth } from "./context/AuthContext.jsx";
+import PageMemory from "./components/Layout/PageMemory.jsx";
 import AutoLabels from "./components/UI/AutoLabels.jsx";
 import LoginPage from "./pages/Login/LoginPage.jsx";
 import LoadingSpinner from "./components/UI/LoadingSpinner.jsx";
@@ -97,6 +98,7 @@ function App() {
   return (
     <BrowserRouter>
       <AutoLabels />
+      <PageMemory />
       <InactivityMonitor>
         <Suspense fallback={<PageLoading />}>
         <Routes>

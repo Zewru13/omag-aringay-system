@@ -8,6 +8,7 @@ import ListTools from './ListTools.jsx'
 import { memberRows, memberStatusText, membersWithNothing, monitoringRows, workspacePath } from './memberRecords.js'
 import RecordList from './RecordList.jsx'
 import StatusBadge from './StatusBadge.jsx'
+import useKeptState from '../../hooks/useKeptState.js'
 
 // A cooperative's Crop Records / Aquaculture Records (every current member's records, what is growing first) and, with mode="monitoring", its
 // Crop Monitoring / Aquaculture Monitoring (only the work still running, the nearest harvest first). Open goes into that member's own screens to
@@ -21,7 +22,7 @@ const WORDS = {
 export default function MemberRecordsPage({ mode = 'records' }) {
   const { isFisherfolkOrg } = useAuth()
   const navigate = useNavigate()
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useKeptState('member-records.search', '')
   const [version, setVersion] = useState(0)
   const [data, setData] = useState({ state: 'loading', records: [], members: [] })
   const kind = isFisherfolkOrg ? 'FISHERFOLK' : 'FARMER'

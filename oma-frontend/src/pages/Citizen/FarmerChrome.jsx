@@ -5,6 +5,7 @@ import { useAccountAuth } from '../../context/AuthContext.jsx'
 import { ArrowLeftRight, BookOpen, ChevronDown, ChevronLeft, Menu, User } from 'lucide-react'
 import NotificationBell from '../../components/Layout/NotificationBell.jsx'
 import omagLogo from '../../assets/LOGO OMAg-small.png'
+import { SYSTEM_NAME } from '../../constants/appInfo.js'
 import { labels } from './labels.js'
 
 // The signed-in account's default avatar (no photo is uploaded any more).
@@ -86,6 +87,7 @@ export function FarmerHeader({ onProfile, onManual, onLogout, theme = 'crop', me
     <header className={`sticky top-0 z-30 ${CHROME_THEME[theme].header}`}>
       <div className="flex h-[55px] items-center justify-between gap-2 px-4 sm:px-6">
         <Seal size={42} />
+        <p className="min-w-0 flex-1 text-balance text-[12.5px] font-semibold leading-[1.25] text-white">{SYSTEM_NAME}</p>
         <div className="flex shrink-0 items-center gap-1">
           <NotificationBell />
           {showMenu && (

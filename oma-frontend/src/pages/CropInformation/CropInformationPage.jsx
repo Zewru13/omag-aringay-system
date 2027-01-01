@@ -72,6 +72,7 @@ import { formatDate as formatSharedDate } from "../../utils/dateFormat.js";
 import useBarangayChoices from '../../hooks/useBarangayChoices.js'
 import useConfirm from '../../components/UI/useConfirm.jsx'
 import { summaryLines } from '../../utils/confirmGate.js'
+import useKeptState from "../../hooks/useKeptState.js";
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -1178,16 +1179,16 @@ function NoParcelGroup({ search, barangay, pcic = "", planted = NO_DATES, versio
 export default function CropInformationPage() {
   const myBarangays = useBarangayChoices()
   const isPhone = useIsPhone();
-  const [search, setSearch] = useState("");
-  const [barangay, setBarangay] = useState("");
-  const [pcic, setPcic] = useState("");
-  const [plantedFrom, setPlantedFrom] = useState("");
-  const [plantedTo, setPlantedTo] = useState("");
+  const [search, setSearch] = useKeptState('parcels.search', "");
+  const [barangay, setBarangay] = useKeptState('parcels.barangay', "");
+  const [pcic, setPcic] = useKeptState('parcels.pcic', "");
+  const [plantedFrom, setPlantedFrom] = useKeptState('parcels.plantedFrom', "");
+  const [plantedTo, setPlantedTo] = useKeptState('parcels.plantedTo', "");
   const planted = dateRangeParams(plantedFrom, plantedTo, "planted_from", "planted_to");
-  const [groupBy, setGroupBy] = useState(DEFAULT_GROUP);
-  const [page, setPage] = useState(1);
+  const [groupBy, setGroupBy] = useKeptState('parcels.groupBy', DEFAULT_GROUP);
+  const [page, setPage] = useKeptState('parcels.page', 1);
   const [version, setVersion] = useState(0);
-  const [openIds, setOpenIds] = useState([]);
+  const [openIds, setOpenIds] = useKeptState('parcels.openIds', []);
   const [remarksRec, setRemarksRec] = useState(null);
   const [editingRec, setEditingRec] = useState(null);
   const [viewingRec, setViewingRec] = useState(null);

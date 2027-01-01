@@ -8,6 +8,7 @@ import { ASSISTANCE_SECTIONS, assistanceDate, assistanceStatusLabel, assistanceT
 import { assistanceCard } from './recordCards.js'
 import RecordList from './RecordList.jsx'
 import StatusBadge from './StatusBadge.jsx'
+import useKeptState from '../../hooks/useKeptState.js'
 
 // A farmer's or a fisherfolk's Assistance page (`domain` is 'crop' or 'fisheries'): the help the office or their cooperative recorded
 // for them. What is scheduled comes first, with the date, time and place to claim it; then the history. There is nothing to answer:
@@ -24,8 +25,8 @@ export default function MyAssistancePage({ domain = 'crop' }) {
   const [records, setRecords] = useState([])
   const [state, setState] = useState('loading')
   const [version, setVersion] = useState(0)
-  const [search, setSearch] = useState('')
-  const [year, setYear] = useState('')
+  const [search, setSearch] = useKeptState('assistance.search', '')
+  const [year, setYear] = useKeptState('assistance.year', '')
 
   const reload = useCallback(() => setVersion((v) => v + 1), [])
   const retry = () => { setState('loading'); reload() }

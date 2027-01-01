@@ -13,6 +13,7 @@ export const HELP = {
       { key: 'assistance', q: 'When and where do I claim my assistance?', a: 'Open Assistance, or look at To do today on Home. It shows the date, the time and the place to claim it. There is nothing for you to answer: after that time it shows as Received. If you could not claim it, tell the office or your organization.' },
       { key: 'forecast', q: 'Where is the forecast?', a: 'Open More, then Forecast. The bars show how much you are expected to harvest each month: choose a month to see only its crops. Yield analysis shows how past harvests compared with their estimate.' },
       { key: 'profile', q: 'How do I change my name or barangay?', a: 'Open More, then My profile, and press the pencil. Change your name, barangay or contact number, then save. It is saved at once, but you can edit only once every 30 days, so check everything first. The page shows the day you can edit again. For anything else, or a mistake, ask the office.' },
+      { key: 'back', q: 'How do I go back to the page I was on?', a: 'On a phone, press the round arrow at the top of the page. It returns you to the page you came from, as you left it. Pages you open from the menu at the bottom have no arrow.' },
     ],
   },
   fisherfolk: {
@@ -27,6 +28,7 @@ export const HELP = {
       { key: 'disaster', q: 'How do I report a disaster?', a: 'Open Disasters and press Report a disaster. Tick the ponds or cages that were affected and say what happened. Saving also sends it to the office.' },
       { key: 'assistance', q: 'When and where do I claim my assistance?', a: 'Open Assistance, or look at To do today on Home. It shows the date, the time and the place to claim it. There is nothing for you to answer: after that time it shows as Received. If you could not claim it, tell the office or your organization.' },
       { key: 'profile', q: 'Where are the forecast and my profile?', a: 'Open More. Forecast shows how much you are expected to harvest each month and when each cycle should be ready; My profile holds your details, your password and Log out. The pencil on My profile changes your name, barangay or contact number, once every 30 days.' },
+      { key: 'back', q: 'How do I go back to the page I was on?', a: 'On a phone, press the round arrow at the top of the page. It returns you to the page you came from, as you left it. Pages you open from the menu at the bottom have no arrow.' },
     ],
   },
   org: {
@@ -42,6 +44,7 @@ export const HELP = {
       { key: 'unclaimed', q: 'What if a member did not claim their assistance?', a: 'Tell the Office of the Municipal Agriculturist. Only the office can take a person off the list; whoever stays on it shows as Received after the date and time.' },
       { key: 'officers', q: 'How do I assign officers?', a: 'Open More, then Officers. Press Assign officer and pick an active member. End term early frees a position before you give it to someone else.' },
       { key: 'profile', q: 'How do I change our organization details?', a: 'Open More, then Organization profile, and press the pencil. Change what you need, then save. It is saved at once, but you can edit only once every 30 days, so check everything first. Changing the email asks for the current password, because it is how your organization signs in. The registration details are changed by the office.' },
+      { key: 'back', q: 'How do I go back to the page I was on?', a: 'On a phone, press the round arrow at the top of the page. It returns you to the page you came from, as you left it. Pages you open from the menu at the bottom have no arrow.' },
     ],
   },
 }

@@ -46,6 +46,8 @@ import { ForcedHarvestDetailsModal, ForcedHarvestedStatus } from './ForcedHarves
 import { FORCED_UNIT_STATUS, canForceHarvest, cycleStatusText } from './emergencyForceHarvest.js'
 import HarvestReportButtons from '../../components/Harvest/HarvestReportButtons.jsx'
 import { forceHarvestOff } from '../../utils/readyToHarvest.js'
+import useKeptState from '../../hooks/useKeptState.js'
+import useOnChange from '../../hooks/useOnChange.js'
 
 const filterSelectCls =
   'rounded-lg border border-[#E2E8E2] bg-[#F9FAF9] px-3 py-[7px] text-[13px] text-[#4A5E4A] focus:border-[#1B4D2E] focus:outline-none'
@@ -453,23 +455,23 @@ export default function FisheriesRecordsPage({ asTab = false }) {
   const { showToast } = useToast()
   const [records,      setRecords]      = useState([])
   const [totalCount,   setTotalCount]   = useState(0)
-  const [page,         setPage]         = useState(1)
+  const [page,         setPage]         = useKeptState('stocking.page', 1)
   const [isLoading,    setIsLoading]    = useState(true)
   const [error,        setError]        = useState('')
-  const [search,       setSearch]       = useState('')
+  const [search,       setSearch]       = useKeptState('stocking.search', '')
   // Server-side search over every record (fisherfolk name or RSBSA / FishR number, species,
   // barangay) - debounced; the latest-request guard below already drops any slower, older answer.
   const debouncedSearch = useDebouncedValue(search.trim())
   // Pond / cage name: the stock's pond name or one of its units ("Pond 2", "Cage 1"); typed, so debounced like the search.
-  const [pondFilter,   setPondFilter]   = useState('')
+  const [pondFilter,   setPondFilter]   = useKeptState('stocking.pond', '')
   const debouncedPond = useDebouncedValue(pondFilter.trim())
-  const [statusFilter, setStatusFilter] = useState('All Status')
-  const [speciesFilter, setSpeciesFilter] = useState('')
-  const [pcicFilter,  setPcicFilter]  = useState('')   // '' (All) | insured | not_insured: the cycle's saved PCIC status
-  const [seasonFilter, setSeasonFilter] = useState('')
-  const [yearFilter,   setYearFilter]   = useState('')
-  const [stockedFrom,  setStockedFrom]  = useState('')
-  const [stockedTo,    setStockedTo]    = useState('')
+  const [statusFilter, setStatusFilter] = useKeptState('stocking.status', 'All Status')
+  const [speciesFilter, setSpeciesFilter] = useKeptState('stocking.species', '')
+  const [pcicFilter,  setPcicFilter]  = useKeptState('stocking.pcic', '')   // '' (All) | insured | not_insured: the cycle's saved PCIC status
+  const [seasonFilter, setSeasonFilter] = useKeptState('stocking.season', '')
+  const [yearFilter,   setYearFilter]   = useKeptState('stocking.year', '')
+  const [stockedFrom,  setStockedFrom]  = useKeptState('stocking.stockedFrom', '')
+  const [stockedTo,    setStockedTo]    = useKeptState('stocking.stockedTo', '')
   const [editingRec,   setEditingRec]   = useState(null)
   const [viewingRec,   setViewingRec]   = useState(null)
   const [speciesList,  setSpeciesList]  = useState([])
@@ -533,6 +535,15 @@ export default function FisheriesRecordsPage({ asTab = false }) {
       .catch(() => {})
     return () => { cancelled = true }
   }, [linkedRecordId])
+  // Closing it uses the link up, so coming back to this page does not open it again.
+  const closeViewingRec = () => {
+    setViewingRec(null)
+    if (linkedRecordId) {
+      const next = new URLSearchParams(searchParams)
+      next.delete('record')
+      setSearchParams(next, { replace: true })
+    }
+  }
   const linkedCycleId = searchParams.get('cycle')
   useEffect(() => {
     if (!linkedCycleId) return undefined
@@ -591,7 +602,7 @@ export default function FisheriesRecordsPage({ asTab = false }) {
   // below), so this single effect runs once with the new filters and page.
   useEffect(() => { fetchRecords(page) }, [fetchRecords, page])
   // A new search starts from the first page.
-  useEffect(() => { setPage(1) }, [debouncedSearch, debouncedPond])
+  useOnChange([debouncedSearch, debouncedPond], () => setPage(1))
   const changeFilter = (setter) => (value) => { setter(value); setPage(1) }
 
   // Lock indicators for the currently-visible page only - one batched request for all its rows.
@@ -881,7 +892,7 @@ export default function FisheriesRecordsPage({ asTab = false }) {
 
 
       {viewingRec && (
-        <StockingDetailModal record={viewingRec} staffView={!isFisherfolk} onClose={() => setViewingRec(null)} />
+        <StockingDetailModal record={viewingRec} staffView={!isFisherfolk} onClose={closeViewingRec} />
       )}
 
 

@@ -17,6 +17,7 @@ import { membersWithRecords, nothingToReportText, recordsOf, reportedText } from
 import { cropChoiceLabel, sortDisasters, stockLabel } from './myDisasters.js'
 import RecordList from './RecordList.jsx'
 import StatusBadge from './StatusBadge.jsx'
+import useKeptState from '../../hooks/useKeptState.js'
 
 // A cooperative's Crop / Fisheries Disaster Reports page: the damage on its members (whoever logged it), ongoing first.
 // Report a disaster asks whose it is, then opens the farmer's own two steps (or the fisherfolk's own form, ponds and cages only), so the
@@ -49,7 +50,7 @@ export default function MemberDisastersPage() {
   const [targets, setTargets] = useState(null)       // { memberCount, records } (null while loading, or when it could not be read)
   const [state, setState] = useState('loading')
   const [version, setVersion] = useState(0)
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useKeptState('member-disasters.search', '')
   const [open, setOpen] = useState(null)             // { kind: 'member' | 'crops' | 'form' | 'details', ... }
 
   const reload = useCallback(() => setVersion((v) => v + 1), [])

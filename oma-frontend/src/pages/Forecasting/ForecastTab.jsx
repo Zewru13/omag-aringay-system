@@ -12,6 +12,7 @@ import { countOf, forecastShape, FORECAST_WORDS } from './forecastRecord.js'
 import ForecastTable from './ForecastTable.jsx'
 import GroupedForecast from './GroupedForecast.jsx'
 import useLoaded from './useLoaded.js'
+import useKeptState from '../../hooks/useKeptState.js'
 
 const PAGE_SIZE = 10
 const NONE = []
@@ -19,12 +20,12 @@ const NONE = []
 // The office's Forecast tab, crops and stocks alike: the filters, the harvest outlook they narrow, and the list (or the records of each person).
 export default function ForecastTab({ kind }) {
   const words = FORECAST_KINDS[kind]
-  const [filters, setFilters] = useState(NO_FILTERS)
-  const [search, setSearch] = useState('')
+  const [filters, setFilters] = useKeptState('forecast.filters', NO_FILTERS)
+  const [search, setSearch] = useKeptState('forecast.search', '')
   const typed = useDebouncedValue(search.trim())
-  const [status, setStatus] = useState('')
-  const [month, setMonth] = useState('')
-  const [grouped, setGrouped] = useState(false)
+  const [status, setStatus] = useKeptState('forecast.status', '')
+  const [month, setMonth] = useKeptState('forecast.month', '')
+  const [grouped, setGrouped] = useKeptState('forecast.grouped', false)
   const [version, setVersion] = useState(0)
   const [open, setOpen] = useState(null)
   const reload = () => setVersion((v) => v + 1)
@@ -34,7 +35,7 @@ export default function ForecastTab({ kind }) {
 
   // The page goes back to 1 when what is asked for changes: the page number is kept together with what it was for.
   const asked = JSON.stringify([filters, typed, status, month])
-  const [pageAt, setPageAt] = useState({ asked: '', n: 1 })
+  const [pageAt, setPageAt] = useKeptState('forecast.page', { asked: '', n: 1 })
   const page = pageAt.asked === asked ? pageAt.n : 1
 
   const ahead = useLoaded(JSON.stringify([filters, typed, version]), () => api.get(words.outlookUrl, { params: sharedParams(kind, filters, typed) }).then(({ data }) => outlook(data.rows)))

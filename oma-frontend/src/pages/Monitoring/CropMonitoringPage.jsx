@@ -66,6 +66,8 @@ import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 import useConfirm from '../../components/UI/useConfirm.jsx'
 import { summaryLines } from '../../utils/confirmGate.js'
 import { forceHarvestOff } from '../../utils/readyToHarvest.js'
+import useKeptState from '../../hooks/useKeptState.js'
+import useOnChange from '../../hooks/useOnChange.js'
 
 const todayISO = () => new Date().toISOString().slice(0, 10)
 
@@ -1491,29 +1493,29 @@ const COLUMNS = [
 
 export default function CropMonitoringPage() {
   const isPhone = useIsPhone()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const { showToast } = useToast()
 
   const [records,          setRecords]          = useState([])
   const [totalCount,       setTotalCount]       = useState(0)
-  const [page,             setPage]             = useState(1)
+  const [page,             setPage]             = useKeptState('crop-monitoring.page', 1)
   const [isLoading,        setIsLoading]        = useState(true)
   const [error,            setError]            = useState('')
-  const [search,           setSearch]           = useState('')
+  const [search,           setSearch]           = useKeptState('crop-monitoring.search', '')
   // The search runs on the server over every record (farmer, RSBSA, crop,
   // organization, barangay), so it is debounced, and a slower earlier answer
   // can never overwrite the one for what is typed now.
   const debouncedSearch = useDebouncedValue(search.trim())
   const requestSeq = useRef(0)
-  const [statusFilter,     setStatusFilter]     = useState(DEFAULT_STATUS)
-  const [seasonFilter,     setSeasonFilter]     = useState('')
-  const [yearFilter,       setYearFilter]       = useState('')
-  const [barangayFilter,   setBarangayFilter]   = useState(() => searchParams.get('barangay') || '')
+  const [statusFilter,     setStatusFilter]     = useKeptState('crop-monitoring.status', () => (searchParams.get('filter') === 'for_harvest' ? 'Near Harvest' : DEFAULT_STATUS))   // ?filter=for_harvest: from the dashboard
+  const [seasonFilter,     setSeasonFilter]     = useKeptState('crop-monitoring.season', '')
+  const [yearFilter,       setYearFilter]       = useKeptState('crop-monitoring.year', '')
+  const [barangayFilter,   setBarangayFilter]   = useKeptState('crop-monitoring.barangay', () => searchParams.get('barangay') || '')
   // Crop name: one of the active crop types (the same list Forecasting filters by).
-  const [cropFilter,       setCropFilter]       = useState('')
-  const [pcicFilter,       setPcicFilter]       = useState('')
-  const [plantedFrom,      setPlantedFrom]      = useState('')
-  const [plantedTo,        setPlantedTo]        = useState('')
+  const [cropFilter,       setCropFilter]       = useKeptState('crop-monitoring.crop', '')
+  const [pcicFilter,       setPcicFilter]       = useKeptState('crop-monitoring.pcic', '')
+  const [plantedFrom,      setPlantedFrom]      = useKeptState('crop-monitoring.plantedFrom', '')
+  const [plantedTo,        setPlantedTo]        = useKeptState('crop-monitoring.plantedTo', '')
   const [cropTypes,        setCropTypes]        = useState([])
   useEffect(() => {
     api.get('/production/crop-types/', { params: { is_active: 'true' } })
@@ -1522,7 +1524,7 @@ export default function CropMonitoringPage() {
   }, [])
   // Grouped by crop (default), by farmer, or a plain list. `version` makes an open grouped table load again after an action.
   const farmerAccount = useAuth().isFarmer
-  const [groupBy,          setGroupBy]          = useState(farmerAccount ? FARMER_GROUP : DEFAULT_GROUP)
+  const [groupBy,          setGroupBy]          = useKeptState('crop-monitoring.groupBy', farmerAccount ? FARMER_GROUP : DEFAULT_GROUP)
   const [version,          setVersion]          = useState(0)
   const [viewLogsRecord,   setViewLogsRecord]   = useState(null)
   const [harvestEditId,    setHarvestEditId]    = useState(null)   // Crop Details > Harvest > Edit: the harvest record being corrected
@@ -1533,14 +1535,6 @@ export default function CropMonitoringPage() {
   const [disasterRecord,   setDisasterRecord]   = useState(null)
   const [harvestRecord,    setHarvestRecord]    = useState(null)
   const [forceRecord,      setForceRecord]      = useState(null)   // the crop whose ⋮ > Force Harvest opened the forced harvest window
-
-  // Handle ?filter=for_harvest from dashboard
-  useEffect(() => {
-    const filter = searchParams.get('filter')
-    if (filter === 'for_harvest') setStatusFilter('Near Harvest')
-    const barangay = searchParams.get('barangay')
-    if (barangay) setBarangayFilter(barangay)
-  }, [])
 
   // ?record=<id> (a link from a farmer's profile): open that record's details window. The endpoint applies the usual
   // access rules, so a record that cannot be opened simply does not open.
@@ -1553,6 +1547,15 @@ export default function CropMonitoringPage() {
       .catch(() => {})
     return () => { cancelled = true }
   }, [linkedRecordId])
+
+  // Closing it uses the link up, so coming back to this page does not open it again.
+  const closeDetails = () => {
+    setDetailsRecord(null)
+    if (!linkedRecordId) return
+    const next = new URLSearchParams(searchParams)
+    next.delete('record')
+    setSearchParams(next, { replace: true })
+  }
 
   const fetchRecords = useCallback(async (pageNum = 1) => {
     const seq = ++requestSeq.current
@@ -1568,7 +1571,7 @@ export default function CropMonitoringPage() {
     } finally { if (seq === requestSeq.current) setIsLoading(false) }
   }, [statusFilter, seasonFilter, yearFilter, barangayFilter, cropFilter, pcicFilter, plantedFrom, plantedTo, debouncedSearch])
 
-  useEffect(() => { setPage(1) }, [statusFilter, seasonFilter, yearFilter, barangayFilter, cropFilter, pcicFilter, plantedFrom, plantedTo, debouncedSearch])
+  useOnChange([statusFilter, seasonFilter, yearFilter, barangayFilter, cropFilter, pcicFilter, plantedFrom, plantedTo, debouncedSearch], () => setPage(1))
   // The plain list is only fetched when it is the chosen view; grouped views fetch their own groups.
   useEffect(() => { if (groupBy === 'none') fetchRecords(page) }, [fetchRecords, page, groupBy])
   const refreshAll = useCallback(() => { setVersion(v => v + 1); if (groupBy === 'none') fetchRecords(page) }, [groupBy, fetchRecords, page])
@@ -1852,10 +1855,10 @@ export default function CropMonitoringPage() {
       {detailsRecord && (
         <CropDetailsModal
           record={detailsRecord}
-          onClose={() => setDetailsRecord(null)}
+          onClose={closeDetails}
           onAction={(action) => {
             const rec = detailsRecord
-            setDetailsRecord(null)
+            closeDetails()
             if (action === 'activity') setViewLogsRecord(rec)
             else if (action === 'disaster') setDisasterRecord(rec)
             else if (action === 'edit-harvest') setHarvestEditId(rec.harvest_record_id)

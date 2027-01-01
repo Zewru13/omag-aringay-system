@@ -14,6 +14,7 @@ import { cropChoiceLabel, disasterText, reportBlock, sortDisasters } from './myD
 import { cropDisasterCard } from './recordCards.js'
 import RecordList from './RecordList.jsx'
 import StatusBadge from './StatusBadge.jsx'
+import useKeptState from '../../hooks/useKeptState.js'
 
 // The farmer's Disasters page: the damage they reported on their crops, newest first. Report a disaster opens the two
 // existing steps as windows (choose the affected crops, then one form for all of them; one report is saved for each crop). Details
@@ -30,7 +31,7 @@ export default function MyDisastersPage() {
   const [crops, setCrops] = useState(null)      // the farmer's crops in the field (null while loading, or when they could not be read)
   const [state, setState] = useState('loading')
   const [version, setVersion] = useState(0)
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useKeptState('disasters.search', '')
   const [open, setOpen] = useState(null)        // { kind: 'choose' } | { kind: 'report', crops } | { kind: 'details', id }
 
   const reload = useCallback(() => setVersion((v) => v + 1), [])

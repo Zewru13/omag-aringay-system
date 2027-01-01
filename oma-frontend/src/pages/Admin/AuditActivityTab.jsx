@@ -11,6 +11,7 @@ import { DATE_FILTER_BOX, DATE_FILTER_LABEL } from '../../components/UI/DateRang
 import AuditEntryWindow from './AuditEntryWindow.jsx'
 import NumberedPages from './NumberedPages.jsx'
 import { ACTION_OPTIONS, MODULE_OPTIONS, historyLink, moduleLabel, rowPerson } from './auditLog.js'
+import useKeptState from '../../hooks/useKeptState.js'
 
 // The All Activity tab: every action, newest first, with a search, the filters and numbered pages. A row opens its details; a row
 // about exactly one farmer, fisherfolk or cooperative also links to that history.
@@ -59,10 +60,10 @@ function HistoryLink({ entry }) {
 }
 
 export default function AuditActivityTab() {
-  const [typed, setTyped] = useState('')            // what is in the search box
-  const [search, setSearch] = useState('')          // what is asked for, once typing stops
-  const [filters, setFilters] = useState(NO_FILTERS)
-  const [page, setPage] = useState(1)
+  const [typed, setTyped] = useKeptState('audit.typed', '')            // what is in the search box
+  const [search, setSearch] = useKeptState('audit.search', '')          // what is asked for, once typing stops
+  const [filters, setFilters] = useKeptState('audit.filters', NO_FILTERS)
+  const [page, setPage] = useKeptState('audit.page', 1)
   const [attempt, setAttempt] = useState(0)         // Retry
   const [answer, setAnswer] = useState({ key: null, entries: [], total: 0, error: '' })
   const [opened, setOpened] = useState(null)        // the entry shown in the details window
@@ -71,7 +72,7 @@ export default function AuditActivityTab() {
     if (typed.trim() === search) return undefined
     const timer = setTimeout(() => { setSearch(typed.trim()); setPage(1) }, 300)
     return () => clearTimeout(timer)
-  }, [typed, search])
+  }, [typed, search, setSearch, setPage])
 
   const params = new URLSearchParams({ page: String(page) })
   if (search) params.set('search', search)

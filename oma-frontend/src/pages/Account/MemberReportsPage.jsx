@@ -13,6 +13,7 @@ import { ActionButtons } from '../Reports/ReportParts.jsx'
 import AccountPage from './AccountPage.jsx'
 import { LoadFailed } from './ListStates.jsx'
 import { dateLabel, reportParams, reportStem, reportTabs } from './memberReport.js'
+import useKeptState from '../../hooks/useKeptState.js'
 
 // A cooperative's Reports page: what its current members have, harvested, lost and received, and its equipment, between two dates if
 // asked. Read it here, or print or download the same report as a PDF.
@@ -24,9 +25,9 @@ export default function MemberReportsPage() {
   const { isFisherfolkOrg } = useAuth()
   const { showToast } = useToast()
   const kind = isFisherfolkOrg ? 'FISHERFOLK' : 'FARMER'
-  const [tab, setTab] = useState('members')
-  const [from, setFrom] = useState('')
-  const [to, setTo] = useState('')
+  const [tab, setTab] = useKeptState('member-reports.tab', 'members')
+  const [from, setFrom] = useKeptState('member-reports.from', '')
+  const [to, setTo] = useKeptState('member-reports.to', '')
   const [version, setVersion] = useState(0)
   const [loaded, setLoaded] = useState({ key: null, doc: null })
   const [busy, setBusy] = useState(false)
