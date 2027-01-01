@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import useKeptState from '../../hooks/useKeptState.js'
 import Button from './Button.jsx'
 import ModalShell from './ModalShell.jsx'
 import { countText } from '../../utils/viewSection.js'
@@ -12,7 +12,7 @@ import { countText } from '../../utils/viewSection.js'
 export default function ViewSection({
   icon: Icon, title, count, noun, summary = null, subtitle = '', isLoading = false, accent = '#1B4D2E', soft = '#EBF5EE', maxWidth = 'max-w-5xl', children,
 }) {
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useKeptState(`section.${title}`, false)   // open again when you come back from a record opened in it
 
   return (
     <>

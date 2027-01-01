@@ -4,6 +4,7 @@ import AccountPage from './AccountPage.jsx'
 import ListTools from './ListTools.jsx'
 import { parcelFilters, parcelRows } from './memberRecords.js'
 import RecordList from './RecordList.jsx'
+import useKeptState from '../../hooks/useKeptState.js'
 
 // A farmers organization's Farm Parcels: the parcels of its current members (the server sends no one else's), with the crops grown on each. Read
 // only. Searched by member, parcel number, barangay, ownership or crop, and narrowed by member, barangay and ownership.
@@ -13,10 +14,10 @@ const SELECT = 'h-11 min-w-0 rounded-[var(--radius-sm)] border border-border-str
 export default function MemberParcelsPage() {
   const [version, setVersion] = useState(0)
   const [data, setData] = useState({ state: 'loading', parcels: [], members: [] })
-  const [search, setSearch] = useState('')
-  const [member, setMember] = useState('')
-  const [barangay, setBarangay] = useState('')
-  const [ownership, setOwnership] = useState('')
+  const [search, setSearch] = useKeptState('member-parcels.search', '')
+  const [member, setMember] = useKeptState('member-parcels.member', '')
+  const [barangay, setBarangay] = useKeptState('member-parcels.barangay', '')
+  const [ownership, setOwnership] = useKeptState('member-parcels.ownership', '')
 
   useEffect(() => {
     let cancelled = false

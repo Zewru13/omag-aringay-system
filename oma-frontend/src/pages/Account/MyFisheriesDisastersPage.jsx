@@ -15,6 +15,7 @@ import { disasterText, sortDisasters } from './myDisasters.js'
 import { fishDisasterCard } from './recordCards.js'
 import RecordList from './RecordList.jsx'
 import StatusBadge from './StatusBadge.jsx'
+import useKeptState from '../../hooks/useKeptState.js'
 
 // The fisherfolk's Disasters page: the damage they reported on their ponds and cages, newest first. Report a disaster opens
 // the existing form as a window (it starts with a table of every pond and cage to tick, and saving also sends it to the office).
@@ -33,7 +34,7 @@ export default function MyFisheriesDisastersPage() {
   const [eligibility, setEligibility] = useState(null) // { can_log_disaster, message }: reporting needs a pond or cage on record
   const [state, setState] = useState('loading')
   const [version, setVersion] = useState(0)
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useKeptState('disasters.search', '')
   const [open, setOpen] = useState(null)              // { kind: 'report' | 'details', ... }
 
   const reload = useCallback(() => setVersion((v) => v + 1), [])

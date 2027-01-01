@@ -284,6 +284,10 @@ export const SECTIONS = [
     title: 'Accounts and settings',
     items: [
       {
+        q: 'How do I go back to the list I was on?',
+        a: 'On a phone, press the round arrow at the top of the page. On a computer, press Back in your browser. The list is as you left it: the same search, filters, page number and place.',
+      },
+      {
         q: 'How do I add a new item in the settings tables?',
         a: 'Press the Add button under the table; it is named after what you add (Add Crop, Add Variety, Add Unit and so on). One more row appears at the top of the table with its boxes empty: fill them and press Save (Enter saves, Escape cancels). The settings tables list the newest row first, so the row you add stays on top. The same works on every settings table: Crop Settings, Fisheries Settings, Activity Settings, Assistance Settings, Classification Settings and Harvest Unit Settings. To change an item that is already there, use Edit in its row menu.',
       },

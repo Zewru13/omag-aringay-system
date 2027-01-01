@@ -12,7 +12,9 @@ import PaginationBar from '../../components/UI/PaginationBar.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import AddFarmerModal from './AddFarmerModal.jsx'
 import { DATE_FILTER_BOX, DATE_FILTER_LABEL } from '../../components/UI/DateRangeFields.jsx'
-import Button from '../../components/UI/Button.jsx'
+import Button from '../../components/UI/Button.jsx'
+import useKeptState from '../../hooks/useKeptState.js'
+import useOnChange from '../../hooks/useOnChange.js'
 
 function calcAge(birthdate) {
   if (!birthdate) return ''
@@ -56,16 +58,16 @@ function FarmersPage({ asTab = false }) {
   const { isAdmin, isEvaluator } = useAuth()
   const [farmers, setFarmers] = useState([])
   const [totalCount, setTotalCount] = useState(0)
-  const [search, setSearch] = useState('')
-  const [gender, setGender] = useState('all')
-  const [farmerType, setFarmerType] = useState('all')
-  const [barangay, setBarangay] = useState(() => barangayFromAddress(window.location.search))   // opened from Barangay Management
-  const [seniorOnly, setSeniorOnly] = useState(false)
-  const [filterICC, setFilterICC] = useState(false)
-  const [filterPWD, setFilterPWD] = useState(false)
-  const [registeredFrom, setRegisteredFrom] = useState('')
-  const [registeredTo, setRegisteredTo] = useState('')
-  const [page, setPage] = useState(1)
+  const [search, setSearch] = useKeptState('farmers.search', '')
+  const [gender, setGender] = useKeptState('farmers.gender', 'all')
+  const [farmerType, setFarmerType] = useKeptState('farmers.farmerType', 'all')
+  const [barangay, setBarangay] = useKeptState('farmers.barangay', () => barangayFromAddress(window.location.search))   // opened from Barangay Management
+  const [seniorOnly, setSeniorOnly] = useKeptState('farmers.seniorOnly', false)
+  const [filterICC, setFilterICC] = useKeptState('farmers.filterICC', false)
+  const [filterPWD, setFilterPWD] = useKeptState('farmers.filterPWD', false)
+  const [registeredFrom, setRegisteredFrom] = useKeptState('farmers.registeredFrom', '')
+  const [registeredTo, setRegisteredTo] = useKeptState('farmers.registeredTo', '')
+  const [page, setPage] = useKeptState('farmers.page', 1)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const [isAddModalOpen, setIsAddModalOpen] = useState(false)
@@ -109,10 +111,10 @@ function FarmersPage({ asTab = false }) {
     }
   }
 
-  useEffect(() => {
+  useOnChange([search, gender, farmerType, barangay, seniorOnly, filterICC, filterPWD, registeredFrom, registeredTo], () => {
     setPage(1)
     fetchFarmers(1)
-  }, [search, gender, farmerType, barangay, seniorOnly, filterICC, filterPWD, registeredFrom, registeredTo])
+  })
 
   useEffect(() => {
     fetchFarmers(page)

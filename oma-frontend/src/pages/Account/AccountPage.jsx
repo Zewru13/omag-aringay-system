@@ -3,8 +3,8 @@ import PageLayout from '../../components/Layout/PageLayout.jsx'
 import { useAuth } from '../../context/AuthContext.jsx'
 import { workspacePath } from './memberRecords.js'
 
-// A page of a farmer, fisherfolk or organization account: the shared layout, then a heading you can see, one helper line, and the
-// page's main button (at the right on a computer, full-width under the heading on a phone). Every account page starts the same way.
+// A page of a farmer, fisherfolk or organization account: the shared layout, then a heading and one helper line (on a computer; a phone keeps them for screen readers only), and the
+// page's main button (at the right on a computer, full-width at the top on a phone). Every account page starts the same way.
 // `banner` takes the place of the heading (an organization's Home). Inside a member's screens a cooperative also sees whom it is working for, and the way back.
 export default function AccountPage({ title, helper, action, banner, children }) {
   const { actingFor } = useAuth()
@@ -13,8 +13,8 @@ export default function AccountPage({ title, helper, action, banner, children })
     <PageLayout>
       <div className="mx-auto w-full max-w-[1100px]">
         {actingFor && <ActingBar member={actingFor} pathname={pathname} />}
-        {banner || <header className="mb-4 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-          <div className="min-w-0">
+        {banner || <header className={`flex flex-col gap-3 md:mb-4 md:flex-row md:items-start md:justify-between ${action ? 'max-md:mb-4' : ''}`}>
+          <div className="min-w-0 max-md:sr-only">
             <h1 className="break-words text-[20px] font-bold leading-tight text-text-primary">{title}</h1>
             {helper && <p className="mt-1 text-[13px] leading-snug text-text-secondary">{helper}</p>}
           </div>

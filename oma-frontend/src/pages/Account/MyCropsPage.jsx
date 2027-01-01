@@ -19,6 +19,7 @@ import ListTools from './ListTools.jsx'
 import { CROP_SECTIONS, cropDate, cropMainAction, cropText, sortCrops } from './myCrops.js'
 import { cropCard } from './recordCards.js'
 import RecordList from './RecordList.jsx'
+import useKeptState from '../../hooks/useKeptState.js'
 
 // The farmer's Crops page: every crop the office has on record for them, in sections (Growing, Ready to harvest, Harvested, Lost).
 // Each row leads with what the farmer does next (Log activity, or Record harvest once the crop is ready) and Details. The forms are
@@ -37,8 +38,8 @@ export default function MyCropsPage() {
   const [crops, setCrops] = useState([])
   const [state, setState] = useState('loading')
   const [version, setVersion] = useState(0)
-  const [search, setSearch] = useState('')
-  const [year, setYear] = useState('')
+  const [search, setSearch] = useKeptState('crops.search', '')
+  const [year, setYear] = useKeptState('crops.year', '')
   const [open, setOpen] = useState(null)     // { kind: 'details' | 'activity' | 'many' | 'harvest' | 'force' | 'disaster', crop }
 
   const reload = useCallback(() => setVersion((v) => v + 1), [])

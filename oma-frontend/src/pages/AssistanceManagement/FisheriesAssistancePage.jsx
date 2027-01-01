@@ -32,6 +32,7 @@ import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 import useConfirm from '../../components/UI/useConfirm.jsx'
 import { summaryLines } from '../../utils/confirmGate.js'
+import useKeptState from '../../hooks/useKeptState.js'
 
 // Must match interventions.models.FisherfolkBeneficiaryRecord.AssistanceType exactly
 // (Batch 6: absorbed from fisheries.models.FisheriesAssistanceRecord).
@@ -188,11 +189,11 @@ export default function FisheriesAssistancePage() {
   // The office's page. Fisherfolk and cooperative accounts have their own Assistance pages (pages/Account/accountRoutes.jsx).
   const { showToast } = useToast()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [search, setSearch] = useState('')
-  const [barangay, setBarangay] = useState('')
-  const [source, setSource] = useState('')
-  const [type, setType] = useState('')
-  const [year, setYear] = useState('')
+  const [search, setSearch] = useKeptState('fisheries-assistance.search', '')
+  const [barangay, setBarangay] = useKeptState('fisheries-assistance.barangay', '')
+  const [source, setSource] = useKeptState('fisheries-assistance.source', '')
+  const [type, setType] = useKeptState('fisheries-assistance.type', '')
+  const [year, setYear] = useKeptState('fisheries-assistance.year', '')
   const [view, setView] = useState(tabFromParam(searchParams.get('tab')))
   const [showPeople, setShowPeople] = useState(false)   // distribute to chosen fisherfolk
   const [tableVersion, setTableVersion] = useState(0)   // bumps to read the distributions table again

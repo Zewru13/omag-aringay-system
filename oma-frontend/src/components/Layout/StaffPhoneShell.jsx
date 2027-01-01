@@ -6,13 +6,16 @@ import { menuFor } from '../../utils/sectorAccess.js'
 import omagLogo from '../../assets/LOGO OMAg-small.png'
 import { accountTypeLabel } from './headerAccount.js'
 import ConfirmDialog from '../UI/ConfirmDialog.jsx'
+import BackButton from './BackButton.jsx'
 import NotificationBell from './NotificationBell.jsx'
 import { ADMIN_GROUP, BARANGAY_GROUP, DASHBOARD_ITEM, DISASTER_GROUP, GROUPS, REPORTS_GROUP, isItemActive } from './Sidebar.jsx'
+import { SYSTEM_NAME } from '../../constants/appInfo.js'
+import { isSameAddress } from '../../utils/backTarget.js'
 import { staffGroups } from '../../utils/staffMenu.js'
 import { buildPhoneTabs } from './staffPhoneNav.js'
 
-// The phone layout for the Admin and Focal Person accounts: a slim top bar (page name, notifications, account menu)
-// and five bottom tabs. Home opens the dashboard; the other four open a bottom sheet listing that area's pages, taken
+// The phone layout for the Admin and Focal Person accounts: a slim top bar (the system's name, notifications, account
+// menu) and five bottom tabs. Home opens the dashboard; the other four open a bottom sheet listing that area's pages, taken
 // from the sidebar's own groups (see staffPhoneNav.js). PageLayout renders this instead of the sidebar layout below 768px
 // for staff only; tablets, desktops and the citizen accounts are unchanged.
 
@@ -104,6 +107,7 @@ function Sheet({ tab, location, onGo, onClose }) {
 
 function AccountMenu({ onLogout }) {
   const navigate = useNavigate()
+  const location = useLocation()
   const { user } = useAuth()
   const [open, setOpen] = useState(false)
   const initial = (user?.full_name || user?.email || 'U').charAt(0).toUpperCase()
@@ -116,7 +120,7 @@ function AccountMenu({ onLogout }) {
     return () => document.removeEventListener('keydown', onKey)
   }, [open])
 
-  const go = (path) => { setOpen(false); navigate(path) }
+  const go = (path) => { setOpen(false); navigate(path, { replace: isSameAddress(location, path) }) }
   const item = 'flex min-h-[44px] w-full items-center gap-3 px-4 text-left text-[14px] text-text-primary transition-colors hover:bg-surface-2'
 
   return (
@@ -182,6 +186,8 @@ export default function StaffPhoneShell({ title, action, children }) {
   })
   const openTab = tabs.find((t) => t.key === sheetKey)
 
+  const go = (to) => navigate(to, { replace: isSameAddress(location, to), state: { fromMenu: true } })
+
   const handleLogout = async () => {
     setConfirmLogout(false)
     await logout()
@@ -189,7 +195,7 @@ export default function StaffPhoneShell({ title, action, children }) {
   }
 
   const onTab = (tab) => {
-    if (tab.leaf) { setSheetKey(null); navigate(tab.leaf.to) } else setSheetKey(tab.key)
+    if (tab.leaf) { setSheetKey(null); go(tab.leaf.to) } else setSheetKey(tab.key)
   }
 
   return (
@@ -197,11 +203,7 @@ export default function StaffPhoneShell({ title, action, children }) {
       <header className="sticky top-0 z-30 border-b border-border bg-white">
         <div className="flex h-14 items-center gap-2.5 px-4">
           <img src={omagLogo} alt="OMAg Aringay seal" className="h-11 w-11 shrink-0 object-contain" />
-          {title ? (
-            <h1 className="min-w-0 flex-1 truncate font-display text-[16px] font-semibold tracking-tight text-text-primary">{title}</h1>
-          ) : (
-            <span className="flex-1" />
-          )}
+          <p className="min-w-0 flex-1 text-balance font-display text-[12.5px] font-semibold leading-[1.25] text-text-primary">{SYSTEM_NAME}</p>
           <NotificationBell variant="staff" />
           <AccountMenu onLogout={() => setConfirmLogout(true)} />
         </div>
@@ -209,6 +211,9 @@ export default function StaffPhoneShell({ title, action, children }) {
 
       {/* Bottom padding clears the fixed tab bar (60px) and the device's home-indicator inset. */}
       <main className="px-4 pb-[calc(60px+env(safe-area-inset-bottom)+20px)] pt-4">
+        {/* No visible page title, as on a computer: it stays for screen readers. */}
+        {title && <h1 className="sr-only">{title}</h1>}
+        <BackButton />
         {action && <div className="mb-4 flex justify-end">{action}</div>}
         {children}
       </main>
@@ -241,7 +246,7 @@ export default function StaffPhoneShell({ title, action, children }) {
       </nav>
 
       {openTab && (
-        <Sheet tab={openTab} location={location} onGo={(to) => navigate(to)} onClose={() => setSheetKey(null)} />
+        <Sheet tab={openTab} location={location} onGo={go} onClose={() => setSheetKey(null)} />
       )}
 
       {confirmLogout && (

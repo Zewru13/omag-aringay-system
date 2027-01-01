@@ -46,6 +46,7 @@ import useDraftForm, { useDraftField } from "../../hooks/useDraftForm.js";
 import { formatDate as formatSharedDate } from "../../utils/dateFormat.js";
 import useConfirm from '../../components/UI/useConfirm.jsx'
 import { summaryLines } from '../../utils/confirmGate.js'
+import useKeptState from "../../hooks/useKeptState.js";
 
 // ─── Shared helpers ───────────────────────────────────────────────────────────
 
@@ -1033,7 +1034,7 @@ function OrganizationDetailPage({ own = false }) {
   const [error, setError] = useState("");
   const [searchParams] = useSearchParams();
   // An organization account can open straight onto a tab (the bell links to ?tab=borrowed, the Home shortcuts to the others).
-  const [activeSection, setActiveSection] = useState(
+  const [activeSection, setActiveSection] = useKeptState('organization.tab', 
     own && ["members", "equipment", "borrowed", "borrowed-history", "officers", "confirmed"].includes(searchParams.get("tab")) ? searchParams.get("tab") : "members",
   );
   const [showAddMember, setShowAddMember] = useState(false);

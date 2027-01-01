@@ -21,7 +21,7 @@ function AuditLogPage() {
   return (
     <PageLayout title="Audit Log">
       <div className="space-y-4">
-        <PillTabs ariaLabel="Audit Log views" tabs={TABS} value={tab} onChange={(id) => setParams(id === 'all' ? {} : { tab: id })} />
+        <PillTabs ariaLabel="Audit Log views" tabs={TABS} value={tab} onChange={(id) => setParams(id === 'all' ? {} : { tab: id }, { replace: true })} />
         {tab === 'all'
           ? <AuditActivityTab />
           : <AuditHistoryTab key={tab} tab={tab} kind={kind} id={id} />}

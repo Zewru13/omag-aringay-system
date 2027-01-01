@@ -25,6 +25,7 @@ import DisasterPersonReportModal from './DisasterPersonReportModal.jsx'
 import { disasterListParams, disasterReportStem, disasterReportUrl } from '../../utils/disasterReport.js'
 import { downloadFile } from '../../utils/fileDownload.js'
 import { printPdf } from '../../utils/printPdf.js'
+import useKeptState from '../../hooks/useKeptState.js'
 
 // ADMIN > DISASTER: one module, two use cases on the existing records (no new disaster models):
 //   Farmer Disaster    - every CropDisasterReport (GET /production/disaster-logs/); Log Disaster = a full-screen
@@ -100,13 +101,13 @@ function personActions({ kind, group, person, busyKey, act, filters, onView }) {
 
 function FisheriesDisasterTab({ openLog }) {
   const { showToast } = useToast()
-  const [search, setSearch] = useState('')
-  const [barangay, setBarangay] = useState('')
-  const [type, setType] = useState('')
-  const [year, setYear] = useState('')
-  const [dateFrom, setDateFrom] = useState('')
-  const [dateTo, setDateTo] = useState('')
-  const [page, setPage] = useState(1)
+  const [search, setSearch] = useKeptState('fisheries-disasters.search', '')
+  const [barangay, setBarangay] = useKeptState('fisheries-disasters.barangay', '')
+  const [type, setType] = useKeptState('fisheries-disasters.type', '')
+  const [year, setYear] = useKeptState('fisheries-disasters.year', '')
+  const [dateFrom, setDateFrom] = useKeptState('fisheries-disasters.dateFrom', '')
+  const [dateTo, setDateTo] = useKeptState('fisheries-disasters.dateTo', '')
+  const [page, setPage] = useKeptState('fisheries-disasters.page', 1)
   const [version, setVersion] = useState(0)
   const debounced = useDebounced(search)
   const filters = useMemo(() => ({ search: debounced, barangay, type, year, dateFrom, dateTo }), [debounced, barangay, type, year, dateFrom, dateTo])
@@ -183,13 +184,13 @@ function FisheriesDisasterTab({ openLog }) {
 
 function FarmerDisasterTab() {
   const { showToast } = useToast()
-  const [search, setSearch] = useState('')
-  const [barangay, setBarangay] = useState('')
-  const [type, setType] = useState('')
-  const [year, setYear] = useState('')
-  const [dateFrom, setDateFrom] = useState('')
-  const [dateTo, setDateTo] = useState('')
-  const [page, setPage] = useState(1)
+  const [search, setSearch] = useKeptState('crop-disasters.search', '')
+  const [barangay, setBarangay] = useKeptState('crop-disasters.barangay', '')
+  const [type, setType] = useKeptState('crop-disasters.type', '')
+  const [year, setYear] = useKeptState('crop-disasters.year', '')
+  const [dateFrom, setDateFrom] = useKeptState('crop-disasters.dateFrom', '')
+  const [dateTo, setDateTo] = useKeptState('crop-disasters.dateTo', '')
+  const [page, setPage] = useKeptState('crop-disasters.page', 1)
   const [version, setVersion] = useState(0)
   const debounced = useDebounced(search)
   const filters = useMemo(() => ({ search: debounced, barangay, type, year, dateFrom, dateTo }), [debounced, barangay, type, year, dateFrom, dateTo])
@@ -256,7 +257,7 @@ function FarmerDisasterTab() {
 
       {viewingId && <DisasterLogDetailsModal key={viewingId} kind="farmer" logId={viewingId} onClose={() => setViewingId(null)} />}
       {personReport && <DisasterPersonReportModal kind="crops" person={personReport} filters={filters} onClose={() => setPersonReport(null)} />}
-      {step?.name === 'log' && <LogCropDisasterScreen onClose={() => setStep(null)} onSuccess={() => setVersion(v => v + 1)} />}
+      {step?.name === 'log' && <LogCropDisasterScreen onClose={() => setStep(null)} onSuccess={() => setVersion(v => v + 1)} />}
     </div>
   )
 }

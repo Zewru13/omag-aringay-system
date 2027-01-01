@@ -16,7 +16,9 @@ import { useAuth } from '../../context/AuthContext.jsx'
 import { assistanceLink } from './organizationContact.js'
 import CreateOrganizationModal from './CreateOrganizationModal.jsx'
 import EditOrganizationModal from './EditOrganizationModal.jsx'
-import Button from '../../components/UI/Button.jsx'
+import Button from '../../components/UI/Button.jsx'
+import useKeptState from '../../hooks/useKeptState.js'
+import useOnChange from '../../hooks/useOnChange.js'
 
 const columns = [
   { key: 'name',           label: 'ORGANIZATION NAME' },
@@ -31,12 +33,12 @@ function OrganizationsPage({ asTab = false }) {
   const { isAdmin, isEvaluator } = useAuth()
   const [organizations, setOrganizations] = useState([])
   const [totalCount, setTotalCount] = useState(0)
-  const [page, setPage] = useState(1)
+  const [page, setPage] = useKeptState('farmer-organizations.page', 1)
   const [isLoading, setIsLoading] = useState(false)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [barangay, setBarangay] = useState(() => barangayFromAddress(window.location.search))   // opened from Barangay Management
-  const [registeredFrom, setRegisteredFrom] = useState('')
-  const [registeredTo, setRegisteredTo] = useState('')
+  const [searchQuery, setSearchQuery] = useKeptState('farmer-organizations.search', '')
+  const [barangay, setBarangay] = useKeptState('farmer-organizations.barangay', () => barangayFromAddress(window.location.search))   // opened from Barangay Management
+  const [registeredFrom, setRegisteredFrom] = useKeptState('farmer-organizations.registeredFrom', '')
+  const [registeredTo, setRegisteredTo] = useKeptState('farmer-organizations.registeredTo', '')
   const [showCreateModal, setShowCreateModal] = useState(false)
   const [equipmentImport, setEquipmentImport] = useState(null)   // { file, organization }: the equipment file chosen on the registration form
   const [membersImport, setMembersImport] = useState(null)   // { file, organization }: the members file chosen on the registration form
@@ -44,9 +46,7 @@ function OrganizationsPage({ asTab = false }) {
   const [editOrganization, setEditOrganization] = useState(null)
   const [refreshKey, setRefreshKey] = useState(0)
 
-  useEffect(() => {
-    setPage(1)
-  }, [searchQuery, barangay, registeredFrom, registeredTo])
+  useOnChange([searchQuery, barangay, registeredFrom, registeredTo], () => setPage(1))
 
   useEffect(() => {
     let cancelled = false

@@ -14,6 +14,8 @@ import AddFisherfolkModal from './AddFisherfolkModal.jsx'
 import { displayFisherfolkType } from '../../utils/fisherfolkType.js'
 import { DATE_FILTER_BOX, DATE_FILTER_LABEL } from '../../components/UI/DateRangeFields.jsx'
 import Button from '../../components/UI/Button.jsx'
+import useKeptState from '../../hooks/useKeptState.js'
+import useOnChange from '../../hooks/useOnChange.js'
 
 function calcAge(birthdate) {
   if (!birthdate) return ''
@@ -58,16 +60,16 @@ function FisherfolkPage({ asTab = false }) {
   const { isAdmin, isEvaluator } = useAuth()
   const [fisherfolk,  setFisherfolk]  = useState([])
   const [totalCount,  setTotalCount]  = useState(0)
-  const [search,      setSearch]      = useState('')
-  const [gender,      setGender]      = useState('all')
-  const [typeFilter,  setTypeFilter]  = useState('all')
-  const [barangay,    setBarangay]    = useState(() => barangayFromAddress(window.location.search))   // opened from Barangay Management
-  const [seniorOnly,  setSeniorOnly]  = useState(false)
-  const [filterPWD,   setFilterPWD]   = useState(false)
-  const [filter4Ps,   setFilter4Ps]   = useState(false)
-  const [registeredFrom, setRegisteredFrom] = useState('')
-  const [registeredTo,   setRegisteredTo]   = useState('')
-  const [page,        setPage]        = useState(1)
+  const [search,      setSearch]      = useKeptState('fisherfolk.search', '')
+  const [gender,      setGender]      = useKeptState('fisherfolk.gender', 'all')
+  const [typeFilter,  setTypeFilter]  = useKeptState('fisherfolk.typeFilter', 'all')
+  const [barangay,    setBarangay]    = useKeptState('fisherfolk.barangay', () => barangayFromAddress(window.location.search))   // opened from Barangay Management
+  const [seniorOnly,  setSeniorOnly]  = useKeptState('fisherfolk.seniorOnly', false)
+  const [filterPWD,   setFilterPWD]   = useKeptState('fisherfolk.filterPWD', false)
+  const [filter4Ps,   setFilter4Ps]   = useKeptState('fisherfolk.filter4Ps', false)
+  const [registeredFrom, setRegisteredFrom] = useKeptState('fisherfolk.registeredFrom', '')
+  const [registeredTo,   setRegisteredTo]   = useKeptState('fisherfolk.registeredTo', '')
+  const [page,        setPage]        = useKeptState('fisherfolk.page', 1)
   const [isLoading,   setIsLoading]   = useState(true)
   const [error,       setError]       = useState('')
   const [showAdd,     setShowAdd]     = useState(false)
@@ -110,10 +112,10 @@ function FisherfolkPage({ asTab = false }) {
     }
   }
 
-  useEffect(() => {
+  useOnChange([search, gender, typeFilter, barangay, seniorOnly, filterPWD, filter4Ps, registeredFrom, registeredTo], () => {
     setPage(1)
     fetchFisherfolk(1)
-  }, [search, gender, typeFilter, barangay, seniorOnly, filterPWD, filter4Ps, registeredFrom, registeredTo])
+  })
 
   useEffect(() => { fetchFisherfolk(page) }, [page])
 

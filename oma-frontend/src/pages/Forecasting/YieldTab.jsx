@@ -11,6 +11,7 @@ import { FORECAST_WORDS } from './forecastRecord.js'
 import GroupedForecast from './GroupedForecast.jsx'
 import useLoaded from './useLoaded.js'
 import { CycleTrend, Disclaimer, YieldFigures, YieldRecords, YieldSignatures, YieldSummary } from './YieldParts.jsx'
+import useKeptState from '../../hooks/useKeptState.js'
 
 const NONE = []
 const heading = (kind) => (kind === 'crop' ? 'Harvested crops' : 'Harvested stocks')
@@ -28,10 +29,10 @@ function usePage(asked) {
 // The office's Yield analysis, crops and stocks alike.
 export default function YieldTab({ kind }) {
   const words = FORECAST_KINDS[kind]
-  const [filters, setFilters] = useState(NO_FILTERS)
-  const [search, setSearch] = useState('')
+  const [filters, setFilters] = useKeptState('yield.filters', NO_FILTERS)
+  const [search, setSearch] = useKeptState('yield.search', '')
   const typed = useDebouncedValue(search.trim())
-  const [grouped, setGrouped] = useState(false)
+  const [grouped, setGrouped] = useKeptState('yield.grouped', false)
   const [version, setVersion] = useState(0)
   const retry = () => setVersion((v) => v + 1)
   const asked = JSON.stringify([filters, typed])

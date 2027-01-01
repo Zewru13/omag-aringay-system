@@ -12,15 +12,16 @@ import AccountPage from './AccountPage.jsx'
 import { searchRows } from './accountSearch.js'
 import ListTools from './ListTools.jsx'
 import RecordList from './RecordList.jsx'
+import useKeptState from '../../hooks/useKeptState.js'
 
 // The Forecast page of a farmer and of a fisherfolk: the same outlook the office sees, worked out from their own records, then a card for each one
 // still growing (with a countdown) and each harvested one (with its estimate beside what was harvested). The backend sends only their own records.
 // `url`, `params`, `card`, `sections`, `text` and `sort` are what differs between crops and cycles.
 export default function MemberOwnForecast({ kind, url, params, helper, card, sections, text, sort = (rows) => rows, search: placeholder, empty }) {
-  const [tab, setTab] = useState('forecast')
+  const [tab, setTab] = useKeptState('own-forecast.tab', 'forecast')
   const [version, setVersion] = useState(0)
-  const [search, setSearch] = useState('')
-  const [month, setMonth] = useState('')
+  const [search, setSearch] = useKeptState('own-forecast.search', '')
+  const [month, setMonth] = useKeptState('own-forecast.month', '')
   const [viewing, setViewing] = useState(null)
   const reload = () => setVersion((v) => v + 1)
   const { data: records, state } = useLoaded(`${version}`, () => fetchAllPages(url, params))

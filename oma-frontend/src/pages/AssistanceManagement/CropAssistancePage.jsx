@@ -32,6 +32,7 @@ import DraftBanner from '../../components/UI/DraftBanner.jsx'
 import useDraftForm, { useDraftField } from '../../hooks/useDraftForm.js'
 import useConfirm from '../../components/UI/useConfirm.jsx'
 import { summaryLines } from '../../utils/confirmGate.js'
+import useKeptState from '../../hooks/useKeptState.js'
 
 // Must match interventions.models.BeneficiaryRecord.AssistanceType exactly
 // (Batch 6: absorbed from production.models.CropAssistanceRecord).
@@ -180,8 +181,8 @@ export default function CropAssistancePage() {
   // The office's page. Farmer and cooperative accounts have their own Assistance pages (pages/Account/accountRoutes.jsx).
   const { showToast } = useToast()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [barangay, setBarangay] = useState('')
-  const [year, setYear] = useState('')
+  const [barangay, setBarangay] = useKeptState('crop-assistance.barangay', '')
+  const [year, setYear] = useKeptState('crop-assistance.year', '')
   const [view, setView] = useState(tabFromParam(searchParams.get('tab')))
   const [showPeople, setShowPeople] = useState(false)   // distribute to chosen farmers
   const [tableVersion, setTableVersion] = useState(0)   // bumps to read the distributions table again

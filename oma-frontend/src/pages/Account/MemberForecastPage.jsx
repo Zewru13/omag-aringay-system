@@ -14,6 +14,7 @@ import { workspacePath } from './memberRecords.js'
 import { countdown, kg, yieldDifference } from './myForecast.js'
 import RecordList from './RecordList.jsx'
 import StatusBadge from './StatusBadge.jsx'
+import useKeptState from '../../hooks/useKeptState.js'
 
 // A cooperative's Forecast page: what its current members are expected to harvest, month by month and crop or species, then what they have
 // harvested against the estimate. View lists the members behind a line, and Open goes to that member's own record.
@@ -32,11 +33,11 @@ export default function MemberForecastPage() {
   const navigate = useNavigate()
   const kind = isFisherfolkOrg ? 'FISHERFOLK' : 'FARMER'
   const words = WORDS[kind]
-  const [tab, setTab] = useState('coming')
+  const [tab, setTab] = useKeptState('member-forecast.tab', 'coming')
   const [version, setVersion] = useState(0)
   const [data, setData] = useState({ state: 'loading', records: [] })
   const [viewing, setViewing] = useState(null)     // the line whose members are listed
-  const [month, setMonth] = useState('')           // the month chosen on the outlook
+  const [month, setMonth] = useKeptState('member-forecast.month', '')           // the month chosen on the outlook
 
   useEffect(() => {
     let cancelled = false
